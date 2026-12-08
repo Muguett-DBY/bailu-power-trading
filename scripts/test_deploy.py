@@ -87,6 +87,14 @@ class DeploymentTest(unittest.TestCase):
         self.assertFalse((project / self.deploy.USER_KNOWLEDGE).exists())
         self.assertFalse((project / self.deploy.MANIFEST).exists())
 
+    def test_project_memory_cannot_be_selected_as_managed_skills(self):
+        project = self.home / "project"
+        self.framework_at(project / "bailu-power-trading")
+        with self.assertRaisesRegex(SystemExit, "项目记忆"):
+            self.deploy_into(project, directories=[".bailu-memory/skills"])
+        self.assertFalse((project / ".bailu-memory").exists())
+        self.assertFalse((project / self.deploy.MANIFEST).exists())
+
     def test_skills_go_to_the_common_folder_and_to_each_agent_the_project_uses(self):
         project = self.home / "项目 with spaces"
         (project / ".claude").mkdir(parents=True)
@@ -353,13 +361,33 @@ class DeploymentTest(unittest.TestCase):
 
     def test_the_record_of_the_first_release_is_still_understood(self):
         project = self.home / "project"
-        self.framework_at(project / "bailu-power-trading")
+        framework = self.framework_at(project / "bailu-power-trading")
         (project / ".agents" / "skills" / "one").mkdir(parents=True)
+        managed = project / ".agents" / "skills" / "one" / "SKILL.md"
+        managed.write_bytes((framework / "skills/power-trading/one/SKILL.md").read_bytes())
         (project / "AGENTS.md").write_text("written once\n", encoding="utf-8")
         (project / self.deploy.MANIFEST).write_text(json.dumps({"skills": ["one"], "skillsDirs": [".agents/skills"], "files": ["AGENTS.md"]}), encoding="utf-8")
         self.quietly(self.deploy.uninstall, project)
         self.assertFalse((project / ".agents" / "skills" / "one").exists())
-        self.assertFalse((project / "AGENTS.md").exists())
+        self.assertEqual((project / "AGENTS.md").read_text(encoding="utf-8"), "written once\n")
+
+    def test_uninstall_preserves_edits_when_an_old_record_has_no_hashes(self):
+        project = self.home / "project"
+        self.framework_at(project / "bailu-power-trading")
+        record = self.deploy_into(project)
+        record.pop("hashes")
+        record.pop("skillHashes")
+        (project / self.deploy.MANIFEST).write_text(json.dumps(record), encoding="utf-8")
+        rule = project / "AGENTS.md"
+        skill = project / ".agents" / "skills" / "one" / "SKILL.md"
+        rule.write_bytes(b"project-owned rule")
+        skill.write_bytes(b"edited skill")
+
+        self.quietly(self.deploy.uninstall, project)
+
+        self.assertEqual(rule.read_bytes(), b"project-owned rule")
+        self.assertEqual(skill.read_bytes(), b"edited skill")
+        self.assertFalse((project / self.deploy.MANIFEST).exists())
 
 
     def test_deploying_from_outside_the_project_is_refused(self):

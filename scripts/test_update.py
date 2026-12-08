@@ -155,6 +155,19 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(original.read_bytes(), b"user content")
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
 
+    def test_in_place_upgrade_refuses_incoming_tracked_project_memory(self):
+        self.write(self.checkout / bootstrap.MANIFEST, b'{"framework":".","deployment":"agent-framework"}')
+        original = self.checkout / ".bailu-memory" / "memory.json"
+        self.write(original, b"user memory")
+        self.write(self.remote / ".BAILU-MEMORY" / "memory.json", b"incoming data")
+        self.commit("claim project memory")
+
+        with self.assertRaisesRegex(SystemExit, "保留给用户"):
+            bootstrap.update(self.checkout, "gitee", [], False)
+
+        self.assertEqual(original.read_bytes(), b"user memory")
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+
     def test_comparable_mirrors_choose_newer_commit_even_when_preferred_is_ahead(self):
         older = self.remote.parent / "older"
         self.git(self.project, "clone", self.mirrors["gitee"], str(older))
@@ -180,6 +193,39 @@ class UpdateTest(unittest.TestCase):
             self.git(same, "reset", "--hard", self.new)
             self.git(self.remote, "reset", "--hard", self.new)
             self.assertEqual(bootstrap.update_candidate(self.checkout, self.old, "github", log), (self.new, "github"))
+
+    def test_shallow_update_does_not_download_obsolete_history(self):
+        self.git(self.remote, "reset", "--hard", self.old)
+        obsolete = self.remote / "retired-asset.bin"
+        obsolete.write_bytes(os.urandom(1024 * 1024))
+        self.commit("historic release with retired asset")
+        historical_blob = self.git(self.remote, "rev-parse", "HEAD:retired-asset.bin")
+        obsolete.unlink()
+        current = self.commit("previous release without retired asset")
+        lightweight = self.project / "lightweight"
+        self.git(self.project, "clone", "--depth", "1", self.mirrors["gitee"], str(lightweight))
+        self.write(self.remote / "AGENTS.md", b"new project guidance\n")
+        self.commit("intermediate upgrade")
+        self.write(self.remote / "knowledge/handbook/entry.md", b"new handbook\n")
+        latest = self.commit("latest upgrade")
+
+        self.assertEqual(bootstrap.update_candidate(lightweight, current, "gitee", self.project / "git.log"),
+                         (latest, "gitee"))
+        self.assertEqual(self.git(lightweight, "rev-parse", "--is-shallow-repository"), "true")
+        self.assertNotEqual(bootstrap.local_git(lightweight, "cat-file", "-e", historical_blob).returncode, 0)
+
+    def test_unreachable_update_is_a_failure_even_when_another_mirror_is_current(self):
+        def advertised_tip(_source, mirror):
+            return (self.new if mirror == "github" else self.old), ""
+
+        output = io.StringIO()
+        with patch.object(bootstrap, "mirror_tip", side_effect=advertised_tip), contextlib.redirect_stdout(output):
+            status = bootstrap.run_update(self.project, "github", [], False)
+        self.assertEqual(status, 1)
+        self.assertIn("更新失败", output.getvalue())
+        self.assertIn("github 取回失败", (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8"))
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+        self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
 
     def test_incomparable_updates_refuse_to_choose_either_mirror(self):
         divergent = self.remote.parent / "divergent"
@@ -279,6 +325,19 @@ class UpdateTest(unittest.TestCase):
         candidate.assert_not_called()
         self.assertEqual(guidance.read_bytes(), b"local instructions")
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+
+    def test_resume_rejects_broken_knowledge_before_merging(self):
+        self.git(self.checkout, "pull", "--ff-only")
+        self.manifest.unlink()
+        (self.remote / "knowledge/ecnote/docs/policy.md").unlink()
+        self.commit("incomplete next source")
+
+        with self.assertRaisesRegex(SystemExit, "与原文文件不一致"):
+            bootstrap.resume_checkout(self.project, self.checkout, "gitee")
+
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.new)
+        self.assertTrue((self.checkout / "knowledge/ecnote/docs/policy.md").is_file())
+        self.assertEqual(list(self.project.glob(".bailu-resume-*")), [])
 
     def test_upgrade_rejects_a_candidate_with_inconsistent_knowledge_files(self):
         (self.remote / "knowledge/ecnote/docs/policy.md").unlink()

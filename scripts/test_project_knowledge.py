@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -92,6 +93,65 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual(record["indexing"], "metadata")
         self.assertNotIn("text_path", record)
         self.assertEqual(self.invoke("search", "年度购电协议")[0]["filename"], "古文.txt")
+
+    def test_project_batch_excludes_hidden_directories_and_installed_framework(self):
+        framework = self.project / "bailu-power-trading"
+        framework.mkdir()
+        (framework / "AGENTS.md").write_text("framework instructions", encoding="utf-8")
+        (self.project / ".bailu-install.json").write_text(
+            '{"framework":"bailu-power-trading"}', encoding="utf-8"
+        )
+        hidden = self.project / ".cache"
+        hidden.mkdir()
+        (hidden / "debug.md").write_text("temporary text", encoding="utf-8")
+        source = self.project / "业务规则.md"
+        source.write_text("采购合同规则", encoding="utf-8")
+        result = self.invoke("import", ".")
+        self.assertEqual([entry["filename"] for entry in result["entries"]], [source.name])
+
+    def test_inline_install_excludes_managed_files_from_broad_import_only(self):
+        (self.project / ".bailu-install.json").write_text("{}", encoding="utf-8")
+        (self.project / "AGENTS.md").write_text("framework instructions", encoding="utf-8")
+        bundled = self.project / "knowledge"
+        bundled.mkdir()
+        (bundled / "内置规则.md").write_text("随框架附带", encoding="utf-8")
+        unique = self.project / "项目规则.md"
+        unique.write_text("本项目特有", encoding="utf-8")
+        result = self.invoke("import", ".")
+        self.assertEqual([entry["filename"] for entry in result["entries"]], [unique.name])
+        explicit = self.invoke("import", "knowledge")
+        self.assertEqual([entry["filename"] for entry in explicit["entries"]], ["内置规则.md"])
+
+    def test_damaged_record_does_not_hide_valid_results(self):
+        for name in ("有效", "损坏"):
+            source = self.project / (name + ".txt")
+            source.write_text("购电费率", encoding="utf-8")
+            record = self.invoke("import", source.name)["entries"][0]
+            if name == "损坏":
+                (self.store / record["id"] / "source.json").write_text("{", encoding="utf-8")
+        process = subprocess.run(
+            [sys.executable, str(SCRIPT), "--project", str(self.project), "search", "购电费率"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(process.returncode, 1)
+        self.assertEqual([item["title"] for item in json.loads(process.stdout)], ["有效"])
+        self.assertIn(record["id"], process.stderr)
+
+    def test_duplicate_import_skips_indexing_and_same_second_revisions_order(self):
+        args = SimpleNamespace(kind="policy", title="", region="", effective_date="")
+        provenance = {"type": "local", "original": "policy.html"}
+        early = datetime(2026, 12, 8, 12, tzinfo=timezone.utc, microsecond=100)
+        late = early.replace(microsecond=800)
+        with patch.object(knowledge, "datetime") as clock:
+            clock.now.side_effect = [early, late]
+            first = knowledge.save_source(self.store, "policy.html", b"<p>First</p>", provenance, args)
+            second = knowledge.save_source(self.store, "policy.html", b"<p>Second</p>", provenance, args)
+        with patch.object(knowledge, "text_for", side_effect=AssertionError("indexed duplicate")):
+            repeated = knowledge.save_source(self.store, "policy.html", b"<p>First</p>", provenance, args)
+        self.assertEqual(repeated["id"], first["id"])
+        self.assertEqual(repeated["status"], "already_imported")
+        self.assertGreater(second["imported_at"], first["imported_at"])
+        self.assertEqual([item["id"] for item in self.invoke("list")], [second["id"], first["id"]])
 
     def test_archive_is_independent_of_framework_and_relative_defaults(self):
         framework = self.project / "framework"

@@ -5,8 +5,10 @@ import hashlib
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
+import stat
 import sys
 import tempfile
 from datetime import date, datetime, timezone
@@ -14,6 +16,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from fetch_cited_sources import Text
+from project_paths import unredirected, user_store
 
 
 STORE = ".bailu-knowledge"
@@ -34,23 +37,18 @@ MAX_SOURCE_BYTES = 128 * 1024 * 1024
 MAX_TEXT_CHARS = 2_000_000
 REDIRECTS = {301, 302, 303, 307, 308}
 IGNORE = "# Project-owned source material, excluded from Git by default.\n*\n!.gitignore\n"
+ENTRY_ID = re.compile(r"[0-9a-f]{64}")
+METADATA = ("title", "region", "effective_date", "filename")
+FRAMEWORK_DIRS = {"analysis", "docs", "integrations", "knowledge", "licenses", "office", "scripts", "skills", "tools"}
+FRAMEWORK_FILES = {"AGENTS.md", "CHANGELOG.md", "NOTICE.md", "README.en.md", "README.md", "skills-lock.json"}
 
 
 def plain_path(path: Path) -> Path:
-    if path.resolve() != path:
-        raise ValueError(f"项目知识库路径指向其他位置：{path}")
-    return path
+    return unredirected(path, "项目知识库")
 
 
 def project_store(project_arg: Path | None) -> Path:
-    if project_arg is None:
-        current = Path.cwd()
-        project_arg = next((path for path in (current, *current.parents)
-                            if (path / ".bailu-install.json").is_file()), current)
-    project = project_arg.resolve(strict=True)
-    if not project.is_dir() or project == project.parent or project == Path.home().resolve():
-        raise ValueError("请选择现有的独立项目目录")
-    return plain_path(project / STORE)
+    return user_store(project_arg, STORE, "项目知识库")
 
 
 def bounded_read(stream) -> bytes:
@@ -168,7 +166,6 @@ def file_format(filename: str, data: bytes, media_type: str) -> str:
 def save_source(store: Path, filename: str, data: bytes, provenance: dict, args, media_type="", charset=None) -> dict:
     filename = clean_filename(filename)
     suffix = file_format(filename, data, media_type)
-    text, indexing = text_for(data, suffix, charset)
     sha256 = hashlib.sha256(data).hexdigest()
     key = {
         "kind": args.kind, "title": args.title or Path(filename).stem or provenance["original"],
@@ -176,12 +173,6 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
     }
     identity = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     folder = plain_path(store / identity)
-    document = f"original{suffix}"
-    record = {
-        "schema": 1, "id": identity, **key, "filename": filename or document,
-        "path": (folder / document).relative_to(store.parent).as_posix(), "size_bytes": len(data),
-        "imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "indexing": indexing,
-    }
     store.mkdir(exist_ok=True)
     ignore = plain_path(store / ".gitignore")
     try:
@@ -190,6 +181,13 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
     except FileExistsError:
         pass
     if not folder.exists():
+        text, indexing = text_for(data, suffix, charset)
+        document = f"original{suffix}"
+        record = {
+            "schema": 1, "id": identity, **key, "filename": filename or document,
+            "path": f"{STORE}/{identity}/{document}", "size_bytes": len(data),
+            "imported_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"), "indexing": indexing,
+        }
         with tempfile.TemporaryDirectory(prefix=".import-", dir=store) as staging:
             temporary = Path(staging) / "source"
             temporary.mkdir()
@@ -209,13 +207,20 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
 
 
 def read_source(path: Path, store: Path) -> dict:
-    with plain_path(path).open(encoding="utf-8") as stream:
+    with archive_file(path).open(encoding="utf-8") as stream:
         record = json.load(stream)
-    if record["id"] != path.parent.name or record["schema"] != 1:
+    identity = path.parent.name
+    if not isinstance(record, dict) or record.get("id") != identity or record.get("schema") != 1:
         raise ValueError(f"资料记录不匹配：{path}")
-    original = plain_path(store.parent / record["path"])
-    if original.parent != path.parent or not original.is_file():
+    relative = record["path"]
+    suffix = Path(relative).suffix
+    if suffix not in SUPPORTED or relative != f"{STORE}/{identity}/original{suffix}":
         raise ValueError(f"资料原件路径不匹配：{path}")
+    archive_file(store.parent / relative)
+    if not all(isinstance(value, str) for value in (
+        *(record[key] for key in METADATA), record["source"]["original"], record["imported_at"],
+    )):
+        raise ValueError("资料记录的来源或检索字段不是文本")
     return record
 
 
@@ -224,10 +229,32 @@ def local_sources(source: Path, store: Path) -> list[Path]:
         raise ValueError("请选择项目知识库目录之外的原始资料")
     if source.is_file():
         return [source]
-    return sorted(path for path in source.rglob("*") if (
-        path.suffix.lower() in SUPPORTED and not any(part.startswith(".") for part in path.relative_to(source).parts)
-        and path.resolve() == path and path.is_file()
-    ))
+    project = store.parent
+    manifest = project / ".bailu-install.json"
+    installed = None
+    if project.is_relative_to(source) and manifest.is_file():
+        record = json.loads(manifest.read_text(encoding="utf-8"))
+        location = record.get("framework", ".") if isinstance(record, dict) else None
+        if not isinstance(location, str):
+            raise ValueError("部署记录的框架路径无效")
+        installed = (project / location).resolve()
+    files = []
+    for folder, children, filenames in os.walk(source):
+        folder = Path(folder)
+        in_place_root = folder == project == installed
+        children[:] = [name for name in children
+                       if not name.startswith(".") and folder / name != installed
+                       and not (in_place_root and name in FRAMEWORK_DIRS)
+                       and not redirected((folder / name).lstat())]
+        for name in filenames:
+            candidate = folder / name
+            if (name.startswith(".") or candidate.suffix.lower() not in SUPPORTED
+                    or (in_place_root and name in FRAMEWORK_FILES)):
+                continue
+            info = candidate.lstat()
+            if stat.S_ISREG(info.st_mode) and not redirected(info):
+                files.append(candidate)
+    return sorted(files)
 
 
 def import_source(store: Path, args) -> tuple[list[dict], list[dict]]:
@@ -254,30 +281,67 @@ def import_source(store: Path, args) -> tuple[list[dict], list[dict]]:
     return records, errors
 
 
-def find_sources(store: Path, args) -> list[dict]:
-    terms = " ".join(getattr(args, "query", [])).casefold().split()
+def redirected(info: os.stat_result) -> bool:
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def archive_file(path: Path) -> Path:
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or redirected(info):
+        raise ValueError(f"资料路径不是常规文件：{path}")
+    return path
+
+
+def match_source(path: Path, store: Path, args, terms: list[str], region: str) -> tuple | None:
+    record = read_source(path, store)
+    if (args.kind and record["kind"] != args.kind) or (region and region not in record["region"].casefold()):
+        return None
+    metadata = "\n".join((*(record[key] for key in METADATA), record["source"]["original"])).casefold()
+    missing = [term for term in terms if term not in metadata]
+    body = path.with_name("text.txt")
+    if record["indexing"] != "metadata":
+        try:
+            body = archive_file(body)
+        except FileNotFoundError:
+            body = None
+    else:
+        body = None
+    if missing:
+        if body is None:
+            return None
+        content = body.read_text(encoding="utf-8")
+        lowered = content.casefold()
+        if not all(term in lowered for term in missing):
+            return None
+        excerpt_at = max(0, lowered.find(missing[0]) - 60)
+        record["excerpt"] = content[excerpt_at:excerpt_at + 220].strip()
+    if body is not None:
+        record["text_path"] = f"{STORE}/{path.parent.name}/text.txt"
+    return len(terms) - len(missing), record
+
+
+def find_sources(store: Path, args, *, issues: list[str] | None = None) -> list[dict]:
+    terms = list(dict.fromkeys(" ".join(getattr(args, "query", [])).casefold().split()))
     region = args.region.casefold()
     matches = []
-    for path in store.glob("[0-9a-f]*/source.json"):
-        record = read_source(path, store)
-        if (args.kind and record["kind"] != args.kind) or (region and region not in record["region"].casefold()):
-            continue
-        metadata = "\n".join((record["title"], record["region"], record["effective_date"], record["filename"],
-                              record["source"]["original"])).casefold()
-        missing = [term for term in terms if term not in metadata]
-        if missing:
-            body = plain_path(path.with_name("text.txt"))
-            if not body.is_file():
+    if not store.exists():
+        return []
+    with os.scandir(store) as entries:
+        for entry in entries:
+            if not ENTRY_ID.fullmatch(entry.name):
                 continue
-            content = body.read_text(encoding="utf-8")
-            lowered = content.casefold()
-            if not all(term in lowered for term in missing):
+            try:
+                info = entry.stat(follow_symlinks=False)
+                if not stat.S_ISDIR(info.st_mode) or redirected(info):
+                    raise ValueError("资料目录已损坏或指向其他位置")
+                match = match_source(Path(entry.path) / "source.json", store, args, terms, region)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                if issues is None:
+                    raise
+                issues.append(f"{entry.name} {error}")
                 continue
-            excerpt_at = max(0, lowered.find(missing[0]) - 60)
-            record["excerpt"] = content[excerpt_at:excerpt_at + 220].strip()
-        if (path.parent / "text.txt").is_file():
-            record["text_path"] = path.with_name("text.txt").relative_to(store.parent).as_posix()
-        matches.append((len(terms) - len(missing), record))
+            if match is not None:
+                matches.append(match)
     matches.sort(key=lambda match: (match[0], match[1]["imported_at"], match[1]["id"]), reverse=True)
     return [record for _, record in matches[:args.limit or None]]
 
@@ -311,10 +375,13 @@ def main() -> int:
             summary = {"imported": imported, "already_imported": len(entries) - imported, "failed": len(errors)}
             print(json.dumps({"summary": summary, "entries": entries, "errors": errors}, ensure_ascii=False, indent=2))
             return int(bool(errors))
-        print(json.dumps(find_sources(store, args), ensure_ascii=False, indent=2))
+        issues = []
+        print(json.dumps(find_sources(store, args, issues=issues), ensure_ascii=False, indent=2))
+        for issue in issues:
+            print(f"跳过无法读取的资料 {issue}", file=sys.stderr)
+        return int(bool(issues))
     except (OSError, ValueError, http.client.HTTPException) as error:
         parser.exit(1, f"{error}\n")
-    return 0
 
 
 if __name__ == "__main__":

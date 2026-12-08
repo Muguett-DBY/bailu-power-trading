@@ -2,7 +2,7 @@
 
 **把交易数据、政策原文和办公交付放进同一个 Agent 工作区。**
 
-[English](README.en.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [导入项目知识库](docs/project-knowledge.md) · [更新日志](CHANGELOG.md)
+[English](README.en.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [导入项目知识库](docs/project-knowledge.md) · [框架结构](docs/architecture.md) · [更新日志](CHANGELOG.md)
 
 Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、政策库和可复算的 Python 脚本部署到当前项目。用本地资料和公开只读来源准备策略情景、核对账单或生成申报草稿，交付时保留数据、计算口径和规则出处。
 

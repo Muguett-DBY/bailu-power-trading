@@ -129,6 +129,19 @@ class ForecastTest(unittest.TestCase):
         self.assertIsNone(forecasts.covered(errors[:2], np.array([8, 10]), 90))
         self.assertEqual(forecasts.covered(errors, np.array([8, 10, 12]), 90), 0.0)
 
+    def test_prediction_interval_matches_quantiles_on_irregular_overlapping_windows(self):
+        random = np.random.default_rng(912)
+        origins = np.cumsum(random.integers(2, 12, size=240))
+        errors = random.integers(0, 40, size=(len(origins), 24))
+        for nominal in (25, 50, 80, 90, 95):
+            with self.subTest(nominal=nominal):
+                within = []
+                for error, origin in zip(errors, origins):
+                    earlier = errors[origins + 24 <= origin]
+                    if len(earlier):
+                        within.append(error <= np.quantile(earlier, nominal / 100))
+                self.assertEqual(forecasts.covered(errors, origins, nominal), np.mean(within))
+
     def test_partial_day_export_starts_after_the_last_interval(self):
         with tempfile.TemporaryDirectory() as folder:
             path, output = Path(folder) / "price.csv", Path(folder) / "forecast.csv"
@@ -203,6 +216,52 @@ class BacktestTest(unittest.TestCase):
                 backtest.main()
             self.assertIn("排除 1 个价格不完整的交割日", out.getvalue())
             self.assertIn("表里最省的比例是 1.00，日均 100000.00 元", out.getvalue())
+
+    def test_weighted_daily_prices_match_interval_costs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            price, output = Path(folder) / "price.csv", Path(folder) / "sweep.csv"
+            frame = table(3).iloc[:60].copy()
+            frame["ahead"] -= 175
+            frame["load"] = np.arange(60) % 7
+            headings = {"ahead": "日前价格(元/兆瓦时)", "realtime": "实时价格(元/兆瓦时)", "load": "负荷(MW)"}
+            frame.rename(columns=headings).to_csv(price, index_label="时间")
+            arguments = ["backtest.py", str(price), "--load", "1000", "--band", "0.1", "--assess-price", "400",
+                         "--assess-rate", "0.1", "--ratio-max", "1.3", "--out", str(output)]
+            with patch.object(sys, "argv", arguments), contextlib.redirect_stdout(io.StringIO()):
+                backtest.main()
+            result = pd.read_csv(output, index_col="ratio")
+            expected = []
+            for part in (frame.iloc[:24], frame.iloc[24:48]):
+                loads = (part["load"] / part["load"].sum() * 1000).to_numpy()
+                costs = backtest.sweep(part["ahead"].to_numpy(), part["realtime"].to_numpy(), loads,
+                                       result.index, 0.1, 400, 0.1)
+                expected.append(costs.set_index("ratio").to_numpy() * 24)
+            np.testing.assert_allclose(result.to_numpy(), np.mean(expected, axis=0), rtol=1e-10, atol=1e-8)
+            frame.loc[frame.index[3], "load"] = np.nan
+            frame.rename(columns=headings).to_csv(price, index_label="时间")
+            with (patch.object(sys, "argv", arguments), contextlib.redirect_stdout(io.StringIO()),
+                  contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit)):
+                backtest.main()
+            self.assertIn("负荷含缺测", stderr.getvalue())
+
+
+class ExportTest(unittest.TestCase):
+    def test_forecasts_and_backtests_preserve_existing_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "price.csv"
+            table().rename(columns={"ahead": "日前价格", "realtime": "实时价格"}).to_csv(source, index_label="时间")
+            contents = source.read_bytes()
+            for tool, args in ((forecasts, ["--horizon", "24", "--train", "2"]), (backtest, ["--load", "1000"])):
+                with self.subTest(tool=tool.__name__):
+                    source.write_bytes(contents)
+                    stderr = io.StringIO()
+                    with (patch.object(sys, "argv", [tool.__name__, str(source), *args, "--out", str(source)]),
+                          contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr),
+                          self.assertRaises(SystemExit) as result):
+                        tool.main()
+                    self.assertNotEqual(result.exception.code, 0)
+                    self.assertIn("已存在", stderr.getvalue())
+                    self.assertEqual(source.read_bytes(), contents)
 
 
 if __name__ == "__main__":

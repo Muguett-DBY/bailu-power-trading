@@ -2,7 +2,7 @@
 
 **A project workspace for power-market data, policy evidence, and office deliverables.**
 
-[简体中文](README.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Project knowledge](docs/project-knowledge.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Project knowledge](docs/project-knowledge.md) · [Project layout](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 Bailu gives your agent project rules, reusable skills, Chinese electricity-market policies and reproducible Python tools. It works with local data and public read-only sources, keeps an evidence trail, and prepares declaration drafts for human review.
 

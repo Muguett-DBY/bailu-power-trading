@@ -11,10 +11,12 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from project_paths import unredirected, user_store
 
 KINDS = ("preference", "correction")
 IGNORE = "# Bailu project-local memory\n*\n"
 RFC3339_FRACTION = re.compile(r"\.([0-9]{1,9})(?=Z$|[+-][0-9]{2}:[0-9]{2}$)")
+MEMORY_FILENAME = re.compile(r"[0-9a-f]{64}\.json")
 
 
 def memory_name(kind: str, scope: str, key: str) -> str:
@@ -47,20 +49,11 @@ class Record:
 
 
 def project_store(project_arg: Path | None) -> Path:
-    if project_arg is None:
-        current = Path.cwd()
-        parents = (path for path in (current, *current.parents) if (path / ".bailu-install.json").is_file())
-        project_arg = next(parents, current)
-    project = project_arg.resolve(strict=True)
-    if not project.is_dir() or project == project.parent or project == Path.home().resolve():
-        raise ValueError("请选择现有的独立项目目录")
-    return reject_link(project / ".bailu-memory")
+    return user_store(project_arg, ".bailu-memory", "项目记忆")
 
 
 def reject_link(path: Path) -> Path:
-    if path.resolve() != path:
-        raise ValueError(f"项目记忆路径指向其他位置：{path}")
-    return path
+    return unredirected(path, "项目记忆")
 
 
 def read_record(path: Path) -> Record:
@@ -134,10 +127,15 @@ def show_records(store: Path, args: argparse.Namespace) -> None:
     scope = args.scope.strip().casefold() if args.scope else ""
     records = []
     for path in sorted(store.glob("*.json")):
+        if not MEMORY_FILENAME.fullmatch(path.name):
+            continue
         try:
             record = read_record(path)
         except FileNotFoundError:
             continue  # The record was forgotten after it was listed.
+        except (OSError, ValueError) as error:
+            print(f"跳过无法读取的项目记忆 {path.name}：{error}", file=sys.stderr)
+            continue
         if record.matches(args.kind, scope, terms):
             records.append(record)
     records.sort(key=Record.modified, reverse=True)

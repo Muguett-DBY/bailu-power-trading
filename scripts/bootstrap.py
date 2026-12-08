@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -23,6 +24,7 @@ CLONE_TIMEOUT = 120
 MIRROR_PROBE_TIMEOUT = 20
 MANIFEST = ".bailu-install.json"
 USER_KNOWLEDGE = ".bailu-knowledge"
+PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 UPDATE_REPORT = ".bailu/update-last.md"
 RELEASE_HEADING = re.compile(r"^## \[([^\]\n]+)\] - \d{4}-\d{2}-\d{2}[^\S\n]*$", re.MULTILINE)
 GIT_NETWORK = ["git", "-c", "credential.helper=", "-c", "core.askPass=", "-c", "http.lowSpeedLimit=1024",
@@ -103,8 +105,8 @@ def project_path(project: Path, relative: str) -> Path:
         raise SystemExit(f"部署路径超出项目范围：{relative}")
     for candidate in (path, resolved):
         if candidate.is_relative_to(project) and candidate != project:
-            if candidate.relative_to(project).parts[0].casefold() == USER_KNOWLEDGE:
-                raise SystemExit(f"框架部署不能写入用户知识库：{relative}")
+            if candidate.relative_to(project).parts[0].casefold() in PROJECT_DATA:
+                raise SystemExit(f"框架部署不能写入用户知识库或项目记忆：{relative}")
     return resolved
 
 
@@ -112,8 +114,9 @@ def verify_update_tree(source: Path, tip: str) -> None:
     tree = local_git(source, "ls-tree", "--name-only", tip)
     if tree.returncode:
         raise SystemExit(tree.stderr.strip() or "无法检查新版框架的目录。")
-    if USER_KNOWLEDGE in {name.casefold() for name in tree.stdout.splitlines()}:
-        raise SystemExit(f"新版源码包含保留给用户的 `{USER_KNOWLEDGE}/`，已拒绝部署。")
+    for name in tree.stdout.splitlines():
+        if name.casefold() in PROJECT_DATA:
+            raise SystemExit(f"新版源码包含保留给用户的 `{name}/`，已拒绝部署。")
 
 
 def release_sections(changelog: str) -> dict[str, str]:
@@ -190,6 +193,19 @@ def verify_source_data(source: Path) -> None:
         raise SystemExit(f"本地知识库文件检查失败：{error}") from None
 
 
+@contextmanager
+def candidate_checkout(source: Path, tip: str, preview: Path):
+    created = local_git(source, "worktree", "add", "--detach", str(preview), tip)
+    if created.returncode:
+        raise SystemExit(created.stderr.strip() or "无法创建新版框架的临时工作区。")
+    try:
+        if not complete_checkout(preview):
+            raise SystemExit("新版本缺少部署所需的知识库或脚本。")
+        yield preview
+    finally:
+        local_git(source, "worktree", "remove", "--force", str(preview))
+
+
 def deploy_command(project: Path, source: Path, directories: list[str], hosts: tuple[str, ...] = ()) -> list[str]:
     # Keep the historical flag so an older checkout can never start its native installer.
     command = [sys.executable, str(source / "scripts" / "deploy.py"), "--project", str(project), "--no-tool"]
@@ -230,6 +246,25 @@ def is_ancestor(source: Path, previous: str, later: str) -> bool:
     return local_git(source, "merge-base", "--is-ancestor", previous, later).returncode == 0
 
 
+def fetch_mirror(source: Path, name: str, ref: str, log_path: Path, *options: str) -> tuple[str, str]:
+    command = [*GIT_NETWORK, "fetch", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
+               *options, MIRRORS[name], f"+refs/heads/main:{ref}"]
+    with log_path.open("w+b") as log:
+        try:
+            fetched = subprocess.run(command, cwd=source, env=network_env(), stdout=log, stderr=log,
+                                     timeout=CLONE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return "", f"{name} 取回超时"
+        if fetched.returncode:
+            log.seek(0)
+            details = log.read().decode("utf-8", errors="replace").strip()[-600:]
+            return "", f"{name} 取回失败。{details}"
+    tip = local_git(source, "rev-parse", "--verify", ref)
+    if tip.returncode:
+        return "", f"{name} 取回后没有找到更新提交。"
+    return tip.stdout.strip(), ""
+
+
 def update_candidate(source: Path, current: str, preferred: str, log_path: Path) -> tuple[str, str] | None:
     # Probe both tips without downloading history. Fetches share a worktree and
     # may need to remove its shallow boundary, so keep those sequential.
@@ -240,6 +275,7 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path)
     ref = "refs/bailu/update-" + uuid4().hex
     errors = []
     unchanged = False
+    fetch_failed = False
     selected = None
     try:
         for name, (tip, error) in mirrored_tips.items():
@@ -251,26 +287,27 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path)
                 continue
             fast_forward = is_ancestor(source, current, tip)
             if not fast_forward:
-                shallow = local_git(source, "rev-parse", "--is-shallow-repository").stdout.strip() == "true"
-                options = ["--unshallow"] if shallow else []
-                command = [*GIT_NETWORK, "fetch", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
-                           *options, MIRRORS[name], f"+refs/heads/main:{ref}"]
-                with log_path.open("w+b") as log:
-                    try:
-                        fetch = subprocess.run(command, cwd=source, env=network_env(), stdout=log, stderr=log,
-                                               timeout=CLONE_TIMEOUT)
-                    except subprocess.TimeoutExpired:
-                        errors.append(f"{name} 取回超时")
-                        continue
-                    if fetch.returncode:
-                        log.seek(0)
-                        errors.append(f"{name} 取回失败。{log.read().decode('utf-8', errors='replace').strip()[-600:]}")
-                        continue
-                tip = local_git(source, "rev-parse", "--verify", ref).stdout.strip()
-                if tip == current:
+                tip, error = fetch_mirror(source, name, ref, log_path)
+                if error:
+                    errors.append(error)
+                    fetch_failed = True
+                    continue
+                if tip == current or is_ancestor(source, tip, current):
                     unchanged = True
                     continue
                 fast_forward = is_ancestor(source, current, tip)
+                if not fast_forward and local_git(source, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+                    # A missing ancestor can cross the shallow boundary. Request
+                    # full history only after a normal incremental fetch.
+                    tip, error = fetch_mirror(source, name, ref, log_path, "--unshallow")
+                    if error:
+                        errors.append(error)
+                        fetch_failed = True
+                        continue
+                    if tip == current or is_ancestor(source, tip, current):
+                        unchanged = True
+                        continue
+                    fast_forward = is_ancestor(source, current, tip)
             if not fast_forward:
                 errors.append(f"{name} 的分支无法从本地 {current[:12]} 快进到 {tip[:12]}")
                 continue
@@ -287,7 +324,7 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path)
                                  f"{name} {tip[:12]}。镜像历史一致后再升级。")
     finally:
         local_git(source, "update-ref", "-d", ref)
-    if selected is not None or unchanged:
+    if selected is not None or (unchanged and not fetch_failed):
         for error in errors:
             print(error)
         return selected
@@ -308,18 +345,18 @@ def resume_checkout(project: Path, source: Path, preferred: str) -> str:
     if status.returncode or status.stdout:
         raise SystemExit("上次部署留下的框架源码含未提交的修改。请保存修改后重试。")
     current = local_git(source, "rev-parse", "HEAD").stdout.strip()
-    with tempfile.TemporaryDirectory(dir=project, prefix=".bailu-resume-") as stage:
-        candidate = update_candidate(source, current, preferred, Path(stage) / "git.log")
-    if candidate is None:
-        return preferred
-    tip, mirror = candidate
-    verify_update_tree(source, tip)
-    required = {**dict.fromkeys(REQUIRED, "blob"), "knowledge/handbook": "tree"}
-    if any(local_git(source, "cat-file", "-t", f"{tip}:{path}").stdout.strip() != kind for path, kind in required.items()):
-        raise SystemExit("新版框架缺少部署所需的文件。已保留上次的源码。")
-    merged = local_git(source, "merge", "--ff-only", "--no-overwrite-ignore", tip)
-    if merged.returncode:
-        raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
+    with tempfile.TemporaryDirectory(dir=project, prefix=".bailu-resume-") as stage_name:
+        stage = Path(stage_name)
+        candidate = update_candidate(source, current, preferred, stage / "git.log")
+        if candidate is None:
+            return preferred
+        tip, mirror = candidate
+        verify_update_tree(source, tip)
+        with candidate_checkout(source, tip, stage / "candidate") as preview:
+            verify_source_data(preview)
+            merged = local_git(source, "merge", "--ff-only", "--no-overwrite-ignore", tip)
+            if merged.returncode:
+                raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
     print(f"已续接上次未完成的部署。源码已更新至 {tip[:12]}（{mirror}）。")
     return mirror
 
@@ -353,13 +390,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         verify_update_tree(source, tip)
         if check_only:
             return update_report("发现可用更新", current=current, tip=tip, mirror=mirror, notes=notes)
-        preview = stage / "candidate"
-        created = local_git(source, "worktree", "add", "--detach", str(preview), tip)
-        if created.returncode:
-            raise SystemExit(created.stderr.strip())
-        try:
-            if not complete_checkout(preview):
-                raise SystemExit("新版本缺少部署所需的知识库或脚本。")
+        with candidate_checkout(source, tip, stage / "candidate") as preview:
             deploy_and_check(preview, preview, [], no_skills=True)
             lock = project_path(source, ".bailu/update-lock")
             lock.parent.mkdir(parents=True, exist_ok=True)
@@ -371,8 +402,6 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
                 backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts)
             finally:
                 lock.rmdir()
-        finally:
-            local_git(source, "worktree", "remove", "--force", str(preview))
     return update_report("更新成功", current=current, tip=tip, mirror=mirror, notes=notes,
                          backup=backup.relative_to(project))
 

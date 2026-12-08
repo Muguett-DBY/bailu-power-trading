@@ -67,6 +67,20 @@ class ProjectMemoryTest(unittest.TestCase):
         self.invoke("forget", "preference", "ΟΣ")
         self.assertEqual(self.show(), [])
 
+    def test_show_reports_corrupt_record_and_keeps_other_matches(self):
+        self.invoke("save", "preference", "月报格式", "金额保留两位小数")
+        name = hashlib.sha256("preference\0project\0错误条目".encode()).hexdigest() + ".json"
+        corrupt = self.store / name
+        corrupt.write_text("{", encoding="utf-8")
+        (self.store / "notes.json").write_text("{}", encoding="utf-8")
+
+        result = self.invoke("show", "--format", "json")
+
+        self.assertEqual([item["key"] for item in json.loads(result.stdout)], ["月报格式"])
+        self.assertIn(name, result.stderr)
+        self.assertNotIn("notes.json", result.stderr)
+        self.assertEqual(corrupt.read_text(encoding="utf-8"), "{")
+
     def test_correction_requires_source_before_writing(self):
         result = self.invoke("save", "correction", "列位置", "购电量在 C 列", succeeds=False)
         self.assertIn("--source", result.stderr)

@@ -105,14 +105,15 @@ def metrics(errors: np.ndarray, actual: np.ndarray) -> dict:
 def covered(errors: np.ndarray, origins: np.ndarray, interval: float):
     """Calibrate using only earlier windows that were fully observed."""
     horizon = errors.shape[1]
-    inside = total = 0
-    for index, origin in enumerate(origins):
-        ready = origins.searchsorted(origin - horizon, side="right")
-        if ready:
-            band = float(np.quantile(errors[:ready], interval / 100))
-            inside += np.count_nonzero(errors[index] <= band)
-            total += horizon
-    return inside / total if total else None
+    ready = origins.searchsorted(origins - horizon, side="right")
+    usable = ready > 0
+    if not usable.any():
+        return None
+    # Each usable window uses the quantile at the end of the eligible prefix.
+    history = pd.Series(errors[:ready[-1]].ravel())
+    prefixes = history.expanding().quantile(interval / 100).to_numpy()
+    bands = prefixes[ready[usable] * horizon - 1]
+    return float((errors[usable] <= bands[:, None]).mean())
 
 
 def main() -> None:
@@ -124,7 +125,7 @@ def main() -> None:
     parser.add_argument("--interval", type=float, default=90, help="预测区间的名义覆盖率（默认 90）")
     parser.add_argument("--periods-per-day", type=int, help="每日电量时段数，例如 96 表示 15 分钟")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
-    parser.add_argument("--out", type=Path, help="将预测写入 CSV")
+    parser.add_argument("--out", type=Path, help="将预测写入新的 CSV 文件")
     options = parser.parse_args()
     if options.horizon < 1 or options.train < 1 or not 0 < options.interval < 100:
         parser.error("跨度与训练天数须为正数，区间百分比须在 0 到 100 之间。")
@@ -170,10 +171,14 @@ def main() -> None:
     print(f"\n**接下来 {len(ahead)} 个时段** 采用「{models[best]}」，{times[0]} 至 {times[-1]}。"
           f"最小 {ahead.min():.2f}，最大 {ahead.max():.2f}，平均 {ahead.mean():.2f} {unit}。")
     if options.out:
-        pd.DataFrame({"time": times, "forecast": ahead,
-                      "lower": ahead - half if half is not None else None,
-                      "upper": ahead + half if half is not None else None,
-                      "baseline": models[best], "unit": unit}).to_csv(options.out, index=False, encoding="utf-8-sig")
+        result = pd.DataFrame({"time": times, "forecast": ahead,
+                               "lower": ahead - half if half is not None else None,
+                               "upper": ahead + half if half is not None else None,
+                               "baseline": models[best], "unit": unit})
+        try:
+            result.to_csv(options.out, index=False, mode="x", encoding="utf-8-sig")
+        except FileExistsError:
+            parser.error(f"输出文件已存在，请使用新文件名：{options.out}")
         print(f"预测已写入 {options.out}。")
     print("\n预测采用历史基线。市场规则、供需和天气变化需要另行复核。")
 

@@ -78,7 +78,8 @@ def storage_bound(prices: np.ndarray, hours: float, power: float, capacity: floa
             candidate[ok] = value[before[ok]] - price * taken
             better = candidate > best
             best[better], choice[better] = candidate[better], move
-        value, plan = best, plan + [choice]
+        value = best
+        plan.append(choice)
     if not np.isfinite(value[levels // 2]):
         return {"value": None}
     level, delivered = levels // 2, []
@@ -107,7 +108,7 @@ def main() -> None:
     parser.add_argument("--efficiency", type=float, default=100.0, help="单程效率，百分数（默认 100）")
     parser.add_argument("--periods-per-day", type=int, help="每日时段数")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
-    parser.add_argument("--out", help="把申报比例的表写成 CSV")
+    parser.add_argument("--out", type=Path, help="把申报比例的表写成新的 CSV 文件")
     options = parser.parse_args()
     required = (options.load, options.band, options.assess_price, options.assess_rate, options.ratio_max)
     if not np.isfinite(required).all() or options.load <= 0 or min(required[1:]) < 0:
@@ -148,7 +149,7 @@ def main() -> None:
     if skipped:
         print(f"申报和储能情景排除 {skipped} 个价格不完整的交割日。")
     ratios = np.unique(np.append(np.round(np.arange(0, options.ratio_max, 0.05), 2), options.ratio_max))
-    frames = []
+    weighted_prices = []
     for _, part in days:
         if "load" in part:
             shape = part["load"].to_numpy(float)
@@ -157,10 +158,11 @@ def main() -> None:
             share = shape / shape.sum()
         else:
             share = np.full(len(part), 1 / len(part))
-        one_day = sweep(part["ahead"].to_numpy(float), part["realtime"].to_numpy(float), options.load * share, ratios,
-                        options.band, options.assess_price, options.assess_rate)
-        frames.append(one_day.drop(columns="ratio").mul(len(part)).assign(ratio=one_day["ratio"]))
-    per_day = pd.concat(frames).groupby("ratio").sum() / len(days)
+        weighted_prices.append((part["ahead"].to_numpy(float) @ share, part["realtime"].to_numpy(float) @ share))
+    # Each ratio applies to every interval's share, so only the two load-weighted prices and the daily volume vary by day.
+    weighted_ahead, weighted_realtime = np.asarray(weighted_prices).T
+    per_day = sweep(weighted_ahead, weighted_realtime, np.full(len(days), options.load), ratios,
+                    options.band, options.assess_price, options.assess_rate).set_index("ratio")
     best = per_day["cost"].idxmin()
     terms = f"允许偏差 ±{options.band * 100:g}%，超出的电量按 {options.assess_price:g} 元/兆瓦时 × {options.assess_rate * 100:g}% 考核" if options.assess_price else "不计考核"
     print(f"**日前申报比例**：一天买 {options.load:g} 兆瓦时，{terms}；比例从 0 扫到 {options.ratio_max:g}。\n")
@@ -174,7 +176,10 @@ def main() -> None:
         summary += f"；申报等于用电量（比例 1）日均 {per_day.loc[1.0, 'cost']:.2f} 元"
     print(f"\n{summary}；表里最省的比例是 {best:.2f}，日均 {per_day.loc[best, 'cost']:.2f} 元。")
     if options.out:
-        per_day.to_csv(options.out, encoding="utf-8-sig")
+        try:
+            per_day.to_csv(options.out, mode="x", encoding="utf-8-sig")
+        except FileExistsError:
+            parser.error(f"输出文件已存在，请使用新文件名：{options.out}")
         print(f"回测的表已写入 {options.out}。")
     if options.power and options.capacity:
         results = [storage_bound(part["ahead"].to_numpy(float), hours, options.power, options.capacity, options.efficiency)

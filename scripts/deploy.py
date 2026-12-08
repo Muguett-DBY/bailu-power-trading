@@ -16,6 +16,7 @@ from pathlib import Path
 FRAMEWORK = Path(__file__).resolve().parent.parent
 MANIFEST = ".bailu-install.json"
 USER_KNOWLEDGE = ".bailu-knowledge"
+PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 SKILL_GROUPS = ("power-trading", "office", "design", "data")
 COMMON_SKILLS = ".agents/skills"
 NATIVE_SKILLS = {
@@ -47,8 +48,8 @@ def inside(project: Path, target: Path) -> Path:
         raise SystemExit(f"文件必须位于项目文件夹 {project} 内：{target}")
     for path in (target, resolved):
         if path.is_relative_to(project) and path != project:
-            if path.relative_to(project).parts[0].casefold() == USER_KNOWLEDGE:
-                raise SystemExit(f"框架部署不能写入用户知识库：{target}")
+            if path.relative_to(project).parts[0].casefold() in PROJECT_DATA:
+                raise SystemExit(f"框架部署不能写入用户知识库或项目记忆：{target}")
     return target
 
 
@@ -314,20 +315,32 @@ def uninstall(project: Path) -> None:
     rules = [inside(project, project / name) for name in rule_names if name != LEGACY_QUESTION_EXTENSION]
     legacy = owned_legacy_question_extension(project, manifest)
     skill_hashes = manifest.get("skillHashes", {})
+    source_hashes = None
     changed = []
     for target in skills:
         relative = target.relative_to(project).as_posix()
-        if target.is_symlink() or (target.is_dir() and relative in skill_hashes and tree_digest(target) != skill_hashes[relative]):
+        if target.is_dir() and not target.is_symlink():
+            expected = skill_hashes.get(relative)
+            if expected is None:
+                # Old manifests omitted digests. The matching source is the
+                # only evidence that the copy has not been edited since.
+                if source_hashes is None:
+                    source_hashes = {skill.name: tree_digest(skill) for skill in skills_of()}
+                expected = source_hashes.get(target.name)
+            if expected and tree_digest(target) == expected:
+                shutil.rmtree(target)
+                continue
+        if target.exists() or target.is_symlink():
             changed.append(relative)
-        elif target.is_dir():
-            shutil.rmtree(target)
     hashes = manifest.get("hashes", {})
     for target in rules:
         name = target.relative_to(project).as_posix()
-        if target.is_symlink() or (name in hashes and target.is_file() and digest_of(target) != hashes[name]):
+        if (framework == "." and name == "AGENTS.md") or target.is_symlink():
             changed.append(name)
-            continue
-        target.unlink(missing_ok=True)
+        elif target.is_file() and name in hashes and digest_of(target) == hashes[name]:
+            target.unlink()
+        elif target.exists():
+            changed.append(name)
     for binary in owned_legacy_binaries(project, manifest):
         binary.unlink()
     if legacy is not None:
@@ -335,7 +348,7 @@ def uninstall(project: Path) -> None:
     path.unlink()
     print("已清理部署记录及其管理的项目文件。")
     if changed:
-        print("这些技能或规则文件在部署后被改动过，已保留：" + "、".join(changed))
+        print("这些技能或规则文件已改动或无法确认归属，已保留：" + "、".join(changed))
     if manifest.get("backups"):
         print("部署备份还在：" + "、".join(manifest["backups"]))
 
