@@ -9,11 +9,14 @@ import sys
 import tempfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from functools import cached_property
 from pathlib import Path
 
 from project_paths import unredirected, user_store
 
 KINDS = ("preference", "correction")
+STORE = ".bailu-memory"
+STORE_LABEL = "项目记忆"
 IGNORE = "# Bailu project-local memory\n*\n"
 RFC3339_FRACTION = re.compile(r"\.([0-9]{1,9})(?=Z$|[+-][0-9]{2}:[0-9]{2}$)")
 MEMORY_FILENAME = re.compile(r"[0-9a-f]{64}\.json")
@@ -35,6 +38,7 @@ class Record:
     source: str
     updated_at: str
 
+    @cached_property
     def modified(self) -> datetime:
         # Go RFC3339Nano can use any precision through nanoseconds. Python
         # 3.10 accepts microseconds, so normalize only for parsing and sorting.
@@ -48,24 +52,16 @@ class Record:
         return all(term in searchable for term in terms)
 
 
-def project_store(project_arg: Path | None) -> Path:
-    return user_store(project_arg, ".bailu-memory", "项目记忆")
-
-
-def reject_link(path: Path) -> Path:
-    return unredirected(path, "项目记忆")
-
-
 def read_record(path: Path) -> Record:
     try:
-        data = json.loads(reject_link(path).read_text(encoding="utf-8"))
+        data = json.loads(unredirected(path, STORE_LABEL).read_text(encoding="utf-8"))
         fields = {key: data[key] for key in Record.__dataclass_fields__}
         if not all(isinstance(value, str) for value in fields.values()):
             raise ValueError("字段应为字符串")
         record = Record(**fields)
         if record.kind not in KINDS or memory_name(record.kind, record.scope, record.key) != path.name:
             raise ValueError("标识与文件名不一致")
-        if record.modified().utcoffset() is None:
+        if record.modified.utcoffset() is None:
             raise ValueError("更新时间需要时区")
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"项目记忆文件 {path.name} 无效：{error}") from error
@@ -100,7 +96,7 @@ def save_record(store: Path, kind: str, scope: str, key: str, text: str, source_
         raise ValueError("纠正记录需要 --source 注明由谁确认或来自哪份材料")
     source = valid_text(source or "用户明确表达", "来源", 512)
     store.mkdir(mode=0o700, exist_ok=True)
-    ignore = reject_link(store / ".gitignore")
+    ignore = unredirected(store / ".gitignore", STORE_LABEL)
     try:
         ignore_contents = ignore.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -138,7 +134,7 @@ def show_records(store: Path, args: argparse.Namespace) -> None:
             continue
         if record.matches(args.kind, scope, terms):
             records.append(record)
-    records.sort(key=Record.modified, reverse=True)
+    records.sort(key=lambda record: record.modified, reverse=True)
     total = len(records)
     if args.limit:
         records = records[:args.limit]
@@ -152,7 +148,7 @@ def show_records(store: Path, args: argparse.Namespace) -> None:
     for record in records:
         key, value, source, saved_scope = (json.dumps(text, ensure_ascii=False) for text in
                                            (record.key, record.value, record.source, record.scope))
-        print(f"\n- {record.kind} [{saved_scope}] {key} → {value}\n  来源 {source} · {record.modified().date()}")
+        print(f"\n- {record.kind} [{saved_scope}] {key} → {value}\n  来源 {source} · {record.modified.date()}")
     if len(records) < total:
         print(f"\n显示了 {len(records)} 条，共 {total} 条匹配。使用 --limit 0 查看全部。")
 
@@ -179,7 +175,7 @@ def main() -> None:
     save.add_argument("--source", default="")
     args = parser.parse_args()
     try:
-        store = project_store(args.project)
+        store = user_store(args.project, STORE, STORE_LABEL)
         if args.action == "show":
             show_records(store, args)
             return
@@ -189,7 +185,7 @@ def main() -> None:
             message = save_record(store, args.kind, scope, key, args.value, args.source)
         else:
             try:
-                reject_link(store / memory_name(args.kind, scope, key)).unlink()
+                unredirected(store / memory_name(args.kind, scope, key), STORE_LABEL).unlink()
             except FileNotFoundError:
                 message = "没有找到要遗忘的项目记忆"
             else:

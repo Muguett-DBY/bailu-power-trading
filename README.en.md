@@ -2,7 +2,7 @@
 
 **A project workspace for power-market data, policy evidence, and office deliverables.**
 
-[简体中文](README.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Project knowledge](docs/project-knowledge.md) · [Project layout](docs/architecture.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [User guide](docs/user-guide.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Changelog](CHANGELOG.md)
 
 Bailu gives your agent project rules, reusable skills, Chinese electricity-market policies and reproducible Python tools. It works with local data and public read-only sources, keeps an evidence trail, and prepares declaration drafts for human review.
 
@@ -15,6 +15,8 @@ Set up the current folder as a Bailu electricity-trading workspace. Download htt
 ```
 
 The shared skill location is `.agents/skills/`. Use `--host` to add a host-specific location when needed. Hosts that can read local files can also load a skill explicitly through its `SKILL.md`. See [host setup and discovery](docs/agent-hosts.md).
+
+Ask the agent “How do I use Bailu to check a bill?” for the inputs, steps, and deliverables. All four skill groups are installed by default. Use repeatable `--skill-group` flags to select `power-trading`, `office`, `data`, or `design`. On an existing project, run its local `scripts/deploy.py` with the complete selection. Use `--skill-group all` to restore all groups. Updates reuse the saved selection.
 
 ## Workflows
 

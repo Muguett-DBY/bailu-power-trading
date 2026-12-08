@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import project_knowledge as knowledge
+import project_source
 
 
 SCRIPT = Path(__file__).with_name("project_knowledge.py")
@@ -128,7 +129,8 @@ class ProjectKnowledgeTests(unittest.TestCase):
             source.write_text("购电费率", encoding="utf-8")
             record = self.invoke("import", source.name)["entries"][0]
             if name == "损坏":
-                (self.store / record["id"] / "source.json").write_text("{", encoding="utf-8")
+                path = self.store / record["id"] / "source.json"
+                path.write_text(json.dumps(dict(record, path=None)), encoding="utf-8")
         process = subprocess.run(
             [sys.executable, str(SCRIPT), "--project", str(self.project), "search", "购电费率"],
             capture_output=True, text=True, encoding="utf-8",
@@ -136,6 +138,9 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual(process.returncode, 1)
         self.assertEqual([item["title"] for item in json.loads(process.stdout)], ["有效"])
         self.assertIn(record["id"], process.stderr)
+        retry = self.invoke("import", source.name, expected=1)
+        self.assertEqual(retry["summary"]["failed"], 1)
+        self.assertIn(record["id"], retry["errors"][0]["error"])
 
     def test_duplicate_import_skips_indexing_and_same_second_revisions_order(self):
         args = SimpleNamespace(kind="policy", title="", region="", effective_date="")
@@ -175,7 +180,7 @@ class ProjectKnowledgeTests(unittest.TestCase):
 
                 url = "http://policy.example.org/notice"
                 args = SimpleNamespace(source=url, kind="policy", title="现货交易通知", region="山东", effective_date="")
-                with patch.object(knowledge, "connect_public", fixture_connection):
+                with patch.object(project_source, "connect_public", fixture_connection):
                     entries, errors = knowledge.import_source(self.store, args)
                 self.assertEqual(errors, [])
                 self.assertEqual(entries[0]["source"], {

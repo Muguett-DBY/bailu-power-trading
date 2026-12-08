@@ -73,9 +73,9 @@ class UpdateTest(unittest.TestCase):
         self.git(self.remote, "commit", "-m", message)
         return self.git(self.remote, "rev-parse", "HEAD")
 
-    def run_update(self, check_only=False, *, hosts=()):
+    def run_update(self, check_only=False, *, hosts=(), groups=()):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            bootstrap.update(self.project, "github", [], check_only, hosts=hosts)
+            bootstrap.update(self.project, "github", [], check_only, hosts=hosts, groups=groups)
 
     def test_check_falls_back_without_changing_deployment(self):
         stale = self.remote.parent / "stale"
@@ -249,7 +249,8 @@ class UpdateTest(unittest.TestCase):
         self.write(memory, b'{"key":"report style","value":"decision first"}')
         deploy_and_check = bootstrap.deploy_and_check
 
-        def deploy(project, source, directories, *, no_skills=False, hosts=()):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
+            self.assertEqual(source_verified, not no_skills)
             if no_skills:
                 self.assertEqual(project, source)
                 self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
@@ -259,7 +260,8 @@ class UpdateTest(unittest.TestCase):
                 self.assertEqual(project, self.project)
                 self.assertEqual(self.git(source, "rev-parse", "HEAD"), self.new)
                 self.assertEqual(hosts, ("claude-code", "gemini-cli", "copilot"))
-            deploy_and_check(project, source, directories, no_skills=no_skills, hosts=hosts)
+            deploy_and_check(project, source, directories, no_skills=no_skills, hosts=hosts, groups=groups,
+                             source_verified=source_verified)
 
         with patch.object(bootstrap, "deploy_and_check", side_effect=deploy) as preflight:
             self.run_update(hosts=("claude-code", "gemini-cli", "copilot"))
@@ -296,12 +298,24 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(handbook.read_bytes(), b"unsaved local edits\n")
 
     def test_selecting_new_host_at_current_commit_installs_its_adapter(self):
+        office = "handout/SKILL.md"
+        self.write(self.remote / "skills/office" / office, b"# Office handout\n")
+        latest = self.commit("add office group skill")
         self.run_update()
-        self.run_update(hosts=("workbuddy",))
-        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.new)
-        installed = json.loads(self.manifest.read_bytes())["skills"]
-        self.assertIn("new-policy", installed[".codebuddy/skills"])
-        self.assertTrue((self.project / ".agents/skills/new-policy/SKILL.md").is_file())
+        ordinary = self.project / ".agents/skills/new-policy/SKILL.md"
+        self.assertTrue(ordinary.is_file())
+        self.run_update(hosts=("workbuddy",), groups=("office",))
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), latest)
+        record = json.loads(self.manifest.read_bytes())
+        self.assertEqual(record["skillGroups"], ["office"])
+        self.assertEqual(record["skills"], {".agents/skills": ["handout"], ".codebuddy/skills": ["handout"]})
+        self.assertFalse(ordinary.exists())
+        self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
+        self.run_update(hosts=("claude-code",))
+        self.assertTrue((self.project / ".claude/skills" / office).is_file())
+        self.assertFalse(ordinary.exists())
+        self.run_update(groups=("all",))
+        self.assertTrue(ordinary.is_file())
 
     def test_resume_refreshes_old_clean_checkout_before_first_installation(self):
         self.git(self.checkout, "pull", "--ff-only")
@@ -369,14 +383,19 @@ class UpdateTest(unittest.TestCase):
         recorded = json.loads(self.old_manifest)
         recorded["files"] = [legacy]
         recorded["hashes"] = {legacy: hashlib.sha256(b"previous extension").hexdigest()}
+        retired = self.project / ".agents/skills/retired/SKILL.md"
+        self.write(retired, b"old bundle only\n")
+        recorded["skills"][".agents/skills"].append("retired")
         self.old_manifest = json.dumps(recorded).encode("utf-8")
         self.write(self.manifest, self.old_manifest)
 
-        def deploy(project, source, directories, *, no_skills=False, hosts=()):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
             if no_skills:
                 return
             self.write(self.manifest, b"new deployment record")
             self.write(self.skill, b"broken new copy")
+            retired.unlink()
+            retired.parent.rmdir()
             extension.unlink()
             self.binary.unlink()
             self.write(project / "CLAUDE.md", b"new rule")
@@ -385,11 +404,12 @@ class UpdateTest(unittest.TestCase):
             raise SystemExit("policy check failed")
 
         with patch.object(bootstrap, "deploy_and_check", side_effect=deploy), self.assertRaisesRegex(SystemExit, "policy check failed"):
-            self.run_update(hosts=("claude-code", "copilot"))
+            self.run_update(hosts=("claude-code", "copilot"), groups=("power-trading",))
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
         self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
         self.assertEqual(self.binary.read_bytes(), b"previous binary")
         self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
+        self.assertEqual(retired.read_bytes(), b"old bundle only\n")
         self.assertEqual(extension.read_bytes(), b"previous extension")
         self.assertFalse((self.project / "CLAUDE.md").exists())
         self.assertFalse((self.project / ".github/copilot-instructions.md").exists())

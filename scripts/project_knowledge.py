@@ -3,23 +3,22 @@
 import argparse
 import hashlib
 import http.client
-import ipaddress
 import json
 import os
 import re
-import socket
 import stat
 import sys
 import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from fetch_cited_sources import Text
 from project_paths import unredirected, user_store
+from project_source import bounded_read, fetch_source
 
 
 STORE = ".bailu-knowledge"
+STORE_LABEL = "项目知识库"
 KINDS = ("policy", "knowledge")
 TEXT_FORMATS = {".md", ".txt", ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm"}
 DOCUMENT_FORMATS = {".pdf", ".docx", ".doc", ".wps", ".ofd", ".xlsx", ".pptx"}
@@ -33,85 +32,12 @@ CONTENT_TYPES = {
     "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
     "application/msword": ".doc", "application/ofd": ".ofd",
 }
-MAX_SOURCE_BYTES = 128 * 1024 * 1024
 MAX_TEXT_CHARS = 2_000_000
-REDIRECTS = {301, 302, 303, 307, 308}
 IGNORE = "# Project-owned source material, excluded from Git by default.\n*\n!.gitignore\n"
 ENTRY_ID = re.compile(r"[0-9a-f]{64}")
 METADATA = ("title", "region", "effective_date", "filename")
 FRAMEWORK_DIRS = {"analysis", "docs", "integrations", "knowledge", "licenses", "office", "scripts", "skills", "tools"}
 FRAMEWORK_FILES = {"AGENTS.md", "CHANGELOG.md", "NOTICE.md", "README.en.md", "README.md", "skills-lock.json"}
-
-
-def plain_path(path: Path) -> Path:
-    return unredirected(path, "项目知识库")
-
-
-def project_store(project_arg: Path | None) -> Path:
-    return user_store(project_arg, STORE, "项目知识库")
-
-
-def bounded_read(stream) -> bytes:
-    data = stream.read(MAX_SOURCE_BYTES + 1)
-    if len(data) > MAX_SOURCE_BYTES:
-        raise ValueError(f"单个资料不能超过 {MAX_SOURCE_BYTES // (1024 * 1024)} MiB")
-    if not data:
-        raise ValueError("资料为空")
-    return data
-
-
-def public_url(url: str):
-    parts = urlsplit(url)
-    if (parts.scheme not in {"http", "https"} or not parts.hostname or parts.username is not None
-            or parts.password is not None or parts.port not in {None, 80, 443}):
-        raise ValueError("在线来源须为无登录凭据的公开 HTTP(S) 地址，使用标准 Web 端口")
-    return parts
-
-
-def connect_public(address, timeout, source_address):
-    # Resolve once and use a numeric address for the entire request. Check all
-    # redirect targets in the same way, without proxy, cookie or auth settings.
-    addresses = [ipaddress.ip_address(entry[4][0]) for entry in socket.getaddrinfo(*address, type=socket.SOCK_STREAM)]
-    if not addresses or any(not ip.is_global or ip.is_multicast for ip in addresses):
-        raise ValueError("在线来源只允许公共网络地址")
-    last_error = None
-    for ip in dict.fromkeys(addresses):
-        try:
-            return socket.create_connection((str(ip), address[1]), timeout, source_address)
-        except OSError as error:
-            last_error = error
-    raise last_error
-
-
-def fetch_source(url: str) -> tuple[str, str, bytes, str, str | None]:
-    current = url
-    for _ in range(6):
-        parts = public_url(current)
-        transport = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
-        connection = transport(parts.hostname, parts.port or transport.default_port, timeout=20)
-        connection._create_connection = connect_public
-        try:
-            target = quote(parts.path or "/", safe="/%:@!$&'()*+,;=-._~")
-            if parts.query:
-                target += "?" + quote(parts.query, safe="/%?:@!$&'()*+,;=-._~")
-            connection.request("GET", target, headers={"Accept": "*/*", "User-Agent": "Bailu-Knowledge/1.0"})
-            response = connection.getresponse()
-            if response.status in REDIRECTS and response.getheader("Location"):
-                next_url = urljoin(current, response.getheader("Location"))
-                if parts.scheme == "https" and public_url(next_url).scheme != "https":
-                    raise ValueError("在线来源从 HTTPS 重定向到不加密的地址")
-                current = next_url
-                continue
-            if not 200 <= response.status < 300:
-                raise ValueError(f"在线来源返回 HTTP {response.status}")
-            media_type = response.headers.get_content_type()
-            charset = response.headers.get_content_charset()
-            filename = response.headers.get_filename() or unquote(parts.path.rsplit("/", 1)[-1])
-            data = bounded_read(response)
-            return current, filename, data, media_type, charset
-        finally:
-            connection.close()
-    raise ValueError("在线来源重定向次数超限")
 
 
 def decode_text(data: bytes, charset: str | None) -> str:
@@ -172,9 +98,9 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
         "region": args.region, "effective_date": args.effective_date or "", "source": provenance, "sha256": sha256,
     }
     identity = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
-    folder = plain_path(store / identity)
+    folder = unredirected(store / identity, STORE_LABEL)
     store.mkdir(exist_ok=True)
-    ignore = plain_path(store / ".gitignore")
+    ignore = unredirected(store / ".gitignore", STORE_LABEL)
     try:
         with ignore.open("x", encoding="utf-8") as gitignore:
             gitignore.write(IGNORE)
@@ -207,25 +133,30 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
 
 
 def read_source(path: Path, store: Path) -> dict:
-    with archive_file(path).open(encoding="utf-8") as stream:
-        record = json.load(stream)
     identity = path.parent.name
-    if not isinstance(record, dict) or record.get("id") != identity or record.get("schema") != 1:
-        raise ValueError(f"资料记录不匹配：{path}")
-    relative = record["path"]
-    suffix = Path(relative).suffix
-    if suffix not in SUPPORTED or relative != f"{STORE}/{identity}/original{suffix}":
-        raise ValueError(f"资料原件路径不匹配：{path}")
-    archive_file(store.parent / relative)
-    if not all(isinstance(value, str) for value in (
-        *(record[key] for key in METADATA), record["source"]["original"], record["imported_at"],
-    )):
-        raise ValueError("资料记录的来源或检索字段不是文本")
+    try:
+        with archive_file(path).open(encoding="utf-8") as stream:
+            record = json.load(stream)
+        if record["id"] != identity or record["schema"] != 1:
+            raise ValueError(f"资料记录标识不匹配：{path}")
+        relative = record["path"]
+        suffix = Path(relative).suffix
+        if suffix not in SUPPORTED or relative != f"{STORE}/{identity}/original{suffix}":
+            raise ValueError(f"资料原件路径不匹配：{path}")
+        archive_file(store.parent / relative)
+        fields = (
+            *(record[key] for key in (*METADATA, "kind", "indexing", "imported_at")),
+            record["source"]["original"],
+        )
+        if not all(isinstance(value, str) for value in fields):
+            raise ValueError(f"资料记录的来源或检索字段应为文本：{path}")
+    except (KeyError, TypeError, json.JSONDecodeError) as error:
+        raise ValueError(f"资料记录格式不正确：{path}") from error
     return record
 
 
 def local_sources(source: Path, store: Path) -> list[Path]:
-    if source == store or source.is_relative_to(store):
+    if source.is_relative_to(store):
         raise ValueError("请选择项目知识库目录之外的原始资料")
     if source.is_file():
         return [source]
@@ -320,13 +251,15 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
     return len(terms) - len(missing), record
 
 
-def find_sources(store: Path, args, *, issues: list[str] | None = None) -> list[dict]:
+def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
     terms = list(dict.fromkeys(" ".join(getattr(args, "query", [])).casefold().split()))
     region = args.region.casefold()
-    matches = []
-    if not store.exists():
-        return []
-    with os.scandir(store) as entries:
+    matches, issues = [], []
+    try:
+        directory = os.scandir(store)
+    except FileNotFoundError:
+        return [], []
+    with directory as entries:
         for entry in entries:
             if not ENTRY_ID.fullmatch(entry.name):
                 continue
@@ -335,15 +268,13 @@ def find_sources(store: Path, args, *, issues: list[str] | None = None) -> list[
                 if not stat.S_ISDIR(info.st_mode) or redirected(info):
                     raise ValueError("资料目录已损坏或指向其他位置")
                 match = match_source(Path(entry.path) / "source.json", store, args, terms, region)
-            except (OSError, ValueError, KeyError, TypeError) as error:
-                if issues is None:
-                    raise
+            except (OSError, ValueError) as error:
                 issues.append(f"{entry.name} {error}")
                 continue
             if match is not None:
                 matches.append(match)
     matches.sort(key=lambda match: (match[0], match[1]["imported_at"], match[1]["id"]), reverse=True)
-    return [record for _, record in matches[:args.limit or None]]
+    return [record for _, record in matches[:args.limit or None]], issues
 
 
 def main() -> int:
@@ -368,15 +299,15 @@ def main() -> int:
                             help="最多返回多少条，0 返回全部")
     args = parser.parse_args()
     try:
-        store = project_store(args.project)
+        store = user_store(args.project, STORE, STORE_LABEL)
         if args.action == "import":
             entries, errors = import_source(store, args)
             imported = sum(entry["status"] == "imported" for entry in entries)
             summary = {"imported": imported, "already_imported": len(entries) - imported, "failed": len(errors)}
             print(json.dumps({"summary": summary, "entries": entries, "errors": errors}, ensure_ascii=False, indent=2))
             return int(bool(errors))
-        issues = []
-        print(json.dumps(find_sources(store, args, issues=issues), ensure_ascii=False, indent=2))
+        records, issues = find_sources(store, args)
+        print(json.dumps(records, ensure_ascii=False, indent=2))
         for issue in issues:
             print(f"跳过无法读取的资料 {issue}", file=sys.stderr)
         return int(bool(issues))

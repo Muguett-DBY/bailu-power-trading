@@ -4,20 +4,25 @@
 
 ## 政策与电价
 
-1. 确认地区、交易日、市场主体和业务环节。缺少会改变结果的条件时用 `clarify-request`。
-2. 在项目知识库与框架资料查文号、地区或条款。时效冲突时分别核对发布机关、施行日期和适用范围。框架手册在 `knowledge/handbook/`，官方原文目录在 `knowledge/documents/catalogue.csv`。 [项目资料导入与检索](project-knowledge.md)
-3. 补查 `knowledge/ecnote/index.csv` 或 `index.json`。读取 `knowledge/ecnote/docs/<id>.md`，记录收录来源和发布机关。收录日期和状态用于筛选。
-4. 按发文机关的施行、修改、废止条款判断交易日的状态。用 `knowledge/policy_registry.json` 找已核验的日期、文号和来源，再核对原文。未覆盖的政策说明需要补查的版本和条款。
-5. 省级输配电价、电压等级、线损与煤电容量电价查 `knowledge/data/tariffs.txt`。核对适用周期及计价单位。逐时段电价、可变基金和实时行情取自当前正式文件或用户资料。
+| 想查什么 | 从哪里开始 |
+| --- | --- |
+| LMP、偏差电量、统一结算点等概念 | `knowledge/handbook/glossary.md`。专题可搜 `knowledge/handbook/` |
+| 已知文号、标题、施行或废止日期 | `knowledge/policy_registry.json`、`knowledge/documents/catalogue.csv`，再打开正文或发布页 |
+| 项目内部规则和用户提供的材料 | 查项目知识库、原始附件与来源。 [项目资料导入与检索](project-knowledge.md) |
+| 官方库未收录的文件 | 从 `knowledge/ecnote/index.csv` 取候选 `id`，读 `knowledge/ecnote/docs/<id>.md` 并找发布机关原件 |
+| 输配电价、电压档、线损与煤电容量电价 | `knowledge/data/tariffs.txt`，核对电网、适用周期和计价单位 |
 
-用宿主自带的文件搜索查标题、文号、地区和原文短语。有 Git 时可在框架目录运行：
+在框架目录用宿主的文件搜索或 Git 查证据。先搜索引，再打开对应正文和附件。
 
 ```sh
-git grep -n -F "购电侧结算电量" -- knowledge/handbook/ knowledge/documents/
-git grep -n -F "天津" -- knowledge/ecnote/index.csv
+git grep -n -F "LMP" -- knowledge/handbook/glossary.md
+git grep -n -F "1656号" -- knowledge/policy_registry.json
+git grep -n -F "京津唐电网电力中长期交易实施细则" -- knowledge/ecnote/index.csv
 ```
 
-`python scripts/knowledge_coverage.py --region 天津 --format json` 可盘点正文和已核验记录覆盖。
+问「文件怎么说」时，给原句及页码或条号。问「这一天适用哪版」时，核对目标日期、市场与主体，再查原文的施行、过渡、修订和废止条款。不同地区转载同一文号时，查原发布机关及适用范围。只掌握离线版就给该版的证据和核验日期。
+
+逐时段电价、可变基金和实时行情取自对应时段的正式文件或用户资料。`python scripts/knowledge_coverage.py --region 天津 --format json` 可盘点正文和已核验记录覆盖。
 
 ## 结算、对账与台账
 

@@ -76,13 +76,16 @@ def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: 
     return list(dict.fromkeys([*folders, *requested])), rules
 
 
-def skills_of() -> list:
-    found = []
-    for group in SKILL_GROUPS:
-        folder = FRAMEWORK / "skills" / group
-        if folder.is_dir():
-            found += sorted(skill for skill in folder.iterdir() if (skill / "SKILL.md").is_file())
-    return found
+def skills_of(groups=("all",)) -> list[Path]:
+    return [entry.parent for group in (SKILL_GROUPS if "all" in groups else groups)
+            for entry in sorted((FRAMEWORK / "skills" / group).glob("*/SKILL.md")) if entry.is_file()]
+
+
+def selected_groups(requested: list[str], earlier: dict) -> list[str]:
+    groups = requested or earlier.get("skillGroups", ["all"])
+    if not isinstance(groups, list) or not groups or any(group not in (*SKILL_GROUPS, "all") for group in groups):
+        raise SystemExit("部署记录中的技能组无效，请使用 --skill-group 选择技能组。")
+    return ["all"] if "all" in groups else list(dict.fromkeys(groups))
 
 
 def put_aside(project: Path, target: Path) -> Path:
@@ -141,6 +144,33 @@ def installed_skills(record: dict) -> dict:
     return skills
 
 
+def skill_target(project: Path, folder: Path, name: str) -> Path:
+    if not name or Path(name).name != name or name in (".", ".."):
+        raise SystemExit(f"部署记录中的技能名称无效：{name}")
+    return inside(project, folder / name)
+
+
+def retire_skills(project: Path, folder: Path, installed: list[str], active: set[str], hashes: dict) -> list[str]:
+    kept = []
+    for name in installed:
+        if name in active:
+            kept.append(name)
+            continue
+        target = skill_target(project, folder, name)
+        relative = target.relative_to(project).as_posix()
+        expected = hashes.pop(relative, None)
+        if unchanged_skill(target, expected):
+            shutil.rmtree(target)
+            print(f"已取消安装 {relative}。")
+        elif target.exists() or target.is_symlink():
+            print(f"已保留项目中的 {relative}。")
+    return kept
+
+
+def unchanged_skill(target: Path, expected: str | None) -> bool:
+    return bool(expected and target.is_dir() and not target.is_symlink() and tree_digest(target) == expected)
+
+
 def owned_legacy_question_extension(project: Path, record: dict) -> Path | None:
     name = LEGACY_QUESTION_EXTENSION
     expected = record.get("hashes", {}).get(name)
@@ -161,14 +191,17 @@ def owned_legacy_binaries(project: Path, record: dict) -> list[Path]:
             and path.resolve() == path and path.is_file()]
 
 
-def copy_skills(project: Path, folders: list, manifest: dict, force: bool) -> None:
-    sources = [(skill, tree_digest(skill)) for skill in skills_of()]
+def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, reselect: bool) -> None:
+    sources = [(skill, tree_digest(skill)) for skill in skills_of(manifest["skillGroups"])]
+    active = {skill.name for skill, _ in sources}
     for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
         named = folder.relative_to(project).as_posix()
         installed = manifest["skills"].get(named, [])
+        if reselect:
+            installed = retire_skills(project, folder, installed, active, manifest["skillHashes"])
         for skill, digest in sources:
-            target = inside(project, folder / skill.name)
+            target = skill_target(project, folder, skill.name)
             relative = target.relative_to(project).as_posix()
             occupied = target.exists() or target.is_symlink()
             owned = False
@@ -206,6 +239,8 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool) -> No
             manifest["skillHashes"][relative] = digest
         if installed:
             manifest["skills"][named] = installed
+        else:
+            manifest["skills"].pop(named, None)
 
 
 def legacy_upgrade_notes(earlier: dict) -> str:
@@ -219,7 +254,7 @@ def legacy_upgrade_notes(earlier: dict) -> str:
                  and "] - " in section.split("\n", 1)[0]), "")
 
 
-def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str]) -> None:
+def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str], *, groups=()) -> None:
     if not (FRAMEWORK / "AGENTS.md").is_file():
         raise SystemExit("框架不完整：找不到 AGENTS.md。请重新获取整个仓库。")
     if not FRAMEWORK.is_relative_to(project):
@@ -241,11 +276,12 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
             written += [name for name in rule_files if not (project / name).exists()]
             written += [framework + "/.bailu", MANIFEST]
             print(f"注意：{project} 里已经有 {len(others)} 项别的东西，不会改动它们。部署只写入：" + "、".join(written))
-    manifest = {"deployment": "agent-framework", "framework": framework, "updateReport": 1, "skills": installed_skills(earlier),
+    manifest = {"deployment": "agent-framework", "framework": framework, "updateReport": 1,
+                "skillGroups": selected_groups(list(groups), earlier), "skills": installed_skills(earlier),
                 "skillHashes": earlier.get("skillHashes", {}), "backups": earlier.get("backups", {})}
     binaries = owned_legacy_binaries(project, earlier)
     if with_skills:
-        copy_skills(project, skills, manifest, force)
+        copy_skills(project, skills, manifest, force, reselect=bool(groups))
     previous_hashes = earlier.get("hashes", {})
     written = rules(project, framework, previous_hashes, rule_files)
     # A rule file an earlier run wrote and this one left in place is still the deployment's.
@@ -279,6 +315,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
         print("已移除旧部署管理的本机工具：" + "、".join(path.relative_to(project).as_posix() for path in binaries))
     print("部署完成。以下都在项目文件夹内，没有安装任何全局的东西：")
     print(f"  框架：{framework}")
+    print("  技能组：" + "、".join(manifest["skillGroups"]))
     count = sum(len(names) for names in manifest["skills"].values())
     if with_skills and count:
         print(f"  技能：{count} 个 → " + "、".join(manifest["skills"]))
@@ -305,10 +342,7 @@ def uninstall(project: Path) -> None:
     skills = []
     for folder, names in installed_skills(manifest).items():
         skill_dir = inside(project, project / folder)
-        for name in names:
-            if not name or Path(name).name != name or name in (".", ".."):
-                raise SystemExit(f"部署记录中的技能名称无效：{name}")
-            skills.append(inside(project, skill_dir / name))
+        skills.extend(skill_target(project, skill_dir, name) for name in names)
     rule_names = manifest.get("files", [])
     if set(rule_names).difference(RULE_FILES | {LEGACY_QUESTION_EXTENSION}):
         raise SystemExit("部署记录包含未知的规则文件。")
@@ -319,17 +353,15 @@ def uninstall(project: Path) -> None:
     changed = []
     for target in skills:
         relative = target.relative_to(project).as_posix()
-        if target.is_dir() and not target.is_symlink():
-            expected = skill_hashes.get(relative)
-            if expected is None:
-                # Old manifests omitted digests. The matching source is the
-                # only evidence that the copy has not been edited since.
-                if source_hashes is None:
-                    source_hashes = {skill.name: tree_digest(skill) for skill in skills_of()}
-                expected = source_hashes.get(target.name)
-            if expected and tree_digest(target) == expected:
-                shutil.rmtree(target)
-                continue
+        expected = skill_hashes.get(relative)
+        if expected is None and target.is_dir() and not target.is_symlink():
+            # Legacy manifests omitted digests. Only remove an exact source copy.
+            if source_hashes is None:
+                source_hashes = {skill.name: tree_digest(skill) for skill in skills_of()}
+            expected = source_hashes.get(target.name)
+        if unchanged_skill(target, expected):
+            shutil.rmtree(target)
+            continue
         if target.exists() or target.is_symlink():
             changed.append(relative)
     hashes = manifest.get("hashes", {})
@@ -391,9 +423,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="把电力交易框架放进当前项目。")
     parser.add_argument("--project", help="要工作的项目文件夹")
     parser.add_argument("--skills-dir", action="append", default=[], help="另外安装到项目内的技能目录，可重复")
+    skill_mode = parser.add_mutually_exclusive_group()
+    skill_mode.add_argument("--skill-group", action="append", choices=(*SKILL_GROUPS, "all"), default=[],
+                            help="替换项目技能组，可重复，all 恢复全量；省略沿用当前选择")
+    skill_mode.add_argument("--no-skills", action="store_true", help="不复制技能")
     parser.add_argument("--host", action="append", choices=HOST_NAMES, default=[], help="增加指定宿主的项目级适配，可重复")
     parser.add_argument("--plan", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--no-skills", action="store_true", help="不复制技能")
     parser.add_argument("--no-tool", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--force", action="store_true", help="用框架的技能覆盖已有的同名文件夹（原有的改名保留为 *.before-bailu）")
     parser.add_argument("--uninstall", action="store_true", help="移除部署时放入的东西")
@@ -409,9 +444,17 @@ def main() -> None:
         record = inside(project, project / MANIFEST)
         earlier = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
         folders, rule_files = deployment_plan(project, options.skills_dir, options.host, earlier)
-        print(json.dumps({"skills": [folder.relative_to(project).as_posix() for folder in folders], "rules": rule_files}))
+        installed = installed_skills(earlier) if options.skill_group else {}
+        names = {skill.name for skill in skills_of(selected_groups(options.skill_group, earlier))}
+        destinations = [
+            skill_target(project, folder, name).relative_to(project).as_posix()
+            for folder in folders
+            for name in sorted(names.union(installed.get(folder.relative_to(project).as_posix(), [])))
+        ]
+        print(json.dumps({"skills": [folder.relative_to(project).as_posix() for folder in folders],
+                          "skillPaths": destinations, "rules": rule_files}))
         return
-    deploy(project, options.skills_dir, not options.no_skills, options.force, options.host)
+    deploy(project, options.skills_dir, not options.no_skills, options.force, options.host, groups=options.skill_group)
 
 
 if __name__ == "__main__":

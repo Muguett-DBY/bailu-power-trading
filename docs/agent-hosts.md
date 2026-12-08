@@ -8,6 +8,8 @@ python bootstrap.py --project <项目目录> --host workbuddy --host claude-code
 
 在已部署项目运行最新版脚本，追加 `--update --host <宿主>`，可以补装指定宿主的文件。已有自定义规则和改过的技能按原内容保留。安装位置都在 `--project` 指定的项目下。
 
+可以给每个工作区选择技能组。共有的 `.agents/skills/` 与宿主专用目录使用同一组选择。 [模块配置](user-guide.md#按项目选装)
+
 在已部署的项目里对宿主说「更新框架」，由 `framework-maintenance` 技能运行本项目的更新器。对未自动发现项目技能、但能打开本机文件并执行命令的宿主，直接让它读取框架的 `AGENTS.md`，再发同一句话。
 
 | 宿主 | `--host` | 项目入口 | 官方文档 |

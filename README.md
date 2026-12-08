@@ -2,7 +2,7 @@
 
 **把交易数据、政策原文和办公交付放进同一个 Agent 工作区。**
 
-[English](README.en.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [导入项目知识库](docs/project-knowledge.md) · [框架结构](docs/architecture.md) · [更新日志](CHANGELOG.md)
+[English](README.en.md) · [使用指南](docs/user-guide.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [更新日志](CHANGELOG.md)
 
 Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、政策库和可复算的 Python 脚本部署到当前项目。用本地资料和公开只读来源准备策略情景、核对账单或生成申报草稿，交付时保留数据、计算口径和规则出处。
 
@@ -15,6 +15,8 @@ Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、�
 ```
 
 所有项目都安装到 `.agents/skills/`。Claude Code、WorkBuddy 代码开发项目等需要专用路径时，通过 `--host` 一并部署。豆包工作或其他能读取本机工作区的客户端可按提示直接读取框架规则和技能。详情见[宿主接入表](docs/agent-hosts.md)。
+
+部署后可直接问 **「怎么用 Bailu？我想先查政策或核对账单」**。如果工作区只用部分功能，可以选装技能组。例如 `--skill-group power-trading --skill-group office`。 [任务示例与模块配置](docs/user-guide.md)
 
 ## 能做什么
 
@@ -54,7 +56,7 @@ flowchart LR
 python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --update
 ```
 
-只查版本用 `--check-update`，补装宿主用 `--update --host <宿主>`。从 v0.7.0 起，更新结果另存到项目根目录的 `.bailu/update-last.md`。升级先核验候选框架，再快进应用。项目导入的政策与资料、自己的工作文件、项目规则、改过的技能和记忆保留。应用失败时更新器尝试回滚并报告结果。
+只查版本用 `--check-update`，补装宿主用 `--update --host <宿主>`。更新沿用项目所选技能组。升级先核验候选框架，再快进应用。更新结果保存在 `.bailu/update-last.md`，应用失败时会报告回滚结果。导入资料和项目记忆继续由项目管理。 [文件归属与布局](docs/architecture.md)
 
 早期项目找不到本地更新入口时，用[一句话部署](#一句话部署)的镜像顺序下载最新版 `bootstrap.py`，在原项目运行 `--update`。卸载技能和部署规则用 `python scripts/deploy.py --uninstall --project "<项目绝对路径>"`。
 

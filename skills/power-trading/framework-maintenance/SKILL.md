@@ -13,6 +13,7 @@ description: 检查、升级或查看当前项目中 Bailu 框架的版本与更
 | 查有没有可用的新版本，或预览新版本变更 | 把命令的 `--update` 换为 `--check-update` |
 | 看本机当前版本 | 在框架目录运行 `git describe --tags --exact-match HEAD`。无标签时用 `git rev-parse --short HEAD` |
 | 看上次升级改了什么 | 读项目的 `.bailu/update-last.md`。没有成功应用的记录时提供当前框架的 `CHANGELOG.md`，并说明记录范围 |
+| 选择项目使用的技能组 | 读 `framework-help` 的配置说明，用当前框架内的 `scripts/deploy.py` 调整本地注册 |
 
 ```text
 python "<框架目录>/scripts/bootstrap.py" --project "<项目根目录绝对路径>" --update

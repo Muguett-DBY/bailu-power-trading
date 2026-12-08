@@ -206,19 +206,20 @@ def candidate_checkout(source: Path, tip: str, preview: Path):
         local_git(source, "worktree", "remove", "--force", str(preview))
 
 
-def deploy_command(project: Path, source: Path, directories: list[str], hosts: tuple[str, ...] = ()) -> list[str]:
+def deploy_command(project: Path, source: Path, directories: list[str], hosts=(), groups=()) -> list[str]:
     # Keep the historical flag so an older checkout can never start its native installer.
     command = [sys.executable, str(source / "scripts" / "deploy.py"), "--project", str(project), "--no-tool"]
-    for directory in directories:
-        command.extend(("--skills-dir", directory))
-    for host in hosts:
-        command.extend(("--host", host))
+    for flag, values in (("--skills-dir", directories), ("--host", hosts), ("--skill-group", groups)):
+        for value in values:
+            command.extend((flag, value))
     return command
 
 
-def deploy_and_check(project: Path, source: Path, directories: list[str], *, no_skills=False, hosts=()) -> None:
-    verify_source_data(source)
-    command = deploy_command(project, source, directories, hosts)
+def deploy_and_check(project: Path, source: Path, directories: list[str], *, no_skills=False, hosts=(), groups=(),
+                     source_verified=False) -> None:
+    if not source_verified:
+        verify_source_data(source)
+    command = deploy_command(project, source, directories, hosts, groups)
     if no_skills:
         command.append("--no-skills")
     result = subprocess.run(command, cwd=source, env={**os.environ, "BAILU_BOOTSTRAP_UPDATE_REPORT": "1"})
@@ -361,7 +362,7 @@ def resume_checkout(project: Path, source: Path, preferred: str) -> str:
     return mirror
 
 
-def update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=()) -> str:
+def update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=(), groups=()) -> str:
     if not (project / MANIFEST).is_file():
         raise SystemExit("当前目录没有部署记录。请先运行 bootstrap.py 安装框架。")
     record = install_record(project)
@@ -379,7 +380,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         stage = Path(stage_name)
         candidate = update_candidate(source, current, preferred or origin, stage / "git.log")
         if candidate is None:
-            if check_only or not (directories or hosts):
+            if check_only or not (directories or hosts or groups):
                 return update_report("未发现可用更新" if check_only else "更新成功", current=current,
                                      notes="- 当前已是本次检查可用的版本，框架源码未变更。")
             tip, mirror = current, ""
@@ -399,7 +400,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
             except FileExistsError:
                 raise SystemExit(f"已有升级正在应用。若上次异常中止，确认没有升级进程后移除 {lock}。") from None
             try:
-                backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts)
+                backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
             finally:
                 lock.rmdir()
     return update_report("更新成功", current=current, tip=tip, mirror=mirror, notes=notes,
@@ -407,7 +408,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
 
 
 def apply_update(project: Path, source: Path, tip: str, current: str, directories: list[str],
-                 preview: Path, *, hosts=()) -> Path:
+                 preview: Path, *, hosts=(), groups=()) -> Path:
     if local_git(source, "rev-parse", "HEAD").stdout.strip() != current:
         raise SystemExit("预检期间框架版本发生变化，请重新检查更新。")
     status = local_git(source, "status", "--porcelain", "--untracked-files=no")
@@ -415,12 +416,11 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
         raise SystemExit("预检期间框架源码发生修改，请保存修改后重试。")
     # The candidate installer knows exactly which project adapters it writes.
     # Ask it to plan without writing so rollback includes new host paths too.
-    planned = subprocess.run([*deploy_command(project, preview, directories, hosts), "--plan"], cwd=preview,
+    planned = subprocess.run([*deploy_command(project, preview, directories, hosts, groups), "--plan"], cwd=preview,
                              capture_output=True, text=True, encoding="utf-8", errors="replace")
     if planned.returncode:
         raise SystemExit(planned.stderr.strip() or planned.stdout.strip() or "无法预检部署路径。")
     plan = json.loads(planned.stdout)
-    names = {entry.parent.name for entry in (preview / "skills").glob("*/*/SKILL.md")}
     files = [project / name for name in [MANIFEST, *plan["rules"]] if name != "AGENTS.md" or project != source]
     legacy_name = ".pi/extensions/bailu-ask-user.ts"
     legacy = project / legacy_name
@@ -436,7 +436,11 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
         if path.relative_to(project).as_posix() in registered and path.resolve() == path and path.is_file():
             legacy_binaries.add(path.relative_to(project))
             files.append(path)
-    files.extend(project_path(project, directory) / name for directory in plan["skills"] for name in sorted(names))
+    if "skillPaths" in plan:
+        files.extend(project / name for name in plan["skillPaths"])
+    else:
+        names = {entry.parent.name for entry in (preview / "skills").glob("*/*/SKILL.md")}
+        files.extend(project_path(project, directory) / name for directory in plan["skills"] for name in sorted(names))
     relative = [path.relative_to(project) for path in dict.fromkeys(files)]
     backup = project_path(source, ".bailu/update-backups/" + uuid4().hex[:12])
     snapshots = {name: (preview.parent / "retired-tools" if name in legacy_binaries else backup / "before") / name
@@ -456,7 +460,7 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     if merged.returncode:
         raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
     try:
-        deploy_and_check(project, source, directories, hosts=hosts)
+        deploy_and_check(project, source, directories, hosts=hosts, groups=groups, source_verified=True)
     except (OSError, ValueError, KeyError, SystemExit, KeyboardInterrupt) as error:
         reverted = local_git(source, "reset", "--keep", current)
         if reverted.returncode:
@@ -479,9 +483,9 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     return backup
 
 
-def run_update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=()) -> int:
+def run_update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=(), groups=()) -> int:
     try:
-        report = update(project, preferred, directories, check_only, hosts=hosts)
+        report = update(project, preferred, directories, check_only, hosts=hosts, groups=groups)
     except (SystemExit, OSError, ValueError, KeyError, KeyboardInterrupt) as error:
         if isinstance(error, KeyboardInterrupt):
             reason = "更新操作已中止。"
@@ -505,6 +509,8 @@ def main() -> None:
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="要部署的现有项目目录")
     parser.add_argument("--mirror", choices=MIRRORS, help="首选镜像，失败后尝试另一个")
     parser.add_argument("--skills-dir", action="append", default=[], help="项目内的技能目录，可重复指定")
+    parser.add_argument("--skill-group", action="append", default=[],
+                        help="替换技能组，可重复，如 power-trading、office、design、data、all")
     parser.add_argument("--host", action="append", default=[], help="项目级宿主适配，例如 workbuddy 或 claude-code，可重复")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-update", action="store_true", help="检查是否能从公开镜像快进升级")
@@ -520,13 +526,14 @@ def main() -> None:
             raise SystemExit(1)
         raise SystemExit(reason)
     if args.check_update or args.update:
-        raise SystemExit(run_update(project, args.mirror, args.skills_dir, args.check_update, hosts=args.host))
+        raise SystemExit(run_update(project, args.mirror, args.skills_dir, args.check_update,
+                                    hosts=args.host, groups=args.skill_group))
     existed = complete_checkout(project) or complete_checkout(project / "bailu-power-trading")
     source, mirror = checkout(project, args.mirror or "github")
     if existed:
         mirror = resume_checkout(project, source, mirror)
     print(f"源码目录 {source}（{mirror}）")
-    deploy_and_check(project, source, args.skills_dir, hosts=args.host)
+    deploy_and_check(project, source, args.skills_dir, hosts=args.host, groups=args.skill_group)
 
 
 if __name__ == "__main__":
