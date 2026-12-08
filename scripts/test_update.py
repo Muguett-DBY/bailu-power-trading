@@ -93,6 +93,68 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.binary.read_bytes(), b"previous binary")
         self.assertEqual(self.git(self.checkout, "for-each-ref", "refs/bailu"), "")
 
+    def test_update_writes_release_notes_and_check_preserves_the_last_update_report(self):
+        self.write(self.remote / "CHANGELOG.md", (
+            "# Changelog\n\n## [0.7.0] - 2026-12-08\n\n### Added\n\n- Project knowledge imports.\n"
+        ).encode("utf-8"))
+        tip = self.commit("publish release notes")
+        report = self.project / bootstrap.UPDATE_REPORT
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = bootstrap.run_update(self.project, "github", [], False)
+        self.assertEqual(status, 0)
+        result = report.read_text(encoding="utf-8")
+        self.assertTrue(result.startswith("## 更新成功\n"))
+        self.assertIn(f"- 原版本：`{self.old[:12]}`", result)
+        self.assertIn(f"- 目标版本：`{tip[:12]}`", result)
+        self.assertIn("- 更新来源：gitee", result)
+        self.assertIn("#### [0.7.0] - 2026-12-08", result)
+        self.assertIn("##### Added\n\n- Project knowledge imports.", result)
+        self.assertTrue(output.getvalue().endswith(result))
+
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = bootstrap.run_update(self.project, "github", [], True)
+        self.assertEqual(status, 0)
+        self.assertIn("## 未发现可用更新", output.getvalue())
+        self.assertEqual(report.read_text(encoding="utf-8"), result)
+
+    def test_failed_update_records_reason_and_nonzero_status(self):
+        self.write(self.checkout / "knowledge/handbook/entry.md", b"local edit")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = bootstrap.run_update(self.project, "github", [], False)
+        self.assertEqual(status, 1)
+        report = (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8")
+        self.assertTrue(report.startswith("## 更新失败\n"))
+        self.assertIn("未提交", report)
+        self.assertTrue(output.getvalue().endswith(report))
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+        self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
+
+    def test_in_place_upgrades_leave_user_knowledge_untouched(self):
+        project = self.checkout
+        record = project / bootstrap.MANIFEST
+        self.write(record, b'{"framework":".","deployment":"agent-framework"}')
+        policy = project / bootstrap.USER_KNOWLEDGE / "original-policy.md"
+        self.write(policy, b"user policy")
+        with contextlib.redirect_stdout(io.StringIO()):
+            status = bootstrap.run_update(project, "github", [], False)
+        self.assertEqual(status, 0)
+        self.assertEqual(policy.read_bytes(), b"user policy")
+        self.assertEqual(self.git(project, "rev-parse", "HEAD"), self.new)
+        self.assertIn("new version with archive", (project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8"))
+
+    def test_upgrade_refuses_incoming_tracked_user_knowledge_directory(self):
+        self.write(self.remote / ".BAILU-KNOWLEDGE" / "policy.md", b"incoming data")
+        self.commit("claim a reserved directory")
+        original = self.project / bootstrap.USER_KNOWLEDGE / "policy.md"
+        self.write(original, b"user content")
+        with self.assertRaisesRegex(SystemExit, "保留给用户"):
+            self.run_update()
+        self.assertEqual(original.read_bytes(), b"user content")
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+
     def test_comparable_mirrors_choose_newer_commit_even_when_preferred_is_ahead(self):
         older = self.remote.parent / "older"
         self.git(self.project, "clone", self.mirrors["gitee"], str(older))

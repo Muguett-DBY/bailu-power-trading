@@ -15,6 +15,7 @@ from pathlib import Path
 
 FRAMEWORK = Path(__file__).resolve().parent.parent
 MANIFEST = ".bailu-install.json"
+USER_KNOWLEDGE = ".bailu-knowledge"
 SKILL_GROUPS = ("power-trading", "office", "design", "data")
 COMMON_SKILLS = ".agents/skills"
 NATIVE_SKILLS = {
@@ -44,6 +45,10 @@ def inside(project: Path, target: Path) -> Path:
     resolved = target.resolve()
     if resolved == project or not resolved.is_relative_to(project):
         raise SystemExit(f"文件必须位于项目文件夹 {project} 内：{target}")
+    for path in (target, resolved):
+        if path.is_relative_to(project) and path != project:
+            if path.relative_to(project).parts[0].casefold() == USER_KNOWLEDGE:
+                raise SystemExit(f"框架部署不能写入用户知识库：{target}")
     return target
 
 
@@ -202,6 +207,17 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool) -> No
             manifest["skills"][named] = installed
 
 
+def legacy_upgrade_notes(earlier: dict) -> str:
+    """Show the current release notes once to updaters predating the report."""
+    changelog = FRAMEWORK / "CHANGELOG.md"
+    if (not earlier or earlier.get("updateReport") or os.environ.get("BAILU_BOOTSTRAP_UPDATE_REPORT")
+            or not changelog.is_file()):
+        return ""
+    sections = changelog.read_text(encoding="utf-8").split("\n## ")[1:]
+    return next((section.strip() for section in sections if section.startswith("[")
+                 and "] - " in section.split("\n", 1)[0]), "")
+
+
 def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str]) -> None:
     if not (FRAMEWORK / "AGENTS.md").is_file():
         raise SystemExit("框架不完整：找不到 AGENTS.md。请重新获取整个仓库。")
@@ -214,6 +230,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     earlier = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
     if earlier.get("framework", framework) != framework:
         raise SystemExit("部署记录指向另一份框架。请先从原框架目录卸载。")
+    previous_update_notes = legacy_upgrade_notes(earlier)
     skills, rule_files = deployment_plan(project, requested, hosts, earlier)
     if not earlier and framework != ".":
         # The framework was cloned into a folder that is somebody's already: say what will be written there.
@@ -223,7 +240,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
             written += [name for name in rule_files if not (project / name).exists()]
             written += [framework + "/.bailu", MANIFEST]
             print(f"注意：{project} 里已经有 {len(others)} 项别的东西，不会改动它们。部署只写入：" + "、".join(written))
-    manifest = {"deployment": "agent-framework", "framework": framework, "skills": installed_skills(earlier),
+    manifest = {"deployment": "agent-framework", "framework": framework, "updateReport": 1, "skills": installed_skills(earlier),
                 "skillHashes": earlier.get("skillHashes", {}), "backups": earlier.get("backups", {})}
     binaries = owned_legacy_binaries(project, earlier)
     if with_skills:
@@ -269,6 +286,9 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     for name in manifest["files"]:
         print(f"  规则：{name}")
     print(f"卸载：\"{sys.executable}\" scripts/deploy.py --uninstall --project \"{project}\"（框架文件夹本身保留）")
+    if previous_update_notes:
+        notes = previous_update_notes.replace("\n### ", "\n#### ")
+        print(f"\n## 更新日志\n\n### {notes}")
 
 
 def uninstall(project: Path) -> None:

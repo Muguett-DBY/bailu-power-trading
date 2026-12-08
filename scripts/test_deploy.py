@@ -66,6 +66,27 @@ class DeploymentTest(unittest.TestCase):
         self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
         self.assertTrue((project / ".codebuddy/skills/one/SKILL.md").is_file())
 
+    def test_legacy_installer_gets_release_notes_once(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        release = "## [0.7.0] - 2026-12-08\n\n### Added\n\n- Local imports.\n"
+        (framework / "CHANGELOG.md").write_text("# Changelog\n\n" + release, encoding="utf-8")
+        record = project / self.deploy.MANIFEST
+        record.write_text('{"framework":"bailu-power-trading"}', encoding="utf-8")
+        self.assertEqual(self.deploy_into(project)["updateReport"], 1)
+        self.assertIn("## 更新日志\n\n### [0.7.0]", self.said.getvalue())
+        self.said = io.StringIO()
+        self.deploy_into(project)
+        self.assertNotIn("## 更新日志", self.said.getvalue())
+
+    def test_project_knowledge_cannot_be_selected_as_managed_skills(self):
+        project = self.home / "project"
+        self.framework_at(project / "bailu-power-trading")
+        with self.assertRaisesRegex(SystemExit, "用户知识库"):
+            self.deploy_into(project, directories=[".bailu-knowledge/skills"])
+        self.assertFalse((project / self.deploy.USER_KNOWLEDGE).exists())
+        self.assertFalse((project / self.deploy.MANIFEST).exists())
+
     def test_skills_go_to_the_common_folder_and_to_each_agent_the_project_uses(self):
         project = self.home / "项目 with spaces"
         (project / ".claude").mkdir(parents=True)

@@ -2,7 +2,7 @@
 
 **A project workspace for power-market data, policy evidence, and office deliverables.**
 
-[简体中文](README.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Knowledge archive](knowledge/ecnote/README.md)
+[简体中文](README.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Project knowledge](docs/project-knowledge.md) · [Changelog](CHANGELOG.md)
 
 Bailu gives your agent project rules, reusable skills, Chinese electricity-market policies and reproducible Python tools. It works with local data and public read-only sources, keeps an evidence trail, and prepares declaration drafts for human review.
 
@@ -35,12 +35,15 @@ flowchart LR
 | Prepare a declaration draft and record decisions | `trading-workflow` and `declaration-checklist` |
 | Reconcile spreadsheets and PDFs, deliver files | `office-workflow` and [office scripts](office/README.md) |
 | Recall preferences and clarify a decision | `project-memory` and `clarify-request` |
+| Import and search project policies, internal rules, and reference material | `project-knowledge` and `policy-lookup` |
 
 [Trading workflow guide](docs/trading-workflows.md) describes the inputs, artifacts, and human review step. Forecasts use historical baselines with measured errors and coverage.
 
 ## Update and verify
 
-Ask your agent to update the framework, or run the latest bootstrap with `--project <absolute project path> --check-update`. Use `--update` to apply. Use `--update --host <name>` to add a host to an existing installation. The updater compares the mirrors, checks the candidate in a temporary worktree, and preserves project rules, skill edits, and memory.
+Ask your agent to **update the framework** in the deployed project. It runs the installed bootstrap with `--project <absolute project path> --update` and reports the outcome, mirror, and relevant version notes from the [changelog](CHANGELOG.md). Since v0.7.0, it also saves the outcome to `.bailu/update-last.md` at the project root. Use `--check-update` to check, or add `--host <name>` to the update command to configure another host. The updater validates the candidate before applying it and preserves project knowledge, rules, skill edits, and memory.
+
+Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 
 The local knowledge includes 892 handbook topics, 151 official documents, 18 verified policy-version records and 2,180 ECNote entries. The issuing authority determines which rule applies on a given date.
 

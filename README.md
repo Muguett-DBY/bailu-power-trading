@@ -2,7 +2,7 @@
 
 **把交易数据、政策原文和办公交付放进同一个 Agent 工作区。**
 
-[English](README.en.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [知识库](knowledge/ecnote/README.md)
+[English](README.en.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [导入项目知识库](docs/project-knowledge.md) · [更新日志](CHANGELOG.md)
 
 Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、政策库和可复算的 Python 脚本部署到当前项目。用本地资料和公开只读来源准备策略情景、核对账单或生成申报草稿，交付时保留数据、计算口径和规则出处。
 
@@ -36,6 +36,7 @@ flowchart LR
 | 申报准备、日志、档案、人工确认和复盘 | `trading-workflow`，草稿与实际台账分开保管 |
 | 核对 Excel、PDF，交付 Word、Excel 和 PowerPoint | `office-workflow` 和[办公脚本](office/README.md) |
 | 记录项目偏好和更正、遇到关键问题时提问 | `project-memory`、`clarify-request`，使用项目记忆和宿主提问入口 |
+| 导入地方规则、内部制度或参考资料 | `project-knowledge` 保存原件和来源，`policy-lookup` 在查规则时一并检索 |
 
 首个业务任务可以这样发起：
 
@@ -45,11 +46,21 @@ flowchart LR
 
 ## 更新已有项目
 
-在项目中对 Agent 说「更新框架」。旧项目先在工作区下载最新版 `bootstrap.py`，优先 GitHub，失败切换 Gitee。用 `--project <项目绝对路径> --check-update` 检查，用 `--update` 应用。要补装某个宿主时直接加 `--update --host <宿主>`。
+在已部署的项目中对 Agent 说 **「更新框架」**。Agent 会运行更新器，报告成功、已是最新版或失败，列出本次更新版本、使用的镜像以及 [更新日志](CHANGELOG.md) 中对应的变更。已部署项目沿用原镜像偏好，失效时切换到另一个公开镜像。
 
-升级比较镜像提交，在临时工作树验收知识库，并保留用户改过的项目规则、技能与记忆。需要回退时，安装器报告框架目录下的 `.bailu/update-backups/` 路径。卸载使用 `python scripts/deploy.py --uninstall --project <项目绝对路径>`。
+命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
+
+```text
+python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --update
+```
+
+只查版本用 `--check-update`，补装宿主用 `--update --host <宿主>`。从 v0.7.0 起，更新结果另存到项目根目录的 `.bailu/update-last.md`。升级先核验候选框架，再快进应用。项目导入的政策与资料、自己的工作文件、项目规则、改过的技能和记忆保留。应用失败时更新器尝试回滚并报告结果。
+
+早期项目找不到本地更新入口时，用[一句话部署](#一句话部署)的镜像顺序下载最新版 `bootstrap.py`，在原项目运行 `--update`。卸载技能和部署规则用 `python scripts/deploy.py --uninstall --project "<项目绝对路径>"`。
 
 ## 知识库
+
+在项目内可以直接说 **「把这个政策文件导入项目知识库」** 或 **「把这个网页作为项目资料导入」**。导入内容存到项目自己的 `.bailu-knowledge/`，保留原件、来源和版本记录，随该项目的文件管理。查询规则时可同时查项目资料和下表的框架内置资料。 [导入、检索与版本说明](docs/project-knowledge.md)
 
 | 本地内容 | 覆盖 |
 | --- | --- |
@@ -67,7 +78,7 @@ python scripts/knowledge_coverage.py --region 天津
 
 ## 开发与复验
 
-框架包含 37 个运行技能。办公与分析可选依赖由 uv 管理。`tools/bailu/` 的 Go 源码用于验证业务公式，并与桌面项目同步。
+办公与分析可选依赖由 uv 管理。`tools/bailu/` 的 Go 源码用于验证业务公式，并与桌面项目同步。
 
 ```sh
 uv run python -m unittest discover -s scripts

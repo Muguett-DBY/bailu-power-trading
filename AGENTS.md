@@ -16,7 +16,8 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 查规则和参数 | `policy-lookup`，`knowledge/handbook/`、`knowledge/documents/`、`knowledge/policy_registry.json`、`knowledge/data/tariffs.txt` |
+| 查规则和参数 | `policy-lookup`，同时查询项目导入资料和框架政策库 |
+| 导入或查找项目知识库、规则或来源 | `project-knowledge`，用户资料保存在项目根目录的 `.bailu-knowledge/` |
 | 数据来源、跨地区表格与历史时点 | `market-data-intake` |
 | 结算、偏差、价费 | `spot-settlement`、`deviation-assessment`、`contract-decomposition`、`tou-tariff-bill` |
 | 电价、价差、负荷、新能源和风险 | `market-forecasting`、`position-monitoring`、`analysis/` |
@@ -33,4 +34,4 @@
 
 ## 更新框架
 
-用户说「更新框架」时，运行 `python <框架目录>/scripts/bootstrap.py --project <项目根目录> --update`。只问能否更新时用 `--check-update`。使用 Python 3.10+。旧部署按 [README](README.md#已部署项目升级) 重新下载最新版脚本并执行。报告实际结果。工作树有改动或已分叉时保留现场并说明原因。
+用户说「更新框架」时，按 `skills/power-trading/framework-maintenance/SKILL.md` 立即执行更新。用户只问有没有新版本时检查。返回脚本的实际状态、来源及更新日志。旧部署按 [更新说明](README.md#更新已有项目) 操作。

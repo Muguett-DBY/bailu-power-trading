@@ -5,6 +5,7 @@ import filecmp
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,9 @@ REQUIRED = ("AGENTS.md", "scripts/deploy.py", "knowledge/ecnote/index.json")
 CLONE_TIMEOUT = 120
 MIRROR_PROBE_TIMEOUT = 20
 MANIFEST = ".bailu-install.json"
+USER_KNOWLEDGE = ".bailu-knowledge"
+UPDATE_REPORT = ".bailu/update-last.md"
+RELEASE_HEADING = re.compile(r"^## \[([^\]\n]+)\] - \d{4}-\d{2}-\d{2}[^\S\n]*$", re.MULTILINE)
 GIT_NETWORK = ["git", "-c", "credential.helper=", "-c", "core.askPass=", "-c", "http.lowSpeedLimit=1024",
                "-c", "http.lowSpeedTime=15"]
 
@@ -86,7 +90,10 @@ def checkout(project: Path, preferred: str) -> tuple[Path, str]:
 
 
 def install_record(project: Path) -> dict:
-    return json.loads((project / MANIFEST).read_text(encoding="utf-8"))
+    record = json.loads((project / MANIFEST).read_text(encoding="utf-8"))
+    if not isinstance(record, dict) or not isinstance(record.get("framework", "."), str):
+        raise SystemExit(f"部署记录格式无效：{MANIFEST}")
+    return record
 
 
 def project_path(project: Path, relative: str) -> Path:
@@ -94,7 +101,77 @@ def project_path(project: Path, relative: str) -> Path:
     resolved = path.resolve()
     if not resolved.is_relative_to(project):
         raise SystemExit(f"部署路径超出项目范围：{relative}")
+    for candidate in (path, resolved):
+        if candidate.is_relative_to(project) and candidate != project:
+            if candidate.relative_to(project).parts[0].casefold() == USER_KNOWLEDGE:
+                raise SystemExit(f"框架部署不能写入用户知识库：{relative}")
     return resolved
+
+
+def verify_update_tree(source: Path, tip: str) -> None:
+    tree = local_git(source, "ls-tree", "--name-only", tip)
+    if tree.returncode:
+        raise SystemExit(tree.stderr.strip() or "无法检查新版框架的目录。")
+    if USER_KNOWLEDGE in {name.casefold() for name in tree.stdout.splitlines()}:
+        raise SystemExit(f"新版源码包含保留给用户的 `{USER_KNOWLEDGE}/`，已拒绝部署。")
+
+
+def release_sections(changelog: str) -> dict[str, str]:
+    sections = {}
+    matches = list(RELEASE_HEADING.finditer(changelog))
+    for index, heading in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(changelog)
+        title = heading.group().strip()
+        body = changelog[heading.end():end]
+        # Markdown reference definitions at the end of the file are not release notes.
+        body = re.sub(r"^\[[^\]\n]+\]: .*\n?", "", body, flags=re.MULTILINE).strip()
+        sections[heading.group(1)] = f"{title}\n\n{body}".strip()
+    return sections
+
+
+def update_notes(source: Path, current: str, tip: str) -> str:
+    previous = release_sections(local_git(source, "show", f"{current}:CHANGELOG.md").stdout)
+    candidate = release_sections(local_git(source, "show", f"{tip}:CHANGELOG.md").stdout)
+    notes = "\n\n".join(body for version, body in candidate.items() if version not in previous)
+    if notes:
+        return re.sub(r"^(#{2,3}) ", r"##\1 ", notes, flags=re.MULTILINE)
+    commits = local_git(source, "log", "--first-parent", "--format=- `%h` %s", f"{current}..{tip}")
+    if commits.returncode:
+        raise SystemExit(commits.stderr.strip() or "无法读取框架提交历史。")
+    return commits.stdout.strip()
+
+
+def update_report(title: str, *, current: str = "", tip: str = "", mirror: str = "", notes: str = "",
+                  backup: Path | None = None) -> str:
+    fields = []
+    if current:
+        fields.append(f"- 原版本：`{current[:12]}`")
+    if tip:
+        fields.append(f"- 目标版本：`{tip[:12]}`")
+    if mirror:
+        fields.append(f"- 更新来源：{mirror}")
+    if backup is not None:
+        fields.append(f"- 部署备份：`{backup.as_posix()}`")
+    sections = [f"## {title}"]
+    if fields:
+        sections.append("\n".join(fields))
+    sections.extend(("### 更新日志", notes or "- 框架源码未变更。"))
+    return "\n\n".join(sections) + "\n"
+
+
+def emit_update_report(project: Path, report: str, *, persist: bool) -> None:
+    if persist and (project / MANIFEST).is_file():
+        try:
+            path = project_path(project, UPDATE_REPORT)
+            path.parent.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=path.parent, prefix=".report-") as stage:
+                next_report = Path(stage) / path.name
+                next_report.write_text(report, encoding="utf-8", newline="\n")
+                next_report.replace(path)
+            print(f"结果已保存到 {UPDATE_REPORT}。")
+        except (OSError, SystemExit) as error:
+            print(f"无法保存更新报告，以下为本次结果。{error}", file=sys.stderr)
+    print(report, end="")
 
 
 def verify_source_data(source: Path) -> None:
@@ -128,7 +205,7 @@ def deploy_and_check(project: Path, source: Path, directories: list[str], *, no_
     command = deploy_command(project, source, directories, hosts)
     if no_skills:
         command.append("--no-skills")
-    result = subprocess.run(command, cwd=source)
+    result = subprocess.run(command, cwd=source, env={**os.environ, "BAILU_BOOTSTRAP_UPDATE_REPORT": "1"})
     if result.returncode:
         raise SystemExit(result.returncode)
     if install_record(project).get("deployment") != "agent-framework":
@@ -236,6 +313,7 @@ def resume_checkout(project: Path, source: Path, preferred: str) -> str:
     if candidate is None:
         return preferred
     tip, mirror = candidate
+    verify_update_tree(source, tip)
     required = {**dict.fromkeys(REQUIRED, "blob"), "knowledge/handbook": "tree"}
     if any(local_git(source, "cat-file", "-t", f"{tip}:{path}").stdout.strip() != kind for path, kind in required.items()):
         raise SystemExit("新版框架缺少部署所需的文件。已保留上次的源码。")
@@ -246,7 +324,7 @@ def resume_checkout(project: Path, source: Path, preferred: str) -> str:
     return mirror
 
 
-def update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=()) -> None:
+def update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=()) -> str:
     if not (project / MANIFEST).is_file():
         raise SystemExit("当前目录没有部署记录。请先运行 bootstrap.py 安装框架。")
     record = install_record(project)
@@ -264,15 +342,17 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         stage = Path(stage_name)
         candidate = update_candidate(source, current, preferred or origin, stage / "git.log")
         if candidate is None:
-            print(f"当前框架 {current[:12]} 已是本次检查可用的版本。")
             if check_only or not (directories or hosts):
-                return
-            tip = current
+                return update_report("未发现可用更新" if check_only else "更新成功", current=current,
+                                     notes="- 当前已是本次检查可用的版本，框架源码未变更。")
+            tip, mirror = current, ""
+            notes = "- 已按请求重新部署项目级规则和技能，框架源码未变更。"
         else:
             tip, mirror = candidate
-            print(f"{mirror} 提供更新 {current[:12]} → {tip[:12]}。")
+            notes = update_notes(source, current, tip)
+        verify_update_tree(source, tip)
         if check_only:
-            return
+            return update_report("发现可用更新", current=current, tip=tip, mirror=mirror, notes=notes)
         preview = stage / "candidate"
         created = local_git(source, "worktree", "add", "--detach", str(preview), tip)
         if created.returncode:
@@ -288,15 +368,17 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
             except FileExistsError:
                 raise SystemExit(f"已有升级正在应用。若上次异常中止，确认没有升级进程后移除 {lock}。") from None
             try:
-                apply_update(project, source, tip, current, directories, preview, hosts=hosts)
+                backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts)
             finally:
                 lock.rmdir()
         finally:
             local_git(source, "worktree", "remove", "--force", str(preview))
+    return update_report("更新成功", current=current, tip=tip, mirror=mirror, notes=notes,
+                         backup=backup.relative_to(project))
 
 
 def apply_update(project: Path, source: Path, tip: str, current: str, directories: list[str],
-                 preview: Path, *, hosts=()) -> None:
+                 preview: Path, *, hosts=()) -> Path:
     if local_git(source, "rev-parse", "HEAD").stdout.strip() != current:
         raise SystemExit("预检期间框架版本发生变化，请重新检查更新。")
     status = local_git(source, "status", "--porcelain", "--untracked-files=no")
@@ -365,7 +447,25 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
             raise SystemExit(f"已回退源码，但未能恢复全部部署文件。请保留备份 {backup}。{rollback_error}") from error
         print(f"升级失败，已恢复 {current[:12]}。失败版本写入的文件保留在 {backup}。", file=sys.stderr)
         raise
-    print(f"升级完成 {current[:12]} → {tip[:12]}。旧部署文件备份在 {backup}。")
+    return backup
+
+
+def run_update(project: Path, preferred: str | None, directories: list[str], check_only: bool, *, hosts=()) -> int:
+    try:
+        report = update(project, preferred, directories, check_only, hosts=hosts)
+    except (SystemExit, OSError, ValueError, KeyError, KeyboardInterrupt) as error:
+        if isinstance(error, KeyboardInterrupt):
+            reason = "更新操作已中止。"
+        elif isinstance(error, SystemExit) and isinstance(error.code, int):
+            reason = f"部署脚本未通过，退出码 {error.code}。"
+        else:
+            reason = str(error)
+        result = "更新检查失败" if check_only else "更新失败"
+        notes = "- " + reason.replace("\n", "\n  ")
+        emit_update_report(project, update_report(result, notes=notes), persist=not check_only)
+        return 130 if isinstance(error, KeyboardInterrupt) else 1
+    emit_update_report(project, report, persist=not check_only)
+    return 0
 
 
 def main() -> None:
@@ -385,10 +485,13 @@ def main() -> None:
     project = args.project.resolve()
     home = Path.home().resolve()
     if not project.is_dir() or project == home or project in home.parents:
-        raise SystemExit(f"请选择一个现有的独立项目目录：{project}")
+        reason = f"请选择一个现有的独立项目目录：{project}"
+        if args.check_update or args.update:
+            print(update_report("更新检查失败" if args.check_update else "更新失败", notes=f"- {reason}"), end="")
+            raise SystemExit(1)
+        raise SystemExit(reason)
     if args.check_update or args.update:
-        update(project, args.mirror, args.skills_dir, args.check_update, hosts=args.host)
-        return
+        raise SystemExit(run_update(project, args.mirror, args.skills_dir, args.check_update, hosts=args.host))
     existed = complete_checkout(project) or complete_checkout(project / "bailu-power-trading")
     source, mirror = checkout(project, args.mirror or "github")
     if existed:

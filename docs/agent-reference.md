@@ -5,7 +5,7 @@
 ## 政策与电价
 
 1. 确认地区、交易日、市场主体和业务环节。缺少会改变结果的条件时用 `clarify-request`。
-2. 先搜 `knowledge/handbook/`，用政策名、文号或业务术语定位主题和「依据」。在 `knowledge/documents/catalogue.csv` 定位官方原文，再查具体条款、附件和适用范围。
+2. 在项目知识库与框架资料查文号、地区或条款。时效冲突时分别核对发布机关、施行日期和适用范围。框架手册在 `knowledge/handbook/`，官方原文目录在 `knowledge/documents/catalogue.csv`。 [项目资料导入与检索](project-knowledge.md)
 3. 补查 `knowledge/ecnote/index.csv` 或 `index.json`。读取 `knowledge/ecnote/docs/<id>.md`，记录收录来源和发布机关。收录日期和状态用于筛选。
 4. 按发文机关的施行、修改、废止条款判断交易日的状态。用 `knowledge/policy_registry.json` 找已核验的日期、文号和来源，再核对原文。未覆盖的政策说明需要补查的版本和条款。
 5. 省级输配电价、电压等级、线损与煤电容量电价查 `knowledge/data/tariffs.txt`。核对适用周期及计价单位。逐时段电价、可变基金和实时行情取自当前正式文件或用户资料。
