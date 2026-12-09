@@ -12,7 +12,7 @@ python bootstrap.py --project <项目目录> --host workbuddy --host claude-code
 
 在已部署的项目里对宿主说「更新框架」，由 `framework-maintenance` 技能运行本项目的更新器。对未自动发现项目技能、但能打开本机文件并执行命令的宿主，直接让它读取框架的 `AGENTS.md`，再发同一句话。
 
-WorkBuddy 的旧部署若在清理临时目录或改名时失败，使用官方镜像的最新版 `bootstrap.py` 对原项目执行 `--update`。找不到 Git 时，给更新器添加 `--git "<已安装的 git.exe 的绝对路径>"`。完成后查看项目 `.bailu/update-last.md` 中的版本、镜像和恢复记录。 [更新说明](../README.md#更新已有项目)
+WorkBuddy 用户也只需说「更新框架」。旧更新器遇到临时目录清理、技能目录改名或 Git 定位问题时，由 Agent 从官方镜像获取更新器并对原项目运行。完成后核对 `.bailu/update-last.md` 和当前源码。 [Agent 更新步骤](../skills/power-trading/framework-maintenance/SKILL.md)
 
 | 宿主 | `--host` | 项目入口 | 官方文档 |
 | --- | --- | --- | --- |

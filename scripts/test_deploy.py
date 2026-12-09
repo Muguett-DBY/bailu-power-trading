@@ -148,15 +148,35 @@ class DeploymentTest(unittest.TestCase):
 
     def test_redeploy_updates_unchanged_skill_but_keeps_edited_skill(self):
         project = self.home / "project"
-        framework = self.framework_at(project / "bailu-power-trading", skills=("one", "two"))
+        framework = self.framework_at(project / "bailu-power-trading", skills=("one", "two", "three"))
         self.deploy_into(project)
         installed = project / ".agents" / "skills"
         edited = installed / "two" / "local-notes.md"
         edited.write_text("personal instructions", encoding="utf-8")
         updated = framework / "skills" / "power-trading" / "one" / "SKILL.md"
         updated.write_text("# new instructions", encoding="utf-8")
-        self.deploy_into(project)
+        # Simulate a previous process that refreshed a skill but not its manifest.
+        adopted = installed / "three" / "SKILL.md"
+        current = framework / "skills" / "power-trading" / "three" / "SKILL.md"
+        current.write_text("# refreshed before interruption", encoding="utf-8")
+        adopted.write_bytes(current.read_bytes())
+        commit = "c" * 40
+        self.assertIn("部署记录", self.deploy.registration_problem(project, commit))
+        with contextlib.redirect_stdout(self.said):
+            self.deploy.deploy(project, [], True, False, [], source_commit=commit)
         self.assertEqual((installed / "one" / "SKILL.md").read_text(encoding="utf-8"), "# new instructions")
+        record = json.loads((project / self.deploy.MANIFEST).read_text(encoding="utf-8"))
+        self.assertEqual(record["skillHashes"][".agents/skills/three"], self.deploy.tree_digest(adopted.parent))
+        self.assertIsNone(self.deploy.registration_problem(project, commit))
+        adopted.unlink()
+        self.assertIn(".agents/skills/three/SKILL.md", self.deploy.registration_problem(project, commit))
+        (adopted.parent / "user-reference.txt").write_text("local evidence", encoding="utf-8")
+        self.deploy_into(project)
+        self.assertFalse(adopted.exists())
+        (adopted.parent / "user-reference.txt").unlink()
+        self.deploy_into(project)
+        self.assertEqual(adopted.read_bytes(), current.read_bytes())
+        self.assertIsNone(self.deploy.registration_problem(project, commit))
         self.quietly(self.deploy.uninstall, project)
         self.assertFalse((installed / "one").exists())
         self.assertEqual(edited.read_text(encoding="utf-8"), "personal instructions")

@@ -45,7 +45,7 @@ flowchart LR
 
 Ask your agent to **update the framework** in the deployed project. It runs the installed bootstrap with `--project <absolute project path> --update` and reports the outcome, mirror, and relevant version notes from the [changelog](CHANGELOG.md). Since v0.7.0, it also saves the outcome to `.bailu/update-last.md` at the project root. Use `--check-update` to check, or add `--host <name>` to the update command to configure another host. The updater validates the candidate before applying it and preserves project knowledge, rules, skill edits, and memory.
 
-An applied update reports a version transition such as **v0.8.0 → v0.8.1**, with the exact source commits. On Windows, use `--git "<absolute git.exe path>"` to point to an existing Git installation. If the old WorkBuddy updater hits a temporary-directory cleanup or skill-directory rename error, download the current bootstrap from an official mirror in the setup instructions and run it with `--update` on the same workspace.
+An applied update reports a transition such as **v0.8.1 → v0.8.2**, with the exact source commits. A single update request covers legacy compatibility. If the old WorkBuddy updater cannot locate Git or hits a cleanup or rename error, the agent obtains the current bootstrap from an official mirror and runs it on the same workspace. On Windows, the updater can locate Git for Windows or accept `--git "<absolute git.exe path>"`.
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 

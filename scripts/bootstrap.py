@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import stat
 import subprocess
@@ -24,6 +25,7 @@ REQUIRED = ("AGENTS.md", "scripts/deploy.py", "knowledge/ecnote/index.json")
 CLONE_TIMEOUT = 120
 MIRROR_PROBE_TIMEOUT = 20
 MANIFEST = ".bailu-install.json"
+BAILU_APPLY_PROTOCOL = 1
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 UPDATE_REPORT = ".bailu/update-last.md"
@@ -314,22 +316,44 @@ def deploy_command(project: Path, source: Path, directories: list[str], hosts=()
     return command
 
 
+def deployment_problem(project: Path, source: Path, source_commit: str) -> str | None:
+    if install_record(project).get("sourceCommit") != source_commit:
+        return "部署记录还未对应当前框架提交。"
+    checked = subprocess.run([*deploy_command(project, source, []), "--verify", "--source-commit", source_commit],
+                             cwd=source, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    if checked.returncode == 3:
+        return checked.stderr.strip() or "存在未完成的技能或规则部署。"
+    if checked.returncode:
+        raise SystemExit(checked.stderr.strip() or "无法核对框架部署记录。")
+    return None
+
+
+def needs_redeployment(project: Path, source: Path, current: str) -> bool:
+    return deployment_problem(project, source, current) is not None
+
+
 def deploy_and_check(project: Path, source: Path, directories: list[str], *, no_skills=False, hosts=(), groups=(),
-                     source_verified=False) -> None:
+                     source_verified=False, source_commit: str | None = None) -> None:
     if not source_verified:
         verify_source_data(source)
     command = deploy_command(project, source, directories, hosts, groups)
     if no_skills:
         command.append("--no-skills")
     result = subprocess.run(command, cwd=source, env={**os.environ, "BAILU_BOOTSTRAP_UPDATE_REPORT": "1",
-                                                     "PYTHONIOENCODING": "utf-8"},
+                                                     "PYTHONIOENCODING": "utf-8", "BAILU_SOURCE_COMMIT": source_commit or ""},
                             stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     if result.stderr:
         print(result.stderr.rstrip(), file=sys.stderr)
     if result.returncode:
         raise SystemExit(result.stderr.strip() if result.stderr else f"部署脚本未通过，退出码 {result.returncode}。")
-    if install_record(project).get("deployment") != "agent-framework":
+    installed = install_record(project)
+    if installed.get("deployment") != "agent-framework":
         raise SystemExit("当前源码还是旧版。已部署项目请用最新版 bootstrap.py 加 --update，从 GitHub 或 Gitee 升级框架。")
+    if source_commit and installed.get("sourceCommit"):
+        problem = deployment_problem(project, source, source_commit)
+        if problem:
+            raise SystemExit(f"框架部署核对未通过：{problem}")
     print("本地手册、政策索引和政策原文文件已检查。")
 
 
@@ -500,12 +524,14 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         candidate = update_candidate(source, current, preferred or origin, stage / "git.log", release_tags=tags)
         installed_version = version_label(source, current, tags)
         if candidate is None:
-            if check_only or not (directories or hosts or groups):
+            needs_repair = not check_only and needs_redeployment(project, source, current)
+            if check_only or not (directories or hosts or groups or needs_repair):
                 return update_report("未发现可用更新" if check_only else "更新成功", current=current,
                                      notes="- 当前已是本次检查可用的版本，框架源码未变更。",
                                      versions=(installed_version, ""))
             tip, mirror = current, ""
-            notes = "- 已按请求重新部署项目级规则和技能，框架源码未变更。"
+            notes = ("- 已修复项目部署，框架源码未变更。" if needs_repair
+                     else "- 已重新部署项目级规则和技能，框架源码未变更。")
         else:
             tip, mirror = candidate
             notes = update_notes(source, current, tip)
@@ -513,12 +539,36 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         verify_update_tree(source, tip)
         if check_only:
             return update_report("发现可用更新", current=current, tip=tip, mirror=mirror, notes=notes, versions=versions)
-        with candidate_checkout(source, tip, stage / "candidate", notices) as preview:
-            deploy_and_check(preview, preview, [], no_skills=True)
-            with update_lock(source):
-                backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
+        apply = successor_apply(source, tip, stage) if tip != current else apply_candidate
+        backup = apply(project, source, tip, current, stage, directories, hosts=hosts, groups=groups,
+                       notices=notices, git=git_executable())
     return update_report("更新成功", current=current, tip=tip, mirror=mirror, notes=notes,
                          backup=backup.relative_to(project), versions=versions)
+
+
+def successor_apply(source: Path, tip: str, stage: Path):
+    # Use only the updater blob from the already-selected fast-forward commit.
+    result = subprocess.run([git_executable(), "show", f"{tip}:scripts/bootstrap.py"], cwd=source,
+                            capture_output=True)
+    marker = re.search(rb"^BAILU_APPLY_PROTOCOL[ \t]*=[ \t]*(\S+)", result.stdout, re.MULTILINE)
+    if result.returncode or marker is None:
+        return apply_candidate
+    if marker[1] != str(BAILU_APPLY_PROTOCOL).encode("ascii"):
+        raise SystemExit("目标版本需要更高版本的更新器。请使用官方最新版 bootstrap.py 继续当前更新。")
+    script = stage / "bootstrap-candidate.py"
+    script.write_bytes(result.stdout)
+    return runpy.run_path(str(script), run_name="bailu_candidate")["apply_candidate"]
+
+
+def apply_candidate(project: Path, source: Path, tip: str, current: str, stage: Path, directories: list[str], *,
+                    hosts=(), groups=(), notices: list[str] | None = None, git: str) -> Path:
+    """Apply the selected commit without reselecting mirrors or fetching."""
+    global GIT_EXECUTABLE
+    GIT_EXECUTABLE = git
+    with candidate_checkout(source, tip, stage / "candidate", notices) as preview:
+        deploy_and_check(preview, preview, [], no_skills=True)
+        with update_lock(source):
+            return apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
 
 
 def copy_deployment_tree(source: Path, destination: Path) -> None:
@@ -632,7 +682,8 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     if merged.returncode:
         raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
     try:
-        deploy_and_check(project, source, directories, hosts=hosts, groups=groups, source_verified=True)
+        deploy_and_check(project, source, directories, hosts=hosts, groups=groups,
+                         source_verified=True, source_commit=tip)
     except (OSError, ValueError, KeyError, SystemExit, KeyboardInterrupt) as error:
         rollback_errors = []
         try:
@@ -710,7 +761,10 @@ def main() -> None:
     if existed:
         mirror = resume_checkout(project, source, mirror)
     print(f"源码目录 {source}（{mirror}）")
-    deploy_and_check(project, source, args.skills_dir, hosts=args.host, groups=args.skill_group)
+    revision = local_git(source, "rev-parse", "HEAD") if (source / ".git").exists() else None
+    source_commit = revision.stdout.strip() if revision and not revision.returncode else None
+    deploy_and_check(project, source, args.skills_dir, hosts=args.host, groups=args.skill_group,
+                     source_commit=source_commit)
 
 
 if __name__ == "__main__":

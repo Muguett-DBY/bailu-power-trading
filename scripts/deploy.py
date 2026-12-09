@@ -153,6 +153,31 @@ def installed_skills(record: dict) -> dict:
     return skills
 
 
+def registration_problem(project: Path, source_commit: str) -> str | None:
+    """Check the deployed generation and its registered entry points."""
+    manifest = inside(project, project / MANIFEST)
+    if not manifest.is_file():
+        return f"缺少部署记录：{MANIFEST}"
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    if (not FRAMEWORK.is_relative_to(project) or record.get("deployment") != "agent-framework"
+            or record.get("framework") != FRAMEWORK.relative_to(project).as_posix()
+            or record.get("sourceCommit") != source_commit):
+        return "部署记录还未对应当前框架提交。"
+    for name in record.get("files", []):
+        if not inside(project, project / name).is_file():
+            return f"缺少已登记的项目规则：{name}"
+    active = {skill.name for skill in skills_of(selected_groups([], record))}
+    for directory, names in installed_skills(record).items():
+        folder = inside(project, project / directory)
+        for name in names:
+            if name not in active:
+                continue
+            entry = skill_target(project, folder, name) / "SKILL.md"
+            if not entry.is_file():
+                return f"缺少已登记的技能入口：{entry.relative_to(project).as_posix()}"
+    return None
+
+
 def skill_target(project: Path, folder: Path, name: str) -> Path:
     if not name or Path(name).name != name or name in (".", ".."):
         raise SystemExit(f"部署记录中的技能名称无效：{name}")
@@ -233,6 +258,21 @@ def refresh_skill(source: Path, target: Path) -> None:
         remove_skill_entry(path)
 
 
+def matches_bundled_subset(source: Path, target: Path) -> bool:
+    if not source.is_dir() or target.resolve() != target:
+        return False
+    for path in target.iterdir():
+        bundled = source / path.name
+        if path.is_symlink() or bundled.is_symlink():
+            return False
+        if path.is_dir():
+            if not matches_bundled_subset(bundled, path):
+                return False
+        elif not bundled.is_file() or not filecmp.cmp(path, bundled, shallow=False):
+            return False
+    return True
+
+
 def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, reselect: bool) -> None:
     sources = [(skill, tree_digest(skill)) for skill in skills_of(manifest["skillGroups"])]
     active = {skill.name for skill, _ in sources}
@@ -251,9 +291,14 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, re
                 found = tree_digest(target) if target.is_dir() and not target.is_symlink() else None
                 previous = manifest["skillHashes"].get(relative, digest)
                 owned = skill.name in installed and found is not None and found == previous
-                if owned and found == digest:
+                # A legacy updater may have replaced the complete skill but
+                # stopped before recording the new digest.
+                if skill.name in installed and found == digest:
                     manifest["skillHashes"][relative] = digest
                     continue
+                if (not owned and skill.name in installed and found is not None
+                        and not (target / "SKILL.md").exists() and matches_bundled_subset(skill, target)):
+                    owned = True
                 if not owned and not force:
                     print(f"技能 {skill.name} 在 {named} 已存在，没有覆盖。")
                     continue
@@ -312,7 +357,8 @@ def save_manifest(record: Path, manifest: dict) -> None:
         raise
 
 
-def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str], *, groups=()) -> None:
+def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str], *, groups=(),
+           source_commit: str | None = None) -> None:
     if not (FRAMEWORK / "AGENTS.md").is_file():
         raise SystemExit("框架不完整：找不到 AGENTS.md。请重新获取整个仓库。")
     if not FRAMEWORK.is_relative_to(project):
@@ -337,6 +383,9 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     manifest = {"deployment": "agent-framework", "framework": framework, "updateReport": 1,
                 "skillGroups": selected_groups(list(groups), earlier), "skills": installed_skills(earlier),
                 "skillHashes": earlier.get("skillHashes", {}), "backups": earlier.get("backups", {})}
+    commit = source_commit or earlier.get("sourceCommit")
+    if commit:
+        manifest["sourceCommit"] = commit
     binaries = owned_legacy_binaries(project, earlier)
     if with_skills:
         copy_skills(project, skills, manifest, force, reselect=bool(groups))
@@ -491,6 +540,8 @@ def main() -> None:
     skill_mode.add_argument("--no-skills", action="store_true", help="不复制技能")
     parser.add_argument("--host", action="append", choices=HOST_NAMES, default=[], help="增加指定宿主的项目级适配，可重复")
     parser.add_argument("--plan", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--verify", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--source-commit", help=argparse.SUPPRESS)
     parser.add_argument("--no-tool", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--force", action="store_true", help="用框架的技能覆盖已有的同名文件夹（原有内容备份为 *.before-bailu）")
     parser.add_argument("--uninstall", action="store_true", help="移除部署时放入的东西")
@@ -501,6 +552,14 @@ def main() -> None:
         raise SystemExit(f"请选择单独的项目目录，部署不会写入用户目录或其上层：{project}")
     if options.uninstall:
         uninstall(project)
+        return
+    if options.verify:
+        if not options.source_commit:
+            parser.error("--verify requires --source-commit")
+        problem = registration_problem(project, options.source_commit)
+        if problem:
+            print(problem, file=sys.stderr)
+            raise SystemExit(3)
         return
     if options.plan:
         record = inside(project, project / MANIFEST)
@@ -517,7 +576,8 @@ def main() -> None:
                           "skillPaths": destinations, "rules": rule_files}))
         return
     try:
-        deploy(project, options.skills_dir, not options.no_skills, options.force, options.host, groups=options.skill_group)
+        deploy(project, options.skills_dir, not options.no_skills, options.force, options.host,
+               groups=options.skill_group, source_commit=options.source_commit or os.getenv("BAILU_SOURCE_COMMIT"))
     except OSError as error:
         raise SystemExit(f"部署文件操作失败。{error}") from None
 

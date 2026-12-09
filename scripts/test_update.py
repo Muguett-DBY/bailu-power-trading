@@ -124,6 +124,35 @@ class UpdateTest(unittest.TestCase):
         self.assertIn("- 当前版本：`v0.7.0`", output.getvalue())
         self.assertEqual(report.read_text(encoding="utf-8"), result)
 
+    def test_update_uses_selected_commits_updater_without_fetching_again(self):
+        source = Path(bootstrap.__file__).read_text(encoding="utf-8")
+        successor = source + (
+            "\n_original_apply = apply_candidate\n"
+            "def apply_candidate(*args, **kwargs):\n"
+            "    kwargs['notices'].append('候选更新器已执行')\n"
+            "    return _original_apply(*args, **kwargs)\n"
+        )
+        self.write(self.remote / "scripts/bootstrap.py", successor.encode("utf-8"))
+        tip = self.commit("candidate with newer updater")
+        output = io.StringIO()
+        with (patch.object(bootstrap, "successor_apply", side_effect=AssertionError("updater ran during preview")),
+              contextlib.redirect_stdout(output)):
+            self.assertEqual(bootstrap.run_update(self.project, "github", [], True), 0)
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+        with (patch.object(bootstrap, "update_candidate", wraps=bootstrap.update_candidate) as discover,
+              contextlib.redirect_stdout(output)):
+            self.assertEqual(bootstrap.run_update(self.project, "github", [], False), 0)
+        discover.assert_called_once()
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), tip)
+        self.assertIn("候选更新器已执行", (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8"))
+        unsupported = successor.replace("BAILU_APPLY_PROTOCOL = 1\n", "BAILU_APPLY_PROTOCOL = 2\n", 1)
+        self.write(self.remote / "scripts/bootstrap.py", unsupported.encode("utf-8"))
+        self.commit("candidate changes updater protocol")
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(bootstrap.run_update(self.project, "github", [], False), 1)
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), tip)
+        self.assertIn("目标版本需要更高版本的更新器", (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8"))
+
     def test_failed_update_records_reason_and_nonzero_status(self):
         self.write(self.checkout / "knowledge/handbook/entry.md", b"local edit")
         output = io.StringIO()
@@ -275,7 +304,8 @@ class UpdateTest(unittest.TestCase):
         self.write(memory, b'{"key":"report style","value":"decision first"}')
         deploy_and_check = bootstrap.deploy_and_check
 
-        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False,
+                   source_commit=None):
             self.assertEqual(source_verified, not no_skills)
             if no_skills:
                 self.assertEqual(project, source)
@@ -287,7 +317,7 @@ class UpdateTest(unittest.TestCase):
                 self.assertEqual(self.git(source, "rev-parse", "HEAD"), self.new)
                 self.assertEqual(hosts, ("claude-code", "gemini-cli", "copilot"))
             deploy_and_check(project, source, directories, no_skills=no_skills, hosts=hosts, groups=groups,
-                             source_verified=source_verified)
+                             source_verified=source_verified, source_commit=source_commit)
 
         with patch.object(bootstrap, "deploy_and_check", side_effect=deploy) as preflight:
             self.run_update(hosts=("claude-code", "gemini-cli", "copilot"))
@@ -342,6 +372,14 @@ class UpdateTest(unittest.TestCase):
         self.assertFalse(ordinary.exists())
         self.run_update(groups=("all",))
         self.assertTrue(ordinary.is_file())
+        ordinary.unlink()
+        ordinary.parent.rmdir()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            report = bootstrap.update(self.project, "github", [], False)
+            self.assertIn("已修复项目部署", report)
+            self.assertIn("已是本次检查可用的版本", bootstrap.update(self.project, "github", [], False))
+        self.assertTrue(ordinary.is_file())
+        self.assertEqual(json.loads(self.manifest.read_bytes())["sourceCommit"], latest)
 
     def test_resume_refreshes_old_clean_checkout_before_first_installation(self):
         self.git(self.checkout, "pull", "--ff-only")
@@ -415,7 +453,8 @@ class UpdateTest(unittest.TestCase):
         self.old_manifest = json.dumps(recorded).encode("utf-8")
         self.write(self.manifest, self.old_manifest)
 
-        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False,
+                   source_commit=None):
             if no_skills:
                 return
             self.write(self.manifest, b"new deployment record")
@@ -454,7 +493,8 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual([file.read_bytes() for file in backups], [b"new rule"])
 
     def test_failed_rollback_restores_other_paths_and_reports_the_blocked_file(self):
-        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False,
+                   source_commit=None):
             if no_skills:
                 return
             self.write(self.manifest, b"new deployment record")

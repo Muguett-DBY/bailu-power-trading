@@ -39,4 +39,4 @@
 
 ## 更新框架
 
-用户要求升级 Bailu 时按 `skills/power-trading/framework-maintenance/SKILL.md` 执行并报告实际结果。查询版本或日志时走对应的只读入口。旧部署见 [更新说明](README.md#更新已有项目)。
+用户说「更新框架」时，按 [更新技能](skills/power-trading/framework-maintenance/SKILL.md) 在本轮完成并报告结果。旧版需要换更新器时，由 Agent 自行获取并继续。查询版本或日志走只读入口。

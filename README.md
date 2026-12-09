@@ -48,7 +48,7 @@ flowchart LR
 
 ## 更新已有项目
 
-在已部署的项目中对 Agent 说 **「更新框架」**。应用成功时，报告会列出版本迁移，例如 **v0.8.0 → v0.8.1**，下方是源码提交、镜像和本次变更。未发布的提交按提交号识别。已部署项目沿用原镜像偏好，失效时切换到另一个公开镜像。 [更新日志](CHANGELOG.md)
+在已部署的项目中对 Agent 说 **「更新框架」**。Agent 在本轮执行更新、处理旧版兼容并核对结果。应用成功时会显示 **v0.8.1 → v0.8.2** 这样的版本变更，下方是提交、镜像和更新日志。镜像失效时切换到另一个官方镜像。 [更新日志](CHANGELOG.md)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -60,7 +60,7 @@ python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --
 
 Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有自己的 Git 路径时可以加 `--git "<git.exe 的绝对路径>"`。
 
-如果旧版更新器在 WorkBuddy 里遇到临时目录清理或技能目录改名错误，先按[一句话部署](#一句话部署)的镜像顺序下载最新版 `bootstrap.py`，使用这个脚本对原项目运行 `--update`。更新日志会区分升级结果、临时文件清理和实际回滚情况。卸载技能和部署规则用 `python scripts/deploy.py --uninstall --project "<项目绝对路径>"`。
+旧版更新器在 WorkBuddy 遇到 Git 路径、临时目录清理或技能目录改名问题时，Agent 会按更新技能从官方镜像取新版脚本并在原项目重试。报告区分升级结果、临时文件清理和回滚情况。 [Agent 更新步骤](skills/power-trading/framework-maintenance/SKILL.md)
 
 ## 知识库
 
