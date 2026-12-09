@@ -67,6 +67,34 @@ class DeploymentTest(unittest.TestCase):
         self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
         self.assertTrue((project / ".codebuddy/skills/one/SKILL.md").is_file())
 
+    def test_legacy_bootstrap_records_the_git_commit_it_deployed(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        scripts = framework / "scripts"
+        scripts.mkdir()
+        script = scripts / "deploy.py"
+        script.write_bytes(Path(self.deploy.__file__).read_bytes())
+        (scripts / "bootstrap.py").write_bytes(Path(self.deploy.__file__).with_name("bootstrap.py").read_bytes())
+
+        def git(*args):
+            result = subprocess.run(["git", *args], cwd=framework, capture_output=True, text=True, check=True)
+            return result.stdout.strip()
+
+        git("init", "--quiet")
+        git("remote", "add", "origin", "https://github.com/Muguett-DBY/bailu-power-trading.git")
+        git("-c", "user.name=Bailu test", "-c", "user.email=test@example.invalid", "-c",
+            "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "legacy fixture")
+        expected = git("rev-parse", "HEAD")
+        env = os.environ.copy()
+        env.pop("BAILU_SOURCE_COMMIT", None)
+        result = subprocess.run([sys.executable, str(script), "--project", str(project), "--no-tool"],
+                                env=env, capture_output=True, encoding="utf-8")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = json.loads((project / self.deploy.MANIFEST).read_text(encoding="utf-8"))
+        self.assertEqual(record["sourceCommit"], expected)
+        self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
+
     def test_legacy_installer_gets_release_notes_once(self):
         project = self.home / "project"
         framework = self.framework_at(project / "bailu-power-trading")

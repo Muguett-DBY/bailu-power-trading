@@ -528,6 +528,23 @@ def default_project() -> Path:
     return FRAMEWORK
 
 
+def legacy_source_commit() -> str | None:
+    if not (FRAMEWORK / ".git").exists() or not (FRAMEWORK / "scripts/bootstrap.py").is_file():
+        return None
+    from bootstrap import local_git, origin_mirror
+
+    try:
+        if not origin_mirror(FRAMEWORK):
+            return None
+        revision = local_git(FRAMEWORK, "rev-parse", "--show-toplevel", "HEAD")
+    except (OSError, SystemExit):
+        return None
+    fields = revision.stdout.splitlines()
+    if revision.returncode == 0 and len(fields) == 2 and Path(fields[0]).resolve() == FRAMEWORK:
+        return fields[1]
+    return None
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
@@ -575,9 +592,15 @@ def main() -> None:
         print(json.dumps({"skills": [folder.relative_to(project).as_posix() for folder in folders],
                           "skillPaths": destinations, "rules": rule_files}))
         return
+    commit = options.source_commit or os.getenv("BAILU_SOURCE_COMMIT")
+    legacy_commit = None
+    if commit is None and options.no_tool and not options.no_skills:
+        legacy_commit = legacy_source_commit()
     try:
         deploy(project, options.skills_dir, not options.no_skills, options.force, options.host,
-               groups=options.skill_group, source_commit=options.source_commit or os.getenv("BAILU_SOURCE_COMMIT"))
+               groups=options.skill_group, source_commit=commit or legacy_commit)
+        if legacy_commit and (problem := registration_problem(project, legacy_commit)):
+            raise SystemExit(f"框架部署核对未通过：{problem}")
     except OSError as error:
         raise SystemExit(f"部署文件操作失败。{error}") from None
 
