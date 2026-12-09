@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -98,6 +99,9 @@ class UpdateTest(unittest.TestCase):
             "# Changelog\n\n## [0.7.0] - 2026-12-08\n\n### Added\n\n- Project knowledge imports.\n"
         ).encode("utf-8"))
         tip = self.commit("publish release notes")
+        self.git(self.remote, "tag", "v0.6.0", self.old)
+        self.git(self.remote, "tag", "-a", "v0.7.0", tip, "-m", "annotated release")
+        self.assertEqual(self.git(self.checkout, "tag", "--list"), "")
         report = self.project / bootstrap.UPDATE_REPORT
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -105,8 +109,8 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(status, 0)
         result = report.read_text(encoding="utf-8")
         self.assertTrue(result.startswith("## 更新成功\n"))
-        self.assertIn(f"- 原版本：`{self.old[:12]}`", result)
-        self.assertIn(f"- 目标版本：`{tip[:12]}`", result)
+        self.assertIn("- 版本：`v0.6.0` → `v0.7.0`", result)
+        self.assertIn(f"- 提交：`{self.old[:12]}` → `{tip[:12]}`", result)
         self.assertIn("- 更新来源：gitee", result)
         self.assertIn("#### [0.7.0] - 2026-12-08", result)
         self.assertIn("##### Added\n\n- Project knowledge imports.", result)
@@ -117,6 +121,7 @@ class UpdateTest(unittest.TestCase):
             status = bootstrap.run_update(self.project, "github", [], True)
         self.assertEqual(status, 0)
         self.assertIn("## 未发现可用更新", output.getvalue())
+        self.assertIn("- 当前版本：`v0.7.0`", output.getvalue())
         self.assertEqual(report.read_text(encoding="utf-8"), result)
 
     def test_failed_update_records_reason_and_nonzero_status(self):
@@ -131,6 +136,27 @@ class UpdateTest(unittest.TestCase):
         self.assertTrue(output.getvalue().endswith(report))
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
         self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
+
+    def test_update_remains_successful_when_host_blocks_scratch_cleanup(self):
+        remove_tree = shutil.rmtree
+
+        def guarded_remove_tree(target, *args, **kwargs):
+            path = Path(target)
+            if path.parent == self.project and path.name.startswith(".bailu-update-"):
+                raise PermissionError("SAFE_DELETE_FAIL_CLOSED")
+            return remove_tree(target, *args, **kwargs)
+
+        with patch.object(bootstrap.shutil, "rmtree", side_effect=guarded_remove_tree):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = bootstrap.run_update(self.project, "github", [], False)
+        self.assertEqual(status, 0)
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.new)
+        report = (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8")
+        self.assertIn("## 更新成功", report)
+        self.assertIn("SAFE_DELETE_FAIL_CLOSED", report)
+        self.assertEqual(len(self.git(self.checkout, "worktree", "list").splitlines()), 1)
+        with bootstrap.update_lock(self.checkout):
+            pass
 
     def test_in_place_upgrades_leave_user_knowledge_untouched(self):
         project = self.checkout
@@ -216,7 +242,7 @@ class UpdateTest(unittest.TestCase):
 
     def test_unreachable_update_is_a_failure_even_when_another_mirror_is_current(self):
         def advertised_tip(_source, mirror):
-            return (self.new if mirror == "github" else self.old), ""
+            return (self.new if mirror == "github" else self.old), "", {}
 
         output = io.StringIO()
         with patch.object(bootstrap, "mirror_tip", side_effect=advertised_tip), contextlib.redirect_stdout(output):
@@ -403,7 +429,16 @@ class UpdateTest(unittest.TestCase):
             self.write(project / ".claude/skills/new-policy/SKILL.md", b"failed skill install")
             raise SystemExit("policy check failed")
 
-        with patch.object(bootstrap, "deploy_and_check", side_effect=deploy), self.assertRaisesRegex(SystemExit, "policy check failed"):
+        original_rename = Path.rename
+
+        def guarded_rename(path, target):
+            if path.is_dir() and path.is_relative_to(self.project / ".agents/skills"):
+                raise PermissionError("WinError 5: installed skill directory rename denied")
+            return original_rename(path, target)
+
+        with (patch.object(bootstrap, "deploy_and_check", side_effect=deploy),
+              patch.object(Path, "rename", guarded_rename),
+              self.assertRaisesRegex(SystemExit, "policy check failed")):
             self.run_update(hosts=("claude-code", "copilot"), groups=("power-trading",))
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
         self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
@@ -417,3 +452,33 @@ class UpdateTest(unittest.TestCase):
         self.assertFalse((self.checkout / ".bailu/update-lock").exists())
         backups = list((self.checkout / ".bailu/update-backups").glob("*/failed/CLAUDE.md"))
         self.assertEqual([file.read_bytes() for file in backups], [b"new rule"])
+
+    def test_failed_rollback_restores_other_paths_and_reports_the_blocked_file(self):
+        def deploy(project, source, directories, *, no_skills=False, hosts=(), groups=(), source_verified=False):
+            if no_skills:
+                return
+            self.write(self.manifest, b"new deployment record")
+            self.write(self.skill, b"broken new copy")
+            raise SystemExit("policy check failed")
+
+        copy_file = shutil.copy2
+
+        def guarded_copy(source, destination, *args, **kwargs):
+            if destination == self.manifest:
+                raise PermissionError("manifest overwrite denied")
+            return copy_file(source, destination, *args, **kwargs)
+
+        with (patch.object(bootstrap, "deploy_and_check", side_effect=deploy),
+              patch.object(bootstrap.shutil, "copy2", side_effect=guarded_copy),
+              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+            status = bootstrap.run_update(self.project, "github", [], False)
+
+        self.assertEqual(status, 1)
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+        self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
+        self.assertEqual(self.manifest.read_bytes(), b"new deployment record")
+        report = (self.project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8")
+        self.assertIn("policy check failed", report)
+        self.assertIn("manifest overwrite denied", report)
+        backups = list((self.checkout / ".bailu/update-backups").glob("*/before/.bailu-install.json"))
+        self.assertEqual([file.read_bytes() for file in backups], [self.old_manifest])

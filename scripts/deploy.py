@@ -5,10 +5,12 @@ from the project itself. Run --uninstall to remove files owned by deployment.
 """
 
 import argparse
+import filecmp
 import hashlib
 import json
 import os
 import shutil
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -88,8 +90,7 @@ def selected_groups(requested: list[str], earlier: dict) -> list[str]:
     return ["all"] if "all" in groups else list(dict.fromkeys(groups))
 
 
-def put_aside(project: Path, target: Path) -> Path:
-    """Move an existing project item to the deployment backup directory."""
+def backup_path(project: Path, target: Path) -> Path:
     folder = inside(project, FRAMEWORK / ".bailu" / "skill-backups" / target.parent.relative_to(project))
     folder.mkdir(parents=True, exist_ok=True)
     backup = folder / (target.name + ".before-bailu")
@@ -97,8 +98,16 @@ def put_aside(project: Path, target: Path) -> Path:
     while backup.exists() or backup.is_symlink():
         count += 1
         backup = folder / f"{target.name}.before-bailu-{count}"
-    target.rename(backup)
     return backup
+
+
+def check_backup_entries(directory: str, names: list[str]) -> tuple:
+    if os.name == "nt":
+        for name in names:
+            entry = Path(directory) / name
+            if entry.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
+                raise OSError(f"技能备份包含 Windows 目录联接，请先处理：{entry}")
+    return ()
 
 
 def rules(project: Path, framework: str, hashes: dict, selected: list[str]) -> list:
@@ -191,6 +200,39 @@ def owned_legacy_binaries(project: Path, record: dict) -> list[Path]:
             and path.resolve() == path and path.is_file()]
 
 
+def remove_skill_entry(path: Path) -> None:
+    if path.is_symlink() or not path.is_dir():
+        path.unlink(missing_ok=True)
+    elif path.resolve() != path:
+        path.rmdir()
+    else:
+        shutil.rmtree(path)
+
+
+def refresh_skill(source: Path, target: Path) -> None:
+    """Refresh a managed directory without moving the directory itself."""
+    if target.is_symlink() or (target.exists() and (not target.is_dir() or target.resolve() != target)):
+        remove_skill_entry(target)
+    if not target.exists():
+        shutil.copytree(source, target, symlinks=True)
+        return
+    remaining = {os.path.normcase(path.name): path for path in target.iterdir()}
+    for path in source.iterdir():
+        old = remaining.pop(os.path.normcase(path.name), None)
+        destination = target / path.name
+        if old is not None and old.name != path.name:
+            remove_skill_entry(old)
+        if not path.is_symlink() and path.is_dir():
+            refresh_skill(path, destination)
+            continue
+        if destination.is_symlink() or destination.is_dir() or path.is_symlink():
+            remove_skill_entry(destination)
+        if not destination.exists() or not filecmp.cmp(path, destination, shallow=False):
+            shutil.copy2(path, destination, follow_symlinks=False)
+    for path in remaining.values():
+        remove_skill_entry(path)
+
+
 def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, reselect: bool) -> None:
     sources = [(skill, tree_digest(skill)) for skill in skills_of(manifest["skillGroups"])]
     active = {skill.name for skill, _ in sources}
@@ -215,25 +257,18 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, re
                 if not owned and not force:
                     print(f"技能 {skill.name} 在 {named} 已存在，没有覆盖。")
                     continue
-            with tempfile.TemporaryDirectory(dir=folder) as stage:
-                replacement = Path(stage) / "replacement"
-                shutil.copytree(skill, replacement)
-                previous = None
-                if occupied:
-                    if owned:
-                        previous = target.rename(Path(stage) / "previous")
-                    else:
-                        previous = put_aside(project, target)
-                try:
-                    replacement.rename(target)
-                except OSError:
-                    if previous:
-                        previous.rename(target)
-                    raise
-                if occupied and not owned:
-                    backup = previous.relative_to(project).as_posix()
-                    manifest["backups"][backup] = relative
-                    print(f"{relative} 原有的内容已移到 {backup}。")
+            if occupied and not owned:
+                backup = backup_path(project, target)
+                if target.is_dir() and not target.is_symlink():
+                    if target.resolve() != target:
+                        raise OSError(f"技能备份路径指向其他位置：{target}")
+                    shutil.copytree(target, backup, symlinks=True, ignore=check_backup_entries)
+                else:
+                    shutil.copy2(target, backup, follow_symlinks=False)
+                saved = backup.relative_to(project).as_posix()
+                manifest["backups"][saved] = relative
+                print(f"{relative} 原有的内容已备份到 {saved}。")
+            refresh_skill(skill, target)
             if skill.name not in installed:
                 installed.append(skill.name)
             manifest["skillHashes"][relative] = digest
@@ -252,6 +287,29 @@ def legacy_upgrade_notes(earlier: dict) -> str:
     sections = changelog.read_text(encoding="utf-8").split("\n## ")[1:]
     return next((section.strip() for section in sections if section.startswith("[")
                  and "] - " in section.split("\n", 1)[0]), "")
+
+
+def clean_temporary(path: Path) -> None:
+    try:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)
+    except (OSError, RuntimeError) as error:
+        print(f"临时文件清理未完成，已留在 {path}。{error}", file=sys.stderr)
+
+
+def save_manifest(record: Path, manifest: dict) -> None:
+    stream = tempfile.NamedTemporaryFile(mode="w", dir=record.parent, prefix=".bailu-install-",
+                                         suffix=".tmp", encoding="utf-8", newline="\n", delete=False)
+    pending = Path(stream.name)
+    try:
+        with stream:
+            stream.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        pending.replace(record)
+    except (OSError, KeyboardInterrupt):
+        clean_temporary(pending)
+        raise
 
 
 def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, hosts: list[str], *, groups=()) -> None:
@@ -291,24 +349,27 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     manifest["hashes"] = {name: digest for name, digest in previous_hashes.items() if name in manifest["files"]}
     for name in written:
         manifest["hashes"][name] = digest_of(project / name)
-    with tempfile.TemporaryDirectory(dir=project) as stage:
-        pending = Path(stage) / MANIFEST
-        legacy = owned_legacy_question_extension(project, earlier)
-        backup = put_aside(project, legacy) if legacy is not None else None
-        staged_binaries = []
-        try:
-            if backup is not None:
-                manifest["backups"][backup.relative_to(project).as_posix()] = LEGACY_QUESTION_EXTENSION
-            for binary in binaries:
-                staged_binaries.append((binary, binary.rename(Path(stage) / binary.name)))
-            pending.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-            pending.replace(record)
-        except (OSError, KeyboardInterrupt):
-            for original, staged in staged_binaries:
-                staged.rename(original)
-            if backup is not None:
-                backup.rename(legacy)
-            raise
+    legacy = owned_legacy_question_extension(project, earlier)
+    backup = None
+    stage = Path(tempfile.mkdtemp(dir=project, prefix=".bailu-retired-")) if binaries else None
+    staged_binaries = []
+    try:
+        if legacy is not None:
+            backup = legacy.rename(backup_path(project, legacy))
+            manifest["backups"][backup.relative_to(project).as_posix()] = LEGACY_QUESTION_EXTENSION
+        for binary in binaries:
+            staged_binaries.append((binary, binary.rename(stage / binary.name)))
+        save_manifest(record, manifest)
+    except (OSError, KeyboardInterrupt):
+        for original, staged in staged_binaries:
+            staged.rename(original)
+        if backup is not None:
+            backup.rename(legacy)
+        if stage is not None:
+            clean_temporary(stage)
+        raise
+    if stage is not None:
+        clean_temporary(stage)
     if backup is not None:
         print(f"旧提问扩展已退出加载目录，备份位于 {backup.relative_to(project).as_posix()}。")
     if binaries:
@@ -316,9 +377,10 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     print("部署完成。以下都在项目文件夹内，没有安装任何全局的东西：")
     print(f"  框架：{framework}")
     print("  技能组：" + "、".join(manifest["skillGroups"]))
-    count = sum(len(names) for names in manifest["skills"].values())
+    count = len({name for names in manifest["skills"].values() for name in names})
     if with_skills and count:
-        print(f"  技能：{count} 个 → " + "、".join(manifest["skills"]))
+        directories = "、".join(f"{path}（{len(names)}）" for path, names in manifest["skills"].items())
+        print(f"  技能：{count} 个 → {directories}")
     else:
         print("  技能：没有复制（--no-skills）" if not with_skills else "  技能：项目里都已有了，这次没有新复制")
     for name in manifest["files"]:
@@ -430,7 +492,7 @@ def main() -> None:
     parser.add_argument("--host", action="append", choices=HOST_NAMES, default=[], help="增加指定宿主的项目级适配，可重复")
     parser.add_argument("--plan", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--no-tool", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--force", action="store_true", help="用框架的技能覆盖已有的同名文件夹（原有的改名保留为 *.before-bailu）")
+    parser.add_argument("--force", action="store_true", help="用框架的技能覆盖已有的同名文件夹（原有内容备份为 *.before-bailu）")
     parser.add_argument("--uninstall", action="store_true", help="移除部署时放入的东西")
     options = parser.parse_args()
     project = Path(options.project).resolve() if options.project else default_project()
@@ -454,7 +516,10 @@ def main() -> None:
         print(json.dumps({"skills": [folder.relative_to(project).as_posix() for folder in folders],
                           "skillPaths": destinations, "rules": rule_files}))
         return
-    deploy(project, options.skills_dir, not options.no_skills, options.force, options.host, groups=options.skill_group)
+    try:
+        deploy(project, options.skills_dir, not options.no_skills, options.force, options.host, groups=options.skill_group)
+    except OSError as error:
+        raise SystemExit(f"部署文件操作失败。{error}") from None
 
 
 if __name__ == "__main__":

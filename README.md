@@ -48,7 +48,7 @@ flowchart LR
 
 ## 更新已有项目
 
-在已部署的项目中对 Agent 说 **「更新框架」**。Agent 会运行更新器，报告成功、已是最新版或失败，列出本次更新版本、使用的镜像以及 [更新日志](CHANGELOG.md) 中对应的变更。已部署项目沿用原镜像偏好，失效时切换到另一个公开镜像。
+在已部署的项目中对 Agent 说 **「更新框架」**。应用成功时，报告会列出版本迁移，例如 **v0.8.0 → v0.8.1**，下方是源码提交、镜像和本次变更。未发布的提交按提交号识别。已部署项目沿用原镜像偏好，失效时切换到另一个公开镜像。 [更新日志](CHANGELOG.md)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -58,7 +58,9 @@ python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --
 
 只查版本用 `--check-update`，补装宿主用 `--update --host <宿主>`。更新沿用项目所选技能组。升级先核验候选框架，再快进应用。更新结果保存在 `.bailu/update-last.md`，应用失败时会报告回滚结果。导入资料和项目记忆继续由项目管理。 [文件归属与布局](docs/architecture.md)
 
-早期项目找不到本地更新入口时，用[一句话部署](#一句话部署)的镜像顺序下载最新版 `bootstrap.py`，在原项目运行 `--update`。卸载技能和部署规则用 `python scripts/deploy.py --uninstall --project "<项目绝对路径>"`。
+Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有自己的 Git 路径时可以加 `--git "<git.exe 的绝对路径>"`。
+
+如果旧版更新器在 WorkBuddy 里遇到临时目录清理或技能目录改名错误，先按[一句话部署](#一句话部署)的镜像顺序下载最新版 `bootstrap.py`，使用这个脚本对原项目运行 `--update`。更新日志会区分升级结果、临时文件清理和实际回滚情况。卸载技能和部署规则用 `python scripts/deploy.py --uninstall --project "<项目绝对路径>"`。
 
 ## 知识库
 

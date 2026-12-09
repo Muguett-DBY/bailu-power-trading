@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 def load():
@@ -330,6 +331,37 @@ class DeploymentTest(unittest.TestCase):
         self.assertFalse((project / "AGENTS.md").exists() or (project / "CLAUDE.md").exists())
         self.assertFalse((project / self.deploy.MANIFEST).exists())
         self.assertTrue((project / "bailu-power-trading" / "AGENTS.md").exists(), "the framework folder itself stays")
+
+    def test_owned_skills_refresh_without_directory_renames(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        skill = framework / "skills/power-trading/one"
+        (skill / "old.txt").write_bytes(b"retired")
+        self.deploy_into(project, hosts=["workbuddy"])
+        copies = [project / entry / "one" for entry in (".agents/skills", ".codebuddy/skills")]
+        identities = [folder.stat().st_ino for folder in copies]
+        (skill / "old.txt").unlink()
+        (skill / "new").mkdir()
+        (skill / "new/example.txt").write_bytes(b"replacement")
+        (skill / "SKILL.md").write_bytes(b"new skill")
+        rename = Path.rename
+
+        def deny_directory_rename(path, destination):
+            if path.is_dir():
+                raise PermissionError(5, "directory rename blocked", path)
+            return rename(path, destination)
+
+        with patch.object(Path, "rename", deny_directory_rename):
+            record = self.deploy_into(project)
+
+        self.assertEqual([folder.stat().st_ino for folder in copies], identities)
+        self.assertIn("技能：1 个 → .agents/skills（1）、.codebuddy/skills（1）", self.said.getvalue())
+        for folder in copies:
+            self.assertEqual((folder / "SKILL.md").read_bytes(), b"new skill")
+            self.assertEqual((folder / "new/example.txt").read_bytes(), b"replacement")
+            self.assertFalse((folder / "old.txt").exists())
+            self.assertEqual(record["skillHashes"][folder.relative_to(project).as_posix()],
+                             self.deploy.tree_digest(folder))
 
     def test_uninstall_leaves_a_skill_of_the_projects_own_also_in_another_agents_folder(self):
         project = self.home / "project"

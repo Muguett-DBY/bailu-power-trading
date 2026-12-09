@@ -79,6 +79,15 @@ class BootstrapTest(unittest.TestCase):
             self.assertEqual(bootstrap.checkout(self.project, "github"), (self.project, "gitee"))
         run.assert_called_once()
 
+    def test_explicit_git_does_not_require_search_path(self):
+        executable = self.project / "git.exe"
+        executable.touch()
+        with patch.object(bootstrap.shutil, "which", return_value=None) as search:
+            self.assertEqual(bootstrap.resolve_git(executable), str(executable))
+        search.assert_not_called()
+        with self.assertRaisesRegex(SystemExit, "绝对路径"):
+            bootstrap.resolve_git(Path("git.exe"))
+
     def test_default_install_checks_source_and_only_runs_python_deployment(self):
         self.populate_data()
         record = {"deployment": "agent-framework", "framework": ".", "files": []}
