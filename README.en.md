@@ -43,9 +43,11 @@ flowchart LR
 
 ## Update and verify
 
-Ask your agent to **update the framework** in the deployed project. It runs the installed bootstrap with `--project <absolute project path> --update` and reports the outcome, mirror, and relevant version notes from the [changelog](CHANGELOG.md). Since v0.7.0, it also saves the outcome to `.bailu/update-last.md` at the project root. Use `--check-update` to check, or add `--host <name>` to the update command to configure another host. The updater validates the candidate before applying it and preserves project knowledge, rules, skill edits, and memory.
+Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.3 → v0.8.4** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md)
 
-An applied update reports a transition such as **v0.8.1 → v0.8.2**, with the exact source commits. A single update request covers legacy compatibility. If the old WorkBuddy updater cannot locate Git or hits a cleanup or rename error, the agent obtains the current bootstrap from an official mirror and runs it on the same workspace. On Windows, the updater can locate Git for Windows or accept `--git "<absolute git.exe path>"`.
+If the installed updater is missing or predates v0.8.2, the agent starts with the current bootstrap from GitHub or Gitee. It also uses the current bootstrap to finish the request if an old updater exits without a current report or a matching deployment commit. The host needs workspace and official update access, Git, and Python. [Agent update steps](skills/power-trading/framework-maintenance/SKILL.md)
+
+The bootstrap accepts `--check-update` to check for a release and `--update --host <name>` to set up an additional host. On Windows, it can find Git for Windows or accept `--git "<absolute git.exe path>"`.
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 

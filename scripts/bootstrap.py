@@ -199,7 +199,11 @@ def update_notes(source: Path, current: str, tip: str) -> str:
     return commits.stdout.strip()
 
 
-def version_label(source: Path, commit: str, tags: dict[str, str]) -> str:
+def version_label(source: Path, commit: str, tags_by_mirror: dict[str, dict[str, str]], mirror: str) -> str:
+    # Older releases sometimes published the same tag on different commits.
+    tags = {}
+    for name in reversed(mirror_order(mirror)):
+        tags.update(tags_by_mirror.get(name, {}))
     exact = [tag for tag, target in tags.items() if target == commit]
     if not exact:
         exact = [tag for tag in local_git(source, "tag", "--points-at", commit).stdout.splitlines()
@@ -405,7 +409,7 @@ def fetch_mirror(source: Path, name: str, ref: str, log_path: Path, *options: st
 
 
 def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
-                     *, release_tags: dict[str, str] | None = None) -> tuple[str, str] | None:
+                     *, release_tags: dict[str, dict[str, str]] | None = None) -> tuple[str, str] | None:
     # Probe both tips without downloading history. Fetches share a worktree and
     # may need to remove its shallow boundary, so keep those sequential.
     order = mirror_order(preferred)
@@ -423,9 +427,7 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
                 errors.append(error)
                 continue
             if release_tags is not None:
-                for tag, commit in tags.items():
-                    if release_tags.setdefault(tag, commit) != commit:
-                        release_tags[tag] = ""
+                release_tags[name] = tags
             if tip == current:
                 unchanged = True
                 continue
@@ -522,7 +524,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
     with scratch_workspace(project, ".bailu-update-", notices) as stage:
         tags = {}
         candidate = update_candidate(source, current, preferred or origin, stage / "git.log", release_tags=tags)
-        installed_version = version_label(source, current, tags)
+        installed_version = version_label(source, current, tags, origin)
         if candidate is None:
             needs_repair = not check_only and needs_redeployment(project, source, current)
             if check_only or not (directories or hosts or groups or needs_repair):
@@ -535,7 +537,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         else:
             tip, mirror = candidate
             notes = update_notes(source, current, tip)
-        versions = (installed_version, version_label(source, tip, tags) if tip != current else installed_version)
+        versions = (installed_version, version_label(source, tip, tags, mirror) if tip != current else installed_version)
         verify_update_tree(source, tip)
         if check_only:
             return update_report("发现可用更新", current=current, tip=tip, mirror=mirror, notes=notes, versions=versions)
@@ -639,7 +641,8 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     # The candidate installer knows exactly which project adapters it writes.
     # Ask it to plan without writing so rollback includes new host paths too.
     planned = subprocess.run([*deploy_command(project, preview, directories, hosts, groups), "--plan"], cwd=preview,
-                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             env={**os.environ, "BAILU_PREVIOUS_SOURCE": str(source)})
     if planned.returncode:
         raise SystemExit(planned.stderr.strip() or planned.stdout.strip() or "无法预检部署路径。")
     plan = json.loads(planned.stdout)
@@ -682,6 +685,11 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     if merged.returncode:
         raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
     try:
+        if legacy_ownership := plan.get("legacyOwnership"):
+            record.update(legacy_ownership)
+            staged_record = preview.parent / MANIFEST
+            staged_record.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            staged_record.replace(project / MANIFEST)
         deploy_and_check(project, source, directories, hosts=hosts, groups=groups,
                          source_verified=True, source_commit=tip)
     except (OSError, ValueError, KeyError, SystemExit, KeyboardInterrupt) as error:

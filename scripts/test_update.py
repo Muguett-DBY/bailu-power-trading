@@ -29,6 +29,8 @@ class UpdateTest(unittest.TestCase):
         self.write(self.remote / "AGENTS.md", b"project guidance\n")
         self.write(self.remote / "scripts/deploy.py", b"# deployment\n")
         self.write(self.remote / "knowledge/handbook/entry.md", b"previous handbook\n")
+        self.write(self.remote / "skills/power-trading/policy/SKILL.md", b"previous guidance\n")
+        self.write(self.remote / "skills/power-trading/new-policy/SKILL.md", b"previous second skill\n")
         self.old = self.commit("previous version without archive")
 
         self.project = home / "project"
@@ -78,6 +80,32 @@ class UpdateTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             bootstrap.update(self.project, "github", [], check_only, hosts=hosts, groups=groups)
 
+    def test_oldest_manifest_refreshes_stock_skills_in_their_existing_directory(self):
+        record = json.loads(self.old_manifest)
+        record.update(skillsDir="custom-skills", skills=["policy", "new-policy"], files=["AGENTS.md", "CLAUDE.md"])
+        self.write(self.manifest, json.dumps(record).encode())
+        original_rules = ("# 电力交易框架\n\n本项目装有 Bailu 电力交易框架。先完整读 `bailu-power-trading/AGENTS.md`，"
+                          "之后在这个项目里一直遵守它；其中说明了 bailu 工具的用法和技能清单。\n")
+        self.write(self.project / "AGENTS.md", original_rules.encode())
+        custom_rules = b"@AGENTS.md\n\nMy own preferences.\n"
+        self.write(self.project / "CLAUDE.md", custom_rules)
+        stock = self.project / "custom-skills/policy/SKILL.md"
+        edited = self.project / "custom-skills/new-policy/SKILL.md"
+        self.write(stock, (self.checkout / "skills/power-trading/policy/SKILL.md").read_bytes())
+        self.write(edited, b"my edited second skill\n")
+
+        self.run_update()
+
+        self.assertEqual(stock.read_bytes(), (self.checkout / "skills/power-trading/policy/SKILL.md").read_bytes())
+        self.assertEqual(edited.read_bytes(), b"my edited second skill\n")
+        self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.new)
+        current = json.loads(self.manifest.read_bytes())
+        self.assertEqual(current["sourceCommit"], self.new)
+        self.assertEqual(current["skills"]["custom-skills"], ["policy", "new-policy"])
+        self.assertNotIn("bailu 工具", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertEqual((self.project / "CLAUDE.md").read_bytes(), custom_rules)
+
     def test_check_falls_back_without_changing_deployment(self):
         stale = self.remote.parent / "stale"
         self.git(self.project, "clone", self.mirrors["gitee"], str(stale))
@@ -101,11 +129,15 @@ class UpdateTest(unittest.TestCase):
         tip = self.commit("publish release notes")
         self.git(self.remote, "tag", "v0.6.0", self.old)
         self.git(self.remote, "tag", "-a", "v0.7.0", tip, "-m", "annotated release")
+        other = self.remote.parent / "other-mirror"
+        self.git(self.project, "clone", self.mirrors["gitee"], str(other))
+        self.git(other, "tag", "--force", "v0.6.0", self.new)
+        self.mirrors["github"] = other.as_uri()
         self.assertEqual(self.git(self.checkout, "tag", "--list"), "")
         report = self.project / bootstrap.UPDATE_REPORT
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            status = bootstrap.run_update(self.project, "github", [], False)
+            status = bootstrap.run_update(self.project, "gitee", [], False)
         self.assertEqual(status, 0)
         result = report.read_text(encoding="utf-8")
         self.assertTrue(result.startswith("## 更新成功\n"))

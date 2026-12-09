@@ -78,9 +78,9 @@ def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: 
     return list(dict.fromkeys([*folders, *requested])), rules
 
 
-def skills_of(groups=("all",)) -> list[Path]:
+def skills_of(groups=("all",), *, source: Path | None = None) -> list[Path]:
     return [entry.parent for group in (SKILL_GROUPS if "all" in groups else groups)
-            for entry in sorted((FRAMEWORK / "skills" / group).glob("*/SKILL.md")) if entry.is_file()]
+            for entry in sorted(((source or FRAMEWORK) / "skills" / group).glob("*/SKILL.md")) if entry.is_file()]
 
 
 def selected_groups(requested: list[str], earlier: dict) -> list[str]:
@@ -148,9 +148,31 @@ def rules(project: Path, framework: str, hashes: dict, selected: list[str]) -> l
 
 def installed_skills(record: dict) -> dict:
     skills = record.get("skills", {})
-    if isinstance(skills, list):  # the record of the first release
-        return {folder: skills for folder in record.get("skillsDirs", [])}
+    if isinstance(skills, list):
+        directories = [record["skillsDir"]] if "skillsDir" in record else record.get("skillsDirs", [])
+        return {folder: skills for folder in directories}
     return skills
+
+
+def legacy_ownership(record: dict, source: Path) -> dict:
+    """Recover the original digests for deployments that predate ownership hashes."""
+    ownership = {}
+    if "skillHashes" not in record:
+        installed = installed_skills(record)
+        names = {name for registered in installed.values() for name in registered}
+        bundled = {skill.name: tree_digest(skill) for skill in skills_of(source=source) if skill.name in names}
+        if bundled:
+            ownership["skillHashes"] = {f"{directory}/{name}": bundled[name] for directory, names in installed.items()
+                                        for name in names if name in bundled}
+    if "skillsDir" in record and "hashes" not in record:
+        framework = record.get("framework", ".")
+        subject = ("本项目就是 Bailu 电力交易框架。先完整读 `AGENTS.md`" if framework == "."
+                   else f"本项目装有 Bailu 电力交易框架。先完整读 `{framework}/AGENTS.md`")
+        pointer = "# 电力交易框架\n\n" + subject + "，之后在这个项目里一直遵守它；其中说明了 bailu 工具的用法和技能清单。\n"
+        templates = {"AGENTS.md": pointer, "CLAUDE.md": "@AGENTS.md\n\n" + pointer}
+        ownership["hashes"] = {name: hashlib.sha256(templates[name].encode()).hexdigest()
+                               for name in record.get("files", []) if name in templates}
+    return ownership
 
 
 def registration_problem(project: Path, source_commit: str) -> str | None:
@@ -589,8 +611,11 @@ def main() -> None:
             for folder in folders
             for name in sorted(names.union(installed.get(folder.relative_to(project).as_posix(), [])))
         ]
-        print(json.dumps({"skills": [folder.relative_to(project).as_posix() for folder in folders],
-                          "skillPaths": destinations, "rules": rule_files}))
+        plan = {"skills": [folder.relative_to(project).as_posix() for folder in folders],
+                "skillPaths": destinations, "rules": rule_files}
+        if previous_source := os.getenv("BAILU_PREVIOUS_SOURCE"):
+            plan["legacyOwnership"] = legacy_ownership(earlier, Path(previous_source))
+        print(json.dumps(plan))
         return
     commit = options.source_commit or os.getenv("BAILU_SOURCE_COMMIT")
     legacy_commit = None

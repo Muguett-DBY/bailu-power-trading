@@ -46,9 +46,9 @@ flowchart LR
 
 基线由历史数据计算。天气、供需变化和市场报价需要可追溯的输入，交易由有权限的业务人员确认执行。[工作流与输入合同](docs/trading-workflows.md)
 
-## 更新已有项目
+## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。Agent 在本轮执行更新、处理旧版兼容并核对结果。应用成功时会显示 **v0.8.1 → v0.8.2** 这样的版本变更，下方是提交、镜像和更新日志。镜像失效时切换到另一个官方镜像。 [更新日志](CHANGELOG.md)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.3 → v0.8.4** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -60,7 +60,7 @@ python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --
 
 Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有自己的 Git 路径时可以加 `--git "<git.exe 的绝对路径>"`。
 
-旧版更新器在 WorkBuddy 遇到 Git 路径、临时目录清理或技能目录改名问题时，Agent 会按更新技能从官方镜像取新版脚本并在原项目重试。报告区分升级结果、临时文件清理和回滚情况。 [Agent 更新步骤](skills/power-trading/framework-maintenance/SKILL.md)
+本地缺少更新脚本或版本早于 v0.8.2 时，Agent 直接从 GitHub 或 Gitee 获取官方更新器。旧脚本退出后缺少本轮报告或部署提交记录时，Agent 也会用新版更新器完成这轮请求。宿主需能读取工作区和官方更新入口，并执行 Git 与 Python。 [Agent 更新步骤](skills/power-trading/framework-maintenance/SKILL.md)
 
 ## 知识库
 

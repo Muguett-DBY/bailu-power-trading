@@ -10,9 +10,7 @@ python bootstrap.py --project <项目目录> --host workbuddy --host claude-code
 
 可以给每个工作区选择技能组。共有的 `.agents/skills/` 与宿主专用目录使用同一组选择。 [模块配置](user-guide.md#按项目选装)
 
-在已部署的项目里对宿主说「更新框架」，由 `framework-maintenance` 技能运行本项目的更新器。对未自动发现项目技能、但能打开本机文件并执行命令的宿主，直接让它读取框架的 `AGENTS.md`，再发同一句话。
-
-WorkBuddy 用户也只需说「更新框架」。旧更新器遇到临时目录清理、技能目录改名或 Git 定位问题时，由 Agent 从官方镜像获取更新器并对原项目运行。完成后核对 `.bailu/update-last.md` 和当前源码。 [Agent 更新步骤](../skills/power-trading/framework-maintenance/SKILL.md)
+在已部署的项目里说「更新框架」，Agent 按 `framework-maintenance` 在原目录完成升级。对未自动发现项目技能的宿主，Agent 可以读取框架的 `AGENTS.md` 或官方升级说明。较早安装缺少更新入口时，由 Agent 从官方镜像获取新版更新器并核对结果。 [升级说明](../README.md#已部署项目升级) · [Agent 更新步骤](../skills/power-trading/framework-maintenance/SKILL.md)
 
 | 宿主 | `--host` | 项目入口 | 官方文档 |
 | --- | --- | --- | --- |
