@@ -505,10 +505,13 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
 
 
 
-def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str]) -> list[dict]:
+def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
+                 deadline: float = 0.0) -> list[dict]:
     """Documents the page offset hides: walk one window a year until nothing is new."""
     found: list[dict] = []
     for year in range(2002, date.today().year + 2):
+        if deadline and time.monotonic() > deadline:
+            break
         query = "/list?from=%d-01-01&to=%d-12-31" % (year, year)
         try:
             first = parse_listing(fetcher.get(query + "&size=%d&page=1" % PAGE_SIZE))
@@ -516,6 +519,8 @@ def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str]) -> list[dict
             continue
         candidates = list(first.rows)
         for page in range(2, min(first.pages or 1, DEEP_PAGE_LIMIT) + 1):
+            if deadline and time.monotonic() > deadline:
+                break
             try:
                 candidates.extend(parse_listing(fetcher.get(query + "&size=%d&page=%d" % (PAGE_SIZE, page))).rows)
             except SyncError:
@@ -531,6 +536,9 @@ def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str]) -> list[dict
 def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: int = 0,
            repair: bool = True, dry_run: bool = False, max_seconds: float = 0) -> Report:
     archive.require()
+    # The budget covers the whole run: the year sweep counts against it as well, so a
+    # session is never held open by hundreds of listing pages.
+    deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
     rows = {row["id"]: dict(row) for row in archive.load()}
     report = Report("update", local=len(rows), checked_at=_now())
     listing = parse_listing(fetcher.get("/list?size=50&page=1"))
@@ -564,12 +572,11 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         queued.setdefault(row["id"], row)
     total = listing.total or 0
     if repair and total and len(rows) + len(queued) < total:
-        for row in _sweep_years(fetcher, seen, known):
+        for row in _sweep_years(fetcher, seen, known, deadline):
             queued.setdefault(row["id"], row)
     backlog = list(queued.values())
     todo = backlog[:limit] if limit else backlog
 
-    deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
     fetched: list[tuple[dict, str]] = []
     for row in todo:
         # A session cannot wait for hundreds of documents: stop at the budget and let

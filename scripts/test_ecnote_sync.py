@@ -236,10 +236,12 @@ class UpdateTests(ArchiveCase):
         site = self.site(extra=["SD-SDPX-DISC-2026-020", "SD-SDPX-DISC-2026-021"])
         site.delay = 0.02
         report = update(self.archive, self.fetcher(site), max_seconds=0.01)
-        self.assertEqual(len(report.added), 1)
-        self.assertEqual(report.remaining, 1)
+        self.assertEqual(report.added, [], "预算覆盖整轮，列表页就应停下")
+        self.assertEqual(report.remaining, 2)
         self.assertEqual(report.status, "partial")
-        self.assertEqual(len(self.archive.load()), 3)
+        self.assertEqual(len(self.archive.load()), 2)
+        pending = json.loads((self.archive.path / ".sync-pending.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(pending), 2, "没抓到的条目留在待抓清单里")
 
     def test_a_partial_update_records_the_state_honestly(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-030", "SD-SDPX-DISC-2026-031"], total=9)
