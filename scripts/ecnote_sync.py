@@ -22,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -505,31 +505,52 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
 
 
 
+# The listing stops paging around a thousand rows, so a window that big has to be split.
+WINDOW_CAP = 900
+
+
+def _sweep_window(fetcher: Fetcher, start: date, end: date, seen: set[str], known: set[str],
+                  deadline: float, found: list[dict], depth: int = 0) -> None:
+    """Collect the documents of one date window, halving it when the listing caps out."""
+    if deadline and time.monotonic() > deadline:
+        return
+    query = "/list?from=%s&to=%s" % (start.isoformat(), end.isoformat())
+    try:
+        first = parse_listing(fetcher.get(query + "&size=%d&page=1" % PAGE_SIZE))
+    except SyncError:
+        return
+    total = first.total or 0
+    if not total:
+        return
+    span = (end - start).days
+    if total > WINDOW_CAP and span >= 1 and depth < 8:
+        middle = start + timedelta(days=span // 2)
+        _sweep_window(fetcher, start, middle, seen, known, deadline, found, depth + 1)
+        _sweep_window(fetcher, middle + timedelta(days=1), end, seen, known, deadline, found, depth + 1)
+        return
+    candidates = list(first.rows)
+    for page in range(2, min(first.pages or 1, DEEP_PAGE_LIMIT) + 1):
+        if deadline and time.monotonic() > deadline:
+            break
+        try:
+            candidates.extend(parse_listing(fetcher.get(query + "&size=%d&page=%d" % (PAGE_SIZE, page))).rows)
+        except SyncError:
+            break
+    for row in candidates:
+        if row["id"] in seen or row["id"] in known:
+            continue
+        seen.add(row["id"])
+        found.append(row)
+
+
 def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
                  deadline: float = 0.0) -> list[dict]:
-    """Documents the page offset hides: walk one window a year until nothing is new."""
+    """Documents the page offset hides: walk the year windows, splitting large ones."""
     found: list[dict] = []
     for year in range(2002, date.today().year + 2):
         if deadline and time.monotonic() > deadline:
             break
-        query = "/list?from=%d-01-01&to=%d-12-31" % (year, year)
-        try:
-            first = parse_listing(fetcher.get(query + "&size=%d&page=1" % PAGE_SIZE))
-        except SyncError:
-            continue
-        candidates = list(first.rows)
-        for page in range(2, min(first.pages or 1, DEEP_PAGE_LIMIT) + 1):
-            if deadline and time.monotonic() > deadline:
-                break
-            try:
-                candidates.extend(parse_listing(fetcher.get(query + "&size=%d&page=%d" % (PAGE_SIZE, page))).rows)
-            except SyncError:
-                break
-        for row in candidates:
-            if row["id"] in seen or row["id"] in known:
-                continue
-            seen.add(row["id"])
-            found.append(row)
+        _sweep_window(fetcher, date(year, 1, 1), date(year, 12, 31), seen, known, deadline, found)
     return found
 
 

@@ -268,6 +268,23 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(len(self.archive.load()), 4)
         self.assertEqual(self.archive_errors(), [])
 
+    def test_a_year_over_the_page_cap_is_split_into_windows(self):
+        from ecnote_sync import _sweep_years
+        first = listing_html([row("SD-SDPX-DISC-2026-050")], total=1200, pages=24)
+        left = listing_html([row("SD-SDPX-DISC-2026-051")], total=600, pages=12)
+        right = listing_html([row("SD-SDPX-DISC-2026-052")], total=600, pages=12)
+        site = FakeSite({
+            "/list?from=2026-01-01&to=2026-12-31&size=50&page=1": first,
+            "/list?from=2026-01-01&to=2026-07-02&size=50&page=1": left,
+            "/list?from=2026-07-03&to=2026-12-31&size=50&page=1": right,
+        })
+        found = _sweep_years(self.fetcher(site), set(), set(), 0.0)
+        self.assertEqual(sorted(item["id"] for item in found),
+                         ["SD-SDPX-DISC-2026-051", "SD-SDPX-DISC-2026-052"])
+        self.assertIn("/list?from=2026-01-01&to=2026-07-02&size=50&page=1", site.calls)
+        self.assertIn("/list?from=2026-07-03&to=2026-12-31&size=50&page=1", site.calls)
+        self.assertNotIn("/list?from=2026-01-01&to=2026-12-31&size=50&page=2", site.calls)
+
     def test_update_keeps_the_index_when_a_page_fails_midway(self):
         before = (self.archive.path / "index.json").read_bytes()
         site = self.site(extra=["SD-SDPX-DISC-2026-016"])
