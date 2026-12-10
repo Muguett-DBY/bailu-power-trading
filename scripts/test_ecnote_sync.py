@@ -252,6 +252,20 @@ class UpdateTests(ArchiveCase):
         self.assertTrue(again.cached)
         self.assertEqual(again.status, "partial")
 
+    def test_a_limited_run_keeps_a_backlog_the_next_run_resumes(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-040", "SD-SDPX-DISC-2026-041"], total=4)
+        first = update(self.archive, self.fetcher(site), limit=1)
+        self.assertEqual(len(first.added), 1)
+        pending = json.loads((self.archive.path / ".sync-pending.json").read_text(encoding="utf-8"))
+        self.assertEqual([row["id"] for row in pending], ["SD-SDPX-DISC-2026-041"])
+        site.calls.clear()
+        second = update(self.archive, self.fetcher(site), limit=1)
+        self.assertEqual(second.added, ["SD-SDPX-DISC-2026-041"])
+        self.assertFalse(any(call.startswith("/list?from=") for call in site.calls))
+        self.assertFalse((self.archive.path / ".sync-pending.json").exists())
+        self.assertEqual(len(self.archive.load()), 4)
+        self.assertEqual(self.archive_errors(), [])
+
     def test_update_keeps_the_index_when_a_page_fails_midway(self):
         before = (self.archive.path / "index.json").read_bytes()
         site = self.site(extra=["SD-SDPX-DISC-2026-016"])

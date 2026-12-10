@@ -32,3 +32,4 @@ __pycache__/
 # Per-machine ECNote sync state and its run lock
 knowledge/ecnote/.sync-state.json
 knowledge/ecnote/.sync.lock
+knowledge/ecnote/.sync-pending.json

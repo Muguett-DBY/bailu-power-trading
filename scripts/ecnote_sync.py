@@ -32,6 +32,7 @@ DOC_URL = BASE + "/doc/"
 FIELDS = ("id", "title", "province", "category", "date", "status", "publisher",
           "doc_no", "clauses", "channel", "chars")
 STATE_NAME = ".sync-state.json"
+PENDING_NAME = ".sync-pending.json"
 LOCK_NAME = ".sync.lock"
 LOCK_STALE_SECONDS = 1800
 DEFAULT_MAX_AGE_HOURS = 24.0
@@ -369,6 +370,21 @@ class Archive:
         except ValueError:
             return {}
 
+    def pending(self) -> list[dict]:
+        """Documents the last run queued but did not fetch, so a limited run resumes."""
+        path = self.path / PENDING_NAME
+        try:
+            rows = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        return [row for row in rows if isinstance(row, dict) and row.get("id")]
+
+    def write_pending(self, rows: list[dict]) -> None:
+        if not rows:
+            (self.path / PENDING_NAME).unlink(missing_ok=True)
+            return
+        self._atomic(self.path / PENDING_NAME, json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
+
     def write_state(self, state: dict) -> None:
         self._atomic(self.path / STATE_NAME, json.dumps(state, ensure_ascii=False, indent=1) + "\n")
 
@@ -489,6 +505,29 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
 
 
 
+def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str]) -> list[dict]:
+    """Documents the page offset hides: walk one window a year until nothing is new."""
+    found: list[dict] = []
+    for year in range(2002, date.today().year + 2):
+        query = "/list?from=%d-01-01&to=%d-12-31" % (year, year)
+        try:
+            first = parse_listing(fetcher.get(query + "&size=%d&page=1" % PAGE_SIZE))
+        except SyncError:
+            continue
+        candidates = list(first.rows)
+        for page in range(2, min(first.pages or 1, DEEP_PAGE_LIMIT) + 1):
+            try:
+                candidates.extend(parse_listing(fetcher.get(query + "&size=%d&page=%d" % (PAGE_SIZE, page))).rows)
+            except SyncError:
+                break
+        for row in candidates:
+            if row["id"] in seen or row["id"] in known:
+                continue
+            seen.add(row["id"])
+            found.append(row)
+    return found
+
+
 def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: int = 0,
            repair: bool = True, dry_run: bool = False, max_seconds: float = 0) -> Report:
     archive.require()
@@ -518,31 +557,17 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     # interrupted fetch: those documents are fetched again before anything else.
     todo.extend(dict(rows[doc_id]) for doc_id in rows
                 if not (archive.docs / ("%s.md" % doc_id)).is_file())
-    # A limited run only takes what the newest pages show; a full update repairs the
-    # rest by walking the year windows the listing cannot page past.
-    if repair and not limit and listing.total and len(rows) + len(todo) < listing.total:
-        for year in range(2002, date.today().year + 2):
-            query = "/list?from=%d-01-01&to=%d-12-31" % (year, year)
-            fresh: list[dict] = []
-            try:
-                first = parse_listing(fetcher.get(query + "&size=%d&page=1" % PAGE_SIZE))
-            except SyncError:
-                continue
-            candidates = list(first.rows)
-            for page in range(2, min(first.pages or 1, DEEP_PAGE_LIMIT) + 1):
-                try:
-                    candidates.extend(parse_listing(fetcher.get(query + "&size=%d&page=%d" % (PAGE_SIZE, page))).rows)
-                except SyncError:
-                    break
-            for row in candidates:
-                if row["id"] not in seen and row["id"] not in known:
-                    seen.add(row["id"])
-                    fresh.append(row)
-            todo.extend(fresh)
-            if len(rows) + len(todo) >= listing.total:
-                break
-    if limit:
-        todo = todo[:limit]
+    # Keep a backlog file: a limited run fetches a slice, and the next run resumes
+    # from it instead of walking the year windows again.
+    queued = {row["id"]: row for row in archive.pending()}
+    for row in todo:
+        queued.setdefault(row["id"], row)
+    total = listing.total or 0
+    if repair and total and len(rows) + len(queued) < total:
+        for row in _sweep_years(fetcher, seen, known):
+            queued.setdefault(row["id"], row)
+    backlog = list(queued.values())
+    todo = backlog[:limit] if limit else backlog
 
     deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
     fetched: list[tuple[dict, str]] = []
@@ -595,6 +620,8 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         for fields in changed.values():
             archive.rewrite_header(fields)
         archive.write(list(rows.values()))
+        fetched_ids = {fields["id"] for fields, _ in fetched}
+        archive.write_pending([row for row in backlog if row["id"] not in fetched_ids])
         archive.write_state({
             "schema": 1, "checked_at": report.checked_at, "status": settled,
             "remote_total": report.remote, "local_total": len(rows),
