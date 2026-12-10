@@ -39,7 +39,6 @@ PAGE_SIZE = 50
 DEEP_PAGE_LIMIT = 21
 DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-DOC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,}$")
 PROVINCE_BY_PREFIX = {
     "AH": "安徽", "BJ": "北京", "CQ": "重庆", "FJ": "福建", "GS": "甘肃", "GD": "广东",
     "GX": "广西", "GZ": "贵州", "HA": "河南", "HB": "河北", "HE": "河北", "HLJ": "黑龙江",
@@ -488,18 +487,6 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
     })
     return report
 
-
-def _listing_pages(fetcher: Fetcher, query: str, pages: int | None, collect: Callable[[dict], None]) -> None:
-    for page in range(1, min(pages or 1, DEEP_PAGE_LIMIT) + 1):
-        try:
-            html = fetcher.get(query % page if "%d" in query else "%s&size=%d&page=%d" % (query, PAGE_SIZE, page))
-        except SyncError:
-            return
-        rows = parse_listing(html).rows
-        if not rows:
-            return
-        for row in rows:
-            collect(row)
 
 
 def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: int = 0,
