@@ -28,3 +28,7 @@ __pycache__/
 analysis/.venv/
 office/.venv/
 __pycache__/
+
+# Per-machine ECNote sync state and its run lock
+knowledge/ecnote/.sync-state.json
+knowledge/ecnote/.sync.lock

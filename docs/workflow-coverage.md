@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | 安装与更新 | `scripts/bootstrap.py` 从 GitHub 或 Gitee 获取源码并验收，快进前备份项目托管文件 | 需要已有的 Git、Python 3.10+ 以及可用镜像 |
 | 数据采集与数据管理 | `market-data-intake` 记录地区、交割点、期次、发布时间、录入时间和文件指纹 | 使用项目文件或公开只读来源，按历史截止时刻选择可用快照 |
+| ECNote 快照更新 | `scripts/ecnote_sync.py` 先比对站点篇数，再增量抓取新增与改动，重写索引、CSV 与正文；`ecnote-sync` 技能规定先检查后引用 | 只读公开页面；限流或不可达时保留快照并注明检查时间，不伪造正文 |
 | 普通办公 | 按需加载 Word、Excel、PowerPoint、PDF 和数据分析技能 | 模板渲染、公式重算和 OCR 看文件格式与宿主工具 |
 | 跨格式核对 | `office/read_file.py` 按页、行、块取证，`office-workflow` 指导逐月比较 | 需确认月份、列名、标签、单位和容差 |
 | 文档交付 | `office/report.py` 按结构化结果生成 Word、Excel、PowerPoint | 交付前核对源值、坐标、公式结果和缺项 |

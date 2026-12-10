@@ -10,6 +10,7 @@
 | 已知文号、标题、施行或废止日期 | `knowledge/policy_registry.json`、`knowledge/documents/catalogue.csv`，再打开正文或发布页 |
 | 项目内部规则和用户提供的材料 | 查项目知识库、原始附件与来源。 [项目资料导入与检索](project-knowledge.md) |
 | 官方库未收录的文件 | 从 `knowledge/ecnote/index.csv` 取候选 `id`，读 `knowledge/ecnote/docs/<id>.md` 并找发布机关原件 |
+| 快照是不是最新 | `python scripts/ecnote_sync.py --check --format json`；`stale` 时先 `--update` 再查索引，读不到站点就注明检查时间 |
 | 输配电价、电压档、线损与煤电容量电价 | `knowledge/data/tariffs.txt`，核对电网、适用周期和计价单位 |
 
 在框架目录用宿主的文件搜索或 Git 查证据。先搜索引，再打开对应正文和附件。

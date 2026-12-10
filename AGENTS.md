@@ -8,6 +8,7 @@
 
 - 用宿主的文件、搜索与提问工具。运算用 `Decimal` 或表格公式，统一单位，按市场规则舍入，保留公式和数据位置。
 - 按交易日核对发布机关原文、适用范围和条款。ECNote 的日期和状态仅是收录记录。行情用本地文件或公开只读来源，记录可用时间。
+- ECNote 快照会过期。靠它查规则或引用条文前，先运行 `python scripts/ecnote_sync.py --check`；`stale` 时按 `ecnote-sync` 增量更新再引用，读不到站点就注明快照日期并把最新版本列为待核。
 - 在项目内工作，保留原件和台账旧行，交付用新路径，Python 依赖用项目级 uv。回答先给结论和出处，再列缺项。
 
 ## 按用户意图选择技能
@@ -19,6 +20,7 @@
 | 问框架能做什么、怎么开始、应准备哪些资料，或怎样配置项目 | [`framework-help`](skills/power-trading/framework-help/SKILL.md) |
 | 检查 Bailu 的版本、查看更新记录或执行升级 | `framework-maintenance` |
 | 查生效规则、文号或条款，或判断给定政策是否适用 | `policy-lookup` |
+| 检查或更新 ECNote 快照，补回缺失正文，核对站点篇数 | [`ecnote-sync`](skills/power-trading/ecnote-sync/SKILL.md) |
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
 | 问概念、机制或通用公式 | `concept-explainer` |
 | 用给定数据算结算、偏差、价费、合约或储能 | 按计算目标选择 `spot-settlement`、`deviation-assessment`、`tou-tariff-bill`、`contract-decomposition`、`storage-arbitrage-estimate` 等 |

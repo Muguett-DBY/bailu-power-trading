@@ -11,7 +11,7 @@ Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、�
 在 Agent 中打开要工作的项目目录，复制这段话。GitHub 和 Gitee 共用一套步骤。
 
 ```
-请把当前文件夹部署为 Bailu 电力交易工作区。先从 https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py 下载部署脚本到项目内，失败、超时或返回网页时换 https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py 。每次下载最多等 15 秒。确认是 Python 脚本后，用已有的 Git 和 Python 3.10+ 运行 bootstrap.py，传入 --project 当前目录的绝对路径、--mirror github 或 gitee（与下载成功的镜像一致）。根据当前宿主添加 --host，例如 workbuddy、codex、claude-code、zcode 或 opencode。完成后读取项目规则，报告技能目录和知识库验收结果。只在当前项目内写入。
+请把当前文件夹部署为 Bailu 电力交易工作区。用已有 Git 和 Python 3.10+。先下载 https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py ，失败、超时或返回网页时换 https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py 。每次最多等 15 秒。两个文件入口均不可用时，从 https://github.com/Muguett-DBY/bailu-power-trading.git 或 https://gitee.com/Muguett/bailu-power-trading.git 浅克隆 main 到项目内的 bailu-power-trading 目录，使用其中的 scripts/bootstrap.py。如已部署或该目录已存在，克隆到项目内新临时目录取脚本，保留原有文件。运行脚本时传入 --project 当前工作区绝对路径、--mirror github 或 gitee（与成功的镜像一致）。根据宿主加 --host，例如 workbuddy、codex、claude-code、zcode 或 opencode。工作区已有 .bailu-install.json 时加 --update。完成后报告技能目录和知识库验收结果。
 ```
 
 所有项目都安装到 `.agents/skills/`。Claude Code、WorkBuddy 代码开发项目等需要专用路径时，通过 `--host` 一并部署。豆包工作或其他能读取本机工作区的客户端可按提示直接读取框架规则和技能。详情见[宿主接入表](docs/agent-hosts.md)。
@@ -48,7 +48,7 @@ flowchart LR
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.3 → v0.8.4** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.4 → v0.8.5** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -56,7 +56,7 @@ flowchart LR
 python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --update
 ```
 
-只查版本用 `--check-update`，补装宿主用 `--update --host <宿主>`。更新沿用项目所选技能组。升级先核验候选框架，再快进应用。更新结果保存在 `.bailu/update-last.md`，应用失败时会报告回滚结果。导入资料和项目记忆继续由项目管理。 [文件归属与布局](docs/architecture.md)
+只查版本用 `--check-update`。检查不应用升级，验证快进关系时可能下载 Git 对象或解除浅克隆。补装宿主用 `--update --host <宿主>`。升级先核验候选框架和知识库，再快进应用。结果保存在 `.bailu/update-last.md`，失败时会报告回滚结果。导入资料和项目记忆继续由项目管理。 [文件归属与布局](docs/architecture.md)
 
 Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有自己的 Git 路径时可以加 `--git "<git.exe 的绝对路径>"`。
 
@@ -75,7 +75,12 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 政策结论按地区、交易日、主体与发文机关原文判断。对快照乱码、缺失状态与冲突标签，请查[来源说明](knowledge/ecnote/README.md)和官方文件。
 
+ECNote 会持续收录新文件。框架不再把快照当成静态数据：靠它查规则前，Agent 先运行 `python scripts/ecnote_sync.py --check`；报告 `stale` 就增量抓取新增和改动的正文，再重写索引。检查结论默认 24 小时内复用，用户说「更新快照」时强制联网。站点不可达时保留现有快照并注明日期。 [同步技能](skills/power-trading/ecnote-sync/SKILL.md)
+
 ```text
+python scripts/ecnote_sync.py --check --format json     # 只比对，不写入
+python scripts/ecnote_sync.py --update --format json    # 抓新增与改动，重写索引与正文
+python scripts/ecnote_sync.py --check --force --fail-on-stale   # 定时任务用：落后时以退出码 2 报警
 python scripts/knowledge_coverage.py --check --format json
 python scripts/knowledge_coverage.py --region 天津
 ```

@@ -1,0 +1,304 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ecnote_sync import (  # noqa: E402
+    Archive, DEEP_PAGE_LIMIT, FIELDS, Fetcher, Report, SyncError, SyncLock,
+    check, parse_document, parse_listing, read_header, render_document, update,
+)
+from knowledge_coverage import WARNING_LABELS, check_archive  # noqa: E402
+
+
+def listing_html(rows, total=None, pages=1):
+    body = "".join(
+        '<div class="result">'
+        '<p class="doc-title"><a href="/doc/%s">%s</a></p>'
+        '<div class="meta"><span>%s</span><span>%s</span><span>%s</span>'
+        '<span class="pill ok">%s</span><span>%s</span></div>'
+        "</div>" % (row["id"], row["title"], row.get("province", ""), row.get("category", ""),
+                    row.get("date", ""), row.get("status", ""), row.get("publisher", ""))
+        for row in rows)
+    return ('<html><div class="pager" data-total="%d" data-pages="%d"></div>%s</html>'
+            % (len(rows) if total is None else total, pages, body))
+
+
+def document_html(row):
+    return (
+        "<html><main><h1>%s</h1>"
+        '<div class="kvline"><span>%s</span><span>%s</span><span>%s</span>'
+        '<span class="pill ok">%s</span></div>'
+        '<div class="doc-meta"><span>发文机关：%s</span><span>文号：无</span></div>'
+        '<div class="body-text">%s</div>'
+        '<div class="meta-row"><dt>发文机关</dt><dd>%s</dd></div>'
+        '<div class="meta-row"><dt>文号</dt><dd>无</dd></div>'
+        "</main></html>" % (row["title"], row.get("province", ""), row.get("category", ""),
+                            row.get("date", ""), row.get("status", ""), row.get("publisher", ""),
+                            row["body"], row.get("publisher", "")))
+
+
+class FakeSite:
+    """Serve canned pages and remember what was asked for."""
+
+    def __init__(self, pages, failures=()):
+        self.pages = pages
+        self.failures = set(failures)
+        self.calls = []
+
+    def __call__(self, url, timeout, user_agent):
+        path = url.split("ecnote.alioc17.cn", 1)[-1]
+        self.calls.append(path)
+        if path in self.failures:
+            raise OSError("连接被重置")
+        if path not in self.pages:
+            raise OSError("404 " + path)
+        return self.pages[path]
+
+
+def row(doc_id, **extra):
+    base = {"id": doc_id, "title": "文件 " + doc_id, "province": "山东", "category": "现货",
+            "date": "2026-12-01", "status": "现行有效", "publisher": "山东电力交易中心"}
+    base.update(extra)
+    return base
+
+
+class ArchiveCase(unittest.TestCase):
+    def setUp(self):
+        self.stage = tempfile.TemporaryDirectory()
+        self.addCleanup(self.stage.cleanup)
+        self.archive = Archive(Path(self.stage.name))
+        self.archive.docs.mkdir(parents=True)
+        self.rows = [row("SD-SDPX-DISC-2026-001", date="2026-11-01"),
+                     row("SD-SDPX-DISC-2026-002", date="2026-10-01")]
+        for item in self.rows:
+            self.archive.write_document(item, "第一条 正文\n\n第二条 正文")
+        self.archive.write(self.rows)
+
+    def seed_with(self, rows):
+        self.archive.write_document(rows, "第一条 正文")
+        self.rows.append(rows)
+        self.archive.write(self.rows)
+
+    def site(self, extra=(), failures=(), total=None, pages=1):
+        newest = [row(doc_id) for doc_id in extra]
+        page1 = listing_html(newest + self.rows[::-1], total=total, pages=pages)
+        site = FakeSite({"/list?size=50&page=1": page1}, failures=failures)
+        for item in newest + self.rows:
+            site.pages["/doc/" + item["id"]] = document_html({**item, "body": "第一条 正文\n\n第二条 正文"})
+        return site
+
+    def fetcher(self, site):
+        return Fetcher(transport="direct", interval=0, opener=site, retries=1, backoff=0)
+
+    def archive_errors(self):
+        errors = []
+        warnings = {key: [] for key in WARNING_LABELS}
+        check_archive(self.archive.path, errors, warnings)
+        return errors
+
+
+class ParsingTests(unittest.TestCase):
+    def test_listing_and_document_parse_site_markup(self):
+        html = listing_html([row("SD-SDPX-DISC-2026-001")], total=2180, pages=44)
+        listing = parse_listing(html)
+        self.assertEqual((listing.total, listing.pages), (2180, 44))
+        self.assertEqual(listing.rows[0]["id"], "SD-SDPX-DISC-2026-001")
+        self.assertEqual(listing.rows[0]["province"], "山东")
+        self.assertEqual(listing.rows[0]["date"], "2026-12-01")
+        self.assertEqual(listing.rows[0]["status"], "现行有效")
+        self.assertEqual(listing.rows[0]["publisher"], "山东电力交易中心")
+
+        document = parse_document(document_html({**row("SD-SDPX-DISC-2026-003"), "body": "第一条 正文"}), "SD-SDPX-DISC-2026-003")
+        self.assertEqual(document.fields["title"], "文件 SD-SDPX-DISC-2026-003")
+        self.assertEqual(document.fields["publisher"], "山东电力交易中心")
+        self.assertEqual(document.body, "第一条 正文")
+
+    def test_document_without_body_is_refused(self):
+        html = "<html><main><h1>标题</h1></main></html>"
+        self.assertIsNone(parse_document(html, "SD-SDPX-DISC-2026-004"))
+
+    def test_rendered_document_round_trips_and_matches_the_index_fields(self):
+        fields = {**row("SD-SDPX-DISC-2026-005"), "clauses": 2, "channel": "direct", "chars": 12,
+                  "title": "关于「引号」与冒号: 的文件", "doc_no": "鲁发改〔2026〕1号"}
+        text = render_document(fields, "第一条 正文")
+        header, body = read_header(text)
+        self.assertEqual(header["title"], fields["title"])
+        self.assertEqual(header["doc_no"], fields["doc_no"])
+        self.assertEqual(header["clauses"], "2")
+        self.assertEqual(header["url"], "https://ecnote.alioc17.cn/doc/SD-SDPX-DISC-2026-005")
+        self.assertIn("第一条 正文", body)
+        self.assertEqual(set(header), set(FIELDS[:-1]) | {"url"})
+
+
+class CheckTests(ArchiveCase):
+    def test_check_reports_new_documents_and_caches_the_conclusion(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-009"])
+        report = check(self.archive, self.fetcher(site), max_age_hours=0)
+        self.assertEqual(report.status, "stale")
+        self.assertIn("SD-SDPX-DISC-2026-009", report.added)
+        self.assertEqual(site.calls, ["/list?size=50&page=1"])
+
+        cached = check(self.archive, self.fetcher(site), max_age_hours=24)
+        self.assertTrue(cached.cached)
+        self.assertEqual(cached.status, "stale")
+        self.assertEqual(len(site.calls), 1, "cached check must not touch the network")
+
+    def test_check_is_fresh_when_the_site_matches_the_snapshot(self):
+        site = self.site()
+        report = check(self.archive, self.fetcher(site), max_age_hours=0)
+        self.assertEqual(report.status, "fresh")
+        self.assertEqual(report.remote, 2)
+
+    def test_check_marks_a_snapshot_that_holds_more_than_the_site(self):
+        site = self.site(total=1)
+        report = check(self.archive, self.fetcher(site), max_age_hours=0)
+        self.assertEqual(report.status, "local_extra")
+
+    def test_check_raises_when_the_site_cannot_be_read(self):
+        site = FakeSite({}, failures={"/list?size=50&page=1"})
+        with self.assertRaises(SyncError):
+            check(self.archive, self.fetcher(site), max_age_hours=0)
+
+
+class UpdateTests(ArchiveCase):
+    def test_update_adds_documents_and_keeps_the_archive_consistent(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-010", "SD-SDPX-DISC-2026-011"])
+        report = update(self.archive, self.fetcher(site), dry_run=False)
+        self.assertEqual(sorted(report.added), ["SD-SDPX-DISC-2026-010", "SD-SDPX-DISC-2026-011"])
+        self.assertEqual(report.local, 4)
+        self.assertEqual(report.status, "fresh")
+        rows = {item["id"]: item for item in self.archive.load()}
+        self.assertIn("SD-SDPX-DISC-2026-010", rows)
+        self.assertEqual(rows["SD-SDPX-DISC-2026-010"]["channel"], "direct")
+        header, _ = read_header((self.archive.docs / "SD-SDPX-DISC-2026-010.md").read_text(encoding="utf-8"))
+        self.assertEqual(header["id"], "SD-SDPX-DISC-2026-010")
+        self.assertEqual(header["title"], rows["SD-SDPX-DISC-2026-010"]["title"])
+        self.assertEqual(self.archive_errors(), [])
+        self.assertFalse((self.archive.path / ".sync.lock").exists())
+
+    def test_update_leaves_everything_untouched_on_a_dry_run(self):
+        before = (self.archive.path / "index.json").read_text(encoding="utf-8")
+        site = self.site(extra=["SD-SDPX-DISC-2026-012"])
+        report = update(self.archive, self.fetcher(site), dry_run=True)
+        self.assertEqual(report.added, ["SD-SDPX-DISC-2026-012"])
+        self.assertEqual((self.archive.path / "index.json").read_text(encoding="utf-8"), before)
+        self.assertFalse((self.archive.docs / "SD-SDPX-DISC-2026-012.md").exists())
+
+    def test_update_respects_the_limit(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-013", "SD-SDPX-DISC-2026-014"])
+        report = update(self.archive, self.fetcher(site), limit=1)
+        self.assertEqual(len(report.added), 1)
+        self.assertEqual(report.status, "partial")
+        self.assertEqual(len(self.archive.load()), 3)
+
+    def test_update_skips_a_document_whose_body_cannot_be_read(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-015"], failures={"/doc/SD-SDPX-DISC-2026-015"})
+        report = update(self.archive, self.fetcher(site))
+        self.assertEqual(report.added, [])
+        self.assertEqual(report.skipped, ["SD-SDPX-DISC-2026-015"])
+        self.assertEqual(len(self.archive.load()), 2)
+
+    def test_update_refreshes_metadata_of_a_recent_document(self):
+        changed = row("SD-SDPX-DISC-2026-001", status="已废止", title="文件 SD-SDPX-DISC-2026-001（废止）")
+        site = FakeSite({"/list?size=50&page=1":
+                         listing_html([changed, self.rows[1]], total=2)})
+        report = update(self.archive, self.fetcher(site), refresh_meta=2)
+        self.assertEqual(report.updated, ["SD-SDPX-DISC-2026-001"])
+        rows = {item["id"]: item for item in self.archive.load()}
+        self.assertEqual(rows["SD-SDPX-DISC-2026-001"]["status"], "已废止")
+        header, body = read_header((self.archive.docs / "SD-SDPX-DISC-2026-001.md").read_text(encoding="utf-8"))
+        self.assertEqual(header["status"], "已废止")
+        self.assertIn("第一条 正文", body, "正文必须保留")
+        self.assertEqual(self.archive_errors(), [])
+
+    def test_update_keeps_the_index_when_a_page_fails_midway(self):
+        before = (self.archive.path / "index.json").read_bytes()
+        site = self.site(extra=["SD-SDPX-DISC-2026-016"])
+        site.failures.add("/doc/SD-SDPX-DISC-2026-016")
+        update(self.archive, self.fetcher(site), dry_run=True)
+        self.assertEqual((self.archive.path / "index.json").read_bytes(), before)
+
+    def test_update_repairs_a_missing_body_by_walking_the_year_windows(self):
+        missing = "SD-SDPX-DISC-2026-002"
+        (self.archive.docs / (missing + ".md")).unlink()
+        site = self.site()
+        site.pages["/list?from=2026-01-01&to=2026-12-31&size=50&page=1"] = listing_html(self.rows, total=2)
+        report = update(self.archive, self.fetcher(site), repair=True)
+        self.assertIn(missing, report.added)
+        self.assertEqual(self.archive_errors(), [])
+
+
+    def test_fail_on_stale_returns_a_distinct_exit_code(self):
+        import ecnote_sync
+        module = __import__("ecnote_sync")
+        original = module.Fetcher
+        site = self.site(extra=["SD-SDPX-DISC-2026-099"])
+        module.Fetcher = lambda **kwargs: self.fetcher(site)
+        self.addCleanup(setattr, module, "Fetcher", original)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            stale = module.main(["--check", "--force", "--archive", str(self.archive.path), "--fail-on-stale"])
+            fresh = module.main(["--check", "--force", "--archive", str(self.archive.path)])
+        self.assertEqual((stale, fresh), (2, 0))
+
+
+class SkillDocTests(unittest.TestCase):
+    def test_skill_and_rules_document_the_commands_that_exist(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / "skills/power-trading/ecnote-sync/SKILL.md").read_text(encoding="utf-8")
+        rules = (root / "AGENTS.md").read_text(encoding="utf-8")
+        for flag in ("--check", "--update", "--refresh-meta", "--limit", "--no-repair", "--force"):
+            self.assertIn(flag, skill, flag)
+        self.assertIn("scripts/ecnote_sync.py", skill)
+        self.assertIn("scripts/ecnote_sync.py --check", rules)
+
+    def test_help_lists_the_check_and_update_actions(self):
+        import contextlib
+        import io
+        module = __import__("ecnote_sync")
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer), self.assertRaises(SystemExit) as exitcode:
+            module.main(["--help"])
+        self.assertEqual(exitcode.exception.code, 0)
+        self.assertIn("--check", buffer.getvalue())
+        self.assertIn("--update", buffer.getvalue())
+
+
+class LockTests(ArchiveCase):
+    def test_a_second_run_is_refused_while_one_is_running(self):
+        with SyncLock(self.archive):
+            with self.assertRaises(SyncError):
+                with SyncLock(self.archive):
+                    pass
+        self.assertFalse((self.archive.path / ".sync.lock").exists())
+
+    def test_a_stale_lock_is_taken_over(self):
+        lock = self.archive.path / ".sync.lock"
+        lock.write_text("0\n", encoding="utf-8")
+        old = 3600
+        import os
+        import time
+        stamp = time.time() - old
+        os.utime(lock, (stamp, stamp))
+        with SyncLock(self.archive):
+            self.assertTrue(lock.exists())
+
+
+class ReportTests(unittest.TestCase):
+    def test_report_renders_markdown_and_json(self):
+        report = Report("update", status="stale", local=2, remote=3, added=["a"], updated=["b"],
+                        skipped=["c"], transport="reader", requests=4)
+        markdown = __import__("ecnote_sync").render_report(report, "markdown")
+        self.assertIn("新增 1 篇", markdown)
+        self.assertIn("元数据更新 1 篇", markdown)
+        payload = json.loads(__import__("ecnote_sync").render_report(report, "json"))
+        self.assertEqual(payload["status"], "stale")
+        self.assertEqual(payload["requests"], 4)
+
+
+if __name__ == "__main__":
+    unittest.main()
