@@ -185,7 +185,7 @@ func curveCommand(o options, out io.Writer) error {
 	file := filepath.Base(o.words[0])
 	var text string
 	switch {
-	case price >= 0 && quantity >= 0 && !timed:
+	case price >= 0 && quantity >= 0 && !timed && scan.Clock < 0 && scan.Time < 0 && scan.Date < 0:
 		text, err = bidCurveMarkdown(file, scan, table, limits, price, quantity)
 	case limits.Capacity != nil || limits.Power != nil || storageNamed(table.Headers):
 		text, err = storageCurveMarkdown(file, scan, table, limits, quantity)
@@ -238,9 +238,12 @@ func curveMarkdown(file, kind string, checks []curveCheck, notes ...string) stri
 func timingCheck(scan tableScan, table gridTable) curveCheck {
 	check := curveCheck{Name: "时间点"}
 	for _, issue := range inspectTable("", table).Issues {
-		if issue.Kind == "重复" || issue.Kind == "乱序" || issue.Kind == "缺时段" {
+		if issue.Kind == "重复" || issue.Kind == "乱序" || issue.Kind == "缺时段" || issue.Kind == "时间无效" {
 			check.Faults = append(check.Faults, curveFault{issue.Where, issue.Kind + "：" + issue.Detail})
 		}
+	}
+	if scan.Clock < 0 && scan.Time < 0 && scan.Index < 0 {
+		check.Faults = append(check.Faults, curveFault{"时段列", "缺少可核对的交割时段"})
 	}
 	if len(check.Faults) == 0 {
 		check.Detail = fmt.Sprintf("%d 个点各出现一次，按先后排列", len(table.Rows))
@@ -287,7 +290,10 @@ func timeCurveMarkdown(file string, scan tableScan, table gridTable, limits curv
 		total = total.Add(one.value)
 		lowest, highest = lower(lowest, one), higher(highest, one)
 	}
-	kind := fmt.Sprintf("按时间的曲线，列「%s」，%d 个点，每 %s一个点", table.Headers[scan.Values[k]], len(values), granularity(scan.Interval))
+	kind := fmt.Sprintf("按时间的曲线，列「%s」，%d 个点", table.Headers[scan.Values[k]], len(values))
+	if scan.Interval > 0 {
+		kind += fmt.Sprintf("，每 %s一个点", granularity(scan.Interval))
+	}
 	notes := []string{fmt.Sprintf("功率：最小 %s 兆瓦（%s），最大 %s 兆瓦（%s），平均 %s 兆瓦。", lowest.value.StringFixed(2), lowest.at,
 		highest.value.StringFixed(2), highest.at, total.Div(decimal.NewFromInt(int64(len(values)))).StringFixed(2))}
 	if energy {
@@ -369,34 +375,41 @@ func rampCheck(scan tableScan, values []locatedValue, ramp *decimal.Decimal) cur
 	case ramp == nil:
 		check.Skipped, check.Detail = true, "没有给 --ramp"
 	case scan.Interval == 0:
-		check.Skipped, check.Detail = true, "表格没有时间列，无法知道相邻两点的间隔"
+		check.Faults = append(check.Faults, curveFault{"时段列", "无法确认相邻时段，不能核验指定的爬坡约束"})
 	}
-	if check.Skipped {
+	if check.Skipped || len(check.Faults) > 0 {
 		return check
 	}
+	var measured int
 	for i := 1; i < len(values); i++ {
 		// Only points one interval apart have a ramp between them.
-		if move := values[i].value.Sub(values[i-1].value).Abs(); move.GreaterThan(*ramp) && scan.neighbours(values[i].row, values[i-1].row) {
+		if !scan.neighbours(values[i].row, values[i-1].row) {
+			continue
+		}
+		measured++
+		if move := values[i].value.Sub(values[i-1].value).Abs(); move.GreaterThan(*ramp) {
 			check.Faults = append(check.Faults, curveFault{values[i].at, fmt.Sprintf("较上一点变动 %s 兆瓦，超过 %s 兆瓦", move.StringFixed(2), ramp.String())})
 		}
 	}
-	if len(check.Faults) == 0 && !check.Skipped {
+	if measured == 0 {
+		check.Faults = append(check.Faults, curveFault{"时段列", "没有可核验爬坡约束的相邻时段"})
+	} else if len(check.Faults) == 0 {
 		check.Detail = fmt.Sprintf("相邻两点变动都不超过 %s 兆瓦", ramp.String())
 	}
 	return check
 }
 
 // neighbours says whether two rows are one interval apart, so that the change
-// from one to the other is a ramp; rows of a table without timing are taken to be.
+// from one to the other is a ramp.
 func (s tableScan) neighbours(a, b int) bool {
 	x, y := s.Marks[a], s.Marks[b]
 	switch {
 	case x.Minute >= 0 && y.Minute >= 0:
 		return x.Date == y.Date && abs(x.Minute-y.Minute) == s.Interval
 	case x.Term > 0 && y.Term > 0:
-		return abs(x.Term-y.Term) == 1
+		return x.Date == y.Date && abs(x.Term-y.Term) == 1
 	}
-	return true
+	return false
 }
 
 func abs(value int) int {

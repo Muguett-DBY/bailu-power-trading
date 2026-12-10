@@ -47,11 +47,12 @@ var reconcileUnits = map[string]reconcileUnit{
 }
 
 type reconcileEvidence struct {
-	Source  string `json:"source"`
-	Sheet   string `json:"sheet,omitempty"`
-	Cell    string `json:"cell,omitempty"`
-	Page    int    `json:"page,omitempty"`
-	Formula string `json:"formula,omitempty"`
+	Source    string `json:"source"`
+	Sheet     string `json:"sheet,omitempty"`
+	Cell      string `json:"cell,omitempty"`
+	Page      int    `json:"page,omitempty"`
+	Formula   string `json:"formula,omitempty"`
+	CellError string `json:"cell_error,omitempty"`
 }
 
 type reconcileValue struct {
@@ -219,20 +220,11 @@ func reconcileLabel(label string) string {
 	return strings.Join(strings.Fields(label), " ")
 }
 
-var reconcilePeriodLayouts = []string{"2006-1", "2006-1-2", "2006/1", "2006/1/2", "2006.1", "2006.1.2", "2006年1月", "2006年1月2日", "200601", time.RFC3339}
+var reconcilePeriodLayouts = []string{"2006-1", "2006-1-2", "2006/1", "2006/1/2", "2006.1", "2006.1.2", "2006年1月", "2006年1月2日", "200601", time.RFC3339, "2006-1-2T15:04:05", "2006-1-2 15:04:05"}
 
 func reconcilePeriod(raw string) (string, bool) {
 	for _, layout := range reconcilePeriodLayouts {
 		if date, err := time.Parse(layout, strings.TrimSpace(raw)); err == nil && date.Year() > 0 {
-			return date.Format("2006-01"), true
-		}
-	}
-	return "", false
-}
-
-func reconcileExcelDate(formatted string) (string, bool) {
-	for _, layout := range []string{"1-2-06", "1/2/06", "1/2/06 15:04", "2006-1-2 15:04:05"} {
-		if date, err := time.Parse(layout, formatted); err == nil {
 			return date.Format("2006-01"), true
 		}
 	}
@@ -262,6 +254,8 @@ func compareReconcileRows(workbook, bills map[string]reconcileRow, fields []reco
 				switch {
 				case !workbookFound:
 					finding.Missing = append(finding.Missing, "总表月份")
+				case finding.WorkbookEvidence.CellError != "":
+					finding.Missing = append(finding.Missing, "总表单元格错误 "+finding.WorkbookEvidence.CellError)
 				case workbookRow.Evidence[field.Name].Formula != "":
 					finding.Missing = append(finding.Missing, "总表公式无可用缓存")
 				default:
@@ -317,6 +311,9 @@ func (report reconcileReport) writeMarkdown(out io.Writer) error {
 			fmt.Fprintf(&output, "  - 总表位置 %s，%s!%s\n", evidence.Source, evidence.Sheet, evidence.Cell)
 			if evidence.Formula != "" {
 				fmt.Fprintf(&output, "  - 无可用缓存的公式 %q\n", evidence.Formula)
+			}
+			if evidence.CellError != "" {
+				fmt.Fprintf(&output, "  - 总表单元格错误值 %q\n", evidence.CellError)
 			}
 		}
 		if row.PDF != nil {

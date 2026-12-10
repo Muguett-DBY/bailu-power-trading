@@ -13,7 +13,7 @@ license: Complete terms in LICENSE.txt
 | **Quick look** at a sheet | `markitdown file.xlsx` — `## SheetName` per sheet; reads `.xlsm` too. No cell coordinates, so don't plan edits from it |
 | **Read** a model (formulas *and* values) | two `load_workbook` passes — see gotchas |
 
-> `openpyxl`, `pandas`, and `markitdown` are preinstalled — do not run `pip install` first; write the script and import directly. Only if an import fails (or the `markitdown` command is missing): `pip install` the missing package.
+> The framework's base office environment includes `openpyxl`. Use `uv run --project office --locked --extra spreadsheet-tools` from the framework directory for `pandas`, `markitdown`, or the workbook validation helpers.
 
 > Script paths below are relative to this skill's directory.
 
@@ -101,4 +101,4 @@ lone edited cell mid-row is the commonest silent error · guard denominators tha
 
 ## Dependencies
 
-`openpyxl`, `pandas`, `markitdown` (pip, preinstalled — install only if an import fails or the command is missing) · LibreOffice (`soffice`, auto-configured for sandboxed environments via `scripts/office/soffice.py`)
+`openpyxl`, `pandas`, `markitdown` (framework office environment) · LibreOffice (`soffice`, auto-configured for supported sandboxed environments via `scripts/office/soffice.py`)

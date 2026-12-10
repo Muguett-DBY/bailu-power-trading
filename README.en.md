@@ -11,7 +11,7 @@ Bailu gives your agent project rules, reusable skills, Chinese electricity-marke
 Open the destination project in your agent and paste the prompt below.
 
 ```
-Set up the current folder as a Bailu electricity-trading workspace. Download https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py to a temporary file within the project. If it fails, takes over 15 seconds, or returns a web page, use https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py . Verify that the file is Python source. Run it with the existing Git and Python 3.10+ using --project and the absolute path, --mirror github or gitee to match the successful download, and --host if appropriate, such as workbuddy, codex, claude-code, zcode or opencode. Read the project rules and report the installed skill paths and knowledge checks. Keep writes inside this project.
+Set up the current folder as a Bailu electricity-trading workspace using Git and Python 3.10+. Download https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py into the project. If it fails, takes over 15 seconds, or returns a web page, try https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py . If both file endpoints fail, shallow-clone main from https://github.com/Muguett-DBY/bailu-power-trading.git or https://gitee.com/Muguett/bailu-power-trading.git into the project's bailu-power-trading directory and use its scripts/bootstrap.py. For an existing installation or directory, use a new temporary directory inside the project for this fetch. Run the script with --project and the absolute workspace path, --mirror github or gitee to match the working mirror, and --host if appropriate. Add --update if there is a .bailu-install.json at the workspace root. Report the installed skill paths and knowledge checks.
 ```
 
 The shared skill location is `.agents/skills/`. Use `--host` to add a host-specific location when needed. Hosts that can read local files can also load a skill explicitly through its `SKILL.md`. See [host setup and discovery](docs/agent-hosts.md).
@@ -43,11 +43,11 @@ flowchart LR
 
 ## Update and verify
 
-Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.3 → v0.8.4** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md)
+Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.4 → v0.8.5** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md)
 
 If the installed updater is missing or predates v0.8.2, the agent starts with the current bootstrap from GitHub or Gitee. It also uses the current bootstrap to finish the request if an old updater exits without a current report or a matching deployment commit. The host needs workspace and official update access, Git, and Python. [Agent update steps](skills/power-trading/framework-maintenance/SKILL.md)
 
-The bootstrap accepts `--check-update` to check for a release and `--update --host <name>` to set up an additional host. On Windows, it can find Git for Windows or accept `--git "<absolute git.exe path>"`.
+Use `--check-update` to check for a release. It can fetch Git objects to verify ancestry and leaves the deployed framework in place. Use `--update --host <name>` to set up an additional host. On Windows, the bootstrap can find Git for Windows or accept `--git "<absolute git.exe path>"`.
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 

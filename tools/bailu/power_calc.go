@@ -393,12 +393,14 @@ func (s priceSeries) statistics() priceStats {
 	}
 	// The load-weighted price is what a settlement bill actually averages.
 	if aheadComplete && len(aheadValues) > 0 {
-		mean, _ := weightedMean(aheadValues, aheadLoads)
-		stats.DayAheadWeighted = &mean
+		if mean, err := weightedMean(aheadValues, aheadLoads); err == nil {
+			stats.DayAheadWeighted = &mean
+		}
 	}
 	if liveComplete && len(liveValues) > 0 {
-		mean, _ := weightedMean(liveValues, liveLoads)
-		stats.RealTimeWeighted = &mean
+		if mean, err := weightedMean(liveValues, liveLoads); err == nil {
+			stats.RealTimeWeighted = &mean
+		}
 	}
 	return stats
 }

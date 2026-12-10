@@ -266,7 +266,7 @@ func priceStatsMarkdown(name string, table priceTable, stats priceStats, scope s
 		row("最低价", func(c columnStats) string { return price(c.Min) + "（" + c.MinAt + "）" }),
 		row("最高价", func(c columnStats) string { return price(c.Max) + "（" + c.MaxAt + "）" }),
 	}}
-	if stats.DayAheadWeighted != nil || stats.RealTimeWeighted != nil {
+	if table.Load != "" || stats.DayAheadWeighted != nil || stats.RealTimeWeighted != nil {
 		cells := []string{"负荷加权均价"}
 		for _, column := range columns {
 			value := stats.RealTimeWeighted
@@ -288,12 +288,14 @@ func priceStatsMarkdown(name string, table priceTable, stats priceStats, scope s
 		interval = fmt.Sprintf("每 %d 分钟一个点", table.Interval)
 	}
 	fmt.Fprintf(&text, "**%s**：%s，共 %d 行，%s，单位 %s。\n\n%s", name, scope, stats.Rows, interval, table.Unit, summary)
-	if len(columns) == 2 {
+	if stats.Spread.Count > 0 {
 		share := func(count int) string {
 			return decimal.NewFromInt(int64(count)).Mul(hundred).Div(decimal.NewFromInt(int64(stats.Spread.Count))).StringFixed(1) + "%"
 		}
 		fmt.Fprintf(&text, "\n日前 − 实时价差均值 %s；日前高于实时 %d 行（%s），低于 %d 行（%s）。\n",
 			price(stats.Spread.Mean), stats.AheadAbove, share(stats.AheadAbove), stats.AheadBelow, share(stats.AheadBelow))
+	} else if len(columns) == 2 {
+		text.WriteString("\n日前与实时没有同一行的成对价格，无法计算价差。\n")
 	}
 	peak := stats.RealTime
 	if stats.DayAhead.Count > 0 {

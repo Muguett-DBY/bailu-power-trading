@@ -4,5 +4,10 @@ version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = ["openpyxl>=3.1,<4", "python-docx>=1.2,<2", "python-pptx>=1,<2", "pypdf>=6,<7"]
 
+[project.optional-dependencies]
+documents = ["defusedxml>=0.7,<1", "lxml>=5,<7", "pillow>=10"]
+pdf-tools = ["pdf2image>=1.17,<2", "pdfplumber>=0.11,<1", "pillow>=10", "pytesseract>=0.3.13,<1", "reportlab>=4,<5"]
+spreadsheet-tools = ["defusedxml>=0.7,<1", "lxml>=5,<7", "pandas>=2.2,<4", "markitdown[xls,xlsx]>=0.1,<1"]
+
 [tool.uv]
 package = false

@@ -45,10 +45,10 @@ class DeploymentTest(unittest.TestCase):
         self.deploy.FRAMEWORK = folder
         return folder
 
-    def quietly(self, work, *args):
+    def quietly(self, work, *args, **kwargs):
         """Call a function of the script with what it prints kept out of the test's own output."""
         with contextlib.redirect_stdout(self.said):
-            return work(*args)
+            return work(*args, **kwargs)
 
     def deploy_into(self, project: Path, force=False, with_skills=True, hosts=None, directories=None):
         self.quietly(self.deploy.deploy, project, directories or [], with_skills, force, hosts or [])
@@ -152,7 +152,7 @@ class DeploymentTest(unittest.TestCase):
         self.assertIn("bailu-power-trading/AGENTS.md", claude)
         self.assertNotIn(".bailu/bin", claude)
         (project / "CLAUDE.md").write_text("the project's own notes\n", encoding="utf-8")
-        self.assertEqual(self.quietly(self.deploy.rules, project, "bailu-power-trading", {}, names), [])
+        self.assertEqual(self.quietly(self.deploy.rules, project, "bailu-power-trading", {}, names), ["AGENTS.md"])
         self.assertEqual((project / "CLAUDE.md").read_text(encoding="utf-8"), "the project's own notes\n")
 
     def test_the_framework_is_the_project_itself(self):
@@ -208,6 +208,66 @@ class DeploymentTest(unittest.TestCase):
         self.quietly(self.deploy.uninstall, project)
         self.assertFalse((installed / "one").exists())
         self.assertEqual(edited.read_text(encoding="utf-8"), "personal instructions")
+
+    def test_retry_registers_stock_and_repairs_interrupted_skill_refresh(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        stock = framework / "skills/power-trading/one"
+        helper = stock / "helper.py"
+        helper.write_text("version = 1", encoding="utf-8")
+        commit = "b" * 40
+        with patch.object(self.deploy, "save_manifest", side_effect=PermissionError), self.assertRaises(PermissionError):
+            self.deploy_into(project)
+        installed = project / ".agents/skills/one"
+        self.assertTrue((installed / "helper.py").is_file())
+        self.assertFalse((project / self.deploy.MANIFEST).exists())
+        self.quietly(self.deploy.deploy, project, [], True, False, [], source_commit=commit)
+        record = json.loads((project / self.deploy.MANIFEST).read_text(encoding="utf-8"))
+        self.assertIn("one", record["skills"][".agents/skills"])
+        self.assertIn("AGENTS.md", record["files"])
+        self.assertIsNone(self.deploy.registration_problem(project, commit))
+
+        (installed / "helper.py").unlink()
+        self.assertIn(".agents/skills/one", self.deploy.registration_problem(project, commit))
+        self.quietly(self.deploy.deploy, project, [], True, False, [], source_commit=commit)
+        self.assertEqual((installed / "helper.py").read_bytes(), helper.read_bytes())
+
+        helper.write_text("version = 2", encoding="utf-8")
+        (stock / "SKILL.md").write_text("# Updated entry", encoding="utf-8")
+        (installed / "SKILL.md").write_text("# Updated entry", encoding="utf-8")
+        self.assertIn(".agents/skills/one", self.deploy.registration_problem(project, commit))
+        self.quietly(self.deploy.deploy, project, [], True, False, [], source_commit=commit)
+        self.assertEqual((installed / "helper.py").read_bytes(), helper.read_bytes())
+        self.assertIsNone(self.deploy.registration_problem(project, commit))
+
+    def test_failed_file_copy_never_publishes_partial_skill_data(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        stock = framework / "skills/power-trading/one"
+        helper = stock / "helper.py"
+        helper.write_text("version = 1", encoding="utf-8")
+        installed = project / ".agents/skills/one/helper.py"
+        real_copy = self.deploy.shutil.copy2
+
+        def stop_halfway(source, target, **kwargs):
+            if Path(source) == helper:
+                self.assertEqual(Path(target).parent.parent, installed.parents[1])
+                Path(target).write_bytes(b"partial")
+                raise KeyboardInterrupt()
+            return real_copy(source, target, **kwargs)
+
+        with patch.object(self.deploy.shutil, "copy2", side_effect=stop_halfway), self.assertRaises(KeyboardInterrupt):
+            self.deploy_into(project)
+        self.assertFalse(installed.exists())
+        self.deploy_into(project)
+        self.assertEqual(installed.read_text(encoding="utf-8"), "version = 1")
+
+        helper.write_text("version = 2", encoding="utf-8")
+        with patch.object(self.deploy.shutil, "copy2", side_effect=stop_halfway), self.assertRaises(KeyboardInterrupt):
+            self.deploy_into(project)
+        self.assertEqual(installed.read_text(encoding="utf-8"), "version = 1")
+        self.deploy_into(project)
+        self.assertEqual(installed.read_text(encoding="utf-8"), "version = 2")
 
     def test_redeploy_removes_only_manifest_owned_legacy_binaries(self):
         project = self.home / "project"

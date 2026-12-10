@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import stat
 import sys
 import tempfile
@@ -89,6 +90,88 @@ def file_format(filename: str, data: bytes, media_type: str) -> str:
     return suffix
 
 
+def file_digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with archive_file(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_original(store: Path, record: dict) -> Path:
+    original = store.parent / record["path"]
+    if file_digest(original) != record["sha256"]:
+        raise ValueError(f"资料原件与录入指纹不一致，请用同一来源重新导入：{original}")
+    return original
+
+
+def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: str | None) -> None:
+    text, record["indexing"] = text_for(data, suffix, charset)
+    if record["indexing"] != "metadata":
+        content = text.encode("utf-8")
+        (folder / "text.txt").write_bytes(content)
+        record["text_sha256"] = hashlib.sha256(content).hexdigest()
+    (folder / "source.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def read_index(path: Path, record: dict) -> str:
+    content = archive_file(path).read_bytes()
+    expected = record.get("text_sha256")
+    if expected is None:
+        original = path.parent / Path(record["path"]).name
+        with archive_file(original).open("rb") as stream:
+            raw = bounded_read(stream)
+        if hashlib.sha256(raw).hexdigest() != record["sha256"]:
+            raise ValueError(f"资料原件与录入指纹不一致，请用同一来源重新导入：{original}")
+        text, _ = text_for(raw, original.suffix, None)
+        encoded = text.encode("utf-8")
+        matches = content in (encoded, encoded.replace(b"\n", b"\r\n"))
+    else:
+        matches = hashlib.sha256(content).hexdigest() == expected
+    if not matches:
+        raise ValueError(f"正文索引与录入指纹不一致，请用同一来源重新导入：{path}")
+    return content.decode("utf-8")
+
+
+def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256: str, charset: str | None) -> dict:
+    if record["sha256"] != sha256:
+        raise ValueError(f"资料记录的指纹不匹配：{folder}")
+    original = store.parent / record["path"]
+    try:
+        same_original = file_digest(original) == sha256
+    except FileNotFoundError:
+        same_original = False
+    text_index = folder / "text.txt"
+    if record["indexing"] == "metadata" and same_original:
+        return {"status": "already_imported", **record}
+    if same_original and record.get("text_sha256"):
+        try:
+            read_index(text_index, record)
+        except (FileNotFoundError, ValueError):
+            pass
+        else:
+            return {"status": "already_imported", **record}
+
+    with tempfile.TemporaryDirectory(prefix=".repair-", dir=store) as staging:
+        temporary = Path(staging)
+        write_index(temporary, record, data, original.suffix, charset)
+        if not same_original:
+            (temporary / original.name).write_bytes(data)
+            if original.exists():
+                # The archive may contain a user's edits. Keep a copy of those
+                # bytes before restoring the recorded version from the source.
+                with tempfile.NamedTemporaryFile(dir=folder, prefix="preserved-", suffix=original.suffix,
+                                                 delete=False) as backup:
+                    record["preserved_path"] = Path(backup.name).relative_to(store.parent).as_posix()
+                    with archive_file(original).open("rb") as stream:
+                        shutil.copyfileobj(stream, backup)
+            (temporary / original.name).replace(original)
+        if record["indexing"] != "metadata":
+            (temporary / "text.txt").replace(text_index)
+        (temporary / "source.json").replace(folder / "source.json")
+    return {"status": "repaired", **record}
+
+
 def save_source(store: Path, filename: str, data: bytes, provenance: dict, args, media_type="", charset=None) -> dict:
     filename = clean_filename(filename)
     suffix = file_format(filename, data, media_type)
@@ -107,20 +190,17 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
     except FileExistsError:
         pass
     if not folder.exists():
-        text, indexing = text_for(data, suffix, charset)
         document = f"original{suffix}"
         record = {
             "schema": 1, "id": identity, **key, "filename": filename or document,
             "path": f"{STORE}/{identity}/{document}", "size_bytes": len(data),
-            "imported_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"), "indexing": indexing,
+            "imported_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
         }
         with tempfile.TemporaryDirectory(prefix=".import-", dir=store) as staging:
             temporary = Path(staging) / "source"
             temporary.mkdir()
             (temporary / document).write_bytes(data)
-            if text:
-                (temporary / "text.txt").write_text(text, encoding="utf-8")
-            (temporary / "source.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            write_index(temporary, record, data, suffix, charset)
             try:
                 temporary.rename(folder)
             except OSError:
@@ -128,11 +208,11 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
                     raise
             else:
                 return {"status": "imported", **record}
-    record = read_source(folder / "source.json", store)
-    return {"status": "already_imported", **record}
+    record = read_source(folder / "source.json", store, require_original=False)
+    return restore_import(store, folder, record, data, sha256, charset)
 
 
-def read_source(path: Path, store: Path) -> dict:
+def read_source(path: Path, store: Path, *, require_original: bool = True) -> dict:
     identity = path.parent.name
     try:
         with archive_file(path).open(encoding="utf-8") as stream:
@@ -143,9 +223,10 @@ def read_source(path: Path, store: Path) -> dict:
         suffix = Path(relative).suffix
         if suffix not in SUPPORTED or relative != f"{STORE}/{identity}/original{suffix}":
             raise ValueError(f"资料原件路径不匹配：{path}")
-        archive_file(store.parent / relative)
+        if require_original:
+            archive_file(store.parent / relative)
         fields = (
-            *(record[key] for key in (*METADATA, "kind", "indexing", "imported_at")),
+            *(record[key] for key in (*METADATA, "kind", "indexing", "imported_at", "sha256")),
             record["source"]["original"],
         )
         if not all(isinstance(value, str) for value in fields):
@@ -234,13 +315,19 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
         try:
             body = archive_file(body)
         except FileNotFoundError:
-            body = None
+            original = verify_original(store, record)
+            # Older imports omitted the index for pages with no visible text.
+            if "text_sha256" not in record and original.suffix in {".html", ".htm"} and not text_for(
+                    original.read_bytes(), original.suffix, None)[0]:
+                body = None
+            else:
+                raise ValueError(f"缺少正文索引，请用同一来源重新导入：{body}") from None
     else:
         body = None
     if missing:
         if body is None:
             return None
-        content = body.read_text(encoding="utf-8")
+        content = read_index(body, record)
         lowered = content.casefold()
         if not all(term in lowered for term in missing):
             return None
@@ -248,7 +335,7 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
         record["excerpt"] = content[excerpt_at:excerpt_at + 220].strip()
     if body is not None:
         record["text_path"] = f"{STORE}/{path.parent.name}/text.txt"
-    return len(terms) - len(missing), record
+    return len(terms) - len(missing), record, not missing and body is not None
 
 
 def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
@@ -274,7 +361,19 @@ def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
             if match is not None:
                 matches.append(match)
     matches.sort(key=lambda match: (match[0], match[1]["imported_at"], match[1]["id"]), reverse=True)
-    return [record for _, record in matches[:args.limit or None]], issues
+    results = []
+    for _, record, verify_index in matches:
+        try:
+            verify_original(store, record)
+            if verify_index:
+                read_index(store.parent / record["text_path"], record)
+        except (OSError, ValueError) as error:
+            issues.append(f"{record['id']} {error}")
+            continue
+        results.append(record)
+        if args.limit and len(results) == args.limit:
+            break
+    return results, issues
 
 
 def main() -> int:
@@ -290,6 +389,7 @@ def main() -> int:
     add.add_argument("--region", default="")
     add.add_argument("--effective-date", type=lambda value: date.fromisoformat(value).isoformat())
     listing = actions.add_parser("list", help="列出项目资料")
+    actions.add_parser("verify", help="核对全部项目原件和正文索引")
     search = actions.add_parser("search", help="搜索标题、来源和已索引正文，用空格分隔关键词")
     search.add_argument("query", nargs="+")
     for action in (listing, search):
@@ -303,9 +403,14 @@ def main() -> int:
         if args.action == "import":
             entries, errors = import_source(store, args)
             imported = sum(entry["status"] == "imported" for entry in entries)
-            summary = {"imported": imported, "already_imported": len(entries) - imported, "failed": len(errors)}
+            repaired = sum(entry["status"] == "repaired" for entry in entries)
+            summary = {"imported": imported, "already_imported": len(entries) - imported - repaired, "failed": len(errors)}
+            if repaired:
+                summary["repaired"] = repaired
             print(json.dumps({"summary": summary, "entries": entries, "errors": errors}, ensure_ascii=False, indent=2))
             return int(bool(errors))
+        if args.action == "verify":
+            args.kind, args.region, args.limit = None, "", 0
         records, issues = find_sources(store, args)
         print(json.dumps(records, ensure_ascii=False, indent=2))
         for issue in issues:

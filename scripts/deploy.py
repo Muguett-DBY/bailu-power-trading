@@ -7,16 +7,20 @@ from the project itself. Run --uninstall to remove files owned by deployment.
 import argparse
 import filecmp
 import hashlib
+import io
 import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 FRAMEWORK = Path(__file__).resolve().parent.parent
 MANIFEST = ".bailu-install.json"
+DEPLOYMENT_SCHEMA = 2
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 SKILL_GROUPS = ("power-trading", "office", "design", "data")
@@ -58,7 +62,8 @@ def inside(project: Path, target: Path) -> Path:
 def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: dict) -> tuple[list[Path], list[str]]:
     """Use portable skills and add project-local adapters only for active hosts."""
     selected = set(hosts)
-    requested = [inside(project, project / folder).resolve() for folder in [*installed_skills(earlier), *given]]
+    requested = [inside(project, project / folder).resolve()
+                 for folder in [*installed_skills(earlier), *earlier.get("skillFolders", []), *given]]
     for host, folder in NATIVE_SKILLS.items():
         native = project / folder
         if native.parent.is_dir() or native.resolve() in requested:
@@ -110,27 +115,30 @@ def check_backup_entries(directory: str, names: list[str]) -> tuple:
     return ()
 
 
+def rule_text(name: str, framework: str) -> str:
+    if name == "AGENTS.md":
+        return (f"# 电力交易框架\n\n本项目装有 Bailu 电力交易框架。\n\n"
+                f"- 先读 `{framework}/AGENTS.md`，按其中的规则和任务入口工作。\n")
+    if name in ("CLAUDE.md", "GEMINI.md"):
+        return "@AGENTS.md\n" if framework == "." else f"@AGENTS.md\n@{framework}/AGENTS.md\n"
+    where = "AGENTS.md" if framework == "." else f"{framework}/AGENTS.md"
+    return f"- 先读 `{where}`，按其中的规则和任务入口工作。\n"
+
+
 def rules(project: Path, framework: str, hashes: dict, selected: list[str]) -> list:
     """Write the framework pointer and preserve the project's own rules."""
     own = framework == "."
     where = "AGENTS.md" if own else framework + "/AGENTS.md"
-    pointer = f"- 先读 `{where}`，按其中的规则和任务入口工作。\n"
     written = []
     for name in selected:
         target = inside(project, project / name)
         if name == "AGENTS.md" and own:
             continue
-        if name == "AGENTS.md" and not own:
-            text = f"# 电力交易框架\n\n本项目装有 Bailu 电力交易框架。\n\n{pointer}"
-        elif name in ("CLAUDE.md", "GEMINI.md"):
-            # Import the project's rules and the framework directly. The
-            # project's existing AGENTS.md may be intentionally left untouched.
-            text = "@AGENTS.md\n" if own else f"@AGENTS.md\n@{where}\n"
-        else:
-            text = pointer
+        text = rule_text(name, framework)
         if target.exists():
             current = target.read_bytes()
             if current == text.encode():
+                written.append(name)
                 continue
             if hashes.get(name) != hashlib.sha256(current).hexdigest():
                 existing = current.decode("utf-8", errors="replace")
@@ -154,16 +162,40 @@ def installed_skills(record: dict) -> dict:
     return skills
 
 
-def legacy_ownership(record: dict, source: Path) -> dict:
+def legacy_ownership(project: Path, record: dict, source: Path) -> dict:
     """Recover the original digests for deployments that predate ownership hashes."""
     ownership = {}
-    if "skillHashes" not in record:
+    if record.get("deploymentSchema") != DEPLOYMENT_SCHEMA:
         installed = installed_skills(record)
         names = {name for registered in installed.values() for name in registered}
-        bundled = {skill.name: tree_digest(skill) for skill in skills_of(source=source) if skill.name in names}
-        if bundled:
-            ownership["skillHashes"] = {f"{directory}/{name}": bundled[name] for directory, names in installed.items()
-                                        for name in names if name in bundled}
+        bundles = {skill.name: skill for skill in skills_of(source=source) if skill.name in names}
+        inventories = {name: skill_files(path) for name, path in bundles.items()}
+        hashes = record.get("skillHashes", {}).copy()
+        files = record.get("skillFiles", {}).copy()
+        for directory, registered in installed.items():
+            folder = inside(project, project / directory)
+            for name in registered:
+                skill = bundles.get(name)
+                if skill is None:
+                    continue
+                target = skill_target(project, folder, name)
+                relative = target.relative_to(project).as_posix()
+                if relative in files:
+                    continue
+                current_stock = inventories[name]
+                if hashes.get(relative) == inventory_digest(current_stock):
+                    files[relative] = current_stock
+                elif relative not in hashes and target.is_dir() and target.resolve() == target:
+                    observed = skill_files(target)
+                    if observed == current_stock or historical_stock(source, skill.relative_to(source), inventory_digest(observed)):
+                        hashes[relative] = inventory_digest(observed)
+                        files[relative] = observed
+                elif relative in hashes:
+                    previous_stock = historical_stock(source, skill.relative_to(source), hashes[relative])
+                    if previous_stock:
+                        files[relative] = previous_stock
+        if hashes or files:
+            ownership.update(skillHashes=hashes, skillFiles=files)
     if "skillsDir" in record and "hashes" not in record:
         framework = record.get("framework", ".")
         subject = ("本项目就是 Bailu 电力交易框架。先完整读 `AGENTS.md`" if framework == "."
@@ -188,15 +220,34 @@ def registration_problem(project: Path, source_commit: str) -> str | None:
     for name in record.get("files", []):
         if not inside(project, project / name).is_file():
             return f"缺少已登记的项目规则：{name}"
-    active = {skill.name for skill in skills_of(selected_groups([], record))}
-    for directory, names in installed_skills(record).items():
-        folder = inside(project, project / directory)
-        for name in names:
-            if name not in active:
-                continue
-            entry = skill_target(project, folder, name) / "SKILL.md"
+    if record.get("deploymentSchema") != DEPLOYMENT_SCHEMA:
+        return "旧版部署记录还未核对技能及配套文件。"
+    folders, required_rules = deployment_plan(project, record.get("skillFolders", []), [], record)
+    for name in required_rules:
+        if not (project / name).is_file():
+            return f"缺少项目规则：{name}"
+    if not record.get("skillsEnabled", True):
+        return None
+    stock = [(skill.name, skill_files(skill)) for skill in skills_of(selected_groups([], record))]
+    if not stock:
+        return "选定的技能组缺少技能源码。"
+    registered = installed_skills(record)
+    for folder in folders:
+        names = registered.get(folder.relative_to(project).as_posix(), [])
+        for name, bundled in stock:
+            target = skill_target(project, folder, name)
+            entry = target / "SKILL.md"
             if not entry.is_file():
-                return f"缺少已登记的技能入口：{entry.relative_to(project).as_posix()}"
+                return f"缺少技能入口：{entry.relative_to(project).as_posix()}"
+            if target.resolve() != target:
+                continue  # A project-owned skill reference.
+            relative = target.relative_to(project).as_posix()
+            observed = skill_files(target)
+            previous = record.get("skillFiles", {}).get(relative)
+            if name not in names and stock_subset(observed, bundled):
+                return f"未登记内置技能：{relative}"
+            if name in names and observed != bundled and stock_subset(observed, bundled, previous or bundled):
+                return f"技能入口或配套文件未更新完整：{relative}"
     return None
 
 
@@ -256,12 +307,26 @@ def remove_skill_entry(path: Path) -> None:
         shutil.rmtree(path)
 
 
-def refresh_skill(source: Path, target: Path) -> None:
+def replace_skill_file(stage: Path, source: Path, target: Path) -> None:
+    pending = stage / "file.tmp"
+    shutil.copy2(source, pending, follow_symlinks=False)
+    pending.replace(target)
+
+
+def refresh_skill(source: Path, target: Path, stage: Path | None = None) -> None:
     """Refresh a managed directory without moving the directory itself."""
+    if stage is None:
+        # Keep interrupted file copies outside the managed skill tree.
+        stage = Path(tempfile.mkdtemp(dir=target.parent, prefix=".bailu-skill-"))
+        try:
+            refresh_skill(source, target, stage)
+        finally:
+            clean_temporary(stage)
+        return
     if target.is_symlink() or (target.exists() and (not target.is_dir() or target.resolve() != target)):
         remove_skill_entry(target)
     if not target.exists():
-        shutil.copytree(source, target, symlinks=True)
+        shutil.copytree(source, target, symlinks=True, copy_function=lambda old, new: replace_skill_file(stage, old, new))
         return
     remaining = {os.path.normcase(path.name): path for path in target.iterdir()}
     for path in source.iterdir():
@@ -270,33 +335,24 @@ def refresh_skill(source: Path, target: Path) -> None:
         if old is not None and old.name != path.name:
             remove_skill_entry(old)
         if not path.is_symlink() and path.is_dir():
-            refresh_skill(path, destination)
+            refresh_skill(path, destination, stage)
             continue
         if destination.is_symlink() or destination.is_dir() or path.is_symlink():
             remove_skill_entry(destination)
         if not destination.exists() or not filecmp.cmp(path, destination, shallow=False):
-            shutil.copy2(path, destination, follow_symlinks=False)
+            replace_skill_file(stage, path, destination)
     for path in remaining.values():
         remove_skill_entry(path)
 
 
-def matches_bundled_subset(source: Path, target: Path) -> bool:
-    if not source.is_dir() or target.resolve() != target:
-        return False
-    for path in target.iterdir():
-        bundled = source / path.name
-        if path.is_symlink() or bundled.is_symlink():
-            return False
-        if path.is_dir():
-            if not matches_bundled_subset(bundled, path):
-                return False
-        elif not bundled.is_file() or not filecmp.cmp(path, bundled, shallow=False):
-            return False
-    return True
+def stock_subset(observed: dict, *versions: dict) -> bool:
+    return all(any(version.get(name) == blob for version in versions) for name, blob in observed.items())
 
 
 def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, reselect: bool) -> None:
-    sources = [(skill, tree_digest(skill)) for skill in skills_of(manifest["skillGroups"])]
+    sources = [(skill, skill_files(skill)) for skill in skills_of(manifest["skillGroups"])]
+    if not sources:
+        raise SystemExit("选定的技能组缺少技能源码。")
     active = {skill.name for skill, _ in sources}
     for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
@@ -304,23 +360,21 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, re
         installed = manifest["skills"].get(named, [])
         if reselect:
             installed = retire_skills(project, folder, installed, active, manifest["skillHashes"])
-        for skill, digest in sources:
+        for skill, current in sources:
             target = skill_target(project, folder, skill.name)
             relative = target.relative_to(project).as_posix()
             occupied = target.exists() or target.is_symlink()
             owned = False
+            digest = inventory_digest(current)
             if occupied:
-                found = tree_digest(target) if target.is_dir() and not target.is_symlink() else None
-                previous = manifest["skillHashes"].get(relative, digest)
-                owned = skill.name in installed and found is not None and found == previous
-                # A legacy updater may have replaced the complete skill but
-                # stopped before recording the new digest.
-                if skill.name in installed and found == digest:
-                    manifest["skillHashes"][relative] = digest
-                    continue
-                if (not owned and skill.name in installed and found is not None
-                        and not (target / "SKILL.md").exists() and matches_bundled_subset(skill, target)):
-                    owned = True
+                observed = skill_files(target) if target.is_dir() and target.resolve() == target else None
+                if observed is not None:
+                    previous = manifest["skillFiles"].get(relative, {})
+                    owned = stock_subset(observed, current) or (skill.name in installed and (
+                        inventory_digest(observed) == manifest["skillHashes"].get(relative)
+                        or stock_subset(observed, current, previous)))
+                    if not owned and skill.name not in installed:
+                        owned = bool(historical_stock(FRAMEWORK, skill.relative_to(FRAMEWORK), inventory_digest(observed)))
                 if not owned and not force:
                     print(f"技能 {skill.name} 在 {named} 已存在，没有覆盖。")
                     continue
@@ -335,14 +389,18 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, re
                 saved = backup.relative_to(project).as_posix()
                 manifest["backups"][saved] = relative
                 print(f"{relative} 原有的内容已备份到 {saved}。")
-            refresh_skill(skill, target)
+            if not occupied or observed != current:
+                refresh_skill(skill, target)
             if skill.name not in installed:
                 installed.append(skill.name)
             manifest["skillHashes"][relative] = digest
+            manifest["skillFiles"][relative] = current
         if installed:
             manifest["skills"][named] = installed
         else:
             manifest["skills"].pop(named, None)
+    manifest["skillFiles"] = {path: files for path, files in manifest["skillFiles"].items()
+                              if path in manifest["skillHashes"]}
 
 
 def legacy_upgrade_notes(earlier: dict) -> str:
@@ -393,6 +451,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
     if earlier.get("framework", framework) != framework:
         raise SystemExit("部署记录指向另一份框架。请先从原框架目录卸载。")
     previous_update_notes = legacy_upgrade_notes(earlier)
+    earlier.update(legacy_ownership(project, earlier, FRAMEWORK))
     skills, rule_files = deployment_plan(project, requested, hosts, earlier)
     if not earlier and framework != ".":
         # The framework was cloned into a folder that is somebody's already: say what will be written there.
@@ -402,9 +461,12 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
             written += [name for name in rule_files if not (project / name).exists()]
             written += [framework + "/.bailu", MANIFEST]
             print(f"注意：{project} 里已经有 {len(others)} 项别的东西，不会改动它们。部署只写入：" + "、".join(written))
-    manifest = {"deployment": "agent-framework", "framework": framework, "updateReport": 1,
+    manifest = {"deployment": "agent-framework", "deploymentSchema": DEPLOYMENT_SCHEMA,
+                "framework": framework, "updateReport": 1, "skillsEnabled": with_skills,
                 "skillGroups": selected_groups(list(groups), earlier), "skills": installed_skills(earlier),
-                "skillHashes": earlier.get("skillHashes", {}), "backups": earlier.get("backups", {})}
+                "skillFolders": [folder.relative_to(project).as_posix() for folder in skills],
+                "skillHashes": earlier.get("skillHashes", {}), "skillFiles": earlier.get("skillFiles", {}),
+                "backups": earlier.get("backups", {})}
     commit = source_commit or earlier.get("sourceCommit")
     if commit:
         manifest["sourceCommit"] = commit
@@ -523,16 +585,56 @@ def digest_of(path: Path) -> str:
 
 
 def tree_digest(folder: Path) -> str:
-    digest = hashlib.sha256()
+    return inventory_digest(skill_files(folder))
+
+
+def skill_files(folder: Path) -> dict:
+    inventory = {}
     for path in sorted(folder.rglob("*")):
-        digest.update(path.relative_to(folder).as_posix().encode() + b"\x00")
         if path.is_symlink():
-            digest.update(b"L" + os.fsencode(os.readlink(path)) + b"\x00")
+            fingerprint = b"L" + os.fsencode(os.readlink(path)) + b"\x00"
         elif path.is_file():
-            digest.update(b"F" + bytes.fromhex(digest_of(path)))
+            fingerprint = b"F" + bytes.fromhex(digest_of(path))
         else:
-            digest.update(b"D")
+            fingerprint = b"D"
+        inventory[path.relative_to(folder).as_posix()] = fingerprint.hex()
+    return inventory
+
+
+def inventory_digest(inventory: dict) -> str:
+    digest = hashlib.sha256()
+    for name in sorted(inventory, key=Path):
+        digest.update(name.encode() + b"\x00" + bytes.fromhex(inventory[name]))
     return digest.hexdigest()
+
+
+def skill_git(source: Path, *args: str) -> subprocess.CompletedProcess | None:
+    git = os.getenv("BAILU_GIT_EXECUTABLE") or shutil.which("git")
+    if git is not None and (source / ".git").exists():
+        return subprocess.run([git, "--no-replace-objects", *args], cwd=source, capture_output=True)
+    return None
+
+
+def archived_skill(source: Path, revision: str, relative: Path) -> dict:
+    archived = skill_git(source, "archive", "--format=zip", revision, "--", relative.as_posix())
+    if archived is None or archived.returncode:
+        return {}
+    prefix = relative.as_posix() + "/"
+    with zipfile.ZipFile(io.BytesIO(archived.stdout)) as archive:
+        return {info.filename.removeprefix(prefix).rstrip("/"):
+                (b"D" if info.is_dir() else b"F" + hashlib.sha256(archive.read(info)).digest()).hex()
+                for info in archive.infolist() if info.filename.startswith(prefix) and info.filename != prefix}
+
+
+def historical_stock(source: Path, relative: Path, digest: str) -> dict:
+    revisions = skill_git(source, "log", "--first-parent", "--format=%H", "--", relative.as_posix())
+    if revisions is None or revisions.returncode:
+        return {}
+    for revision in revisions.stdout.decode("ascii").splitlines():
+        archived = archived_skill(source, revision, relative)
+        if archived and inventory_digest(archived) == digest:
+            return archived
+    return {}
 
 
 def default_project() -> Path:
@@ -614,7 +716,7 @@ def main() -> None:
         plan = {"skills": [folder.relative_to(project).as_posix() for folder in folders],
                 "skillPaths": destinations, "rules": rule_files}
         if previous_source := os.getenv("BAILU_PREVIOUS_SOURCE"):
-            plan["legacyOwnership"] = legacy_ownership(earlier, Path(previous_source))
+            plan["legacyOwnership"] = legacy_ownership(project, earlier, Path(previous_source))
         print(json.dumps(plan))
         return
     commit = options.source_commit or os.getenv("BAILU_SOURCE_COMMIT")

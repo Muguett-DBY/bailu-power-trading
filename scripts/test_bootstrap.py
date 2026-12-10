@@ -30,6 +30,13 @@ class BootstrapTest(unittest.TestCase):
         (archive / "index.json").write_text(json.dumps([{"id": "policy"}]), encoding="utf-8")
         (archive / "docs").mkdir()
         (archive / "docs/policy.md").write_text("# Policy", encoding="utf-8")
+        for name in bootstrap.KNOWLEDGE_REQUIRED:
+            path = self.project / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+
+    def successful_checker(self):
+        return subprocess.CompletedProcess([], 0, stdout='{"totals": {}, "missing_files": []}', stderr="")
 
     def test_clone_timeout_falls_back_in_both_directions(self):
         for first, backup in (("github", "gitee"), ("gitee", "github")):
@@ -75,9 +82,15 @@ class BootstrapTest(unittest.TestCase):
     def test_existing_checkout_uses_its_source_mirror(self):
         self.populate(self.project)
         origin = subprocess.CompletedProcess([], 0, bootstrap.MIRRORS["gitee"] + "\n")
-        with patch.object(bootstrap.subprocess, "run", return_value=origin) as run:
+        root = subprocess.CompletedProcess([], 0, str(self.project) + "\n")
+        with patch.object(bootstrap.subprocess, "run", side_effect=[origin, root]) as run:
             self.assertEqual(bootstrap.checkout(self.project, "github"), (self.project, "gitee"))
-        run.assert_called_once()
+        self.assertEqual(run.call_count, 2)
+
+    def test_existing_checkout_requires_independent_official_origin(self):
+        self.populate(self.project)
+        with patch.object(bootstrap, "origin_mirror", return_value=""), self.assertRaisesRegex(SystemExit, "官方镜像"):
+            bootstrap.checkout(self.project, "github")
 
     def test_explicit_git_does_not_require_search_path(self):
         executable = self.project / "git.exe"
@@ -93,9 +106,10 @@ class BootstrapTest(unittest.TestCase):
         record = {"deployment": "agent-framework", "framework": ".", "files": []}
         (self.project / bootstrap.MANIFEST).write_text(json.dumps(record), encoding="utf-8")
         output = io.StringIO()
-        with patch.object(bootstrap.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run, contextlib.redirect_stdout(output):
+        with patch.object(bootstrap.subprocess, "run",
+                          side_effect=[self.successful_checker(), subprocess.CompletedProcess([], 0)]) as run, contextlib.redirect_stdout(output):
             bootstrap.deploy_and_check(self.project, self.project, [".codebuddy/skills"], hosts=("claude-code",))
-        run.assert_called_once()
+        self.assertEqual(run.call_count, 2)
         command = run.call_args.args[0]
         self.assertEqual(command[1], str(self.project / "scripts/deploy.py"))
         self.assertEqual(command[-4:], ["--skills-dir", ".codebuddy/skills", "--host", "claude-code"])
@@ -109,12 +123,19 @@ class BootstrapTest(unittest.TestCase):
             bootstrap.deploy_and_check(self.project, self.project, [])
         run.assert_not_called()
 
+    def test_minimal_archive_does_not_pass_without_official_knowledge(self):
+        self.populate_data()
+        (self.project / "knowledge/documents/catalogue.csv").unlink()
+        with self.assertRaisesRegex(SystemExit, "缺少知识库验收文件"):
+            bootstrap.verify_source_data(self.project)
+
     def test_stale_checkout_never_runs_its_legacy_binary(self):
         self.populate_data()
         record = {"framework": ".", "tool": ".bailu/bin/bailu.exe"}
         (self.project / bootstrap.MANIFEST).write_text(json.dumps(record), encoding="utf-8")
-        with patch.object(bootstrap.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+        with patch.object(bootstrap.subprocess, "run",
+                          side_effect=[self.successful_checker(), subprocess.CompletedProcess([], 0)]) as run:
             with self.assertRaisesRegex(SystemExit, "源码还是旧版"):
                 bootstrap.deploy_and_check(self.project, self.project, [])
-        run.assert_called_once()
+        self.assertEqual(run.call_count, 2)
         self.assertIn("--no-tool", run.call_args.args[0])

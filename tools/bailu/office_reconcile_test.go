@@ -1,8 +1,10 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,7 +27,9 @@ func TestReconcileMonthlySettlement(t *testing.T) {
 	workbookPath := filepath.Join(dir, "汇总.xlsx")
 	book := excelize.NewFile()
 	t.Cleanup(func() { _ = book.Close() })
+	use1904 := true
 	for _, err := range []error{
+		book.SetWorkbookProps(&excelize.WorkbookPropsOptions{Date1904: &use1904}),
 		book.SetSheetName("Sheet1", "汇总"),
 		book.SetSheetRow("汇总", "A2", &[]any{"月份", "购电电量", "收益"}),
 		book.SetSheetRow("汇总", "A3", &[]any{time.Date(2025, 1, 7, 0, 0, 0, 0, time.UTC), 123.456, -12.5}),
@@ -37,7 +41,8 @@ func TestReconcileMonthlySettlement(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	style, err := book.NewStyle(&excelize.Style{NumFmt: 14})
+	dateFormat := "dd/mm/yy"
+	style, err := book.NewStyle(&excelize.Style{CustomNumFmt: &dateFormat})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,6 +132,7 @@ func TestReconcilePreservesFormulaAndMissingEvidence(t *testing.T) {
 		book.SetCellFormula("汇总", "B3", "10+5"), // SetCellFormula retains the existing numeric cache.
 		book.SetCellFormula("汇总", "C3", "30+20"),
 		book.SetCellValue("汇总", "A4", "2025-02"),
+		book.SetCellFormula("汇总", "C4", "1/0"),
 		book.MergeCell("汇总", "B3", "B4"), // The anchor's cached value belongs only to B3.
 		book.SaveAs(workbookPath),
 	} {
@@ -134,6 +140,7 @@ func TestReconcilePreservesFormulaAndMissingEvidence(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	addReconcileFormulaError(t, workbookPath)
 	specPath := filepath.Join(dir, "配置.json")
 	if err := os.WriteFile(specPath, []byte(officeTestSpec), 0600); err != nil {
 		t.Fatal(err)
@@ -173,12 +180,63 @@ func TestReconcilePreservesFormulaAndMissingEvidence(t *testing.T) {
 	if strings.Join(blanks.Missing, ",") != "总表字段,账单字段" || blanks.WorkbookEvidence["cell"] != "B4" ||
 		blanks.WorkbookEvidence["formula"] != nil ||
 		blanks.PDFEvidence["source"] != february || blanks.PDFEvidence["page"] != float64(2) ||
-		absent.PDFEvidence["source"] != february || absent.PDFEvidence["page"] != nil {
+		absent.PDFEvidence["source"] != february || absent.PDFEvidence["page"] != nil ||
+		absent.WorkbookEvidence["cell_error"] != "#DIV/0!" || absent.WorkbookEvidence["formula"] != "=1/0" ||
+		strings.Join(absent.Missing, ",") != "总表单元格错误 #DIV/0!,账单字段" {
 		t.Fatalf("missing position not retained: %s", out.Bytes())
 	}
 	out.Reset()
 	if err := run(args, &out); err != nil || !strings.Contains(out.String(), "总表公式无可用缓存") ||
 		!strings.Contains(out.String(), "缓存公式") || !strings.Contains(out.String(), "汇总!C3") {
 		t.Fatalf("markdown evidence missing: %s (%v)", out.String(), err)
+	}
+}
+
+func addReconcileFormulaError(t *testing.T, path string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	book, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var output bytes.Buffer
+	updated := zip.NewWriter(&output)
+	for _, file := range book.File {
+		if file.Name != "xl/worksheets/sheet1.xml" {
+			if err := updated.Copy(file); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		body, err := book.Open(file.Name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		xml, err := io.ReadAll(body)
+		_ = body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		original := []byte(`<c r="C4" t="str"><f>1/0</f></c>`)
+		if !bytes.Contains(xml, original) {
+			t.Fatalf("no formula cell to patch: %s", xml)
+		}
+		entry, err := updated.Create(file.Name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write(bytes.ReplaceAll(xml, original,
+			[]byte(`<c r="C4" t="e"><f>1/0</f><v>#DIV/0!</v></c>`))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := updated.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, output.Bytes(), 0600); err != nil {
+		t.Fatal(err)
 	}
 }

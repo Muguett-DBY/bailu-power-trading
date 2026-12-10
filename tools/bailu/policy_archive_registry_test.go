@@ -30,6 +30,8 @@ func TestOfficialPolicyDatesAndSources(t *testing.T) {
 		{"future assessment is bounded by review date", []string{"official", "north-grid-2026-306", "--as-of", "2027-01-01"}, []string{"按已核验日期推算", "核验日 2026-11-27"}},
 		{"archive search reports both archive and official status", []string{"search", "BJ-BJPX-NOTI-2024-009", "--limit", "1", "--as-of", "2026-03-01"}, []string{"现行有效", "官方版本 国家", "已明确废止"}},
 		{"archive excerpt reports official proof separately", []string{"show", "CN-CNPX-NOTI-2020-108", "附则", "--as-of", "2026-03-01"}, []string{"收录标签 现行有效", "官方来源", "核验依据", "已明确废止"}},
+		{"status filter prefers verified repeal", []string{"search", "BJ-BJPX-NOTI-2024-009", "--status", "已废止", "--limit", "1", "--as-of", "2026-03-01"}, []string{"BJ-BJPX-NOTI-2024-009", "已明确废止"}},
+		{"damaged text uses official reference", []string{"show", "BJ-BJPX-NOTI-2026-001"}, []string{"仅用于定位", "P020260710613207914509.pdf"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

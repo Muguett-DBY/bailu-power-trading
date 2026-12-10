@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tables import PRICE_UNITS, read_table, regular_step
+from tables import PRICE_UNITS, add_column_options, column_options, read_table, regular_step
 
 
 def spread(ahead: np.ndarray, realtime: np.ndarray) -> dict:
@@ -108,6 +108,7 @@ def main() -> None:
     parser.add_argument("--efficiency", type=float, default=100.0, help="单程效率，百分数（默认 100）")
     parser.add_argument("--periods-per-day", type=int, help="每日时段数")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
+    add_column_options(parser)
     parser.add_argument("--out", type=Path, help="把申报比例的表写成新的 CSV 文件")
     options = parser.parse_args()
     required = (options.load, options.band, options.assess_price, options.assess_rate, options.ratio_max)
@@ -122,7 +123,8 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         table = read_table(options.table, price_unit=options.price_unit,
-                           periods_per_day=options.periods_per_day, require_date=True)
+                           periods_per_day=options.periods_per_day, require_date=True,
+                           source_columns=column_options(options))
         step = regular_step(table.index, options.periods_per_day)
     except ValueError as error:
         parser.error(str(error))

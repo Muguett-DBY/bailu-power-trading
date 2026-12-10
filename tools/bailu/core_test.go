@@ -512,6 +512,32 @@ func TestRiskConvertsMegawattHourExposureToThePriceUnit(t *testing.T) {
 	coreWants(t, said, "比按均价多花 150.00 元", "最大回撤 200.00 元")
 }
 
+func TestRiskOrdersDeliveryTimesAndRejectsDuplicateTimes(t *testing.T) {
+	sorted := coreSample(t, "sorted.csv", "时间,价格（元/兆瓦时）\n00:00,100\n01:00,400\n02:00,200\n03:00,300\n")
+	shuffled := coreSample(t, "shuffled.csv", "时间,价格（元/兆瓦时）\n00:00,100\n02:00,200\n03:00,300\n01:00,400\n")
+	first := coreSay(t, "risk", sorted, "--mwh", "4")
+	second := coreSay(t, "risk", shuffled, "--mwh", "4")
+	if strings.Replace(first, "sorted.csv", "shuffled.csv", 1) != second {
+		t.Fatalf("row order changed the risk report:\n%s\n%s", first, second)
+	}
+	duplicate := coreSample(t, "duplicate.csv", "时间,价格（元/兆瓦时）\n00:00,100\n01:00,400\n01:00,200\n")
+	coreRefuse(t, "重复交割时间", "risk", duplicate)
+}
+
+func TestRiskRequiresValidTimesWhenTheTableNamesThem(t *testing.T) {
+	invalid := coreSample(t, "invalid.csv", "delivery_time,real-time price (yuan/MWh)\ninvalid,100\nmissing,300\n")
+	coreRefuse(t, "价格行的交割时间不完整", "risk", invalid)
+	untimed := coreSample(t, "untimed.csv", "real-time price (yuan/MWh)\n100\n300\n")
+	coreWants(t, coreSay(t, "risk", untimed), "时序指标按原始行顺序计算")
+}
+
+func TestCurveCannotPassWithoutValidDeliveryTimes(t *testing.T) {
+	path := coreSample(t, "curve.csv", "时段,申报功率\n无效甲,100\n无效乙,200\n")
+	result := coreSay(t, "curve", path, "--ramp", "10")
+	coreWants(t, result, "时间无效", "不能核验指定的爬坡约束", "结论：有 2 项不通过")
+	coreLacks(t, result, "结论：通过", "每 0分钟")
+}
+
 func TestRiskRefusesAnUnknownPriceColumn(t *testing.T) {
 	path := coreSample(t, "prices.csv", "时间,日前价格,实时价格\n00:00,300,200\n01:00,400,450\n")
 	coreRefuse(t, "--column 只认", "risk", path, "--column", "realtmie")

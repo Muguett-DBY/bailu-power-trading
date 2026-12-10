@@ -420,7 +420,8 @@ func TestStorageOnTheCasesOfTheSpec(t *testing.T) {
 			has("AnnualNet", func(r storageResult) decimal.Decimal { return r.AnnualNet }, "138000.00"),
 			has("ThresholdSpread", func(r storageResult) decimal.Decimal { return r.ThresholdSpread }, "0.2318"),
 			has("Spread", func(r storageResult) decimal.Decimal { return r.Spread }, "0.65"),
-			has("Payback", func(r storageResult) decimal.Decimal { return r.Payback }, "6.5217"),
+			has("AnnualCashflow", func(r storageResult) decimal.Decimal { return r.AnnualCashflow }, "187500"),
+			has("Payback", func(r storageResult) decimal.Decimal { return r.Payback }, "4.8000"),
 			has("LifeYears", func(r storageResult) decimal.Decimal { return r.LifeYears }, "18.1818"),
 		}},
 		{"6-2 一天两次、深度 90%", storageInput{Power: numOf("200"), Capacity: numOf("400"), Efficiency: numOf("0.86"), Dod: numOf("0.9"), Days: 350, Cycles: 2,
@@ -430,7 +431,7 @@ func TestStorageOnTheCasesOfTheSpec(t *testing.T) {
 			has("CostPerKwh", func(r storageResult) decimal.Decimal { return r.CostPerKwh }, "0.3714"),
 			has("AnnualNet", func(r storageResult) decimal.Decimal { return r.AnnualNet }, "30993.49"),
 			has("ThresholdSpread", func(r storageResult) decimal.Decimal { return r.ThresholdSpread }, "0.4170"),
-			has("Payback", func(r storageResult) decimal.Decimal { return r.Payback }, "15.4871"),
+			has("Payback", func(r storageResult) decimal.Decimal { return r.Payback }, "4.1741"),
 			has("LifeYears", func(r storageResult) decimal.Decimal { return r.LifeYears }, "5.7143"),
 		}},
 	} {
@@ -443,7 +444,7 @@ func TestStorageOnTheCasesOfTheSpec(t *testing.T) {
 		}
 	}
 	if r, _ := storageArbitrage(storageInput{Power: numOf("500"), Capacity: numOf("1000"), Efficiency: numOf("0.88"), Days: 330, Cycles: 1,
-		ChargePrice: numOf("0.28"), DischargePrice: numOf("0.82"), UnitInvestment: numOf("1200"), CycleLife: numOf("4000"), AnnualOem: numOf("9600"), Dod: numOf("0.9")}); r.unrecoverable == "" {
+		ChargePrice: numOf("0.28"), DischargePrice: numOf("0.82"), UnitInvestment: numOf("1200"), CycleLife: numOf("2000"), AnnualOem: numOf("9600"), Dod: numOf("0.9")}); r.unrecoverable == "" {
 		t.Errorf("a payback beyond the life of the battery was not said to be one")
 	}
 	// A depth of zero is a depth not given, which is the whole capacity; what is under zero or over one is refused.
@@ -455,6 +456,8 @@ func TestStorageOnTheCasesOfTheSpec(t *testing.T) {
 		{"功率为 0", storageInput{Capacity: one, Efficiency: one}, "要大于 0"},
 		{"效率大于 1", storageInput{Power: one, Capacity: one, Efficiency: numOf("1.1")}, "往返效率"},
 		{"放电深度小于 0", storageInput{Power: one, Capacity: one, Efficiency: one, Dod: numOf("-0.1")}, "放电深度"},
+		{"全天额定功率无法完成循环", storageInput{Power: numOf("100"), Capacity: numOf("1000"),
+			Efficiency: numOf("0.88"), Days: 330, Cycles: 2}, "42.73 小时"},
 	} {
 		if _, err := storageArbitrage(c.in); err == nil || !strings.Contains(err.Error(), c.problem) {
 			t.Errorf("%s: err = %v, want it to say %q", c.name, err, c.problem)
@@ -526,9 +529,9 @@ func TestStorageIsReadFromTheUsersWords(t *testing.T) {
 		name, message string
 		wants         []string
 	}{
-		{"the example, with no upkeep given", example + "，储能收益怎么样", []string{"年净收益 151500.00 元，简单回收期 5.9406 年", "| 每次充电量 | 1136.36 千瓦时 |", "| 每循环毛收益 | 609.09 元 |", "| 年毛收益 | 201000.00 元 |", "| 度电成本 | 0.15 元/千瓦时 |", "| 价差门槛 | 0.190909 元/千瓦时 |", "| 折合寿命 | 18.1818 年 |"}},
-		{"6-1 one cycle a day", example + "，年运维 13500 元，储能收益怎么样", []string{"年净收益 138000.00 元，简单回收期 6.5217 年", "| 度电成本 | 0.190909 元/千瓦时 |", "| 年成本 | 63000.00 元 |", "| 价差门槛 | 0.231818 元/千瓦时 |"}},
-		{"6-2 beyond the life of the battery", "储能功率 200 千瓦，容量 400 千瓦时，往返效率 86%，放电深度 90%，年运行 350 天，每天 2 次，充电价 0.28 元，放电价 0.82 元，单位投资 1200 元/千瓦时，循环寿命 4000 次，年运维 9600 元，算算储能收益", []string{"电池寿命内无法回收（年净收益 30993.49 元）", "| 简单回收期 | 15.4871 年 |", "| 折合寿命 | 5.7143 年 |", "| 价差门槛 | 0.41701 元/千瓦时 |"}},
+		{"the example, with no upkeep given", example + "，储能收益怎么样", []string{"年净收益 151500.00 元，简单回收期 4.4776 年", "| 每次充电量 | 1136.36 千瓦时 |", "| 每循环毛收益 | 609.09 元 |", "| 年毛收益 | 201000.00 元 |", "| 度电成本 | 0.15 元/千瓦时 |", "| 价差门槛 | 0.190909 元/千瓦时 |", "| 折合寿命 | 18.1818 年 |"}},
+		{"6-1 one cycle a day", example + "，年运维 13500 元，储能收益怎么样", []string{"年净收益 138000.00 元，简单回收期 4.8000 年", "| 度电成本 | 0.190909 元/千瓦时 |", "| 年成本 | 63000.00 元 |", "| 价差门槛 | 0.231818 元/千瓦时 |"}},
+		{"6-2 two cycles and feasible payback", "储能功率 200 千瓦，容量 400 千瓦时，往返效率 86%，放电深度 90%，年运行 350 天，每天 2 次，充电价 0.28 元，放电价 0.82 元，单位投资 1200 元/千瓦时，循环寿命 4000 次，年运维 9600 元，算算储能收益", []string{"年净收益 30993.49 元，简单回收期 4.1741 年", "| 简单回收期 | 4.1741 年 |", "| 折合寿命 | 5.7143 年 |", "| 价差门槛 | 0.41701 元/千瓦时 |"}},
 		{"a total investment and upkeep as a share", "功率 500 千瓦，容量 1000 千瓦时，往返效率 88%，年运行 330 天，每天 1 次，充电价 0.30 元，放电价 0.95 元，总投资 90 万元，循环寿命 6000 次，年运维为投资的 1.5%，储能收益", []string{"年净收益 138000.00 元", "单位投资按总投资 900000.00 元 ÷ 储能容量计", "年运维费按投资的 1.50% 计"}},
 		{"6-3 the demand with lists", curve + "负荷 1150、1180、1100、1160、1050、700、700、700、700、700、700、700、700 千瓦，放电：150、180、100、160、50、0、0、0、0、0、0、0、0，充电：0、0、0、0、0、90.91、90.91、90.91、90.91、90.91、90.91、90.91、90.91 千瓦，储能削峰能省多少基本电费", []string{"每月削峰节省基本电费 6840.00 元", "| 削峰前最大需量 | 1180 千瓦 |", "| 削峰后最大需量 | 1000 千瓦 |", "| 削峰前基本电费 | 44960.00 元 |", "| 削峰后基本电费 | 38120.00 元 |"}},
 		{"6-4 the charging lifts the peak", curve + "负荷 1150、1180、1100、1160、1050、650、700、700、700、700、700、700、700 千瓦，放电：150、180、100、160、50、0、0、0、0、0、0、0、0，充电：0、0、0、0、0、363.64、363.64、0、0、0、0、0、0 千瓦，储能削峰省多少基本电费", []string{"每月削峰节省基本电费 4440.00 元", "| 削峰后最大需量 | 1063.64 千瓦 |", "| 削峰后基本电费 | 40520.00 元 |"}},

@@ -10,6 +10,8 @@ license: Complete terms in LICENSE.txt
 
 This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript libraries, and detailed examples, see REFERENCE.md. If you need to fill out a PDF form, read FORMS.md and follow its instructions.
 
+The framework's base office environment includes `pypdf`. For auxiliary libraries and scripts, use `uv run --project office --locked --extra pdf-tools python <script> ...` from the framework directory. PDF rasterization and OCR also need Poppler and Tesseract installed in the host.
+
 ## Quick Start
 
 ```python
@@ -232,7 +234,7 @@ pdftk input.pdf rotate 1east output rotated.pdf
 
 ### Extract Text from Scanned PDFs
 ```python
-# Requires: pip install pytesseract pdf2image
+# Use the framework office environment with the pdf-tools extra.
 import pytesseract
 from pdf2image import convert_from_path
 

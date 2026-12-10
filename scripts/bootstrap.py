@@ -22,6 +22,8 @@ MIRRORS = {
     "gitee": "https://gitee.com/Muguett/bailu-power-trading.git",
 }
 REQUIRED = ("AGENTS.md", "scripts/deploy.py", "knowledge/ecnote/index.json")
+KNOWLEDGE_REQUIRED = ("knowledge/ecnote/index.csv", "knowledge/documents/catalogue.csv",
+                      "knowledge/policy_registry.json", "knowledge/data/tariffs.txt", "scripts/knowledge_coverage.py")
 CLONE_TIMEOUT = 120
 MIRROR_PROBE_TIMEOUT = 20
 MANIFEST = ".bailu-install.json"
@@ -29,6 +31,7 @@ BAILU_APPLY_PROTOCOL = 1
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 UPDATE_REPORT = ".bailu/update-last.md"
+UPDATE_BACKUP_KEEP = 3
 RELEASE_HEADING = re.compile(r"^## \[([^\]\n]+)\] - \d{4}-\d{2}-\d{2}[^\S\n]*$", re.MULTILINE)
 RELEASE_TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 GIT_NETWORK = ["-c", "credential.helper=", "-c", "core.askPass=", "-c", "http.lowSpeedLimit=1024",
@@ -75,7 +78,9 @@ def mirror_order(preferred: str) -> list[str]:
 
 
 def local_git(folder: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([git_executable(), *args], cwd=folder, env=os.environ, capture_output=True, text=True,
+    command = [git_executable(), "--no-replace-objects", "-c", "core.fsmonitor=false",
+               "-c", f"core.hooksPath={os.devnull}", *args]
+    return subprocess.run(command, cwd=folder, env=os.environ, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 
 
@@ -86,6 +91,14 @@ def origin_mirror(folder: Path) -> str:
 
 def complete_checkout(folder: Path) -> bool:
     return all((folder / name).is_file() for name in REQUIRED) and (folder / "knowledge" / "handbook").is_dir()
+
+
+def official_checkout(folder: Path) -> str:
+    origin = origin_mirror(folder)
+    root = local_git(folder, "rev-parse", "--show-toplevel") if origin else None
+    if not root or root.returncode or Path(root.stdout.strip()).resolve() != folder:
+        raise SystemExit(f"{folder} 不是官方镜像的独立 Git 工作区。选用已有本地源码时，请在该源码目录明确运行 scripts/deploy.py。")
+    return origin
 
 
 def cleanup_warning(notices: list[str] | None, message: str) -> None:
@@ -114,7 +127,7 @@ def checkout(project: Path, preferred: str) -> tuple[Path, str]:
     if target.resolve() != target:
         raise SystemExit(f"请选择项目内的实际目录：{target}")
     if complete_checkout(target):
-        return target, origin_mirror(target) or preferred
+        return target, official_checkout(target)
     if target.exists():
         raise SystemExit(f"{target} 已存在，但不是完整的 Bailu 仓库。请另选一个空项目目录。")
 
@@ -267,8 +280,29 @@ def verify_source_data(source: Path) -> None:
         documents = {path.name for path in (archive / "docs").glob("*.md") if path.is_file()}
         if any(row["id"] + ".md" not in documents for row in policy):
             raise ValueError("政策索引与原文文件不一致")
+        missing = [name for name in KNOWLEDGE_REQUIRED if not (source / name).is_file()]
+        if missing:
+            raise ValueError("缺少知识库验收文件：" + "、".join(missing))
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SystemExit(f"本地知识库文件检查失败：{error}") from None
+    checker = source / "scripts/knowledge_coverage.py"
+    # The initial manifest used --format only; releases with --check validate contents.
+    mode = ["--check"] if "--check" in checker.read_text(encoding="utf-8") else []
+    checked = subprocess.run([sys.executable, str(checker), *mode, "--format", "json"], cwd=source,
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    if checked.returncode:
+        raise SystemExit("本地知识库完整性检查失败：" + (checked.stderr.strip() or checked.stdout.strip()))
+    try:
+        report = json.loads(checked.stdout)
+        missing = report.get("missing_files", [])
+        errors = report.get("audit", {}).get("errors", [])
+        if not isinstance(report.get("totals"), dict) or mode and not isinstance(report.get("audit"), dict):
+            raise ValueError("验收报告缺少知识库统计或检查结果")
+        if missing or errors:
+            raise ValueError("；".join([*errors, *missing]))
+    except (ValueError, TypeError, AttributeError) as error:
+        raise SystemExit(f"本地知识库完整性检查失败：{error}") from None
 
 
 @contextmanager
@@ -354,7 +388,7 @@ def deploy_and_check(project: Path, source: Path, directories: list[str], *, no_
     installed = install_record(project)
     if installed.get("deployment") != "agent-framework":
         raise SystemExit("当前源码还是旧版。已部署项目请用最新版 bootstrap.py 加 --update，从 GitHub 或 Gitee 升级框架。")
-    if source_commit and installed.get("sourceCommit"):
+    if source_commit:
         problem = deployment_problem(project, source, source_commit)
         if problem:
             raise SystemExit(f"框架部署核对未通过：{problem}")
@@ -409,7 +443,8 @@ def fetch_mirror(source: Path, name: str, ref: str, log_path: Path, *options: st
 
 
 def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
-                     *, release_tags: dict[str, dict[str, str]] | None = None) -> tuple[str, str] | None:
+                     *, release_tags: dict[str, dict[str, str]] | None = None,
+                     require_public: bool = False) -> tuple[str, str] | None:
     # Probe both tips without downloading history. Fetches share a worktree and
     # may need to remove its shallow boundary, so keep those sequential.
     order = mirror_order(preferred)
@@ -438,7 +473,7 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
                     errors.append(error)
                     fetch_failed = True
                     continue
-                if tip == current or is_ancestor(source, tip, current):
+                if tip == current or (not require_public and is_ancestor(source, tip, current)):
                     unchanged = True
                     continue
                 fast_forward = is_ancestor(source, current, tip)
@@ -450,7 +485,7 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
                         errors.append(error)
                         fetch_failed = True
                         continue
-                    if tip == current or is_ancestor(source, tip, current):
+                    if tip == current or (not require_public and is_ancestor(source, tip, current)):
                         unchanged = True
                         continue
                     fast_forward = is_ancestor(source, current, tip)
@@ -478,21 +513,14 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
 
 
 def resume_checkout(project: Path, source: Path, preferred: str) -> str:
-    """Refresh an interrupted bootstrap's clean official main checkout."""
-    origin = origin_mirror(source)
-    if not origin or (project / MANIFEST).is_file():
-        return preferred
-    root = local_git(source, "rev-parse", "--show-toplevel")
-    if root.returncode or Path(root.stdout.strip()).resolve() != source:
-        return preferred
-    if local_git(source, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip() != "main":
-        return preferred
+    """Confirm that a previously cloned checkout is in published history."""
+    official_checkout(source)
     status = local_git(source, "status", "--porcelain", "--untracked-files=no")
     if status.returncode or status.stdout:
         raise SystemExit("上次部署留下的框架源码含未提交的修改。请保存修改后重试。")
     current = local_git(source, "rev-parse", "HEAD").stdout.strip()
     with scratch_workspace(project, ".bailu-resume-") as stage:
-        candidate = update_candidate(source, current, preferred, stage / "git.log")
+        candidate = update_candidate(source, current, preferred, stage / "git.log", require_public=True)
         if candidate is None:
             return preferred
         tip, mirror = candidate
@@ -512,18 +540,17 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
         raise SystemExit("当前目录没有部署记录。请先运行 bootstrap.py 安装框架。")
     record = install_record(project)
     source = project_path(project, record.get("framework", "."))
-    origin = origin_mirror(source) if source.is_dir() else ""
-    root = local_git(source, "rev-parse", "--show-toplevel") if origin else None
-    if (not root or root.returncode or Path(root.stdout.strip()).resolve() != source
-            or not (source / "scripts" / "deploy.py").is_file() or not (source / "knowledge" / "handbook").is_dir()):
+    if not (source / "scripts" / "deploy.py").is_file() or not (source / "knowledge" / "handbook").is_dir():
         raise SystemExit("部署记录没有指向 GitHub 或 Gitee 的独立 Bailu Git 工作区。")
+    origin = official_checkout(source)
     status = local_git(source, "status", "--porcelain", "--untracked-files=no")
     if status.returncode or (status.stdout and not check_only):
         raise SystemExit("框架源码有未提交的修改。请先提交或保存这些修改，再执行升级。")
     current = local_git(source, "rev-parse", "HEAD").stdout.strip()
     with scratch_workspace(project, ".bailu-update-", notices) as stage:
         tags = {}
-        candidate = update_candidate(source, current, preferred or origin, stage / "git.log", release_tags=tags)
+        candidate = update_candidate(source, current, preferred or origin, stage / "git.log", release_tags=tags,
+                                     require_public=True)
         installed_version = version_label(source, current, tags, origin)
         if candidate is None:
             needs_repair = not check_only and needs_redeployment(project, source, current)
@@ -550,7 +577,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
 
 def successor_apply(source: Path, tip: str, stage: Path):
     # Use only the updater blob from the already-selected fast-forward commit.
-    result = subprocess.run([git_executable(), "show", f"{tip}:scripts/bootstrap.py"], cwd=source,
+    result = subprocess.run([git_executable(), "--no-replace-objects", "show", f"{tip}:scripts/bootstrap.py"], cwd=source,
                             capture_output=True)
     marker = re.search(rb"^BAILU_APPLY_PROTOCOL[ \t]*=[ \t]*(\S+)", result.stdout, re.MULTILINE)
     if result.returncode or marker is None:
@@ -570,7 +597,28 @@ def apply_candidate(project: Path, source: Path, tip: str, current: str, stage: 
     with candidate_checkout(source, tip, stage / "candidate", notices) as preview:
         deploy_and_check(preview, preview, [], no_skills=True)
         with update_lock(source):
-            return apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
+            backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
+            finish_backup(backup, notices)
+            return backup
+
+
+def finish_backup(backup: Path, notices: list[str] | None) -> None:
+    """Keep a short journal of successful updates; leave recovery and manual copies alone."""
+    try:
+        marker = "bailu-success-v1"
+        (backup / marker).write_text(backup.name, encoding="ascii")
+        completed = []
+        for candidate in backup.parent.iterdir():
+            metadata = candidate / marker
+            if (re.fullmatch(r"[0-9a-f]{12}", candidate.name) and candidate.resolve() == candidate
+                    and not (candidate / "failed").exists() and not metadata.is_symlink() and metadata.is_file()
+                    and metadata.read_bytes() == candidate.name.encode("ascii")):
+                completed.append((metadata.stat().st_mtime_ns, candidate))
+        others = sorted((item for item in completed if item[1] != backup), reverse=True)
+        for _, expired in others[UPDATE_BACKUP_KEEP - 1:]:
+            shutil.rmtree(expired)
+    except (OSError, RuntimeError) as error:
+        cleanup_warning(notices, f"更新备份保留在 {backup.parent.as_posix()}：{error}")
 
 
 def copy_deployment_tree(source: Path, destination: Path) -> None:
@@ -642,7 +690,8 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     # Ask it to plan without writing so rollback includes new host paths too.
     planned = subprocess.run([*deploy_command(project, preview, directories, hosts, groups), "--plan"], cwd=preview,
                              capture_output=True, text=True, encoding="utf-8", errors="replace",
-                             env={**os.environ, "BAILU_PREVIOUS_SOURCE": str(source)})
+                             env={**os.environ, "BAILU_PREVIOUS_SOURCE": str(source),
+                                  "BAILU_GIT_EXECUTABLE": git_executable()})
     if planned.returncode:
         raise SystemExit(planned.stderr.strip() or planned.stdout.strip() or "无法预检部署路径。")
     plan = json.loads(planned.stdout)
@@ -767,6 +816,9 @@ def main() -> None:
     existed = complete_checkout(project) or complete_checkout(project / "bailu-power-trading")
     source, mirror = checkout(project, args.mirror or "github")
     if existed:
+        if (project / MANIFEST).is_file():
+            raise SystemExit(run_update(project, args.mirror, args.skills_dir, False,
+                                        hosts=args.host, groups=args.skill_group))
         mirror = resume_checkout(project, source, mirror)
     print(f"源码目录 {source}（{mirror}）")
     revision = local_git(source, "rev-parse", "HEAD") if (source / ".git").exists() else None

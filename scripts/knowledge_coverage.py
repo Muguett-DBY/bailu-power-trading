@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 import csv
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -150,6 +150,39 @@ def check_registry(path, archive, library, errors, warnings):
     return len(records)
 
 
+def archive_evidence(knowledge, doc_id):
+    if not ARCHIVE_ID.fullmatch(doc_id):
+        raise ValueError("请输入有效的 ECNote 文档 ID")
+    archive = knowledge / "ecnote"
+    document = archive / "docs" / f"{doc_id}.md"
+    text = document.read_text(encoding="utf-8")
+    header = archive_header(text)
+    if header.get("id") != doc_id:
+        raise ValueError(f"ECNote 文档 ID 与正文不一致：{doc_id}")
+    registry = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))
+    version = next((row for row in registry["documents"] if doc_id in row.get("archive_ids", [])), None)
+    references = json.loads((archive / "evidence.json").read_text(encoding="utf-8")).get(doc_id, [])
+    warnings = []
+    replacement_count = text.count("\ufffd")
+    if replacement_count:
+        warnings.append("ecnote_extraction_damage")
+    label = header.get("status", "")
+    if not label:
+        warnings.append("ecnote_missing_status")
+    if (label == "现行有效" and version and (repealed_on := version.get("repealed_on"))
+            and repealed_on <= version["checked_on"]):
+        warnings.append("ecnote_status_conflicts")
+    if replacement_count:
+        body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
+    else:
+        body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"
+    return {
+        "id": doc_id, "title": header.get("title", ""), "archive_status": label,
+        "path": f"knowledge/ecnote/docs/{doc_id}.md", "warnings": warnings,
+        "body_usage": body_usage, "official_version": version, "official_references": references,
+    }
+
+
 def check_knowledge(knowledge):
     errors = []
     warnings = {key: [] for key in WARNING_LABELS}
@@ -158,6 +191,14 @@ def check_knowledge(knowledge):
     archive = check_archive(knowledge / "ecnote", errors, warnings)
     official = check_official_library(knowledge / "documents", errors)
     registry_count = check_registry(knowledge / "policy_registry.json", archive, official, errors, warnings)
+    evidence = json.loads((knowledge / "ecnote" / "evidence.json").read_text(encoding="utf-8"))
+    for archive_id, references in evidence.items():
+        if archive_id not in archive or not references:
+            errors.append(f"快照补充来源缺少相应文档或链接：{archive_id}")
+        for link in references:
+            parts = urlsplit(link)
+            if parts.scheme != "https" or not parts.hostname:
+                errors.append(f"快照补充来源不是 HTTPS 链接：{archive_id}")
     tariffs, coal = load_tables(knowledge / "data" / "source")
     expected, _ = render(tariffs, coal)
     if (knowledge / "data" / "tariffs.txt").read_text(encoding="utf-8") != expected:
@@ -166,7 +207,25 @@ def check_knowledge(knowledge):
               "official_documents": len(official), "verified_records": registry_count,
               "transmission_tariff_grids": len(tariffs["grids"]), "coal_capacity_prices": len(coal["items"])}
     errors.extend(f"{name} 为空" for name, count in counts.items() if not count)
-    return {"counts": counts, "errors": errors, "warnings": warnings}
+    return {"counts": counts, "errors": errors, "warnings": warnings,
+            "snapshot": snapshot_freshness(knowledge / "ecnote")}
+
+
+def snapshot_freshness(archive):
+    """How old the ECNote snapshot is, as recorded by scripts/ecnote_sync.py."""
+    try:
+        state = json.loads((archive / ".sync-state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    checked = state.get("checked_at", "")
+    days = None
+    try:
+        moment = datetime.fromisoformat(checked.replace("Z", "+00:00"))
+        days = (datetime.now(timezone.utc) - moment).days
+    except ValueError:
+        checked = ""
+    return {"checked_at": checked, "age_days": days, "status": state.get("status", ""),
+            "remote_total": state.get("remote_total")}
 
 
 def tally(knowledge):
@@ -204,8 +263,27 @@ def main():
     parser.add_argument("--region", help="按各库原始地区筛选，匹配明确列出该地区的组合标签")
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--check", action="store_true", help="额外检查全部索引、正文、版本引用与电价表")
+    parser.add_argument("--archive-id", help="核对指定 ECNote 快照的文本质量与官方版本证据")
     args = parser.parse_args()
     knowledge = Path(__file__).resolve().parents[1] / "knowledge"
+    if args.archive_id:
+        try:
+            item = archive_evidence(knowledge, args.archive_id)
+        except (OSError, ValueError, KeyError) as error:
+            parser.exit(1, f"{error}\n")
+        if args.format == "json":
+            print(json.dumps(item, ensure_ascii=False))
+        else:
+            print(f"# {item['title']}\n\n{item['body_usage']}")
+            for warning in item["warnings"]:
+                print(f"- {WARNING_LABELS[warning]}")
+            if version := item["official_version"]:
+                print(f"- 已登记的官方证据 {version['basis']} {version['source_url']}")
+            else:
+                print("- 尚无核验的版本记录。")
+            for link in item["official_references"]:
+                print(f"- {link}")
+        return 0
     audit = None
     if args.check:
         try:
@@ -237,6 +315,10 @@ def main():
                 print(f"- {error}")
             for kind, entries in audit["warnings"].items():
                 print(f"- {WARNING_LABELS[kind]}：{len(entries)}。逐条记录见 --format json。")
+            snapshot = audit.get("snapshot") or {}
+            if snapshot.get("checked_at"):
+                print(f"- ECNote 快照：{snapshot['checked_at']} 检查，状态 {snapshot.get('status')}，"
+                      f"站点 {snapshot.get('remote_total')} 篇")
     return bool(missing or (audit and audit["errors"]))
 
 

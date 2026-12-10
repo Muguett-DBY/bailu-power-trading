@@ -2,8 +2,8 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
-from shutil import copyfileobj
 import sys
 import tempfile
 
@@ -56,6 +56,8 @@ def evidence(value, location):
     if source.get("formula"):
         label = "公式（使用文件内缓存）" if value else "公式（无可用缓存）"
         text.append(f"{label} {source['formula']}")
+    if source.get("cell_error"):
+        text.append(f"单元格错误值 {source['cell_error']}")
     return "\n".join(text)
 
 
@@ -207,16 +209,22 @@ def write_reports(report, output, formats):
         staged = [Path(temp) / target.name for target in targets]
         for path in staged:
             RENDERERS[path.suffix[1:]](report, path)
-        published = []
+        ownership = [path.stat() for path in staged]
         try:
             for path, target in zip(staged, targets):
-                with target.open("xb") as stream:
-                    published.append(target)
-                    with path.open("rb") as source:
-                        copyfileobj(source, stream)
-        except OSError:
-            for target in published:
-                target.unlink()
+                # A staged file is on the same volume. Windows rename and a
+                # POSIX hard link each publish it atomically without replacing.
+                if os.name == "nt":
+                    path.rename(target)
+                else:
+                    os.link(path, target)
+        except (OSError, KeyboardInterrupt):
+            for target, staged_stat in zip(targets, ownership):
+                try:
+                    if os.path.samestat(target.lstat(), staged_stat):
+                        target.unlink()
+                except FileNotFoundError:
+                    pass
             raise
     return targets
 

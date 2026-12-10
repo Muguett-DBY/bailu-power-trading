@@ -526,6 +526,7 @@ type storageResult struct {
 	GrossPerCycle                       decimal.Decimal // yuan
 	AnnualDischarge, AnnualCharge       decimal.Decimal
 	AnnualGross, AnnualCost, AnnualNet  decimal.Decimal // yuan
+	AnnualCashflow                      decimal.Decimal // gross less cash upkeep, excluding capital allocation
 	CostPerKwh, ThresholdSpread, Spread decimal.Decimal // yuan per kWh
 	Payback, LifeYears                  decimal.Decimal // years; Payback 0 when never
 
@@ -559,8 +560,14 @@ func storageArbitrage(in storageInput) (storageResult, error) {
 	}
 	r.Discharge = in.Capacity.Mul(dod)
 	r.Charge = r.Discharge.Div(in.Efficiency)
+	dailyCycles := decimal.NewFromInt(int64(in.Cycles))
+	dailyEnergy := r.Discharge.Add(r.Charge).Mul(dailyCycles)
+	if dailyEnergy.GreaterThan(in.Power.Mul(decimal.NewFromInt(24))) {
+		return storageResult{}, fmt.Errorf("按额定功率完成每日循环至少需要 %s 小时，超过 24 小时。请调整功率、放电深度或循环次数",
+			dailyEnergy.Div(in.Power).StringFixed(2))
+	}
 	r.GrossPerCycle = r.Discharge.Mul(in.DischargePrice).Sub(r.Charge.Mul(in.ChargePrice))
-	cycles := decimal.NewFromInt(int64(in.Days * in.Cycles))
+	cycles := dailyCycles.Mul(decimal.NewFromInt(int64(in.Days)))
 	r.AnnualDischarge, r.AnnualCharge, r.AnnualGross = cycles.Mul(r.Discharge), cycles.Mul(r.Charge), cycles.Mul(r.GrossPerCycle)
 	// A discharged kWh carries its share of the investment over the cycle life and of the year's upkeep.
 	if in.UnitInvestment.Sign() > 0 && in.CycleLife.Sign() > 0 {
@@ -572,15 +579,16 @@ func storageArbitrage(in storageInput) (storageResult, error) {
 	}
 	r.AnnualCost = r.AnnualDischarge.Mul(r.CostPerKwh)
 	r.AnnualNet = r.AnnualGross.Sub(r.AnnualCost)
+	r.AnnualCashflow = r.AnnualGross.Sub(in.AnnualOem)
 	// To deliver a kWh the battery must buy 1 ÷ efficiency − 1 kWh more, at the charging price.
 	r.ThresholdSpread = in.ChargePrice.Mul(one.Div(in.Efficiency).Sub(one)).Add(r.CostPerKwh)
 	r.Spread = in.DischargePrice.Sub(in.ChargePrice)
 	r.investment = in.UnitInvestment.Mul(in.Capacity)
 	switch {
-	case r.AnnualNet.Sign() <= 0:
-		r.unrecoverable = "年净收益不大于 0，无法回收"
+	case r.AnnualCashflow.Sign() <= 0:
+		r.unrecoverable = "年经营现金流不大于 0，无法回收"
 	case r.investment.Sign() > 0:
-		r.Payback = r.investment.Div(r.AnnualNet)
+		r.Payback = r.investment.Div(r.AnnualCashflow)
 		if r.LifeYears.Sign() > 0 && r.Payback.GreaterThan(r.LifeYears) {
 			r.unrecoverable = "简单回收期超过电池的折合寿命，电池寿命内无法回收"
 		}
@@ -700,6 +708,7 @@ func storageMarkdown(r *storageResult, demand *storageDemandResult, notes []stri
 			{"度电成本", formatPrice(r.CostPerKwh) + " 元/千瓦时"},
 			{"年成本", formatYuan(r.AnnualCost)},
 			{"**年净收益**", "**" + formatYuan(r.AnnualNet) + "**"},
+			{"年经营现金流（毛收益减运维）", formatYuan(r.AnnualCashflow)},
 			{"价差门槛", formatPrice(r.ThresholdSpread) + " 元/千瓦时"},
 			{"实际价差", formatPrice(r.Spread) + " 元/千瓦时"},
 		}}
@@ -733,7 +742,7 @@ func storageMarkdown(r *storageResult, demand *storageDemandResult, notes []stri
 1. 效率、放电深度和循环寿命取厂商参数，充放电价取本省分时电价表或合同。峰谷价差各地不同，发改价格〔2021〕1093号第二条第（一）项只给了原则：峰谷差率超过 40% 的地方原则上不低于 4:1，其他地方原则上不低于 3:1。
 2. 现货用户不执行固定分时电价表时，充放电价要换成自己的现货价或合同价。
 3. 按容量计费的用户没有需量节省，除非同步办理减容。
-4. 回收期是简单回收期，没有折现，没有计电池衰减和更换。
+4. 简单回收期采用初始投资除以年经营现金流，未折现，未计电池衰减和更换。额定功率核验采用 24 小时的理论上限，实际仍须核对峰谷时窗。
 `)
 	return out.String()
 }

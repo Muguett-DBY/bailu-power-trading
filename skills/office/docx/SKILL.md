@@ -63,12 +63,12 @@ Word splits text across many `<w:r>` runs (revision ids, spell-check markers), s
 
 **Tracked changes:** when redlining, validate with `--author "<the name you redlined under>"` (needs `--original`) — it reports any text you changed without a `<w:ins>`/`<w:del>` around it, which is easy to do by accident and invisible in the accepted view. Wrap runs in `<w:ins>`/`<w:del>` with `w:id`, `w:author`, `w:date` attributes. Inside `<w:del>`, the text element is `<w:delText>`, not `<w:t>`. A deleted paragraph mark (`<w:pPr><w:rPr><w:del w:id=".." w:author=".." w:date=".."/></w:rPr></w:pPr>`) means "merge this paragraph into the next" — so deleting a paragraph outright is that plus a `<w:del>` around every run. The `<w:del/>` must come before the rPr's other children; their order is schema-enforced.
 
-To produce a clean copy with all tracked changes accepted: `python scripts/accept_changes.py in.docx out.docx`.
+To produce a clean copy with tracked changes accepted, run `python scripts/accept_changes.py in.docx out.docx` with a new output name. The script accepts inline and formatting changes directly. Structural edits use a temporary LibreOffice profile and the output is published only after the revision markers are gone.
 
 Accepting a deleted paragraph mark should join that paragraph to the one below it, so a paragraph whose runs are *all* deleted vanishes. Word does this; `accept_changes.py` and `pandoc --track-changes=accept` don't always. Both fail the same way — they strip the deleted text but leave the emptied paragraph behind, which reads as a stray empty bullet when it was auto-numbered:
 
 - `pandoc --track-changes=accept` never joins the paragraphs.
-- `accept_changes.py` (LibreOffice) joins them correctly, except when the deleted paragraph is followed by an empty spacer paragraph.
+- `accept_changes.py` uses LibreOffice for deleted paragraph marks. Check the resulting paragraph and list layout against the marked original.
 
 An empty bullet in either view is an artifact of that view, not a defect in the document. Check paragraph deletions in the XML.
 
@@ -89,4 +89,4 @@ The script writes `comments.xml`, `commentsExtended.xml`, `commentsIds.xml`, `co
 
 ## Dependencies
 
-`docx` (npm, preinstalled — install only if `require('docx')` fails) · `pandoc` · LibreOffice (`soffice`) · `pdftoppm` (Poppler)
+`docx` (npm) · `pandoc` · LibreOffice (`soffice`) · `pdftoppm` (Poppler). Run the Python auxiliary tools from the framework directory with `uv run --project office --locked --extra documents python <script> ...`.

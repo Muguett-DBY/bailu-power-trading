@@ -96,10 +96,13 @@ func findingsFor(table priceTable, rows []priceRow, stats priceStats) findings {
 	} else {
 		out.overview = append(out.overview, fmt.Sprintf("共 %d 行，电价单位 %s。", stats.Rows, table.Unit))
 	}
-	if len(columns) == 2 {
+	if stats.Spread.Count > 0 {
 		out.overview = append(out.overview, fmt.Sprintf("日前均价 %s，实时均价 %s；日前高于实时 %d 行（%s），低于 %d 行（%s）。",
 			price(stats.DayAhead.Mean), price(stats.RealTime.Mean),
 			stats.AheadAbove, share(stats.AheadAbove, stats.Spread.Count), stats.AheadBelow, share(stats.AheadBelow, stats.Spread.Count)))
+	} else if len(columns) == 2 {
+		out.overview = append(out.overview, fmt.Sprintf("日前均价 %s，实时均价 %s。没有同一行的成对价格，无法计算价差。",
+			price(stats.DayAhead.Mean), price(stats.RealTime.Mean)))
 	} else if len(columns) == 1 {
 		out.overview = append(out.overview, fmt.Sprintf("%s均价 %s。", columns[0].name, price(columns[0].stated.Mean)))
 	}
@@ -132,7 +135,7 @@ func findingsFor(table priceTable, rows []priceRow, stats priceStats) findings {
 		}
 	}
 
-	if len(columns) == 2 {
+	if stats.Spread.Count > 0 {
 		out.risks = append(out.risks, fmt.Sprintf("日前 − 实时价差均值 %s，最大 %s（%s），最小 %s（%s）。",
 			price(stats.Spread.Mean), price(stats.Spread.Max), stats.Spread.MaxAt, price(stats.Spread.Min), stats.Spread.MinAt))
 	}

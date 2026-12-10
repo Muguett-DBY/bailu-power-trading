@@ -28,6 +28,7 @@ python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" 
 python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" import "<参考资料路径或 URL>" --kind knowledge
 python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" list
 python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" search "购电侧结算电量"
+python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" verify
 ```
 
-使用 `import --help` 查看导入选项。下载需要网络，导入完成的内容可在本机检索。遇到损坏的归档时，列表和检索仍返回可读取的记录，错误输出说明受影响的条目。
+使用 `import --help` 查看导入选项。下载需要网络，导入完成的内容可在本机检索。列表和检索会验证将要返回的原件。整库检查用 `verify`。查询跳过损坏条目时会报告受影响的路径。用原来源和相同的录入选项重导同一版本，可以恢复原件和正文索引。若归档原件被修改，重导会保留一份变更后的原件，返回 `preserved_path`。

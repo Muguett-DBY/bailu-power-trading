@@ -10,7 +10,7 @@ description: 检查、升级或查看当前项目中 Bailu 框架的版本与更
 | 用户要的结果 | 操作 |
 | --- | --- |
 | 升级当前项目的 Bailu 框架 | 运行下列命令并完成核对。旧版兼容处理也在同一轮完成 |
-| 查有没有可用的新版本，或预览新版本变更 | 把命令的 `--update` 换为 `--check-update` |
+| 查有没有可用的新版本，或预览新版本变更 | 用 `--check-update`。只核对版本和快进关系，必要时会下载 Git 对象 |
 | 看本机当前版本 | 在框架目录运行 `git describe --tags --exact-match HEAD`。无标签时用 `git rev-parse --short HEAD` |
 | 看上次升级改了什么 | 读项目的 `.bailu/update-last.md`。没有成功应用的记录时提供当前框架的 `CHANGELOG.md`，并说明记录范围 |
 | 选择项目使用的技能组 | 读 `framework-help` 的配置说明，用当前框架内的 `scripts/deploy.py` 调整本地注册 |
@@ -25,6 +25,7 @@ python "<框架目录>/scripts/bootstrap.py" --project "<项目根目录绝对�
 2. 从下列官方地址取当前 `bootstrap.py`，单次下载最多等 15 秒，失败或返回非 Python 内容时换另一个镜像。下载到项目内临时路径，用 Python 3.10+ 对原项目运行 `--update`，传入对应的 `--mirror`。已有 Git 路径可传入 `--git`。
    - GitHub: <https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py>
    - Gitee: <https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py>
+   - 两个文件入口均不可用时，在项目内的临时目录从官方 GitHub 或 Gitee 仓库执行 `git clone --depth 1 --branch main`，用其中的 `scripts/bootstrap.py` 对原工作区执行相同命令。官方仓库地址见[部署说明](../../../README.md#一句话部署)。
 3. 对照本轮退出状态、刚写入的 `.bailu/update-last.md`、`.bailu-install.json` 的 `sourceCommit` 和框架实际 Git 提交。本地旧脚本退出后缺少本轮报告或部署提交与源码不一致时，即使退出码为 0，也回到第 2 步并在同一轮完成请求。按核对结果报告已升级、已是最新版、部署已修复或失败。比较这轮开始和结束时的源码，有版本变化就先列「旧版本 → 新版本」，再列来源和主要变化。清理、回滚和备份信息按本轮结果转述。
 
 保留项目规则、技能选择、资料、记忆和业务文件，沿用宿主的权限。官方镜像或宿主操作权限不可用时，报告具体阻塞和已有的恢复状态。

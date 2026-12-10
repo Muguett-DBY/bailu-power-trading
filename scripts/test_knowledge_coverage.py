@@ -6,10 +6,23 @@ import sys
 import tempfile
 import unittest
 
-from knowledge_coverage import ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, check_archive, check_registry
+from knowledge_coverage import ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, archive_evidence, check_archive, check_registry
 
 
 class KnowledgeCoverageTests(unittest.TestCase):
+    def test_document_evidence_exposes_unsafe_snapshot_and_repeal(self):
+        knowledge = Path(__file__).resolve().parents[1] / "knowledge"
+        damaged = archive_evidence(knowledge, "BJ-BJPX-NOTI-2026-001")
+        self.assertIn("ecnote_extraction_damage", damaged["warnings"])
+        self.assertIn("仅用于定位", damaged["body_usage"])
+        self.assertTrue(damaged["official_references"])
+        old = archive_evidence(knowledge, "CN-CNPX-NOTI-2020-108")
+        self.assertIn("ecnote_status_conflicts", old["warnings"])
+        self.assertEqual(old["official_version"]["repealed_on"], "2026-03-01")
+        missing = archive_evidence(knowledge, "WX-HB-20261120-2247495480-1")
+        self.assertIn("ecnote_missing_status", missing["warnings"])
+        self.assertIsNone(missing["official_version"])
+
     def test_corpus_integrity_and_tianjin_grouped_region_coverage(self):
         result = subprocess.run(
             [sys.executable, str(Path(__file__).with_name("knowledge_coverage.py")),

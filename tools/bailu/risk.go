@@ -1,11 +1,13 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/shopspring/decimal"
 )
@@ -16,9 +18,11 @@ import (
 // what happened; it does not forecast.
 
 type riskPoint struct {
-	value decimal.Decimal
-	date  string
-	at    string
+	value  decimal.Decimal
+	date   string
+	at     string
+	minute int
+	timed  bool
 }
 
 type riskReport struct {
@@ -35,6 +39,9 @@ type riskReport struct {
 	// Tail is the mean of the worst share of the intervals: the expected price beyond the quantile.
 	Tail             decimal.Decimal
 	Changes          decimal.Decimal
+	Adjacent         int
+	SkippedChanges   int
+	Timed            bool
 	Daily            decimal.Decimal
 	Negative, Spikes int
 	SpikeLine        decimal.Decimal
@@ -81,13 +88,24 @@ func deviation(values []decimal.Decimal) decimal.Decimal {
 // priceRisk measures a series of prices. confidence is in percent, exposure is
 // the unhedged volume in MWh spread evenly over the intervals, and benchmark
 // the price the savings are counted against.
-func priceRisk(points []riskPoint, confidence decimal.Decimal, exposure *decimal.Decimal, benchmark *decimal.Decimal, selling bool) (riskReport, error) {
-	r := riskReport{Count: len(points), Confidence: confidence, Selling: selling}
+func priceRisk(points []riskPoint, confidence decimal.Decimal, exposure *decimal.Decimal, benchmark *decimal.Decimal, selling bool, interval int, hasPeriods bool) (riskReport, error) {
+	r := riskReport{Count: len(points), Confidence: confidence, Selling: selling, Timed: hasPeriods}
 	if len(points) < 2 {
 		return r, errors.New("至少要有两个价格才能算风险指标")
 	}
 	if confidence.Sign() <= 0 || !confidence.LessThan(hundred) {
 		return r, errors.New("置信度要写在 0 到 100 之间，例如 95")
+	}
+	if r.Timed {
+		dated := points[0].date != ""
+		for _, point := range points {
+			if !point.timed || (point.date != "") != dated {
+				return r, errors.New("价格行的交割时间不完整，请补齐时段及日期后计算风险")
+			}
+		}
+		slices.SortStableFunc(points, func(a, b riskPoint) int {
+			return cmp.Or(cmp.Compare(a.date, b.date), cmp.Compare(a.minute, b.minute))
+		})
 	}
 	values := make([]decimal.Decimal, len(points))
 	days := map[string][]decimal.Decimal{}
@@ -100,7 +118,13 @@ func priceRisk(points []riskPoint, confidence decimal.Decimal, exposure *decimal
 		}
 		days[p.date] = append(days[p.date], p.value)
 		if i > 0 {
-			changes = append(changes, p.value.Sub(points[i-1].value))
+			previous := points[i-1]
+			if r.Timed && p.date == previous.date && p.minute == previous.minute {
+				return r, fmt.Errorf("价格表存在重复交割时间 %s，请按市场和交割点筛选数据", p.at)
+			}
+			if !r.Timed || riskNeighbours(previous, p, interval) {
+				changes = append(changes, p.value.Sub(previous.value))
+			}
 		}
 	}
 	r.Days = len(order)
@@ -136,6 +160,7 @@ func priceRisk(points []riskPoint, confidence decimal.Decimal, exposure *decimal
 	}
 	r.Tail = tailTotal.Div(tailWeight)
 	r.Changes = deviation(changes)
+	r.Adjacent, r.SkippedChanges = len(changes), len(points)-1-len(changes)
 	if len(order) > 1 {
 		means := make([]decimal.Decimal, len(order))
 		for i, date := range order {
@@ -182,6 +207,16 @@ func priceRisk(points []riskPoint, confidence decimal.Decimal, exposure *decimal
 	return r, nil
 }
 
+func riskNeighbours(previous, next riskPoint, interval int) bool {
+	gap := next.minute - previous.minute
+	if previous.date != next.date {
+		from, _ := time.Parse(time.DateOnly, previous.date)
+		to, _ := time.Parse(time.DateOnly, next.date)
+		gap += int(to.Sub(from).Minutes())
+	}
+	return interval > 0 && gap == interval
+}
+
 func riskCommand(o options, out io.Writer) error {
 	if err := o.only("column", "confidence", "mwh", "benchmark", "side"); err != nil {
 		return err
@@ -223,7 +258,7 @@ func riskCommand(o options, out io.Writer) error {
 			value = row.RealTime
 		}
 		if value != nil {
-			points = append(points, riskPoint{*value, row.Date, row.position()})
+			points = append(points, riskPoint{value: *value, date: row.Date, at: row.position(), minute: row.Minutes, timed: row.Timed})
 		}
 	}
 	// The series is in yuan/kWh; the reply is in the unit the table itself was written in.
@@ -266,7 +301,7 @@ func riskCommand(o options, out io.Writer) error {
 	default:
 		return errors.New("--side 只认 buy（购电）或 sell（售电）")
 	}
-	report, err := priceRisk(points, confidence, exposure, benchmark, selling)
+	report, err := priceRisk(points, confidence, exposure, benchmark, selling, table.Interval, table.HasPeriods)
 	if err != nil {
 		return err
 	}
@@ -300,7 +335,17 @@ func riskMarkdown(file string, r riskReport) string {
 		fmt.Fprintf(&out, "VaR（%s%%）：%s %s —— %s%% 的时段价格不高于它。\n", r.Confidence.String(), r.HighTail.StringFixed(2), unit, r.Confidence.String())
 		fmt.Fprintf(&out, "CVaR（%s%%）：%s %s —— 最贵的 %s%% 时段的平均价格。\n", r.Confidence.String(), r.Tail.StringFixed(2), unit, share)
 	}
-	fmt.Fprintf(&out, "波动：相邻时段变动的标准差 %s；日均价在各天之间的标准差 %s。\n", r.Changes.StringFixed(2), r.Daily.StringFixed(2))
+	changes := "—"
+	if r.Adjacent > 0 {
+		changes = r.Changes.StringFixed(2)
+	}
+	fmt.Fprintf(&out, "波动：相邻时段变动的标准差 %s；日均价在各天之间的标准差 %s。\n", changes, r.Daily.StringFixed(2))
+	if !r.Timed {
+		out.WriteString("未提供可核对的交割时段，时序指标按原始行顺序计算。\n")
+	}
+	if r.SkippedChanges > 0 {
+		fmt.Fprintf(&out, "相邻波动排除 %d 组跨缺口或间隔无法确认的记录；回撤只累计已观测价格。\n", r.SkippedChanges)
+	}
 	fmt.Fprintf(&out, "负电价 %d 个时段；尖峰 %d 个（高于均值加 3 倍标准差，即 %s）。\n", r.Negative, r.Spikes, r.SpikeLine.StringFixed(2))
 	if r.Exposure != nil {
 		fmt.Fprintf(&out, "尾部成本：按 %s 兆瓦时在各时段平均分摊，%s%% 的%s时段比按均价多花 %s。\n", r.Exposure.String(), share, worse, formatMoney(r.Extra))

@@ -2,6 +2,7 @@ import json
 import sys
 
 from pypdf import PdfReader
+from pypdf.generic import ArrayObject
 
 
 
@@ -34,11 +35,12 @@ def make_field_dict(field, field_id):
                 field_dict["unchecked_value"] = states[1]
     elif ft == "/Ch":
         field_dict["type"] = "choice"
-        states = field.get("/_States_", [])
-        field_dict["choice_options"] = [{
-            "value": state[0],
-            "text": state[1],
-        } for state in states]
+        states = (option.get_object() for option in field.get("/_States_", []))
+        field_dict["choice_options"] = [
+            {"value": state[0], "text": state[1]} if isinstance(state, ArrayObject)
+            else {"value": state, "text": state}
+            for state in states
+        ]
     else:
         field_dict["type"] = f"unknown ({ft})"
     return field_dict

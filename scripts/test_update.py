@@ -54,6 +54,11 @@ class UpdateTest(unittest.TestCase):
         self.write(self.remote / "scripts/deploy.py", Path(bootstrap.__file__).with_name("deploy.py").read_bytes())
         self.write(self.remote / "knowledge/ecnote/index.json", b'[{"id":"policy"}]\n')
         self.write(self.remote / "knowledge/ecnote/docs/policy.md", b"# Test policy\n")
+        for name in bootstrap.KNOWLEDGE_REQUIRED:
+            if name.endswith(".py"):
+                self.write(self.remote / name, b"print('{\"totals\": {}, \"missing_files\": []}')\n")
+            else:
+                self.write(self.remote / name, b"test data\n")
         self.write(self.remote / "skills/power-trading/policy/SKILL.md", b"new guidance\n")
         self.write(self.remote / "skills/power-trading/new-policy/SKILL.md", b"# New policy skill\n")
         self.new = self.commit("new version with archive")
@@ -105,6 +110,48 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(current["skills"]["custom-skills"], ["policy", "new-policy"])
         self.assertNotIn("bailu 工具", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertEqual((self.project / "CLAUDE.md").read_bytes(), custom_rules)
+
+    def test_partial_legacy_ownership_recovers_stock_before_same_version_repair(self):
+        self.git(self.checkout, "pull", "--ff-only")
+        self.write(self.skill, b"previous guidance\n")
+        record = json.loads(self.old_manifest)
+        record.update(deployment="agent-framework", sourceCommit=self.new, skillHashes={})
+        self.write(self.manifest, json.dumps(record).encode())
+
+        self.run_update()
+
+        self.assertEqual(self.skill.read_bytes(), b"new guidance\n")
+        final_record = json.loads(self.manifest.read_bytes())
+        self.assertIn(".agents/skills/policy", final_record["skillFiles"])
+        self.assertEqual(final_record["sourceCommit"], self.new)
+
+    def test_resume_requires_public_history_even_with_matching_origin(self):
+        self.git(self.checkout, "config", "user.name", "Bailu test")
+        self.git(self.checkout, "config", "user.email", "bailu-test@example.invalid")
+        self.git(self.checkout, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "local unpublished commit")
+        self.manifest.unlink()
+        local = self.git(self.checkout, "rev-parse", "HEAD")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, "没有可安全快进"):
+            bootstrap.resume_checkout(self.project, self.checkout, "gitee")
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), local)
+
+    def test_backup_rotation_keeps_manual_and_recovery_copies(self):
+        backups = self.checkout / ".bailu/update-backups"
+        backups.mkdir(parents=True)
+        manual = backups / "manual"
+        manual.mkdir()
+        recovery = backups / "beef00112233"
+        recovery.mkdir()
+        (recovery / "failed").mkdir()
+        notices = []
+        for value in range(bootstrap.UPDATE_BACKUP_KEEP + 3):
+            backup = backups / f"{value:012x}"
+            backup.mkdir()
+            bootstrap.finish_backup(backup, notices)
+        self.assertEqual(len(list(backups.glob("*/bailu-success-v1"))), bootstrap.UPDATE_BACKUP_KEEP)
+        self.assertTrue(manual.is_dir())
+        self.assertTrue((recovery / "failed").is_dir())
+        self.assertEqual(notices, [])
 
     def test_check_falls_back_without_changing_deployment(self):
         stale = self.remote.parent / "stale"

@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tables import PRICE_UNITS, read_table, regular_step
+from tables import PRICE_UNITS, add_column_options, column_options, read_table, regular_step
 
 TARGETS = {
     "日前": ("ahead",), "实时": ("realtime",), "价差": ("ahead", "realtime"),
@@ -32,9 +32,10 @@ TARGETS = {
 }
 
 
-def read_series(path: str, column: str, *, price_unit="自动", periods_per_day=None):
+def read_series(path: str, column: str, *, price_unit="自动", periods_per_day=None, source_columns=None):
     """Read the target on a regular time grid. Unobserved intervals remain missing."""
-    table = read_table(path, column, price_unit=price_unit, periods_per_day=periods_per_day, require_date=True)
+    table = read_table(path, column, price_unit=price_unit, periods_per_day=periods_per_day, require_date=True,
+                       source_columns=source_columns)
     names = TARGETS[column]
     if any(name not in table for name in names):
         raise ValueError(f"表里没有「{column}」所需的全部原始列。")
@@ -43,11 +44,11 @@ def read_series(path: str, column: str, *, price_unit="自动", periods_per_day=
     series = table[names[0]]
     if len(names) == 2:
         series = series - table[names[1]]
-    series = series.replace([np.inf, -np.inf], np.nan).dropna()
-    if len(series) < 2:
+    series = series.replace([np.inf, -np.inf], np.nan)
+    if series.count() < 2:
         raise ValueError(f"「{column}」的有效历史记录不足。")
-    step = regular_step(series.index, periods_per_day)
-    grid = pd.date_range(series.index[0], series.index[-1], freq=step)
+    step = regular_step(table.index, periods_per_day)
+    grid = pd.date_range(series.first_valid_index(), table.index[-1], freq=step)
     return series.reindex(grid), step
 
 
@@ -59,7 +60,11 @@ def forecast(values: np.ndarray, at: int, horizon: int, model: str, day: int, tr
     """Reuse only observations whose index is before the origin."""
     offsets = np.arange(horizon)
     if model == "persistence":
-        return np.full(horizon, values[at - 1])
+        last = values[at - 1]
+        if not np.isfinite(last):
+            observed = np.flatnonzero(np.isfinite(values[:at]))
+            last = values[observed[-1]] if len(observed) else np.nan
+        return np.full(horizon, last)
     if model == "weekly":
         week = 7 * day
         return values[at - week + offsets % week]
@@ -125,6 +130,7 @@ def main() -> None:
     parser.add_argument("--interval", type=float, default=90, help="预测区间的名义覆盖率（默认 90）")
     parser.add_argument("--periods-per-day", type=int, help="每日电量时段数，例如 96 表示 15 分钟")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
+    add_column_options(parser)
     parser.add_argument("--out", type=Path, help="将预测写入新的 CSV 文件")
     options = parser.parse_args()
     if options.horizon < 1 or options.train < 1 or not 0 < options.interval < 100:
@@ -136,7 +142,7 @@ def main() -> None:
     models = {"persistence": "持续上一值", "daily": f"同时段均值（{options.train} 天）", "weekly": "上周同期"}
     try:
         series, step = read_series(options.table, options.column, price_unit=options.price_unit,
-                                   periods_per_day=options.periods_per_day)
+                                   periods_per_day=options.periods_per_day, source_columns=column_options(options))
         day = per_day(step)
         values = series.to_numpy(dtype=float)
         results, origins = backtest(values, options.horizon, day, options.train, models)
@@ -146,6 +152,8 @@ def main() -> None:
     print(f"**{options.column}基线回测** {Path(options.table).name}，{series.count()} 个已知时段，"
           f"{series.index[0]} 至 {series.index[-1]}，每 {int(step.total_seconds() // 60)} 分钟一点。"
           f"共 {len(origins)} 个可比窗口，每个窗口 {options.horizon} 个时段。误差单位为{unit}。\n")
+    if pd.isna(series.iloc[-1]):
+        print(f"表尾目标有缺测，最后可用观测为 {series.last_valid_index()}。预测从表内最后交割时段之后开始。\n")
     print("| 基线 | 平均绝对误差 | 均方根误差 | 平均偏差 | 平均绝对百分比误差 |")
     print("|:--|--:|--:|--:|--:|")
     scores = {}
@@ -162,7 +170,8 @@ def main() -> None:
     if coverage is None:
         print("\n已完成的早期窗口不足以验证区间覆盖率。")
     else:
-        print(f"\n「{models[best]}」的滚动区间覆盖率为 {coverage:.1%}（名义 {options.interval:g}%），"
+        print(f"\n在本次回测内按误差选出的「{models[best]}」，该固定基线的滚动区间覆盖率为 "
+              f"{coverage:.1%}（名义 {options.interval:g}%）。这个数值衡量固定基线，在线选模覆盖率需独立验证。"
               f"当前区间半宽 {half:.2f} {unit}。")
     ahead = forecast(values, len(values), options.horizon, best, day, options.train)
     if not np.isfinite(ahead).all():

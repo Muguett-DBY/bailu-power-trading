@@ -6,12 +6,14 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode"
 
 	"github.com/ledongthuc/pdf"
 	"github.com/shopspring/decimal"
 	"github.com/xuri/excelize/v2"
+	"github.com/xuri/nfp"
 )
 
 var (
@@ -44,6 +46,11 @@ func reconcileWorkbook(path string, spec reconcileSpec) (map[string]reconcileRow
 		return nil, err
 	}
 	defer book.Close()
+	properties, err := book.GetWorkbookProps()
+	if err != nil {
+		return nil, err
+	}
+	date1904 := properties.Date1904 != nil && *properties.Date1904
 	raw := excelize.Options{RawCellValue: true}
 	rows, err := book.GetRows(spec.Sheet, raw)
 	if err != nil {
@@ -98,17 +105,12 @@ func reconcileWorkbook(path string, spec reconcileSpec) (map[string]reconcileRow
 		if err != nil {
 			return nil, err
 		}
-		// Use the displayed date for the period column and raw numbers for amounts.
-		formatted, err := book.GetCellValue(spec.Sheet, monthCell)
+		period, ok, err := reconcileWorkbookPeriod(book, spec.Sheet, monthCell, monthText, date1904)
 		if err != nil {
-			return nil, err
-		}
-		period, ok := reconcilePeriod(formatted)
-		if !ok && formatted != monthText {
-			period, ok = reconcileExcelDate(formatted)
+			return nil, fmt.Errorf("%s!%s：%w", spec.Sheet, monthCell, err)
 		}
 		if !ok {
-			return nil, fmt.Errorf("%s!%s 不是可识别的月份：%q", spec.Sheet, monthCell, formatted)
+			return nil, fmt.Errorf("%s!%s 不是可识别的月份：%q", spec.Sheet, monthCell, monthText)
 		}
 		if earlier, exists := firstCell[period]; exists {
 			return nil, fmt.Errorf("工作表 %q 中 %s 有两行：%s、%s", spec.Sheet, period, earlier, monthCell)
@@ -139,6 +141,15 @@ func reconcileWorkbook(path string, spec reconcileSpec) (map[string]reconcileRow
 			}
 			unit, value, err := reconcileQuantity(valueText, field.WorkbookUnit, field.Unit)
 			if err != nil {
+				cellType, typeErr := book.GetCellType(spec.Sheet, cell)
+				if typeErr != nil {
+					return nil, fmt.Errorf("%s!%s：%w", spec.Sheet, cell, typeErr)
+				}
+				if cellType == excelize.CellTypeError {
+					evidence.CellError = valueText
+					row.addEvidence(field.Name, evidence)
+					continue
+				}
 				return nil, fmt.Errorf("%s!%s：%w", spec.Sheet, cell, err)
 			}
 			row.Values[field.Name] = &reconcileValue{reconcileEvidence: evidence, Raw: valueText, Unit: unit, Value: value}
@@ -146,6 +157,72 @@ func reconcileWorkbook(path string, spec reconcileSpec) (map[string]reconcileRow
 		months[period] = row
 	}
 	return months, nil
+}
+
+func reconcileWorkbookPeriod(book *excelize.File, sheet, cell, value string, date1904 bool) (string, bool, error) {
+	// ISO dates and YYYYMM are representation-independent. A numeric calendar
+	// date retains its workbook epoch rather than depending on its display.
+	period, known := reconcilePeriod(value)
+	serial, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsInf(serial, 0) || math.IsNaN(serial) {
+		return period, known, nil
+	}
+	cellType, err := book.GetCellType(sheet, cell)
+	if err != nil {
+		return "", false, err
+	}
+	if cellType != excelize.CellTypeUnset && cellType != excelize.CellTypeNumber {
+		return period, known, nil
+	}
+	styleID, err := book.GetCellStyle(sheet, cell)
+	if err != nil {
+		return "", false, err
+	}
+	style, err := book.GetStyle(styleID)
+	if err != nil {
+		return "", false, err
+	}
+	if !reconcileCalendarStyle(style) {
+		return period, known, nil
+	}
+	date, err := excelize.ExcelDateToTime(serial, date1904)
+	if err != nil {
+		return "", false, err
+	}
+	return date.Format("2006-01"), true, nil
+}
+
+func reconcileCalendarStyle(style *excelize.Style) bool {
+	if style.CustomNumFmt != nil {
+		parser := nfp.NumberFormatParser()
+		for _, section := range parser.Parse(*style.CustomNumFmt) {
+			month, clock := false, false
+			for _, token := range section.Items {
+				if token.TType == nfp.TokenTypeElapsedDateTimes {
+					clock = true
+				}
+				if token.TType != nfp.TokenTypeDateTimes {
+					continue
+				}
+				value := strings.ToLower(token.TValue)
+				if strings.ContainsAny(value, "yd") || strings.Contains(value, "mmm") {
+					return true
+				}
+				month = month || strings.Contains(value, "m")
+				clock = clock || strings.ContainsAny(value, "hs")
+			}
+			if month && !clock {
+				return true
+			}
+		}
+		return false
+	}
+	// Built-in calendar formats shared by the supported Excel locales.
+	switch style.NumFmt {
+	case 14, 15, 16, 17, 22, 27, 28, 29, 30, 31, 36, 50, 51, 54, 57, 58:
+		return true
+	}
+	return false
 }
 
 type reconcileMergeRange struct {

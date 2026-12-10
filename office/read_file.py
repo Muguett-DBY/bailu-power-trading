@@ -27,34 +27,48 @@ def cells(rows, start):
 
 def excel(path, start, limit, sheet, include_formula_cache=False):
     from openpyxl import load_workbook
+    from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
 
     book = load_workbook(path, read_only=True, data_only=False)
     try:
         selected = book[sheet] if sheet else book.active
+        if selected not in book.worksheets:
+            if sheet or not book.worksheets:
+                raise ValueError("请选择包含单元格的数据工作表")
+            selected = book.worksheets[0]
         # Exporters may emit dimensions (such as A1) smaller than the actual grid.
         selected.reset_dimensions()
-        with closing(selected.iter_rows(min_row=start, values_only=not include_formula_cache)) as rows:
-            window = cells(islice(rows, limit), start)
+        window, formats, special, formulas = [], {}, {}, []
+        with closing(selected.iter_rows(min_row=start)) as rows:
+            for row, line in enumerate(islice(rows, limit), start):
+                values = []
+                for col, cell in enumerate(line):
+                    value = cell.value
+                    if value is not None:
+                        if cell.number_format != "General":
+                            formats[cell.coordinate] = cell.number_format
+                        if isinstance(value, (ArrayFormula, DataTableFormula)):
+                            special[cell.coordinate] = dict(value)
+                            value = value.text if isinstance(value, ArrayFormula) else special[cell.coordinate]
+                        if include_formula_cache and cell.data_type == "f":
+                            formulas.append((row, col, cell.coordinate, value))
+                    values.append(value)
+                window.append({"row": row, "cells": values})
         result = {"sheets": book.sheetnames, "sheet": selected.title, "rows": window}
+        if formats:
+            result["number_formats"] = formats
+        if special:
+            result["special_formulas"] = special
         if include_formula_cache:
-            result["formulas"] = formula_cache(path, selected.title, start, window)
+            result["formulas"] = formula_cache(path, selected.title, start, formulas)
         return result
     finally:
         book.close()
 
 
-def formula_cache(path, sheet, start, window):
+def formula_cache(path, sheet, start, formulas):
     from openpyxl import load_workbook
 
-    formulas = []
-    for index, row in enumerate(window):
-        cells = row["cells"]
-        for column, cell in enumerate(cells):
-            value = cell.value
-            if cell.data_type == "f":
-                value = getattr(value, "text", None) if not isinstance(value, str) else value
-                formulas.append((index, column, cell.coordinate, value))
-            cells[column] = value
     if not formulas:
         return []
 
@@ -62,29 +76,88 @@ def formula_cache(path, sheet, start, window):
     try:
         selected = book[sheet]
         selected.reset_dimensions()
-        with closing(selected.iter_rows(min_row=start)) as rows:
-            cached = list(islice(rows, formulas[-1][0] + 1))
         result = []
-        for row, column, cell, formula in formulas:
-            value = cached[row][column]
-            state = "missing" if value.value is None else "error" if value.data_type == "e" else "available"
-            result.append({"cell": cell, "formula": formula, "cached_value": value.value, "cache_status": state})
+        with closing(selected.iter_rows(min_row=start)) as rows:
+            cached = enumerate(rows, start)
+            cached_row, line = next(cached)
+            for row, column, cell, formula in formulas:
+                while cached_row < row:
+                    cached_row, line = next(cached)
+                value = line[column]
+                state = "missing" if value.value is None else "error" if value.data_type == "e" else "available"
+                result.append({"cell": cell, "formula": formula, "cached_value": value.value, "cache_status": state})
         return result
     finally:
         book.close()
 
 
+WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+REVISION_TYPES = {WORD_NS + name: name for name in ("ins", "del", "moveFrom", "moveTo")}
+REMOVED_REVISIONS = {WORD_NS + "del", WORD_NS + "moveFrom"}
+WORD_SEPARATORS = {WORD_NS + name: value for name, value in (
+    ("tab", "\t"), ("ptab", "\t"), ("br", "\n"), ("cr", "\n"), ("noBreakHyphen", "-"),
+)}
+
+
+def word_text(element, include_deleted=False):
+    if element.tag in REMOVED_REVISIONS and not include_deleted:
+        return ""
+    if element.tag == WORD_NS + "t" or include_deleted and element.tag == WORD_NS + "delText":
+        return element.text or ""
+    if element.tag in WORD_SEPARATORS:
+        return WORD_SEPARATORS[element.tag]
+    return "".join(word_text(child, include_deleted) for child in element)
+
+
+def word_revisions(element, ancestors):
+    return [{
+        "type": REVISION_TYPES[change.tag],
+        "text": word_text(element if change in ancestors else change, True),
+        **{attr: value for attr in ("id", "author", "date") if (value := change.get(WORD_NS + attr)) is not None},
+    } for change in (*ancestors, *element.iter(*REVISION_TYPES))]
+
+
+def word_blocks(container, ancestors=()):
+    blocks = (WORD_NS + "p", WORD_NS + "tbl")
+    wrappers = (WORD_NS + "sdt", WORD_NS + "sdtContent", WORD_NS + "customXml")
+    for element in container:
+        if element.tag in blocks:
+            yield element, ancestors
+        elif element.tag in REVISION_TYPES:
+            yield from word_blocks(element, (*ancestors, element))
+        elif element.tag in wrappers:
+            yield from word_blocks(element, ancestors)
+
+
+def word_rows(element, doc):
+    from docx.table import Table
+
+    rows = Table(element, doc).rows
+    return [
+        {"row": index, "cells": [
+            "\n".join(word_text(block) for block, revisions in word_blocks(cell._tc)
+                      if not any(change.tag in REMOVED_REVISIONS for change in revisions))
+            for cell in row.cells
+        ]}
+        for index, row in enumerate(rows, 1)
+        if row._tr.find(f"{WORD_NS}trPr/{WORD_NS}del") is None
+    ]
+
+
 def word(path, start, limit, _):
     from docx import Document
-    from docx.table import Table
 
     doc = Document(path)
     items = []
-    for index, block in enumerate(islice(doc.iter_inner_content(), start - 1, start - 1 + limit), start):
-        if isinstance(block, Table):
-            content = {"rows": cells(([cell.text for cell in row.cells] for row in block.rows), 1)}
+    for index, (element, ancestors) in enumerate(islice(word_blocks(doc.element.body), start - 1, start - 1 + limit), start):
+        removed = any(change.tag in REMOVED_REVISIONS for change in ancestors)
+        if element.tag == WORD_NS + "tbl":
+            content = {"rows": [] if removed else word_rows(element, doc)}
         else:
-            content = {"text": block.text}
+            content = {"text": "" if removed else word_text(element)}
+        revisions = word_revisions(element, ancestors)
+        if revisions:
+            content["revisions"] = revisions
         items.append({"block": index} | content)
     return {"blocks": items}
 
@@ -103,13 +176,15 @@ def slides(path, start, limit, _):
     from pptx import Presentation
 
     deck = Presentation(path)
-    return {
-        "slide_count": len(deck.slides),
-        "slides": [
-            {"slide": index, "items": list(slide_items(slide.shapes))}
-            for index, slide in enumerate(islice(deck.slides, start - 1, start - 1 + limit), start)
-        ],
-    }
+    slides = []
+    for index, slide in enumerate(islice(deck.slides, start - 1, start - 1 + limit), start):
+        record = {"slide": index, "items": list(slide_items(slide.shapes))}
+        if slide.has_notes_slide:
+            frame = slide.notes_slide.notes_text_frame
+            if frame is not None and frame.text:
+                record["notes"] = frame.text
+        slides.append(record)
+    return {"slide_count": len(deck.slides), "slides": slides}
 
 
 READERS = {".pdf": pdf, ".xlsx": excel, ".xlsm": excel, ".docx": word, ".pptx": slides}
@@ -131,10 +206,13 @@ def main():
         parser.error(f"不支持 {suffix}，可读 {', '.join(READERS)}")
     if (args.sheet or args.formula_cache) and suffix not in {".xlsx", ".xlsm"}:
         parser.error("--sheet 和 --formula-cache 仅用于 Excel")
-    if args.formula_cache:
-        result = excel(args.input, args.start, args.limit, args.sheet, include_formula_cache=True)
-    else:
-        result = READERS[suffix](args.input, args.start, args.limit, args.sheet)
+    try:
+        if args.formula_cache:
+            result = excel(args.input, args.start, args.limit, args.sheet, include_formula_cache=True)
+        else:
+            result = READERS[suffix](args.input, args.start, args.limit, args.sheet)
+    except (KeyError, ValueError) as error:
+        parser.error(str(error))
     print(json.dumps({"file": str(args.input)} | result, ensure_ascii=False, default=str))
 
 

@@ -158,6 +158,45 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertGreater(second["imported_at"], first["imported_at"])
         self.assertEqual([item["id"] for item in self.invoke("list")], [second["id"], first["id"]])
 
+    def test_reimport_repairs_original_and_index_without_discarding_local_edits(self):
+        source = self.project / "规则.md"
+        data = "现货结算依据\n以原文为准".encode()
+        changed = "用户修改的副本".encode()
+        source.write_bytes(data)
+        args = ("import", source.name, "--kind", "policy")
+        before = self.invoke(*args)["entries"][0]
+        original = self.project / before["path"]
+        original.write_bytes(changed)
+        self.assertEqual(self.invoke("search", "现货结算", expected=1), [])
+        repaired = self.invoke(*args)
+        restored = repaired["entries"][0]
+        self.assertEqual(repaired["summary"]["repaired"], 1)
+        self.assertEqual(restored["id"], before["id"])
+        self.assertEqual(restored["imported_at"], before["imported_at"])
+        self.assertEqual(original.read_bytes(), data)
+        self.assertEqual((self.project / restored["preserved_path"]).read_bytes(), changed)
+        self.assertEqual(self.invoke("search", "现货结算")[0]["id"], before["id"])
+
+        index = original.with_name("text.txt")
+        index.unlink()
+        self.assertEqual(self.invoke("search", "现货结算", expected=1), [])
+        self.assertEqual(self.invoke(*args)["entries"][0]["status"], "repaired")
+        index.write_text("索引和原件不一致", encoding="utf-8")
+        self.assertEqual(self.invoke("verify", expected=1), [])
+        self.assertEqual(self.invoke(*args)["entries"][0]["status"], "repaired")
+        self.assertEqual(self.invoke("verify")[0]["id"], before["id"])
+        self.assertEqual(self.invoke(*args)["entries"][0]["status"], "already_imported")
+
+        manifest = original.with_name("source.json")
+        legacy_record = json.loads(manifest.read_text(encoding="utf-8"))
+        del legacy_record["text_sha256"]
+        manifest.write_text(json.dumps(legacy_record), encoding="utf-8")
+        index.write_bytes(data.replace(b"\n", b"\r\n"))
+        self.assertEqual(self.invoke("search", "现货结算")[0]["id"], before["id"])
+        index.write_text("虚假的索引正文", encoding="utf-8")
+        self.assertEqual(self.invoke("search", "虚假的索引正文", expected=1), [])
+        self.assertEqual(self.invoke(*args)["entries"][0]["status"], "repaired")
+
     def test_archive_is_independent_of_framework_and_relative_defaults(self):
         framework = self.project / "framework"
         framework.mkdir()

@@ -91,6 +91,45 @@ class TableTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "重复时段"):
                 read_table(path, periods_per_day=96)
 
+    def test_delivery_and_observed_prices_win_over_publication_and_forecasts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text(
+                "交易日,发布时间,交割时段,日前出清量（MWh）,日前预测价格（元/MWh）,日前实际价格（元/MWh）,实时电价（元/kWh）\n"
+                "2026-12-01,09:00,15:00,6,10,200,0.2\n2026-12-01,09:00,16:00,7,11,220,0.22\n", encoding="utf-8")
+            result = read_table(path, price_unit="元/兆瓦时")
+            self.assertEqual(result.index.hour.tolist(), [15, 16])
+            self.assertEqual(result["ahead"].tolist(), [200, 220])
+            self.assertEqual(result["realtime"].tolist(), [200, 220])
+
+    def test_ambiguous_price_requires_an_explicit_column(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text("时间,日前节点A价格,日前节点B价格\n00:00,200,210\n01:00,230,240\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "日前价格列有多个候选"):
+                read_table(path)
+            self.assertEqual(read_table(path, source_columns={"ahead": "日前节点B价格"})["ahead"].tolist(), [210, 240])
+
+    def test_historical_timestamps_need_an_explicit_date(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text("timestamp,price\n00:00,200\n01:00,240\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "历史序列需要日期"):
+                read_table(path, require_date=True)
+            path.write_text("timestamp,price\n00:00,200\n2026-12-01 01:00,240\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "无法解析的日期或时段"):
+                read_table(path, require_date=True)
+
+    def test_load_uses_observations_instead_of_estimates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text("time,price,estimated load (MW),load (MW)\n00:00,200,100,0\n01:00,240,0,100\n",
+                            encoding="utf-8")
+            self.assertEqual(read_table(path)["load"].tolist(), [0, 100])
+            path.write_text("time,price,load (MW),actual load (MW)\n00:00,200,100,0\n01:00,240,0,100\n",
+                            encoding="utf-8")
+            self.assertEqual(read_table(path)["load"].tolist(), [0, 100])
+
 
 class ForecastTest(unittest.TestCase):
     def test_the_baselines_forecast_from_the_past_alone(self):
@@ -158,6 +197,21 @@ class ForecastTest(unittest.TestCase):
         score = forecasts.metrics(np.array([1.0, -1.0]), np.array([0.0, 5.0]))
         self.assertIsNone(score["mape"])
         self.assertEqual(score["bias"], 0)
+
+    def test_trailing_empty_rows_keep_forecasts_after_the_source_grid(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path, output = Path(folder) / "prices.csv", Path(folder) / "forecast.csv"
+            source = table(12)[["ahead"]].rename(columns={"ahead": "日前价格"})
+            source.iloc[-2:] = np.nan
+            source.to_csv(path, index_label="时间")
+            out = io.StringIO()
+            with patch.object(sys, "argv", ["forecasts.py", str(path), "--train", "2", "--horizon", "4",
+                                            "--out", str(output)]), contextlib.redirect_stdout(out):
+                forecasts.main()
+            result = pd.read_csv(output, parse_dates=["time"])
+            self.assertEqual(result["time"].iloc[0], source.index[-1] + pd.Timedelta(hours=1))
+            self.assertIn("表尾目标有缺测", out.getvalue())
+            self.assertIn("在线选模覆盖率需独立验证", out.getvalue())
 
 
 class BacktestTest(unittest.TestCase):

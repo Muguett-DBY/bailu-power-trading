@@ -105,8 +105,18 @@ func searchPolicies(root *os.Root, records []policyRecord, o options, verified m
 	query := strings.TrimSpace(strings.Join(o.words[1:], " "))
 	candidates := make([]policyRecord, 0, len(records))
 	for _, record := range records {
+		label := record.Status
+		if official, ok := verified[record.ID]; ok {
+			cutoff := asOf
+			if cutoff == "" {
+				cutoff = official.CheckedOn
+			}
+			if official.RepealedOn != "" && official.RepealedOn <= cutoff {
+				label = "已废止"
+			}
+		}
 		if province != "" && record.Province != province || category != "" && record.Category != category ||
-			status != "" && record.Status != status || before != "" && (record.Date == "" || record.Date > before) {
+			status != "" && label != status || before != "" && (record.Date == "" || record.Date > before) {
 			continue
 		}
 		candidates = append(candidates, record)
@@ -209,6 +219,26 @@ func showPolicy(root *os.Root, record policyRecord, query string, official offic
 		official.writeEvidence(&result, asOf)
 	} else {
 		result.WriteString("官方版本未核验。适用版本以发布机关原文为准。\n")
+	}
+	if record.Status == "" {
+		result.WriteString("收录目录没有标注状态。\n")
+	}
+	if strings.ContainsRune(body, '\uFFFD') {
+		result.WriteString("快照有抽取乱码，仅用于定位。请从发布机关原件提取条款和数字。\n")
+		references, readErr := root.ReadFile("evidence.json")
+		if readErr == nil {
+			var links map[string][]string
+			if err := json.Unmarshal(references, &links); err != nil {
+				return fmt.Errorf("解析快照补充来源：%w", err)
+			}
+			for _, link := range links[record.ID] {
+				fmt.Fprintln(&result, "补充来源", link)
+			}
+		} else if !os.IsNotExist(readErr) {
+			return fmt.Errorf("读取快照补充来源：%w", readErr)
+		}
+		_, err = io.WriteString(out, result.String())
+		return err
 	}
 	result.WriteByte('\n')
 	if strings.TrimSpace(query) == "" {

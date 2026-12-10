@@ -79,13 +79,6 @@ type tableScan struct {
 	Clocked  bool            // some row is timed by a clock
 }
 
-func cellText(row []string, col int) string {
-	if col < 0 || col >= len(row) {
-		return ""
-	}
-	return row[col]
-}
-
 func scanTable(table gridTable) tableScan {
 	scan := tableScan{Date: -1, Clock: -1, Time: -1, Index: -1, Marks: make([]timeMark, len(table.Rows))}
 	width := len(table.Headers)
@@ -125,10 +118,10 @@ func scanTable(table gridTable) tableScan {
 				m.Date, m.Minute = date, minutes
 			}
 		}
-		if scan.Date >= 0 {
+		if scan.Date >= 0 && m.Date == "" {
 			m.Date, _ = parseDate(cellText(row, scan.Date))
 		}
-		if scan.Time >= 0 {
+		if scan.Time >= 0 && m.Minute < 0 {
 			if minutes, ok := parseClock(cellText(row, scan.Time)); ok {
 				m.Minute = minutes
 			} else if term, ok := parseIndex(cellText(row, scan.Time)); ok {
@@ -309,7 +302,10 @@ func inspectTable(name string, table gridTable) qualityReport {
 		} else if m.Term > 0 {
 			point, timed, sequence = m.Term, true, m.Term
 		}
-		if !timed {
+		if !timed || (scan.Date >= 0 || scan.Clock >= 0) && m.Date == "" {
+			if scan.Clock >= 0 || scan.Time >= 0 || scan.Index >= 0 {
+				found.add(levelError, "时间无效", scan.position(i), "无法识别交割日期或时段")
+			}
 			hadPrevious = false
 			continue
 		}
