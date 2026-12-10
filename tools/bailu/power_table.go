@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/csv"
 	"errors"
 	"fmt"
@@ -30,6 +31,13 @@ type gridTable struct {
 	Rows    [][]string
 }
 
+func cellText(row []string, col int) string {
+	if col < 0 || col >= len(row) {
+		return ""
+	}
+	return row[col]
+}
+
 type gridRole int
 
 const (
@@ -46,13 +54,14 @@ const (
 )
 
 type priceTable struct {
-	Series    priceSeries
-	Ahead     string
-	RealTime  string
-	Load      string
-	Unit      string // as written in the table; the series itself is yuan/kWh
-	Interval  int    // minutes per row; 0 when the table has no usable timing
-	EndLabels bool   // the time column names the end of each interval
+	Series     priceSeries
+	Ahead      string
+	RealTime   string
+	Load       string
+	Unit       string // common display unit; the series itself is yuan/kWh
+	Interval   int    // minutes per row; 0 when the table has no usable timing
+	EndLabels  bool   // the time column names the end of each interval
+	HasPeriods bool   // the table carries an explicit time or period column
 }
 
 var (
@@ -97,9 +106,42 @@ func sniffDelimiter(text string) (rune, error) {
 		}
 	}
 	if bestCount == 0 {
+		// 只有一列的价格或负荷序列没有分隔符：按逗号读成单列表格。
+		// 粘贴进来的整段说明没有数值行，仍然拒绝，避免把散文当表格。
+		if singleColumnTable(text) {
+			return ',', nil
+		}
 		return ',', errors.New("表格里没有找到分隔符（逗号、制表符或分号）")
 	}
 	return best, nil
+}
+
+// singleColumnTable reports whether the text is a one-column table: a heading
+// plus rows that parse as numbers, so a price or load series needs no delimiter.
+func singleColumnTable(text string) bool {
+	data, numeric := 0, 0
+	for _, line := range strings.Split(text, "\n") {
+		cell := strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if cell == "" {
+			continue
+		}
+		data++
+		if wholeNumber(cell) {
+			numeric++
+		}
+	}
+	return data > 0 && numeric > 0 && numeric*2 >= data
+}
+
+// wholeNumber reports whether the cell is a number by itself. Leading digits in
+// prose, such as "2026年…说明", must not turn a paragraph into a table.
+func wholeNumber(text string) bool {
+	text = strings.NewReplacer("－", "-", "−", "-", " ", "", ",", "", "，", "").Replace(strings.TrimSpace(text))
+	if text == "" {
+		return false
+	}
+	_, err := decimal.NewFromString(text)
+	return err == nil
 }
 
 func splitGridRows(text string) ([][]string, error) {
@@ -218,18 +260,28 @@ func containsAny(text string, keywords ...string) bool {
 	return slices.ContainsFunc(keywords, func(keyword string) bool { return strings.Contains(text, keyword) })
 }
 
+func forecastHeader(header string) bool {
+	return containsAny(header, "预测", "预估", "forecast", "predict", "estimated")
+}
+
 func classifyHeader(name string) gridRole {
 	header := normalizeHeader(name)
+	if containsAny(header, "发布", "录入", "更新时间", "采集时间", "报送时间", "申报时间", "publish", "issued", "created", "updated", "ingest") {
+		return roleOther
+	}
+	price := containsAny(header, "价格", "电价", "均价", "price", "元/", "yuan/") ||
+		containsAny(header, "出清", "结算点", "spot") && !containsAny(header, "电量", "成交量", "出清量", "功率", "时刻", "时间", "时段", "quantity", "volume", "time")
+	actualPrice := price && !forecastHeader(header)
 	switch {
-	case containsAny(header, "datetime", "date_time", "日期时间", "时间戳", "timestamp"):
+	case containsAny(header, "datetime", "date_time", "日期时间", "时间戳", "timestamp", "deliverydatetime"):
 		return roleDateTime
-	case containsAny(header, "日前", "day-ahead", "dayahead", "day_ahead"):
+	case actualPrice && containsAny(header, "日前", "day-ahead", "dayahead", "day_ahead"), header == "日前", header == "dayahead", header == "day-ahead", header == "day_ahead":
 		return roleDayAhead
-	case containsAny(header, "实时", "real-time", "realtime", "real_time"):
+	case actualPrice && containsAny(header, "实时", "real-time", "realtime", "real_time"), header == "实时", header == "realtime", header == "real-time", header == "real_time":
 		return roleRealTime
 	case containsAny(header, "日期", "date", "交易日"):
 		return roleDate
-	case containsAny(header, "价格", "电价", "出清", "结算点", "price", "spot"):
+	case actualPrice:
 		return rolePrice
 	case containsAny(header, "负荷", "用电量", "出力", "load", "功率"):
 		return roleLoad
@@ -387,41 +439,50 @@ func mostCommon(counts map[int]int) int {
 
 func parsePriceTable(table gridTable) (priceTable, error) {
 	dateCol, timeCol, clockCol, indexCol, aheadCol, realCol, priceCol, loadCol := -1, -1, -1, -1, -1, -1, -1, -1
-	loadActual := false
+	loadPriority := 0
+	prefer := func(current, candidate int, priority func(string) bool) int {
+		if current < 0 || priority(table.Headers[candidate]) && !priority(table.Headers[current]) {
+			return candidate
+		}
+		return current
+	}
+	delivery := func(name string) bool {
+		return containsAny(normalizeHeader(name), "交割", "交付", "运行", "交易日", "结算", "delivery", "settlement")
+	}
+	actual := func(name string) bool {
+		return containsAny(normalizeHeader(name), "实际", "实测", "actual", "observed", "metered")
+	}
 	for i, name := range table.Headers {
 		switch classifyHeader(name) {
 		case roleDateTime:
-			if clockCol < 0 {
-				clockCol = i
-			}
+			clockCol = prefer(clockCol, i, delivery)
 		case roleDate:
-			if dateCol < 0 {
-				dateCol = i
-			}
+			dateCol = prefer(dateCol, i, delivery)
 		case roleTime:
-			if timeCol < 0 {
-				timeCol = i
-			}
+			timeCol = prefer(timeCol, i, delivery)
 		case roleIndex:
 			if indexCol < 0 {
 				indexCol = i
 			}
 		case roleDayAhead:
-			if aheadCol < 0 {
-				aheadCol = i
-			}
+			aheadCol = prefer(aheadCol, i, actual)
 		case roleRealTime:
-			if realCol < 0 {
-				realCol = i
-			}
+			realCol = prefer(realCol, i, actual)
 		case rolePrice:
-			if priceCol < 0 {
-				priceCol = i
-			}
+			priceCol = prefer(priceCol, i, actual)
 		case roleLoad, roleEnergy:
-			// Exports list forecasts before metered values; a weighted price wants the metered load.
-			if actual := strings.Contains(name, "实际"); loadCol < 0 || actual && !loadActual {
-				loadCol, loadActual = i, actual
+			header := normalizeHeader(name)
+			if containsAny(header, "申报", "成交量", "报价量") {
+				continue
+			}
+			priority := 2
+			if forecastHeader(header) {
+				priority = 1
+			} else if actual(header) {
+				priority = 3
+			}
+			if priority > loadPriority {
+				loadCol, loadPriority = i, priority
 			}
 		}
 	}
@@ -432,6 +493,18 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 	if aheadCol < 0 && realCol < 0 {
 		return priceTable{}, errors.New("表里没有找到价格列（日前价格、实时价格或电价）")
 	}
+	for _, col := range []int{aheadCol, realCol} {
+		if col < 0 {
+			continue
+		}
+		name := table.Headers[col]
+		role, metered := classifyHeader(name), actual(name)
+		for i, other := range table.Headers {
+			if i != col && classifyHeader(other) == role && actual(other) == metered {
+				return priceTable{}, fmt.Errorf("价格列「%s」与「%s」用途相同，请按市场与交割点筛选后保留所需列", name, other)
+			}
+		}
+	}
 	type entry struct {
 		row     priceRow
 		minutes int
@@ -439,7 +512,7 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 		clocked bool
 	}
 	entries := make([]entry, 0, len(table.Rows))
-	var prices []decimal.Decimal
+	var aheadPrices, realPrices []decimal.Decimal
 	for i, cells := range table.Rows {
 		cell := func(col int) string {
 			if col < 0 || col >= len(cells) {
@@ -457,7 +530,7 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 				item.row.Date, item.row.Label, item.minutes, item.clocked = date, cell(clockCol), minutes, true
 			}
 		}
-		if timeCol >= 0 {
+		if timeCol >= 0 && !item.clocked {
 			item.row.Label = cell(timeCol)
 			if minutes, ok := parseClock(item.row.Label); ok {
 				item.minutes, item.clocked = minutes, true
@@ -465,17 +538,17 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 				item.index = index
 			}
 		}
-		if indexCol >= 0 {
+		if indexCol >= 0 && !item.clocked && item.index == 0 {
 			if index, ok := parseIndex(cell(indexCol)); ok {
 				item.index, item.row.Label = index, cell(indexCol)
 			}
 		}
 		if value, ok := parseCellNumber(cell(aheadCol)); ok {
-			item.row.DayAhead, prices = &value, append(prices, value)
+			item.row.DayAhead, aheadPrices = &value, append(aheadPrices, value)
 		}
 		if realCol >= 0 {
 			if value, ok := parseCellNumber(cell(realCol)); ok {
-				item.row.RealTime, prices = &value, append(prices, value)
+				item.row.RealTime, realPrices = &value, append(realPrices, value)
 			}
 		}
 		if value, ok := parseCellNumber(cell(loadCol)); ok {
@@ -489,46 +562,43 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 		return priceTable{}, errors.New("表里没有可用的价格数据")
 	}
 
-	// The header states the unit; otherwise spot prices sit in the hundreds and retail prices near one.
-	priceHeader, scale := "", decimal.NewFromInt(1)
-	for _, col := range []int{aheadCol, realCol} {
-		if col >= 0 {
-			priceHeader += normalizeHeader(table.Headers[col]) + "|"
-		}
-	}
-	unit := "元/兆瓦时"
-	switch {
-	case containsAny(priceHeader, "kwh", "千瓦时", "元/度", "/度"):
-		unit = "元/千瓦时"
-	case containsAny(priceHeader, "mwh", "兆瓦时"):
-		scale = decimal.New(1, -3)
-	default:
-		total := decimal.Zero
-		for _, value := range prices {
-			total = total.Add(value.Abs())
-		}
-		if total.Div(decimal.NewFromInt(int64(len(prices)))).LessThan(decimal.NewFromInt(5)) {
-			unit = "元/千瓦时"
-		} else {
-			scale = decimal.New(1, -3)
+	aheadUnit, aheadScale := priceColumnScale(cellText(table.Headers, aheadCol), aheadPrices)
+	realUnit, realScale := priceColumnScale(cellText(table.Headers, realCol), realPrices)
+	unit := aheadUnit
+	if len(aheadPrices) == 0 || (len(realPrices) > 0 && realUnit != aheadUnit) {
+		unit = realUnit
+		if len(aheadPrices) > 0 {
+			unit = "元/兆瓦时"
 		}
 	}
 
 	gaps, maxIndex := map[int]int{}, 0
-	previous, hasPrevious, hasEnd, hasZero, highest := 0, false, false, false, 0
+	type clockPoint struct {
+		date    string
+		minutes int
+	}
+	clocks := make([]clockPoint, 0, len(entries))
+	hasEnd, hasZero, highest := false, false, 0
 	for _, item := range entries {
 		maxIndex = max(maxIndex, item.index)
 		if !item.clocked {
-			hasPrevious = false
 			continue
 		}
-		if hasPrevious && item.minutes > previous && item.minutes-previous <= 240 {
-			gaps[item.minutes-previous]++
-		}
-		previous, hasPrevious = item.minutes, true
+		clocks = append(clocks, clockPoint{item.row.Date, item.minutes})
 		hasEnd = hasEnd || item.minutes >= 1440
 		hasZero = hasZero || item.minutes == 0
 		highest = max(highest, item.minutes)
+	}
+	compareClock := func(a, b clockPoint) int {
+		return cmp.Or(cmp.Compare(a.date, b.date), cmp.Compare(a.minutes, b.minutes))
+	}
+	if !slices.IsSortedFunc(clocks, compareClock) {
+		slices.SortFunc(clocks, compareClock)
+	}
+	for i := 1; i < len(clocks); i++ {
+		if gap := clocks[i].minutes - clocks[i-1].minutes; clocks[i].date == clocks[i-1].date && gap > 0 && gap <= 240 {
+			gaps[gap]++
+		}
 	}
 	interval := mostCommon(gaps)
 	if interval == 0 && maxIndex > 0 {
@@ -539,6 +609,7 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 	endLabels := hasEnd || !hasZero && interval > 0 && highest == 1440-interval
 	parsed := priceTable{
 		Series: priceSeries{Rows: make([]priceRow, len(entries))}, Interval: interval, EndLabels: endLabels, Unit: unit,
+		HasPeriods: clockCol >= 0 || timeCol >= 0 || indexCol >= 0,
 	}
 	if aheadCol >= 0 {
 		parsed.Ahead = table.Headers[aheadCol]
@@ -561,14 +632,33 @@ func parsePriceTable(table gridTable) (priceTable, error) {
 			row.Timed, row.Minutes = true, (item.index-1)*interval%1440
 		}
 		if row.DayAhead != nil {
-			scaled := row.DayAhead.Mul(scale)
+			scaled := row.DayAhead.Mul(aheadScale)
 			row.DayAhead = &scaled
 		}
 		if row.RealTime != nil {
-			scaled := row.RealTime.Mul(scale)
+			scaled := row.RealTime.Mul(realScale)
 			row.RealTime = &scaled
 		}
 		parsed.Series.Rows[i] = row
 	}
 	return parsed, nil
+}
+
+func priceColumnScale(header string, prices []decimal.Decimal) (string, decimal.Decimal) {
+	header = normalizeHeader(header)
+	switch {
+	case containsAny(header, "kwh", "千瓦时", "元/度", "/度"):
+		return "元/千瓦时", one
+	case containsAny(header, "mwh", "兆瓦时"):
+		return "元/兆瓦时", decimal.New(1, -3)
+	}
+	// Keep magnitude inference for unlabeled legacy exports, independently for each column.
+	total := decimal.Zero
+	for _, price := range prices {
+		total = total.Add(price.Abs())
+	}
+	if len(prices) > 0 && total.LessThan(decimal.NewFromInt(5*int64(len(prices)))) {
+		return "元/千瓦时", one
+	}
+	return "元/兆瓦时", decimal.New(1, -3)
 }

@@ -38,6 +38,18 @@ func TestSplitGridRowsSniffsTheDelimiterAndSkipsTitleLines(t *testing.T) {
 	}
 }
 
+// A price series pasted without any delimiter is still a one-column table; a
+// block of prose has no numeric rows and stays refused.
+func TestSplitGridRowsKeepsSingleColumnButRefusesProse(t *testing.T) {
+	rows, err := splitGridRows("实时价格（元/兆瓦时）\n100\n300\n")
+	if err != nil || len(rows) != 3 || rows[0][0] != "实时价格（元/兆瓦时）" || rows[2][0] != "300" {
+		t.Fatalf("single-column table parsed as %+v (err %v)", rows, err)
+	}
+	if _, err := splitGridRows("2026年电力市场交易说明\n本文件说明交易组织流程与注意事项。\n"); err == nil {
+		t.Error("prose without numeric rows should still be refused")
+	}
+}
+
 // shandongCSV mirrors the layout of the Shandong 15-minute export: interval-end
 // labels from 00:15 to 24:00, day-ahead prices only on the hour, blanks elsewhere.
 func shandongCSV() string {
@@ -168,6 +180,44 @@ func TestParsePriceTableInfersYuanPerKWhFromMagnitude(t *testing.T) {
 	}
 }
 
+func TestPriceTableDistinguishesMixedUnitsAndActualPrices(t *testing.T) {
+	table := mustGrid(t, "日期,发布时间,交割时段,日前申报电量（MWh）,日前预测价格,日前实际价格（元/千瓦时）,实时价格（元/兆瓦时）\n"+
+		"2026-01-01,09:00,15:00,10,50,0.4,400\n2026-01-01,09:00,16:00,12,55,0.5,500\n")
+	result, err := parsePriceTable(table)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stats := result.Series.statistics()
+	if result.Ahead != "日前实际价格（元/千瓦时）" || result.Unit != "元/兆瓦时" || result.Load != "" ||
+		result.Series.Rows[0].Minutes != 15*60 || stats.Spread.Count != 2 || !stats.Spread.Mean.IsZero() {
+		t.Fatalf("wrong price columns, timing, or spread: %+v; %+v", result, stats.Spread)
+	}
+	if !stats.DayAhead.Mean.Equal(decimalOf(t, "0.45")) || !stats.RealTime.Mean.Equal(decimalOf(t, "0.45")) {
+		t.Fatalf("unexpected price averages: %s / %s", stats.DayAhead.Mean, stats.RealTime.Mean)
+	}
+}
+
+func TestPriceTableReportsUnavailableSpreadAndWeighting(t *testing.T) {
+	table := mustGrid(t, "时段,日前价格,实时价格,实际负荷\n00:00,300,,0\n01:00,,400,0\n")
+	result, err := parsePriceTable(table)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stats := result.Series.statistics()
+	if stats.DayAheadWeighted != nil || stats.RealTimeWeighted != nil || stats.Spread.Count != 0 {
+		t.Fatalf("reported an undefined statistic: %+v", stats)
+	}
+	markdown := priceStatsMarkdown("prices.csv", result, stats, "全文")
+	if !strings.Contains(markdown, "无法计算价差") || !strings.Contains(markdown, "| 负荷加权均价 | — | — |") {
+		t.Fatalf("undefined statistics were not indicated: %s", markdown)
+	}
+	summary := findingsFor(result, result.Series.Rows, stats)
+	if !strings.Contains(strings.Join(summary.overview, "\n"), "无法计算价差") ||
+		strings.Contains(strings.Join(summary.risks, "\n"), "价差均值") {
+		t.Fatalf("spread reported with no pairs: %+v", summary)
+	}
+}
+
 func TestParseCellNumberToleratesMarksAndUnits(t *testing.T) {
 	cases := map[string]string{"1,234.5": "1234.5", "294.87元/MWh": "294.87", "－5": "-5", "−0.5": "-0.5", "0.35": "0.35", "1 204": "1204"}
 	for text, want := range cases {
@@ -227,6 +277,14 @@ func TestParsePriceTablePrefersMeteredLoadOverForecast(t *testing.T) {
 	}
 	if forecast.Load != "负荷(预测)" {
 		t.Errorf("with only a forecast available it should be used, got %q", forecast.Load)
+	}
+	parsed, err = parsePriceTable(mustGrid(t, "delivery_time,real-time price (yuan/MWh),load forecast (MW),load (MW)\n00:00,100,100,0\n01:00,300,0,100\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	weighted := parsed.Series.statistics().RealTimeWeighted
+	if parsed.Load != "load (MW)" || weighted == nil || !weighted.Equal(decimalOf(t, "0.3")) {
+		t.Errorf("load column = %q, weighted price = %v; want load (MW) and 0.3 yuan/kWh", parsed.Load, weighted)
 	}
 }
 
