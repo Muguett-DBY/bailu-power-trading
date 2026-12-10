@@ -241,6 +241,17 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(report.status, "partial")
         self.assertEqual(len(self.archive.load()), 3)
 
+    def test_a_partial_update_records_the_state_honestly(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-030", "SD-SDPX-DISC-2026-031"], total=9)
+        update(self.archive, self.fetcher(site), limit=1)
+        state = json.loads((self.archive.path / ".sync-state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["status"], "partial")
+        self.assertEqual(state["remote_total"], 9)
+        self.assertEqual(state["local_total"], 3)
+        again = check(self.archive, self.fetcher(site), max_age_hours=24)
+        self.assertTrue(again.cached)
+        self.assertEqual(again.status, "partial")
+
     def test_update_keeps_the_index_when_a_page_fails_midway(self):
         before = (self.archive.path / "index.json").read_bytes()
         site = self.site(extra=["SD-SDPX-DISC-2026-016"])

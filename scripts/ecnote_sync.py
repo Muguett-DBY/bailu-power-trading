@@ -588,12 +588,15 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             changed[row["id"]] = local
     report.updated = sorted(changed)
 
+    # The state has to say whether the snapshot still trails the site, otherwise the
+    # next cached check would call a half-filled snapshot fresh.
+    settled = "fresh" if report.remote is None or report.remote <= len(rows) else "partial"
     if not dry_run:
         for fields in changed.values():
             archive.rewrite_header(fields)
         archive.write(list(rows.values()))
         archive.write_state({
-            "schema": 1, "checked_at": report.checked_at, "status": "fresh",
+            "schema": 1, "checked_at": report.checked_at, "status": settled,
             "remote_total": report.remote, "local_total": len(rows),
             "transport": fetcher.used, "updated_at": report.checked_at,
         })
@@ -602,7 +605,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     report.requests = fetcher.requests
     if not report.remaining:
         report.remaining = max(0, (report.remote or 0) - report.local)
-    report.status = "fresh" if report.remote is None or report.remote <= report.local else "partial"
+    report.status = settled
     return report
 
 
