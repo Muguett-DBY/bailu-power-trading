@@ -22,11 +22,11 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 ## 2. 再更新
 
-    python scripts/ecnote_sync.py --update --refresh-meta 20 --format json
+    python scripts/ecnote_sync.py --update --refresh-meta 20 --max-seconds 180 --format json
 
 - 只追加和刷新，不删除任何本地文件；索引、CSV 与正文一起改写，中途失败不改动快照。
 - `added` 是新增篇数，`updated` 是标题、日期或效力状态被改写的篇数，`skipped` 是读不到正文的条目。
-- `--limit N` 只补 N 篇，适合先看效果；`--no-repair` 跳过按年度补齐缺失正文。
+- `--limit N` 只补 N 篇，适合先看效果；`--max-seconds N` 到点停下并报告剩余篇数，适合在对话里更新，剩下的下次继续；`--no-repair` 跳过按年度补齐缺失正文。
 - 站点分页有偏移上限，缺篇时脚本自行按年度窗口补齐；一次全量补齐可能耗时数分钟，属正常。
 - 同一时间只允许一个同步任务；出现「另一个 ECNote 同步正在进行」时等它结束，不要删锁文件。
 

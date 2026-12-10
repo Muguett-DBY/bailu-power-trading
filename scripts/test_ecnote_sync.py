@@ -43,14 +43,18 @@ def document_html(row):
 class FakeSite:
     """Serve canned pages and remember what was asked for."""
 
-    def __init__(self, pages, failures=()):
+    def __init__(self, pages, failures=(), delay=0.0):
         self.pages = pages
         self.failures = set(failures)
+        self.delay = delay
         self.calls = []
+        self._sleep = __import__("time").sleep
 
     def __call__(self, url, timeout, user_agent):
         path = url.split("ecnote.alioc17.cn", 1)[-1]
         self.calls.append(path)
+        if self.delay:
+            self._sleep(self.delay)
         if path in self.failures:
             raise OSError("连接被重置")
         if path not in self.pages:
@@ -115,6 +119,20 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(document.fields["title"], "文件 SD-SDPX-DISC-2026-003")
         self.assertEqual(document.fields["publisher"], "山东电力交易中心")
         self.assertEqual(document.body, "第一条 正文")
+
+    def test_document_uses_the_clause_cards_of_the_current_layout(self):
+        html = (
+            '<html><main><h1>公告</h1>'
+            '<div class="kvline"><span>国家</span><span>省级政策</span><span>2026-12-03</span>'
+            '<span class="pill ok">现行有效</span></div>'
+            '<article class="unit-card" id="U0001"><div class="u-text">第一段条文</div></article>'
+            '<article class="unit-card" id="U0002"><div class="u-text">第二段条文</div></article>'
+            '<div class="meta-row"><dt>发文机关</dt><dd>国家能源局华北监管局</dd></div>'
+            "</main></html>")
+        document = parse_document(html, "CN-HBJ-ZCFG-2026-016")
+        self.assertEqual(document.body, "第一段条文\n\n第二段条文")
+        self.assertEqual(document.fields["clauses"], 2)
+        self.assertEqual(document.fields["publisher"], "国家能源局华北监管局")
 
     def test_document_without_body_is_refused(self):
         html = "<html><main><h1>标题</h1></main></html>"
@@ -214,6 +232,15 @@ class UpdateTests(ArchiveCase):
         self.assertIn("第一条 正文", body, "正文必须保留")
         self.assertEqual(self.archive_errors(), [])
 
+    def test_update_stops_at_the_time_budget_and_reports_the_rest(self):
+        site = self.site(extra=["SD-SDPX-DISC-2026-020", "SD-SDPX-DISC-2026-021"])
+        site.delay = 0.02
+        report = update(self.archive, self.fetcher(site), max_seconds=0.01)
+        self.assertEqual(len(report.added), 1)
+        self.assertEqual(report.remaining, 1)
+        self.assertEqual(report.status, "partial")
+        self.assertEqual(len(self.archive.load()), 3)
+
     def test_update_keeps_the_index_when_a_page_fails_midway(self):
         before = (self.archive.path / "index.json").read_bytes()
         site = self.site(extra=["SD-SDPX-DISC-2026-016"])
@@ -286,6 +313,36 @@ class LockTests(ArchiveCase):
         os.utime(lock, (stamp, stamp))
         with SyncLock(self.archive):
             self.assertTrue(lock.exists())
+
+
+class FetcherTests(unittest.TestCase):
+    def test_rate_limit_waits_do_not_spend_the_retry_budget(self):
+        calls = {"n": 0}
+
+        def opener(url, timeout, user_agent):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                return '<html>{"code":429,"name":"RateLimitTriggeredError","retryAfter":0}</html>'
+            return "<html>ok</html>"
+
+        fetcher = Fetcher(transport="reader", interval=0, opener=opener, retries=2)
+        self.assertEqual(fetcher.get("/list?size=50&page=1"), "<html>ok</html>")
+        self.assertEqual(calls["n"], 3)
+        self.assertEqual(fetcher.requests, 3)
+
+    def test_a_blocked_direct_request_falls_back_to_the_reader(self):
+        calls = []
+
+        def opener(url, timeout, user_agent):
+            calls.append(url)
+            if url.startswith("https://ecnote"):
+                raise OSError("连接被重置")
+            return "<html>reader</html>"
+
+        fetcher = Fetcher(transport="auto", interval=0, opener=opener, retries=1, backoff=0)
+        self.assertEqual(fetcher.get("/list?size=50&page=1"), "<html>reader</html>")
+        self.assertEqual(fetcher.used, "reader")
+        self.assertEqual(len(calls), 2)
 
 
 class ReportTests(unittest.TestCase):

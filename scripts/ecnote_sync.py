@@ -102,7 +102,8 @@ class Fetcher:
         url = path if path.startswith("http") else BASE + path
         errors: list[str] = []
         for transport in self._order():
-            for attempt in range(self.retries):
+            attempt, waits = 0, 0
+            while attempt < self.retries:
                 self._pace()
                 self.requests += 1
                 target = url if transport == "direct" else READER + url
@@ -112,14 +113,21 @@ class Fetcher:
                     errors.append("%s HTTP %s" % (transport, error.code))
                     if error.code in (403, 429, 503):
                         break
-                    time.sleep(self.backoff * (attempt + 1))
+                    attempt += 1
+                    time.sleep(self.backoff * attempt)
                     continue
                 except (urllib.error.URLError, TimeoutError, OSError) as error:
                     errors.append("%s %s" % (transport, error.__class__.__name__))
-                    time.sleep(self.backoff * (attempt + 1))
+                    attempt += 1
+                    time.sleep(self.backoff * attempt)
                     continue
                 if _rate_limited(text):
+                    # A reader's minute quota is not a failure: wait it out instead of
+                    # spending the retry budget and skipping the document.
+                    waits += 1
                     errors.append("%s 限流" % transport)
+                    if waits > 8:
+                        break
                     time.sleep(_retry_after(text))
                     continue
                 self.used = transport
@@ -215,6 +223,27 @@ def parse_listing(html: str) -> Listing:
                    int(pages.group(1)) if pages else None, rows)
 
 
+def _blocks(html: str, marker: str) -> list[str]:
+    """Every balanced div that starts with the marker, in page order."""
+    found, start = [], 0
+    while True:
+        index = html.find(marker, start)
+        if index < 0:
+            return found
+        found.append(_balanced_div(html[index:], marker))
+        start = index + len(marker)
+
+
+def document_body(html: str) -> str:
+    """Join the clause cards of the current page layout, older pages included."""
+    parts = [clean_text(part) for part in _blocks(html, '<div class="u-text">')]
+    parts = [part for part in parts if part]
+    if parts:
+        return "\n\n".join(parts)
+    legacy = [clean_text(part) for part in _blocks(html, '<div class="body-text">')]
+    return "\n\n".join(part for part in legacy if part)
+
+
 def parse_document(html: str, doc_id: str) -> Document | None:
     title = re.search(r"<h1>([\s\S]*?)</h1>", html)
     if not title:
@@ -224,7 +253,7 @@ def parse_document(html: str, doc_id: str) -> Document | None:
                  re.findall(r"<span[^>]*>([\s\S]*?)</span>", kv.group(1))) if value] if kv else []
     plain = {clean_text(key): clean_text(value) for key, value in
              re.findall(r'<div class="meta-row"><dt>([\s\S]*?)</dt><dd>([\s\S]*?)</dd></div>', html)}
-    body = clean_text(_balanced_div(html, '<div class="body-text">'))
+    body = document_body(html)
     if not body:
         return None
     provinces = [value for value in kv_values if re.fullmatch(r"[\u4e00-\u9fa5]{2,6}", value)
@@ -232,7 +261,7 @@ def parse_document(html: str, doc_id: str) -> Document | None:
     categories = [value for value in kv_values if value in CATEGORIES or value == UNCATEGORISED]
     published = next((value for value in kv_values if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)), "")
     status = next((value for value in kv_values if value in STATUSES), "")
-    clause_count = len(re.findall(r'class="unit"', html))
+    clause_count = len(re.findall(r'class="unit-card"|class="unit"', html))
     if not clause_count:
         match = re.search(r"条文[：:]\s*(\d+)\s*条", body)
         clause_count = int(match.group(1)) if match else 0
@@ -398,6 +427,7 @@ class Report:
     cached: bool = False
     checked_at: str = ""
     error: str = ""
+    remaining: int = 0
 
     def as_json(self) -> dict:
         return {
@@ -405,6 +435,7 @@ class Report:
             "remote_total": self.remote, "added": self.added, "updated": self.updated,
             "skipped": self.skipped, "transport": self.transport, "requests": self.requests,
             "cached": self.cached, "checked_at": self.checked_at, "error": self.error,
+            "remaining": self.remaining,
         }
 
 
@@ -472,7 +503,7 @@ def _listing_pages(fetcher: Fetcher, query: str, pages: int | None, collect: Cal
 
 
 def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: int = 0,
-           repair: bool = True, dry_run: bool = False) -> Report:
+           repair: bool = True, dry_run: bool = False, max_seconds: float = 0) -> Report:
     archive.require()
     rows = {row["id"]: dict(row) for row in archive.load()}
     report = Report("update", local=len(rows), checked_at=_now())
@@ -526,8 +557,14 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     if limit:
         todo = todo[:limit]
 
+    deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
     fetched: list[tuple[dict, str]] = []
     for row in todo:
+        # A session cannot wait for hundreds of documents: stop at the budget and let
+        # the next run continue where this one stopped.
+        if deadline and time.monotonic() > deadline:
+            report.remaining = len(todo) - len(fetched)
+            break
         try:
             html = fetcher.get("/doc/%s" % row["id"])
         except SyncError:
@@ -576,6 +613,8 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     report.local = len(rows)
     report.transport = fetcher.used
     report.requests = fetcher.requests
+    if not report.remaining:
+        report.remaining = max(0, (report.remote or 0) - report.local)
     report.status = "fresh" if report.remote is None or report.remote <= report.local else "partial"
     return report
 
@@ -595,6 +634,8 @@ def render_report(report: Report, fmt: str) -> str:
                                             "…" if len(report.added) > 8 else ""))
     if report.updated:
         lines.append("- 元数据更新 %d 篇：%s" % (len(report.updated), "、".join(report.updated[:8])))
+    if report.remaining:
+        lines.append("- 剩余 %d 篇未取，下次运行继续" % report.remaining)
     if report.skipped:
         lines.append("- 跳过 %d 篇（读不到正文）：%s" % (len(report.skipped), "、".join(report.skipped[:8])))
     if report.error:
@@ -615,6 +656,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="结论在该小时数内复用，0 表示每次都联网")
     parser.add_argument("--force", action="store_true", help="忽略缓存结论，强制联网检查")
     parser.add_argument("--limit", type=int, default=0, help="本次最多写入的文档数")
+    parser.add_argument("--max-seconds", type=float, default=0,
+                        help="本次最多占用的秒数，到时停止并留下剩余篇数")
     parser.add_argument("--refresh-meta", type=int, default=0,
                         help="按站点列表刷新最近 N 篇的标题、日期与状态")
     parser.add_argument("--no-repair", action="store_true", help="跳过按年度补齐缺失文档")
@@ -633,7 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         with SyncLock(archive):
             if args.update:
                 report = update(archive, fetcher, limit=args.limit, refresh_meta=args.refresh_meta,
-                                repair=not args.no_repair, dry_run=args.dry_run)
+                                repair=not args.no_repair, dry_run=args.dry_run,
+                                max_seconds=args.max_seconds)
             else:
                 report = check(archive, fetcher, max_age_hours=args.max_age_hours, force=args.force)
     except SyncError as error:
