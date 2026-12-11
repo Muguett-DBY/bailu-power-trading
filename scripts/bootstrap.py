@@ -585,7 +585,7 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
 def successor_apply(source: Path, tip: str, stage: Path):
     # Use only the updater blob from the already-selected fast-forward commit.
     result = subprocess.run([git_executable(), "--no-replace-objects", "show", f"{tip}:scripts/bootstrap.py"], cwd=source,
-                            capture_output=True)
+                            env=os.environ, capture_output=True)
     marker = re.search(rb"^BAILU_APPLY_PROTOCOL[ \t]*=[ \t]*(\S+)", result.stdout, re.MULTILINE)
     if result.returncode or marker is None:
         return apply_candidate

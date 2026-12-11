@@ -28,12 +28,6 @@ func TestOfficialPolicyDatesAndSources(t *testing.T) {
 		{"tianjin notice distinguishes working scope", []string{"official", "津工信电力〔2026〕19号", "--as-of", "2026-11-19"}, []string{"文件性质 工作通知", "印发 2026-11-13", "五份附件"}},
 		{"known future effective date", []string{"official", "north-grid-2026-306", "--as-of", "2026-12-01"}, []string{"尚未施行", "施行 2027-01-01", "本地官方原文转录"}},
 		{"future assessment is bounded by review date", []string{"official", "north-grid-2026-306", "--as-of", "2027-01-01"}, []string{"按已核验日期推算", "核验日 2026-11-27"}},
-		{"archive search reports both archive and official status", []string{"search", "BJ-BJPX-NOTI-2024-009", "--limit", "1", "--as-of", "2026-03-01"}, []string{"现行有效", "官方版本 国家", "已明确废止"}},
-		{"archive excerpt reports official proof separately", []string{"show", "CN-CNPX-NOTI-2020-108", "附则", "--as-of", "2026-03-01"}, []string{"收录标签 现行有效", "官方来源", "核验依据", "已明确废止"}},
-		{"status filter prefers verified repeal", []string{"search", "BJ-BJPX-NOTI-2024-009", "--status", "已废止", "--limit", "1", "--as-of", "2026-03-01"}, []string{"BJ-BJPX-NOTI-2024-009", "已明确废止"}},
-		{"damaged text uses official reference", []string{"show", "BJ-BJPX-NOTI-2026-001"}, []string{"仅用于定位", "P020260710613207914509.pdf"}},
-		{"a scanned document is a locator", []string{"show", "CN-HBJ-ZCFG-2026-018"}, []string{"仅收录扫描件的目录信息", "仅用于定位"}},
-		{"a web footer is a locator", []string{"show", "SX-SXDRC-TZGG-2026-071"}, []string{"仅保留了网页导航文字", "仅用于定位"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -103,14 +97,22 @@ func TestPolicyCommandUsesProjectSnapshotAndPublishedEvidence(t *testing.T) {
 	project := t.TempDir()
 	home := filepath.Join(project, "framework")
 	cache := filepath.Join(project, ".bailu", "ecnote")
-	const id = "BJ-BJPX-NOTI-2026-001"
 	files := map[string]string{
-		filepath.Join(project, ".bailu-install.json"):                  `{"framework":"framework"}`,
-		filepath.Join(home, "knowledge", "policy_registry.json"):       `{"documents":[]}`,
+		filepath.Join(project, ".bailu-install.json"): `{"framework":"framework"}`,
+		filepath.Join(home, "knowledge", "policy_registry.json"): `{"documents":[{
+			"id":"verified-old", "province":"国家", "archive_ids":["OLD"], "repealed_on":"2026-03-01",
+			"checked_on":"2026-11-27", "source_url":"https://example.org/rule", "basis":"修订通知"}]}`,
 		filepath.Join(home, "knowledge", "handbook", "placeholder.md"): "handbook",
-		filepath.Join(home, "knowledge", "ecnote", "evidence.json"):    `{"` + id + `":["https://example.org/policy.pdf"]}`,
-		filepath.Join(cache, "index.json"):                             `[{"id":"` + id + `","title":"Cached policy"}]`,
-		filepath.Join(cache, "docs", id+".md"):                         "---\nurl: https://example.org/cached\n---\n\n坏字\ufffd\n",
+		filepath.Join(home, "knowledge", "ecnote", "evidence.json"):    `{"DAMAGED":["https://example.org/policy.pdf"]}`,
+		filepath.Join(cache, "index.json"): `[
+			{"id":"OLD","title":"旧政策","status":"现行有效"},
+			{"id":"DAMAGED","title":"Cached policy"},
+			{"id":"SCAN","title":"扫描文件"},
+			{"id":"FOOTER","title":"导航文字"}]`,
+		filepath.Join(cache, "docs", "OLD.md"):     "---\nurl: https://example.org/cached\n---\n\n附则：政策条款。\n",
+		filepath.Join(cache, "docs", "DAMAGED.md"): "---\nurl: https://example.org/cached\n---\n\n坏字\ufffd\n",
+		filepath.Join(cache, "docs", "SCAN.md"):    "---\nurl: https://example.org/cached\n---\n\n[本件原件为扫描件/无文本层]\n",
+		filepath.Join(cache, "docs", "FOOTER.md"):  "---\nurl: https://example.org/cached\n---\n\n扫一扫在手机打开当前页面相关稿件：\n",
 	}
 	for path, content := range files {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -120,11 +122,29 @@ func TestPolicyCommandUsesProjectSnapshotAndPublishedEvidence(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	var out bytes.Buffer
-	if err := run([]string{"policy", "--home", home, "show", id}, &out); err != nil {
-		t.Fatal(err)
-	}
-	if text := out.String(); !strings.Contains(text, "Cached policy") || !strings.Contains(text, "https://example.org/policy.pdf") {
-		t.Fatalf("expected cached policy and current official evidence: %s", text)
+	for _, tc := range []struct {
+		name string
+		args []string
+		want []string
+	}{
+		{"archive search reports both archive and official status", []string{"search", "OLD", "--limit", "1", "--as-of", "2026-03-01"}, []string{"现行有效", "官方版本 国家", "已明确废止"}},
+		{"archive excerpt reports official proof separately", []string{"show", "OLD", "附则", "--as-of", "2026-03-01"}, []string{"收录标签 现行有效", "官方来源", "核验依据", "已明确废止"}},
+		{"status filter prefers verified repeal", []string{"search", "OLD", "--status", "已废止", "--limit", "1", "--as-of", "2026-03-01"}, []string{"OLD", "已明确废止"}},
+		{"damaged text uses official reference", []string{"show", "DAMAGED"}, []string{"Cached policy", "仅用于定位", "https://example.org/policy.pdf"}},
+		{"a scanned document is a locator", []string{"show", "SCAN"}, []string{"仅收录扫描件的目录信息", "仅用于定位"}},
+		{"a web footer is a locator", []string{"show", "FOOTER"}, []string{"仅保留了网页导航文字", "仅用于定位"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			args := append([]string{"policy", "--home", home}, tc.args...)
+			if err := run(args, &out); err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range tc.want {
+				if !strings.Contains(out.String(), want) {
+					t.Errorf("missing %q in %s", want, &out)
+				}
+			}
+		})
 	}
 }

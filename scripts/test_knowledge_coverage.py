@@ -11,22 +11,32 @@ from knowledge_coverage import ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, arch
 
 class KnowledgeCoverageTests(unittest.TestCase):
     def test_document_evidence_exposes_unsafe_snapshot_and_repeal(self):
-        knowledge = Path(__file__).resolve().parents[1] / "knowledge"
-        damaged = archive_evidence(knowledge, "BJ-BJPX-NOTI-2026-001")
-        self.assertIn("ecnote_extraction_damage", damaged["warnings"])
-        self.assertIn("仅用于定位", damaged["body_usage"])
-        self.assertTrue(damaged["official_references"])
-        for doc_id in ("CN-HBJ-ZCFG-2026-018", "WX-HE-20261210-2247505118-1", "SX-SXDRC-TZGG-2026-071"):
-            with self.subTest(doc_id=doc_id):
-                incomplete = archive_evidence(knowledge, doc_id)
-                self.assertIn("ecnote_original_only", incomplete["warnings"])
-                self.assertIn("仅用于定位", incomplete["body_usage"])
-        old = archive_evidence(knowledge, "CN-CNPX-NOTI-2020-108")
-        self.assertIn("ecnote_status_conflicts", old["warnings"])
-        self.assertEqual(old["official_version"]["repealed_on"], "2026-03-01")
-        missing = archive_evidence(knowledge, "WX-HB-20261120-2247495480-1")
-        self.assertIn("ecnote_missing_status", missing["warnings"])
-        self.assertIsNone(missing["official_version"])
+        with tempfile.TemporaryDirectory() as stage:
+            knowledge = Path(stage)
+            docs = knowledge / "ecnote" / "docs"
+            docs.mkdir(parents=True)
+            reference = "https://example.invalid/policy.pdf"
+            version = {"archive_ids": ["old"], "checked_on": "2026-11-27", "repealed_on": "2026-03-01"}
+            (knowledge / "policy_registry.json").write_text(json.dumps({"documents": [version]}), encoding="utf-8")
+            (docs.parent / "evidence.json").write_text(json.dumps({"damaged": [reference]}), encoding="utf-8")
+            cases = (
+                ("damaged", "现行有效", "正文乱码\ufffd", "ecnote_extraction_damage", True),
+                ("scan", "现行有效", "[本件原件为扫描件/无文本层]", "ecnote_original_only", True),
+                ("login", "现行有效", "公告已发布，请登录交易平台查看具体内容。", "ecnote_original_only", True),
+                ("footer", "现行有效", "扫一扫在手机打开当前页面相关稿件：", "ecnote_original_only", True),
+                ("old", "现行有效", "第一条 政策条款。", "ecnote_status_conflicts", False),
+                ("missing", "", "第一条 政策条款。", "ecnote_missing_status", False),
+            )
+            for doc_id, status, body, warning, locator in cases:
+                with self.subTest(doc_id=doc_id):
+                    label = json.dumps(status, ensure_ascii=False)
+                    text = f"---\nid: {doc_id}\ntitle: 测试文件\nstatus: {label}\n---\n\n{body}\n"
+                    (docs / f"{doc_id}.md").write_text(text, encoding="utf-8")
+                    evidence = archive_evidence(knowledge, doc_id)
+                    self.assertEqual(evidence["warnings"], [warning])
+                    self.assertEqual("仅用于定位" in evidence["body_usage"], locator)
+                    self.assertEqual(evidence["official_version"], version if doc_id == "old" else None)
+                    self.assertEqual(evidence["official_references"], [reference] if doc_id == "damaged" else [])
 
     def test_corpus_integrity_and_tianjin_grouped_region_coverage(self):
         result = subprocess.run(
