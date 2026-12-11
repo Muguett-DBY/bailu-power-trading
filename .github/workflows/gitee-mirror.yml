@@ -1,0 +1,83 @@
+name: Sync Gitee mirror
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Verify framework, Refresh ECNote snapshot]
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bailu-gitee-mirror
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'Muguett-DBY/bailu-power-trading' &&
+      (github.event_name == 'release' ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+          (github.event.workflow_run.event == 'schedule' ||
+            (github.event.workflow_run.name == 'Verify framework' && github.event.workflow_run.event != 'pull_request')) &&
+          github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish main and the latest release to Gitee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITEE_TOKEN: ${{ secrets.BAILU_GITEE_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          if [[ -z "$GITEE_TOKEN" ]]; then
+            echo '::error::Missing repository secret BAILU_GITEE_TOKEN.'
+            exit 1
+          fi
+          auth=$(printf '%s:%s' Muguett "$GITEE_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=2
+          export GIT_CONFIG_KEY_0=http.https://gitee.com/.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $auth"
+          export GIT_CONFIG_KEY_1=http.followRedirects
+          export GIT_CONFIG_VALUE_1=false
+          gitee=https://gitee.com/Muguett/bailu-power-trading.git
+          releases=https://gitee.com/api/v5/repos/Muguett/bailu-power-trading/releases
+
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          tag=$(jq -er '.tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$latest")
+          ref="refs/tags/$tag"
+          main_sha=$(git rev-parse refs/heads/main)
+          tag_sha=$(git rev-parse "$ref")
+          git merge-base --is-ancestor "$ref^{commit}" "$main_sha"
+          timeout 100 git -c http.postBuffer=8388608 push --porcelain "$gitee" refs/heads/main:refs/heads/main "$ref:$ref"
+          refs=$(timeout 30 git ls-remote --refs "$gitee" refs/heads/main "$ref")
+          grep -Fx "$main_sha"$'\t'refs/heads/main <<< "$refs"
+          grep -Fx "$tag_sha"$'\t'"$ref" <<< "$refs"
+
+          gitee_api() {
+            printf 'header = "Authorization: Bearer %s"\n' "$GITEE_TOKEN" |
+              curl --config - --silent --show-error --connect-timeout 10 --max-time 30 "$@"
+          }
+          status=$(gitee_api --output "$RUNNER_TEMP/gitee-release.json" --write-out '%{http_code}' "$releases/tags/$tag")
+          case "$status" in
+            200) ;;
+            404)
+              jq '{tag_name, target_commitish:"main", name, body, prerelease}' <<< "$latest" > "$RUNNER_TEMP/release-request.json"
+              gitee_api --fail --header 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/release-request.json" \
+                --output "$RUNNER_TEMP/gitee-release.json" "$releases"
+              ;;
+            *) echo "::error::Gitee Release lookup returned HTTP $status."; exit 1 ;;
+          esac
+          jq -e --arg tag "$tag" '.tag_name == $tag' "$RUNNER_TEMP/gitee-release.json"
+          printf 'Gitee main `%s` and `%s` verified.\n' "$main_sha" "$tag" >> "$GITHUB_STEP_SUMMARY"

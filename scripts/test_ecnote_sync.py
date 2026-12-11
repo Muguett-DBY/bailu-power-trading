@@ -143,11 +143,13 @@ class ParsingTests(unittest.TestCase):
 
     def test_rendered_document_round_trips_and_matches_the_index_fields(self):
         fields = {**row("SD-SDPX-DISC-2026-005"), "clauses": 2, "channel": "direct", "chars": 12,
-                  "title": "关于「引号」与冒号: 的文件", "doc_no": "鲁发改〔2026〕1号"}
+                  "title": "关于「引号」与冒号: 的文件", "doc_no": "鲁发改〔2026〕1号", "date": "", "status": ""}
         text = render_document(fields, "第一条 正文")
         header, body = read_header(text)
         self.assertEqual(header["title"], fields["title"])
         self.assertEqual(header["doc_no"], fields["doc_no"])
+        self.assertEqual((header["date"], header["status"]), ("", ""))
+        self.assertTrue(all(line == line.rstrip() for line in text.splitlines()))
         self.assertEqual(header["clauses"], "2")
         self.assertEqual(header["url"], "https://ecnote.alioc17.cn/doc/SD-SDPX-DISC-2026-005")
         self.assertIn("第一条 正文", body)

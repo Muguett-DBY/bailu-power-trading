@@ -456,6 +456,16 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
     unchanged = False
     fetch_failed = False
     selected = None
+
+    def relationship(tip: str) -> str | None:
+        if tip == current:
+            return "current"
+        if is_ancestor(source, current, tip):
+            return "forward"
+        if is_ancestor(source, tip, current):
+            return "behind"
+        return None
+
     try:
         for name, (tip, error, tags) in mirrored_tips.items():
             if error:
@@ -463,21 +473,15 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
                 continue
             if release_tags is not None:
                 release_tags[name] = tags
-            if tip == current:
-                unchanged = True
-                continue
-            fast_forward = is_ancestor(source, current, tip)
-            if not fast_forward:
+            relation = relationship(tip)
+            if relation is None:
                 tip, error = fetch_mirror(source, name, ref, log_path)
                 if error:
                     errors.append(error)
                     fetch_failed = True
                     continue
-                if tip == current or (not require_public and is_ancestor(source, tip, current)):
-                    unchanged = True
-                    continue
-                fast_forward = is_ancestor(source, current, tip)
-                if not fast_forward and local_git(source, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+                relation = relationship(tip)
+                if relation is None and local_git(source, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
                     # A missing ancestor can cross the shallow boundary. Request
                     # full history only after a normal incremental fetch.
                     tip, error = fetch_mirror(source, name, ref, log_path, "--unshallow")
@@ -485,11 +489,14 @@ def update_candidate(source: Path, current: str, preferred: str, log_path: Path,
                         errors.append(error)
                         fetch_failed = True
                         continue
-                    if tip == current or (not require_public and is_ancestor(source, tip, current)):
-                        unchanged = True
-                        continue
-                    fast_forward = is_ancestor(source, current, tip)
-            if not fast_forward:
+                    relation = relationship(tip)
+            if relation == "current" or (relation == "behind" and not require_public):
+                unchanged = True
+                continue
+            if relation == "behind":
+                errors.append(f"{name} 镜像落后于本地版本（镜像 {tip[:12]}，本地 {current[:12]}）。")
+                continue
+            if relation is None:
                 errors.append(f"{name} 的分支无法从本地 {current[:12]} 快进到 {tip[:12]}")
                 continue
             if selected is None:

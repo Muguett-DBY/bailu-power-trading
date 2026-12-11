@@ -336,7 +336,7 @@ def render_document(fields: dict, body: str) -> str:
         value = fields.get(name, "")
         if name == "clauses":
             header.append("clauses: %d" % int(value or 0))
-        elif name in ("title", "publisher", "doc_no"):
+        elif name in ("title", "publisher", "doc_no") or value == "":
             header.append('%s: %s' % (name, json.dumps(str(value), ensure_ascii=False)))
         else:
             header.append("%s: %s" % (name, value))
@@ -344,7 +344,8 @@ def render_document(fields: dict, body: str) -> str:
     header.append("---")
     meta = " · ".join(str(fields[key]) for key in
                       ("province", "category", "date", "status", "publisher") if fields.get(key))
-    return "\n".join(header) + "\n\n# %s\n\n> %s\n\n%s\n" % (fields["title"], meta, body)
+    attribution = f"> {meta}".rstrip()
+    return "\n".join(header) + f"\n\n# {fields['title']}\n\n{attribution}\n\n{body}\n"
 
 
 def read_header(text: str) -> tuple[dict, str]:
@@ -431,7 +432,7 @@ class Archive:
     def rewrite_header(self, fields: dict, target: Path) -> None:
         path = self.docs / ("%s.md" % fields["id"])
         old, body = read_header(path.read_text(encoding="utf-8"))
-        heading = f"# {old['title']}\n\n> "
+        heading = f"# {old['title']}\n\n>"
         body = body.lstrip("\n")
         rest = body.removeprefix(heading)
         if rest != body and "\n\n" in rest:

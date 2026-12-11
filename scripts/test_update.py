@@ -366,6 +366,29 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
         self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
 
+    def test_current_public_checkout_does_not_fetch_a_known_behind_mirror(self):
+        self.git(self.checkout, "pull", "--ff-only")
+        tips = {"github": (self.new, "", {}), "gitee": (self.old, "", {})}
+        output = io.StringIO()
+        with (patch.object(bootstrap, "mirror_tip", side_effect=lambda _source, name: tips[name]),
+              patch.object(bootstrap, "fetch_mirror", return_value=("", "gitee 取回超时")) as fetch,
+              contextlib.redirect_stdout(output)):
+            self.assertIsNone(bootstrap.update_candidate(self.checkout, self.new, "gitee",
+                                                        self.project / "git.log", require_public=True))
+        fetch.assert_not_called()
+        self.assertIn("gitee 镜像落后", output.getvalue())
+        self.assertNotIn("无法从本地", output.getvalue())
+
+    def test_a_behind_mirror_alone_cannot_verify_a_public_checkout(self):
+        self.git(self.checkout, "pull", "--ff-only")
+        tips = {"github": ("", "github 查询分支超时", {}), "gitee": (self.old, "", {})}
+        with (patch.object(bootstrap, "mirror_tip", side_effect=lambda _source, name: tips[name]),
+              patch.object(bootstrap, "fetch_mirror", return_value=(self.old, "")) as fetch,
+              self.assertRaisesRegex(SystemExit, "gitee 镜像落后")):
+            bootstrap.update_candidate(self.checkout, self.new, "github", self.project / "git.log",
+                                       require_public=True)
+        fetch.assert_not_called()
+
     def test_incomparable_updates_refuse_to_choose_either_mirror(self):
         divergent = self.remote.parent / "divergent"
         self.git(self.project, "clone", self.mirrors["gitee"], str(divergent))

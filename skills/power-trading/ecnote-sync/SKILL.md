@@ -7,6 +7,8 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 框架随 `knowledge/ecnote/` 提供离线快照，其中有 `index.json`、`index.csv` 和 `docs/<id>.md`。已部署项目运行同步后，优先读取项目 `.bailu/ecnote/` 的相同文件。该处还记录检查日期和待处理条目。引用快照前先核对一次新旧。
 
+[仓库同步任务](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)每天两次增量刷新内置快照。每轮最多抓取 35 篇正文，联网预算为 240 秒。超出本轮预算的条目和分页游标可随缓存续跑。任务仅提交通过完整性检查和专项回归的正文与索引。维护者可以手动运行任务，启用 `dry_run` 时只预览结果。
+
 ## 1. 先检查
 
 在框架目录运行下列命令。自动识别不到已部署项目时，附上 `--project <项目根目录>`。

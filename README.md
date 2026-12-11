@@ -48,7 +48,7 @@ flowchart LR
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.4 → v0.8.7** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.4 → v0.8.8** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -70,12 +70,12 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 | --- | --- |
 | 电力交易手册 | 47 个文件，892 个主题，主题条目标注文件与条款 |
 | 官方政策文库 | 151 份全文及目录，18 条已核验版本记录 |
-| ECNote 补充快照 | 3,076 篇正文、JSON 与 CSV 索引 |
+| ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
 | 电价参数 | 34 张电网输配电价表、33 条煤电容量电价 |
 
 政策结论按地区、交易日、主体与发文机关原文判断。对快照乱码、缺失状态与冲突标签，请查[来源说明](knowledge/ecnote/README.md)和官方文件。
 
-ECNote 会持续收录新文件。引用快照前，Agent 检查快照状态。发现新增或变更时可增量同步至项目的 `.bailu/ecnote/`，框架源码的内置快照随发版更新。检查结论默认复用 24 小时。站点不可达时使用当前快照并注明日期。 [同步技能](skills/power-trading/ecnote-sync/SKILL.md)
+ECNote 会持续收录新文件。GitHub 每天两次增量刷新内置快照，校验通过后才提交正文和索引。项目中仍可随时检查和同步，新增内容写入 `.bailu/ecnote/`。检查结论默认复用 24 小时。站点不可达时使用当前快照并注明日期。 [同步技能](skills/power-trading/ecnote-sync/SKILL.md) · [同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
 
 ```text
 python scripts/ecnote_sync.py --project "<项目>" --check --format json

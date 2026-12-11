@@ -1,27 +1,80 @@
-name: ECNote freshness
+name: Refresh ECNote snapshot
 
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '17 3,15 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview changes without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: ecnote-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  check:
+  refresh:
+    if: github.repository == 'Muguett-DBY/bailu-power-trading' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
     env:
       PYTHONUTF8: '1'
+      DRY_RUN: ${{ inputs.dry_run || false }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          ref: main
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           python-version: '3.13'
-      - name: Compare the snapshot with ECNote
-        run: uv run python scripts/ecnote_sync.py --check --force --fail-on-stale --format json
-      - name: Report coverage and snapshot age
-        if: always()
-        run: uv run python scripts/knowledge_coverage.py --check --format json
+      - name: Restore pending documents and page cursor
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            knowledge/ecnote/.sync-pending.json
+            knowledge/ecnote/.sync-state.json
+          key: ecnote-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ecnote-sync-v1-
+      - name: Refresh the public snapshot
+        shell: bash
+        run: |
+          args=(--archive knowledge/ecnote --update --limit 35 --max-seconds 240 --timeout 12 --refresh-meta 150)
+          if [[ "$DRY_RUN" == true ]]; then
+            args+=(--dry-run)
+          fi
+          uv run python scripts/ecnote_sync.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Validate snapshot and run regressions
+        shell: bash
+        run: |
+          uv run python scripts/knowledge_coverage.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run python -m unittest discover -s scripts -p test_ecnote_sync.py
+          uv run python -m unittest discover -s scripts -p test_knowledge_coverage.py
+      - name: Publish audited changes
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          git add -- knowledge/ecnote/index.csv knowledge/ecnote/index.json ':(glob)knowledge/ecnote/docs/*.md'
+          if git diff --cached --quiet; then
+            echo 'No ECNote file changes.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Update the ECNote policy snapshot'
+          git push origin HEAD:refs/heads/main
+          echo "Published $(git rev-parse --short HEAD)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Save pending documents and page cursor
+        if: ${{ !inputs.dry_run }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            knowledge/ecnote/.sync-pending.json
+            knowledge/ecnote/.sync-state.json
+          key: ecnote-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
