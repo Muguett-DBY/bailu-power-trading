@@ -5,7 +5,7 @@ province: 国家
 category: 中长期
 date: 2026-11-10
 status: 现行有效
-publisher: ""
+publisher: "国家能源局华北监管局"
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-HBJ-ZCFG-2026-012
 
 # 国家能源局综合司关于公布《现代化用电营商环境“三个一批”建设典型案... 2026-11-10
 
-> 国家 · 中长期 · 2026-11-10 · 现行有效
+> 国家 · 中长期 · 2026-11-10 · 现行有效 · 国家能源局华北监管局
 
 采集站点：国家能源局华北监管局·政策法规（https://hbj.nea.gov.cn/xxgk/zcfg/）现代化用电营商环境“三个一批”建设典型案例清单
 

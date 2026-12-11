@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-11-04
 status: 现行有效
-publisher: ""
+publisher: "发改环资〔2026〕1487号"
 doc_no: "发改环资〔2026〕1487号"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NDRC-ZCFB-2026-045
 
 # 关于印发《生态产品总值核算规范》的通知(发改环资〔2026〕1487号)
 
-> 国家 · 国家政策 · 2026-11-04 · 现行有效
+> 国家 · 国家政策 · 2026-11-04 · 现行有效 · 发改环资〔2026〕1487号
 
 采集站点：国家发展和改革委员会·政策发布/通知（https://www.ndrc.gov.cn/xxgk/zcfb/tz/）生态产品总值核算规范
 

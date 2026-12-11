@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-11-27
 status: 征求意见
-publisher: ""
+publisher: "国家能源局"
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-142
 
 # 国家能源局综合司关于向社会公开征求《光伏发电利用率统计监测管理办法（公开征求意见稿）》意见的公告
 
-> 国家 · 国家政策 · 2026-11-27 · 征求意见
+> 国家 · 国家政策 · 2026-11-27 · 征求意见 · 国家能源局
 
 光伏发电利用率统计监测管理办法（公开征求意见稿）
 

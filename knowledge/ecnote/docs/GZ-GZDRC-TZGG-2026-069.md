@@ -5,7 +5,7 @@ province: 贵州
 category: 省级政策
 date: 2026-11-17
 status: 现行有效
-publisher: ""
+publisher: "贵州省发展和改革委员会"
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/GZ-GZDRC-TZGG-2026-069
 
 # 贵州省工业和信息化厅等七部门关于联合印发首届“黔创杯”工业设计大赛工作方案的通知
 
-> 贵州 · 省级政策 · 2026-11-17 · 现行有效
+> 贵州 · 省级政策 · 2026-11-17 · 现行有效 · 贵州省发展和改革委员会
 
 贵州省首届“黔创杯”工业设计大赛工作方案
 

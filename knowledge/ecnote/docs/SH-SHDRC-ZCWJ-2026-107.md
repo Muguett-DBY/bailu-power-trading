@@ -5,7 +5,7 @@ province: 上海
 category: 省级政策
 date: 2026-11-13
 status: 现行有效
-publisher: ""
+publisher: "上海市发展和改革委员会"
 doc_no: "无"
 clauses: 7
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-107
 
 # 关于开展企业绿色绩效评价 加大金融支持力度的通知
 
-> 上海 · 省级政策 · 2026-11-13 · 现行有效
+> 上海 · 省级政策 · 2026-11-13 · 现行有效 · 上海市发展和改革委员会
 
 采集站点：上海市发展和改革委员会·政策文件（https://fgw.sh.gov.cn/fgw_zcwjfl/index.html）上海市制造业企业绿色绩效评价指南（试行）
 
