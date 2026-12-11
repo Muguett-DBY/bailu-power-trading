@@ -62,7 +62,7 @@ func TestAFolderNamedByHomeThatIsNotTheFrameworkIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if found, err := frameworkDir(nested); err != nil || filepath.Base(found) != "bailu-power-trading" {
+	if found, err := frameworkDir(nested); err != nil || found != filepath.Dir(nested) {
 		t.Errorf("the framework above the folder named was not found: %v, %v", found, err)
 	}
 }

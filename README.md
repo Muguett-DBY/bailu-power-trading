@@ -62,6 +62,10 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 本地缺少更新脚本或版本早于 v0.8.2 时，Agent 直接从 GitHub 或 Gitee 获取官方更新器。旧脚本退出后缺少本轮报告或部署提交记录时，Agent 也会用新版更新器完成这轮请求。宿主需能读取工作区和官方更新入口，并执行 Git 与 Python。 [Agent 更新步骤](skills/power-trading/framework-maintenance/SKILL.md)
 
+## 遇到故障时
+
+在宿主里说 **「修复这个框架错误，通过测试后提交 GitHub 和 Gitee PR」**。Agent 先恢复当前任务，确认是框架缺陷后在独立副本修复。通过验证的补丁按授权提交，维护者合并后可用「更新框架」取得修复。 [框架修复指南](docs/framework-repair.md)
+
 ## 知识库
 
 在项目内可以直接说 **「把这个政策文件导入项目知识库」** 或 **「把这个网页作为项目资料导入」**。导入内容存到项目自己的 `.bailu-knowledge/`，保留原件、来源和版本记录，随该项目的文件管理。查询规则时可同时查项目资料和下表的框架内置资料。 [导入、检索与版本说明](docs/project-knowledge.md)
