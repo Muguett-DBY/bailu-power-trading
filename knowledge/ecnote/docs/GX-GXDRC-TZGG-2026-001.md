@@ -5,7 +5,7 @@ province: 广西
 category: 结算与考核
 date: 2026-01-06
 status: 现行有效
-publisher: "条文 21 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/GX-GXDRC-TZGG-2026-001
 
 # 广西壮族自治区发展和改革委员会 广西壮族自治区能源局关于《广西壮族自治区新能源项目机制电量结算细则（试行）》...
 
-> 广西 · 结算与考核 · 2026-01-06 · 现行有效 · 条文 21 条
+> 广西 · 结算与考核 · 2026-01-06 · 现行有效
 
 广西壮族自治区新能源项目机制电量结算细则（试行）
 

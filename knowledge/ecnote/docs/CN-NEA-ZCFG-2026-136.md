@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-11-05
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-136
 
 # 国家能源局综合司关于公布《现代化用电营商环境“三个一批”建设典型案例清单》的通知
 
-> 国家 · 国家政策 · 2026-11-05 · 现行有效 · 条文 4 条
+> 国家 · 国家政策 · 2026-11-05 · 现行有效
 
 采集站点：国家能源局·政策/公开（站内检索政策节点 dff315951e804508b34d6d8ce2bab96f）现代化用电营商环境“三个一批”建设典型案例清单
 

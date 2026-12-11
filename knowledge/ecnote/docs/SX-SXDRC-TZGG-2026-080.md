@@ -5,7 +5,7 @@ province: 山西
 category: 省级政策
 date: 2026-06-26
 status: 现行有效
-publisher: "条文 6 条"
+publisher: ""
 doc_no: "无"
 clauses: 6
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXDRC-TZGG-2026-080
 
 # 关于公开征集资金清算审核第三方服务机构的通知
 
-> 山西 · 省级政策 · 2026-06-26 · 现行有效 · 条文 6 条
+> 山西 · 省级政策 · 2026-06-26 · 现行有效
 
 根据工作需要，省发展改革委近期将组织对相关资金的实际使用情况开展清算审核工作，现公开征集会计师事务所提供服务，具体事宜如下：
 

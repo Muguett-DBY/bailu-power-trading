@@ -5,7 +5,7 @@ province: 山西
 category: 省级政策
 date: 2026-10-20
 status: 现行有效
-publisher: "条文 5 条"
+publisher: ""
 doc_no: "无"
 clauses: 5
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXDRC-TZGG-2026-118
 
 # 关于组织开展申报2025年数字领域“揭榜挂帅”项目验收的通知
 
-> 山西 · 省级政策 · 2026-10-20 · 现行有效 · 条文 5 条
+> 山西 · 省级政策 · 2026-10-20 · 现行有效
 
 采集站点：山西省发展和改革委员会·通知公告（https://fgw.shanxi.gov.cn/tzgg/）山西省数字领域2025年度“揭榜挂帅”研究项目验收申报书申报方向任务名称承担单位 （盖章）填表日期结项说明
 

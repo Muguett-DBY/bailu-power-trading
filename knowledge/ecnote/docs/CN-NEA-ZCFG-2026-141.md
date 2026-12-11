@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-11-27
 status: 现行有效
-publisher: "条文 18 条"
+publisher: ""
 doc_no: "无"
 clauses: 18
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-141
 
 # 国家能源局关于修订印发《供电企业信息公开实施办法》的通知
 
-> 国家 · 国家政策 · 2026-11-27 · 现行有效 · 条文 18 条
+> 国家 · 国家政策 · 2026-11-27 · 现行有效
 
 供电企业信息公开实施办法
 

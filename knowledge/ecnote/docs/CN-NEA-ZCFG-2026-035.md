@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-05-22
 status: 征求意见
-publisher: "条文 27 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-035
 
 # 国家能源局综合司关于公开征求《油气管网设施公平开放信息公开与报送办法》（征求意见稿）意见的通知
 
-> 国家 · 国家政策 · 2026-05-22 · 征求意见 · 条文 27 条
+> 国家 · 国家政策 · 2026-05-22 · 征求意见
 
 油气管网设施公平开放信息公开与报送办法（征求意见稿）
 

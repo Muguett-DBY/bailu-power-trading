@@ -5,7 +5,7 @@ province: 山东
 category: 中长期
 date: 2026-09-09
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-028
 
 # 山东省发展和改革委员会 山东省财政厅关于导游人员资格现场考试收费标准...
 
-> 山东 · 中长期 · 2026-09-09 · 现行有效 · 条文 4 条
+> 山东 · 中长期 · 2026-09-09 · 现行有效
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）山东省发展和改革委员会山东省财政厅关于导游人员资格现场考试收费标准的通知省文化和旅游厅：你厅《关于核定导游人员资格考试收费标准的申请》收悉。经研究，现将有关事项通知如下。
 

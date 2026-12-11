@@ -5,7 +5,7 @@ province: 辽宁
 category: 省级政策
 date: 2026-11-09
 status: 现行有效
-publisher: "条文 12 条"
+publisher: ""
 doc_no: "无"
 clauses: 12
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/LN-LNDRC-TZGG-2026-062
 
 # 关于建立发电侧可靠容量补偿机制的通知
 
-> 辽宁 · 省级政策 · 2026-11-09 · 现行有效 · 条文 12 条
+> 辽宁 · 省级政策 · 2026-11-09 · 现行有效
 
 采集站点：辽宁省发展和改革委员会·通知公告（https://fgw.ln.gov.cn/fgw/index/tzgg/index.shtml）发电侧可靠容量补偿机制相关说明
 

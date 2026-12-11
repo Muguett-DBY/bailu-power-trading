@@ -5,7 +5,7 @@ province: 广东
 category: 省级政策
 date: 2026-11-20
 status: 现行有效
-publisher: "条文 9 条"
+publisher: ""
 doc_no: "无"
 clauses: 9
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/GD-GDDRC-ZCWJ-2026-011
 
 # 关于印发广东省工程建设项目招标投标活动异议和投诉处理工作指引（试行）的通知
 
-> 广东 · 省级政策 · 2026-11-20 · 现行有效 · 条文 9 条
+> 广东 · 省级政策 · 2026-11-20 · 现行有效
 
 异议处理流程图投诉处理流程图异议书（参考格式）异议提起人：联系地址：联系方式：
 

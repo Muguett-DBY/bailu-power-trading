@@ -5,7 +5,7 @@ province: 陕西
 category: 中长期
 date: 2026-04-10
 status: 现行有效
-publisher: "条文 15 条"
+publisher: ""
 doc_no: "无"
 clauses: 15
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SN-SNXDRC-ZCFG-2026-002
 
 # 陕西省发展和改革委员会关于印发《陕西省秦岭生态环境破坏行为举报奖励...
 
-> 陕西 · 中长期 · 2026-04-10 · 现行有效 · 条文 15 条
+> 陕西 · 中长期 · 2026-04-10 · 现行有效
 
 采集站点：陕西省发展和改革委员会·行政规范性文件（https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/xzgfxwj/）各设区市人民政府，省人民政府各工作部门、各直属机构：经省政府同意，现将《陕西省秦岭生态环境破坏行为举报奖励机制》印发给你们，请认真贯彻实施。陕西省发展和改革委员会陕西省秦岭生态环境破坏行为举报奖励机制
 

@@ -5,7 +5,7 @@ province: 河北
 category: 省级政策
 date: 2026-03-13
 status: 现行有效
-publisher: "条文 28 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/HE-HEDRC-ZCFG-2026-005
 
 # 河北省发展和改革委员会关于印发《河北省风电和光伏发电项目投资主体招标文件示范文本（试行）》的通知
 
-> 河北 · 省级政策 · 2026-03-13 · 现行有效 · 条文 28 条
+> 河北 · 省级政策 · 2026-03-13 · 现行有效
 
 采集站点：河北省发展和改革委员会·政策法规（https://hbdrc.hebei.gov.cn/jhlm/jhzcfg/）河北省风电和光伏发电项目投资主体招标文件示范文本（试行）使用说明
 

@@ -5,7 +5,7 @@ province: 国家
 category: 中长期
 date: 2026-01-06
 status: 现行有效
-publisher: "条文 194 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-HZJ-ZCFG-2026-001
 
 # 关于印发《西藏自治区电力中长期交易实施细则》的通知 2026-01-06
 
-> 国家 · 中长期 · 2026-01-06 · 现行有效 · 条文 194 条
+> 国家 · 中长期 · 2026-01-06 · 现行有效
 
 采集站点：国家能源局华中监管局·政策法规（https://hzj.nea.gov.cn/xxgk/zcfg/）西藏自治区电力中长期交易实施细则风险、保障市场供需为目标，不得操纵市场价格、损害其他市场成员的合法权益。任何单位和个人不得不当干预市场运行。
 

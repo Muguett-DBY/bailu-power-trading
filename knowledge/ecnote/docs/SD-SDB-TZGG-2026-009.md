@@ -5,7 +5,7 @@ province: 山东
 category: 辅助服务
 date: 2026-10-10
 status: 现行有效
-publisher: "条文 122 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDB-TZGG-2026-009
 
 # 关于印发《山东省电力并网运行管理实施细则》《山东省电力辅助服务管理实施细则》(2026年修订...
 
-> 山东 · 辅助服务 · 2026-10-10 · 现行有效 · 条文 122 条
+> 山东 · 辅助服务 · 2026-10-10 · 现行有效
 
 采集站点：国家能源局山东监管办公室·政策文件（https://sdb.nea.gov.cn/dtyw/tzgg/）山东省电力并网运行管理实施细则
 

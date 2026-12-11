@@ -5,7 +5,7 @@ province: 贵州
 category: 省级政策
 date: 2026-04-10
 status: 现行有效
-publisher: "条文 29 条"
+publisher: ""
 doc_no: "黔发改法规〔2026〕197号"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/GZ-GZDRC-TZGG-2026-025
 
 # 省发展改革委等十三部门关于印发《贵州省政府投资项目标后履约重点环节监督管理办法（试行）》的通知（黔发改法规〔2026〕197号）
 
-> 贵州 · 省级政策 · 2026-04-10 · 现行有效 · 条文 29 条
+> 贵州 · 省级政策 · 2026-04-10 · 现行有效
 
 采集站点：贵州省发展和改革委员会·通知公告（https://fgw.guizhou.gov.cn/fggz/tzgg/）贵州省政府投资项目标后履约重点环节监督管理办法（试行）
 

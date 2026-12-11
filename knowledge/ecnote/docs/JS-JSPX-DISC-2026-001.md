@@ -5,7 +5,7 @@ province: 江苏
 category: 辅助服务
 date: 2026-11-30
 status: 现行有效
-publisher: "条文 38 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/JS-JSPX-DISC-2026-001
 
 # 《江苏电力爬坡辅助服务市场实施细则（2026版）》
 
-> 江苏 · 辅助服务 · 2026-11-30 · 现行有效 · 条文 38 条
+> 江苏 · 辅助服务 · 2026-11-30 · 现行有效
 
 江苏电力爬坡辅助服务市场实施细则
 

@@ -5,7 +5,7 @@ province: 国家
 category: 辅助服务
 date: 2026-10-09
 status: 征求意见
-publisher: "条文 70 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-XBJ-TZGG-2026-006
 
 # 国家能源局西北监管局关于公开征求《青海电力调频辅助服务市场实施细则（征求意见... 2026-10-09
 
-> 国家 · 辅助服务 · 2026-10-09 · 征求意见 · 条文 70 条
+> 国家 · 辅助服务 · 2026-10-09 · 征求意见
 
 采集站点：国家能源局西北监管局·通知公告（https://xbj.nea.gov.cn/dtyw/tzgg/）青海电力调频辅助服务市场实施细则（征求意见稿）
 

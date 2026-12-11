@@ -5,7 +5,7 @@ province: 国家
 category: 中长期
 date: 2026-04-08
 status: 现行有效
-publisher: "条文 42 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-022
 
 # 国家能源局电力业务资质管理中心2026年部门预算
 
-> 国家 · 中长期 · 2026-04-08 · 现行有效 · 条文 42 条
+> 国家 · 中长期 · 2026-04-08 · 现行有效
 
 采集站点：国家能源局·政策/公开（站内检索政策节点 dff315951e804508b34d6d8ce2bab96f）第一部分国家能源局电力业务资质管理中心概况
 

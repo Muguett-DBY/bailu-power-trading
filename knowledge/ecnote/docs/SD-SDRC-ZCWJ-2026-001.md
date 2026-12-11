@@ -5,7 +5,7 @@ province: 山东
 category: 省级政策
 date: 2026-06-30
 status: 现行有效
-publisher: "条文 5 条"
+publisher: ""
 doc_no: "无"
 clauses: 5
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-001
 
 # 山东省发展和改革委员会 山东省财政厅关于教师资格考试收费标准的通知
 
-> 山东 · 省级政策 · 2026-06-30 · 现行有效 · 条文 5 条
+> 山东 · 省级政策 · 2026-06-30 · 现行有效
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）山东省发展和改革委员会山东省财政厅关于教师资格考试收费标准的通知省教育厅：为规范教师资格考试收费管理，经研究，现将相关考试收费标准及有关事项通知如下。
 

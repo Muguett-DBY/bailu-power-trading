@@ -5,7 +5,7 @@ province: 山西
 category: 省级政策
 date: 2026-01-29
 status: 现行有效
-publisher: "条文 43 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXDRC-TZGG-2026-019
 
 # 关于深入贯彻落实《招标人主体责任履行指引》的通知
 
-> 山西 · 省级政策 · 2026-01-29 · 现行有效 · 条文 43 条
+> 山西 · 省级政策 · 2026-01-29 · 现行有效
 
 采集站点：山西省发展和改革委员会·通知公告（https://fgw.shanxi.gov.cn/tzgg/）招标人主体责任履行指引
 

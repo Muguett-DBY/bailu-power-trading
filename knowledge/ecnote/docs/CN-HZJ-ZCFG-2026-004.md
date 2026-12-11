@@ -5,7 +5,7 @@ province: 国家
 category: 省级政策
 date: 2026-01-30
 status: 现行有效
-publisher: "条文 105 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-HZJ-ZCFG-2026-004
 
 # 华中能源监管局关于印发《华中区域（东四省）电力互济交易实施细则》的通知 2026-01-30
 
-> 国家 · 省级政策 · 2026-01-30 · 现行有效 · 条文 105 条
+> 国家 · 省级政策 · 2026-01-30 · 现行有效
 
 采集站点：国家能源局华中监管局·政策法规（https://hzj.nea.gov.cn/xxgk/zcfg/）华中区域（东四省）电力互济交易实施细则
 

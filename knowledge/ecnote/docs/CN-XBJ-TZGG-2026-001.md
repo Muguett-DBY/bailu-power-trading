@@ -5,7 +5,7 @@ province: 国家
 category: 省级政策
 date: 2026-04-29
 status: 现行有效
-publisher: "条文 5 条"
+publisher: ""
 doc_no: "无"
 clauses: 5
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-XBJ-TZGG-2026-001
 
 # 国家能源局西北监管局关于防范违规代办电力业务资质许可的通告 2026-04-29
 
-> 国家 · 省级政策 · 2026-04-29 · 现行有效 · 条文 5 条
+> 国家 · 省级政策 · 2026-04-29 · 现行有效
 
 采集站点：国家能源局西北监管局·通知公告（https://xbj.nea.gov.cn/dtyw/tzgg/）为方便企业群众规范便捷办理许可业务，防范中介违规代办，切实维护广大企业和群众的合法权益，现通告如下：
 

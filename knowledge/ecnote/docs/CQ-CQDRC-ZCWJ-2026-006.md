@@ -5,7 +5,7 @@ province: 重庆
 category: 省级政策
 date: 2026-09-01
 status: 现行有效
-publisher: "条文 10 条"
+publisher: ""
 doc_no: "无"
 clauses: 10
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CQ-CQDRC-ZCWJ-2026-006
 
 # 重庆市人民政府办公厅关于印发《重庆市进一步推动经济稳中向好若干政策举措》的通知
 
-> 重庆 · 省级政策 · 2026-09-01 · 现行有效 · 条文 10 条
+> 重庆 · 省级政策 · 2026-09-01 · 现行有效
 
 采集站点：重庆市发展和改革委员会·政策文件（https://fzggw.cq.gov.cn/zwgk/zfxxgkml/zcwj/）各区县（自治县）人民政府，市政府各部门，有关单位：《重庆市进一步推动经济稳中向好若干政策举措》已经市政府同意，现印发给你们，并提出如下工作要求，请认真贯彻执行。
 

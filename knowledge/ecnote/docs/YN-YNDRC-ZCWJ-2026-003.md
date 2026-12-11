@@ -5,7 +5,7 @@ province: 云南
 category: 省级政策
 date: 2026-02-02
 status: 现行有效
-publisher: "条文 20 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/YN-YNDRC-ZCWJ-2026-003
 
 # 推动2026年一季度经济平稳开局工作方案
 
-> 云南 · 省级政策 · 2026-02-02 · 现行有效 · 条文 20 条
+> 云南 · 省级政策 · 2026-02-02 · 现行有效
 
 采集站点：云南省发展和改革委员会·政策文件（https://yndrc.yn.gov.cn/zwgk/zcwj/qtwj/）为全面贯彻落实中央经济工作会议及省委十一届九次全会、省委经济工作会议精神，发挥存量政策和增量政策集成效应，推动一季度经济实现平稳开局，为“十五五”起好步打下坚实基础，制定本方案。
 

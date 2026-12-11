@@ -5,7 +5,7 @@ province: 山西
 category: 省级政策
 date: 2026-11-16
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXDRC-TZGG-2026-130
 
 # 关于公布我委农民工欠薪举报投诉渠道的公告
 
-> 山西 · 省级政策 · 2026-11-16 · 现行有效 · 条文 4 条
+> 山西 · 省级政策 · 2026-11-16 · 现行有效
 
 为进一步畅通农民工欠薪投诉举报渠道，维护农民工合法权益，现将山西省发展改革委欠薪举报投诉渠道公布如下：
 

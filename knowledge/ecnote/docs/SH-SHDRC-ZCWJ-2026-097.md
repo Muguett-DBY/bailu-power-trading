@@ -5,7 +5,7 @@ province: 上海
 category: 省级政策
 date: 2026-10-20
 status: 现行有效
-publisher: "条文 33 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-097
 
 # 关于上海市贯彻落实新能源上网电价市场化改革有关事项的通知
 
-> 上海 · 省级政策 · 2026-10-20 · 现行有效 · 条文 33 条
+> 上海 · 省级政策 · 2026-10-20 · 现行有效
 
 上海市新能源可持续发展差价结算工作方案
 

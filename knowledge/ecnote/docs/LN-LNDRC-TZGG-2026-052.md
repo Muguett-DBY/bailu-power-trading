@@ -5,7 +5,7 @@ province: 辽宁
 category: 省级政策
 date: 2026-09-09
 status: 现行有效
-publisher: "条文 32 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/LN-LNDRC-TZGG-2026-052
 
 # 关于印发《辽宁省虚拟电厂管理办法（试行）》的通知
 
-> 辽宁 · 省级政策 · 2026-09-09 · 现行有效 · 条文 32 条
+> 辽宁 · 省级政策 · 2026-09-09 · 现行有效
 
 采集站点：辽宁省发展和改革委员会·通知公告（https://fgw.ln.gov.cn/fgw/index/tzgg/index.shtml）辽宁省虚拟电厂管理办法（试行）
 

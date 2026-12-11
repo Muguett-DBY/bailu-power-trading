@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-06-08
 status: 现行有效
-publisher: "条文 28 条"
+publisher: ""
 doc_no: "发改农经〔2026〕713号"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NDRC-ZCFB-2026-025
 
 # 关于印发《生态保护修复领域中央预算内投资专项管理办法》的通知(发改农经〔2026〕713号)
 
-> 国家 · 国家政策 · 2026-06-08 · 现行有效 · 条文 28 条
+> 国家 · 国家政策 · 2026-06-08 · 现行有效
 
 采集站点：国家发展和改革委员会·政策发布/通知（https://www.ndrc.gov.cn/xxgk/zcfb/tz/）生态保护修复领域中央预算内投资专项管理办法
 

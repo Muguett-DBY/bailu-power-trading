@@ -5,7 +5,7 @@ province: 贵州
 category: 省级政策
 date: 2026-06-16
 status: 现行有效
-publisher: "条文 16 条"
+publisher: ""
 doc_no: "无"
 clauses: 16
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/GZ-GZDRC-TZGG-2026-042
 
 # 贵州省发展和改革委员会关于征集2026年第二批“小切口、见效快”政策课题研究单位的公告
 
-> 贵州 · 省级政策 · 2026-06-16 · 现行有效 · 条文 16 条
+> 贵州 · 省级政策 · 2026-06-16 · 现行有效
 
 采集站点：贵州省发展和改革委员会·通知公告（https://fgw.guizhou.gov.cn/fggz/tzgg/）贵州省发展和改革委员会“小切口、见效快”政策研究课题申报书课题名称：课题负责人：负责人所在单位：填表日期：填表说明
 

@@ -5,7 +5,7 @@ province: 河北
 category: 省级政策
 date: 2026-04-23
 status: 现行有效
-publisher: "条文 5 条"
+publisher: ""
 doc_no: "无"
 clauses: 5
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/HE-HEDRC-ZCFG-2026-009
 
 # 河北省发展和改革委员会 河北省财政厅关于核定华北制药集团有限责任公司幼儿园保教费收费标准的通知
 
-> 河北 · 省级政策 · 2026-04-23 · 现行有效 · 条文 5 条
+> 河北 · 省级政策 · 2026-04-23 · 现行有效
 
 采集站点：河北省发展和改革委员会·政策法规（https://hbdrc.hebei.gov.cn/jhlm/jhzcfg/）河北省教育厅：你厅《关于核定华北制药集团有限公司幼儿园保教费收费标准的函》收悉。经研究，现将华北制药集团有限公司幼儿园保教费收费标准及有关事项通知如下。
 

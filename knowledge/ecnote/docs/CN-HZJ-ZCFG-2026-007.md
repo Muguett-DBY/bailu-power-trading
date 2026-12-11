@@ -5,7 +5,7 @@ province: 国家
 category: 中长期
 date: 2026-04-14
 status: 现行有效
-publisher: "条文 128 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-HZJ-ZCFG-2026-007
 
 # 关于印发《重庆市电力中长期市场实施细则》的通知 2026-04-14
 
-> 国家 · 中长期 · 2026-04-14 · 现行有效 · 条文 128 条
+> 国家 · 中长期 · 2026-04-14 · 现行有效
 
 采集站点：国家能源局华中监管局·政策法规（https://hzj.nea.gov.cn/xxgk/zcfg/）重庆市电力中长期市场实施细则
 

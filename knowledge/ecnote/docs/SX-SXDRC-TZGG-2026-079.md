@@ -5,7 +5,7 @@ province: 山西
 category: 省级政策
 date: 2026-06-26
 status: 现行有效
-publisher: "条文 18 条"
+publisher: ""
 doc_no: "无"
 clauses: 18
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXDRC-TZGG-2026-079
 
 # 关于印发《山西省房建市政工程项目电子招标投标造价数据交换标准（试行）》的通知
 
-> 山西 · 省级政策 · 2026-06-26 · 现行有效 · 条文 18 条
+> 山西 · 省级政策 · 2026-06-26 · 现行有效
 
 采集站点：山西省发展和改革委员会·通知公告（https://fgw.shanxi.gov.cn/tzgg/）山西省房建市政工程项目电子招标评标数据交换标准（试行）\l _Toc23699 3 基本规定 PAGEREF _Toc23699 \h\l _Toc21181 4 接口数据规则 PAGEREF _Toc21181 \h\l _Toc19022 建设项目 PAGEREF _Toc19022 \h\l _Toc19488 招标信息 PAGEREF _Toc19488 \h\l _Toc26889 最高投标限价信息 PAGEREF _Toc26889 \h\l _Toc22374 投标信息 PAGEREF _Toc22374 \h\l _Toc30837 报价汇总 PAGEREF _Toc30837 \h\l _Toc24194 软硬件信息 PAGEREF _Toc24194 \h\l _Toc26528 单项工程 PAGEREF _Toc26528 \h\l _Toc5543 单位工程 PAGEREF _Toc5543 \h\l _Toc32222 费用汇总表 PAGEREF _Toc32222 \h\l _Toc17153 费用项 PAGEREF _Toc17153 \h\l _Toc15409 分部分项 PAGEREF _Toc15409 \h\l _Toc18551 清单单价分析 PAGEREF _Toc18551 \h\l _Toc9087 单价分析费用项 PAGEREF _Toc9087 \h\l _Toc30542 定额子目 PAGEREF _Toc30542 \h\l _Toc4511 子目单价分析 PAGEREF _Toc4511 \h\l _Toc29732 人材机含量 PAGEREF _Toc29732 \h\l _Toc8216 措施项目 PAGEREF _Toc8216 \h\l _Toc10721 通用措施明细 PAGEREF _Toc10721 \h\l _Toc2829 专业措施明细 PAGEREF _Toc2829 \h\l _Toc13732 大型机械进出场及安拆费用组成明细表 PAGEREF _Toc13732 \h\l _Toc11900 其他项目 PAGEREF _Toc11900 \h\l _Toc29006 其他项目清单 PAGEREF _Toc29006 \h\l _Toc6964 暂列金额 PAGEREF _Toc6964 \h\l _Toc5917 暂列金额明细 PAGEREF _Toc5917 \h\l _Toc1153 专业工程暂估价 PAGEREF _Toc1153 \h\l _Toc28454 专业工程暂估明细 PAGEREF _Toc28454 \h\l _Toc21558 计日工表 PAGEREF _Toc21558 \h\l _Toc15805 计日工标题 PAGEREF _Toc15805 \h\l _Toc24566 计日工项 PAGEREF _Toc24566 \h\l _Toc8716 总承包服务费 PAGEREF _Toc8716 \h\l _Toc20982 总承包服务费项 PAGEREF _Toc20982 \h\l _Toc10375 赶工措施项目明细 PAGEREF _Toc10375 \h\l _Toc4108 创优创新费 PAGEREF _Toc4108 \h\l _Toc2851 创优创新费明细 PAGEREF _Toc2851 \h\l _Toc2717 BIM技术施工应用服务费 PAGEREF _Toc2717 \h\l _Toc26848 BIM技术施工应用服务费明细 PAGEREF _Toc26848 \h\l _Toc27438 合同中约定的其他项目 PAGEREF _Toc27438 \h\l _Toc13170 合同中约定的其他项目明细 PAGEREF _Toc13170 \h\l _Toc14803 材料暂估价 PAGEREF _Toc14803 \h\l _Toc25366 暂估价材料明细 PAGEREF _Toc25366 \h\l _Toc25674 材料清单对应表 PAGEREF _Toc25674 \h\l _Toc4906 发包人提供材料一览表 PAGEREF _Toc4906 \h\l _Toc12994 发包人提供材料 PAGEREF _Toc12994 \h\l _Toc17474 承包人提供可调价主要材料表 PAGEREF _Toc17474 \h\l _Toc8221 价格信息调差法 PAGEREF _Toc8221 \h\l _Toc30694 价格信息调差明细 PAGEREF _Toc30694 \h\l _Toc6443 价格指数调差法 PAGEREF _Toc6443 \h\l _Toc15215 价格指数调差明细 PAGEREF _Toc15215 \h\l _Toc669 人材机汇总 PAGEREF _Toc669 \h\l _Toc8854 人材机 PAGEREF _Toc8854 \h\l _Toc9164 明细人材机含量 PAGEREF _Toc9164 \h\l _Toc30646 5 工程造价数据规则 PAGEREF _Toc30646 \h\l _Toc17546 人材机单价 PAGEREF _Toc17546 \h\l _Toc22216 定额综合单价 PAGEREF _Toc22216 \h\l _Toc32399 清单综合单价 PAGEREF _Toc32399 \h\l _Toc1862 A.1 费用汇总表中费用变量与名称 PAGEREF _Toc1862 \h\l _Toc7426 A.2 综合单价分析表中费用变量与名称 PAGEREF _Toc7426 \h\l _Toc9195 A.3 定额规范字典表 PAGEREF _Toc9195 \h适用范围本标准（试行）保证了造价信息的畅通和准确，规范了山西省房屋建筑与市政建设工程清单计价软件电子数据的交换，根据《中华人民共和国标准化法》制定本标准。
 

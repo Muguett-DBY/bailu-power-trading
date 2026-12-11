@@ -5,7 +5,7 @@ province: 国家
 category: 省级政策
 date: 2026-09-18
 status: 现行有效
-publisher: "条文 25 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-HBJ-ZCFG-2026-003
 
 # 国家能源局关于印发《油气管网设施公平开放信息公开与报送办法》的通知 2026-09-18
 
-> 国家 · 省级政策 · 2026-09-18 · 现行有效 · 条文 25 条
+> 国家 · 省级政策 · 2026-09-18 · 现行有效
 
 油气管网设施公平开放信息公开与报送办法
 

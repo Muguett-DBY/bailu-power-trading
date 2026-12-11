@@ -5,7 +5,7 @@ province: 河南
 category: 中长期
 date: 2026-07-30
 status: 现行有效
-publisher: "条文 8 条"
+publisher: ""
 doc_no: "无"
 clauses: 8
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/HA-HENB-TZGG-2026-001
 
 # 河南电力中长期市场交易实施细则有关政策解读
 
-> 河南 · 中长期 · 2026-07-30 · 现行有效 · 条文 8 条
+> 河南 · 中长期 · 2026-07-30 · 现行有效
 
 采集站点：国家能源局河南监管办公室·通知公告（https://henb.nea.gov.cn/dtyw/tzgg/）
 

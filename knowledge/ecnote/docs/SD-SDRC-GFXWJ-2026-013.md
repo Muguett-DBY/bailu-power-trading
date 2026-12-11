@@ -5,7 +5,7 @@ province: 山东
 category: 省级政策
 date: 2026-09-21
 status: 现行有效
-publisher: "条文 44 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-GFXWJ-2026-013
 
 # 山东省发展和改革委员会 国家能源局山东监管办公室 山东省能源局关于印发《山东省电力零售市场价格风险防控实施细则（修订稿）》的通知
 
-> 山东 · 省级政策 · 2026-09-21 · 现行有效 · 条文 44 条
+> 山东 · 省级政策 · 2026-09-21 · 现行有效
 
 山东省电力零售市场价格风险防控实施细则（修订稿）
 

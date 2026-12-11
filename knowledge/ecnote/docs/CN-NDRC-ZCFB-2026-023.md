@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-06-02
 status: 现行有效
-publisher: "条文 7 条"
+publisher: ""
 doc_no: "发改体改〔2026〕734号"
 clauses: 7
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NDRC-ZCFB-2026-023
 
 # 关于在云霄直流开展输电权市场化交易的通知(发改体改〔2026〕734号)
 
-> 国家 · 国家政策 · 2026-06-02 · 现行有效 · 条文 7 条
+> 国家 · 国家政策 · 2026-06-02 · 现行有效
 
 采集站点：国家发展和改革委员会·政策发布/通知（https://www.ndrc.gov.cn/xxgk/zcfb/tz/）云霄直流输电权市场化交易方案（暂行）
 

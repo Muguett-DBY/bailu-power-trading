@@ -5,7 +5,7 @@ province: 河北
 category: 省级政策
 date: 2026-02-12
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/HE-HEDRC-ZCFG-2026-004
 
 # 河北省发展和改革委员会河北省财政厅关于制定河北省普通高中学业水平考试收费标准的通知
 
-> 河北 · 省级政策 · 2026-02-12 · 现行有效 · 条文 4 条
+> 河北 · 省级政策 · 2026-02-12 · 现行有效
 
 采集站点：河北省发展和改革委员会·政策法规（https://hbdrc.hebei.gov.cn/jhlm/jhzcfg/）河北省教育厅：你厅《关于申请重新核定普通高中学业水平考试收费标准的函》（冀教财〔2026〕2号）收悉。经研究，现将有关事项通知如下。
 

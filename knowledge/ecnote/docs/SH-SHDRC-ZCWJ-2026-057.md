@@ -5,7 +5,7 @@ province: 上海
 category: 省级政策
 date: 2026-06-18
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-057
 
 # 上海市发展和改革委员会关于车用汽、柴油价格的通知（2026年6月18日）
 
-> 上海 · 省级政策 · 2026-06-18 · 现行有效 · 条文 4 条
+> 上海 · 省级政策 · 2026-06-18 · 现行有效
 
 采集站点：上海市发展和改革委员会·政策文件（https://fgw.sh.gov.cn/fgw_zcwjfl/index.html）各区发展改革委、中石化上海石油分公司、中石油上海销售分公司、中海油销售上海分公司：根据国家发展改革委的有关通知，现就本市车用汽油和车用柴油价格等有关事项通知如下：
 

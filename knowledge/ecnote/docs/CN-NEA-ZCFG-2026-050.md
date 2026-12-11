@@ -5,7 +5,7 @@ province: 国家
 category: 国家政策
 date: 2026-06-22
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-050
 
 # 关于2026年5月全国新增建档立卡新能源发电（不含户用光伏）项目情况的公告
 
-> 国家 · 国家政策 · 2026-06-22 · 现行有效 · 条文 4 条
+> 国家 · 国家政策 · 2026-06-22 · 现行有效
 
 采集站点：国家能源局·政策/公开（站内检索政策节点 dff315951e804508b34d6d8ce2bab96f）全国新增建档立卡新能源发电项目（不含分布式光伏）
 

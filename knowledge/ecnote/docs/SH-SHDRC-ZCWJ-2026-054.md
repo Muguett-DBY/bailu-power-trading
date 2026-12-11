@@ -5,7 +5,7 @@ province: 上海
 category: 年度交易公告
 date: 2026-06-09
 status: 现行有效
-publisher: "条文 8 条"
+publisher: ""
 doc_no: "无"
 clauses: 8
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-054
 
 # 关于组织开展2025年度上海市重点单位报送能源利用状况报告和温室气体排放报告以及能耗、碳排放总量和强度双控目标评价考核等相关工作的通知
 
-> 上海 · 年度交易公告 · 2026-06-09 · 现行有效 · 条文 8 条
+> 上海 · 年度交易公告 · 2026-06-09 · 现行有效
 
 采集站点：上海市发展和改革委员会·政策文件（https://fgw.sh.gov.cn/fgw_zcwjfl/index.html）主管部门主管区政府统一社会信用代码组织机构代码单位名称领域备注
 

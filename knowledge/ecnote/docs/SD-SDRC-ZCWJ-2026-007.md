@@ -5,7 +5,7 @@ province: 山东
 category: 中长期
 date: 2026-07-13
 status: 现行有效
-publisher: "条文 10 条"
+publisher: ""
 doc_no: "无"
 clauses: 10
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-007
 
 # 山东省发展和改革委员会 山东省财政厅关于做好2026年度山东省重点扶...
 
-> 山东 · 中长期 · 2026-07-13 · 现行有效 · 条文 10 条
+> 山东 · 中长期 · 2026-07-13 · 现行有效
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）度山东省重点扶持区域引进急需紧缺人才项目申报指南
 

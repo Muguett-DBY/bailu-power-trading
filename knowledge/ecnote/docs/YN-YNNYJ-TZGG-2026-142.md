@@ -5,7 +5,7 @@ province: 云南
 category: 省级政策
 date: 2026-09-16
 status: 征求意见
-publisher: "条文 19 条"
+publisher: ""
 doc_no: "无"
 clauses: 19
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/YN-YNNYJ-TZGG-2026-142
 
 # 云南省能源局关于公开征求《云南省能源高质量发展专项资金管理办法（征求意见稿）》意见建议的通知
 
-> 云南 · 省级政策 · 2026-09-16 · 征求意见 · 条文 19 条
+> 云南 · 省级政策 · 2026-09-16 · 征求意见
 
 采集站点：云南省能源局·通知公告（https://nyj.yn.gov.cn/zfxxgk/fdzdgknr/tzgg/）云南省能源高质量发展专项资金管理办法（征求意见稿）
 

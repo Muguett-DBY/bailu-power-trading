@@ -5,7 +5,7 @@ province: 山东
 category: 省级政策
 date: 2026-09-18
 status: 现行有效
-publisher: "条文 4 条"
+publisher: ""
 doc_no: "无"
 clauses: 4
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDB-TZGG-2026-008
 
 # 关于请未持续保持许可条件企业立即整改的公告
 
-> 山东 · 省级政策 · 2026-09-18 · 现行有效 · 条文 4 条
+> 山东 · 省级政策 · 2026-09-18 · 现行有效
 
 采集站点：国家能源局山东监管办公室·政策文件（https://sdb.nea.gov.cn/dtyw/tzgg/）人员入离职及兼任问题办理指南
 

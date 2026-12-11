@@ -5,7 +5,7 @@ province: 内蒙古
 category: 省级政策
 date: 2026-01-14
 status: 现行有效
-publisher: "条文 7 条"
+publisher: ""
 doc_no: "无"
 clauses: 7
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/NMG-NMGNYJ-TZGG-2026-003
 
 # 内蒙古自治区能源局关于加强中介服务管理有关事宜的通知
 
-> 内蒙古 · 省级政策 · 2026-01-14 · 现行有效 · 条文 7 条
+> 内蒙古 · 省级政策 · 2026-01-14 · 现行有效
 
 采集站点：内蒙古自治区能源局·通知公告（https://nyj.nmg.gov.cn/tzgg/）内能源运行字〔2026〕23号各盟市能源主管部门，有关单位：为加强能源项目审批事项中介服务管理，提升服务质量与效率，根据政府采购、工程咨询管理等规定，现将有关事宜通知如下。
 

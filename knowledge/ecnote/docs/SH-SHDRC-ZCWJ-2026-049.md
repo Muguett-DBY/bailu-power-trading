@@ -5,7 +5,7 @@ province: 上海
 category: 省级政策
 date: 2026-05-19
 status: 现行有效
-publisher: "条文 5 条"
+publisher: ""
 doc_no: "无"
 clauses: 5
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-049
 
 # 关于我市宗教场所和监狱监房生活用水、用电、用气执行居民价格的通知
 
-> 上海 · 省级政策 · 2026-05-19 · 现行有效 · 条文 5 条
+> 上海 · 省级政策 · 2026-05-19 · 现行有效
 
 采集站点：上海市发展和改革委员会·政策文件（https://fgw.sh.gov.cn/fgw_zcwjfl/index.html）各有关单位：为进一步落实宗教场所和监狱监房水电气价格政策，现就我市宗教场所和监狱监房生活用水、用电、用气执行居民价格有关事项通知如下：
 

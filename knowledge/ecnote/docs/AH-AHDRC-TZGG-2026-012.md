@@ -5,7 +5,7 @@ province: 安徽
 category: 省级政策
 date: 2026-11-12
 status: 现行有效
-publisher: "条文 0 条"
+publisher: "安徽省发展和改革委员会"
 doc_no: "无"
 clauses: 0
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/AH-AHDRC-TZGG-2026-012
 
 # 省级微型产业集聚区创建期满评估结果公示
 
-> 安徽 · 省级政策 · 2026-11-12 · 现行有效 · 条文 0 条
+> 安徽 · 省级政策 · 2026-11-12 · 现行有效 · 安徽省发展和改革委员会
 
 省级微型产业集聚区创建期满评估结果公示
 发布机关：安徽省发展和改革委员会

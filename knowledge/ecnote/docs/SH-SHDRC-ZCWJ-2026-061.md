@@ -5,7 +5,7 @@ province: 上海
 category: 省级政策
 date: 2026-07-03
 status: 现行有效
-publisher: "条文 17 条"
+publisher: ""
 doc_no: "无"
 clauses: 17
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-061
 
 # 关于印发《上海市节能降碳减排专项资金管理办法》的通知
 
-> 上海 · 省级政策 · 2026-07-03 · 现行有效 · 条文 17 条
+> 上海 · 省级政策 · 2026-07-03 · 现行有效
 
 采集站点：上海市发展和改革委员会·政策文件（https://fgw.sh.gov.cn/fgw_zcwjfl/index.html）各有关单位：经市政府同意，现将《上海市节能降碳减排专项资金管理办法》印发给你们，请认真按照执行。附件：上海市节能降碳减排专项资金管理办法上海市发展和改革委员会上海市财政局上海市节能降碳减排专项资金管理办法
 

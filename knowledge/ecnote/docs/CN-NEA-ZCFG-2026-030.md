@@ -5,7 +5,7 @@ province: 国家
 category: 中长期
 date: 2026-04-29
 status: 现行有效
-publisher: "条文 50 条"
+publisher: ""
 doc_no: "无"
 clauses: 20
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/CN-NEA-ZCFG-2026-030
 
 # 中国核电发展中心部门预算（2026）
 
-> 国家 · 中长期 · 2026-04-29 · 现行有效 · 条文 50 条
+> 国家 · 中长期 · 2026-04-29 · 现行有效
 
 采集站点：国家能源局·政策/公开（站内检索政策节点 dff315951e804508b34d6d8ce2bab96f）中国核电发展中心预算二〇二六年四月第一部分中国核电发展中心概况
 
