@@ -19,6 +19,7 @@
 | --- | --- |
 | 问框架能做什么、怎么开始、应准备哪些资料，或怎样配置项目 | [`framework-help`](skills/power-trading/framework-help/SKILL.md) |
 | 检查 Bailu 的版本、查看更新记录或执行升级 | `framework-maintenance` |
+| 工作中遇到框架错误、结果算错、流程失败，或用户要求修复并提交 PR | [`framework-repair`](skills/power-trading/framework-repair/SKILL.md) |
 | 查生效规则、文号或条款，或判断给定政策是否适用 | `policy-lookup` |
 | 检查或更新 ECNote 快照，补回缺失正文，核对站点篇数 | [`ecnote-sync`](skills/power-trading/ecnote-sync/SKILL.md) |
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
@@ -30,6 +31,8 @@
 | 做申报草稿、维护台账或复盘 | 分别用 `declaration-checklist`、`trading-ledger`、`trading-review`，跨环节用 `trading-workflow` |
 
 组合任务按依赖顺序执行。技能可从宿主目录发现，也可从框架目录按需读取。预测附回测误差。申报生成待人工确认的草稿。
+
+框架工具出现异常时，按 `framework-repair` 找到原因，验证补救结果后继续原任务。对外提交依据当前会话或项目已授权的范围。
 
 ## 澄清需求
 
