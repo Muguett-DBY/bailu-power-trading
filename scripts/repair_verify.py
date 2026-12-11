@@ -6,6 +6,11 @@ import shutil
 import subprocess
 import sys
 
+if __package__:
+    from .bootstrap import git_executable
+else:
+    from bootstrap import git_executable
+
 
 class VerificationError(RuntimeError):
     """A local verification check could not pass."""
@@ -15,7 +20,7 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
     """Return the names of the checks that passed, or raise with local diagnostics."""
     roots = {path.split("/", 1)[0] for path in paths}
     checks = [
-        ("Git 补丁检查", ("git", "diff", "--check", "HEAD", "--")),
+        ("Git 补丁检查", (git_executable(), "diff", "--check", "HEAD", "--")),
         ("知识库完整性", (sys.executable, "scripts/knowledge_coverage.py", "--check")),
     ]
     if roots & {".github", "AGENTS.md", "scripts", "skills", "skills-lock.json"}:

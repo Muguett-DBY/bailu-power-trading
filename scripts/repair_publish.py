@@ -11,6 +11,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+if __package__:
+    from .bootstrap import git_executable
+else:
+    from bootstrap import git_executable
+
 
 REPOSITORY = "bailu-power-trading"
 SERVICES = {
@@ -88,7 +93,7 @@ def access_token(repo: Path, platform: str) -> str:
             raise PublishError("未配置 GitHub 登录。可使用 gh 或 GH_TOKEN") from None
         token = auth.stdout.strip() if not auth.returncode else ""
     else:
-        auth = process(repo, ["git", "-c", "credential.interactive=false", "credential", "fill"],
+        auth = process(repo, [git_executable(), "-c", "credential.interactive=false", "credential", "fill"],
                        input_text="protocol=https\nhost=gitee.com\n\n")
         token = next((line.removeprefix("password=") for line in auth.stdout.splitlines()
                       if line.startswith("password=")), "") if not auth.returncode else ""
@@ -98,7 +103,7 @@ def access_token(repo: Path, platform: str) -> str:
 
 
 def git(repo: Path, *arguments: str, config: tuple[tuple[str, str], ...] = ()) -> str:
-    result = process(repo, ["git", "--no-replace-objects", *arguments], config=config)
+    result = process(repo, [git_executable(), "--no-replace-objects", *arguments], config=config)
     if result.returncode:
         raise PublishError(f"Git {arguments[0]} 未完成。请检查对应仓库的访问、分支写入权限和网络")
     return result.stdout.strip()
@@ -301,6 +306,6 @@ def publish(repo: Path, platform: str, branch: str, base_sha: str, title: str, b
                 return result_for(platform, host, upstream, existing, "existing")
             raise
         return result_for(platform, host, upstream, pull, "created")
-    except (PublishError, OSError, subprocess.TimeoutExpired) as error:
-        reason = str(error) if isinstance(error, PublishError) else "发布命令暂不可用或超时"
+    except (PublishError, OSError, subprocess.TimeoutExpired, SystemExit) as error:
+        reason = str(error) if isinstance(error, (PublishError, SystemExit)) else "发布命令暂不可用或超时"
         return {"platform": platform, "status": "pending", "reason": reason}
