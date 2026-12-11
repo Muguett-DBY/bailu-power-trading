@@ -615,8 +615,9 @@ def skill_git(source: Path, *args: str) -> subprocess.CompletedProcess | None:
     return None
 
 
-def archived_skill(source: Path, revision: str, relative: Path) -> dict:
-    archived = skill_git(source, "archive", "--format=zip", revision, "--", relative.as_posix())
+def archived_skill(source: Path, revision: str, relative: Path, *, autocrlf: str, eol: str) -> dict:
+    archived = skill_git(source, "-c", f"core.autocrlf={autocrlf}", "-c", f"core.eol={eol}",
+                         "archive", "--format=zip", revision, "--", relative.as_posix())
     if archived is None or archived.returncode:
         return {}
     prefix = relative.as_posix() + "/"
@@ -631,9 +632,12 @@ def historical_stock(source: Path, relative: Path, digest: str) -> dict:
     if revisions is None or revisions.returncode:
         return {}
     for revision in revisions.stdout.decode("ascii").splitlines():
-        archived = archived_skill(source, revision, relative)
-        if archived and inventory_digest(archived) == digest:
-            return archived
+        # Older workspaces can carry stock skills from a checkout with a
+        # different Git line-ending policy. Compare each complete Git form.
+        for autocrlf, eol in (("false", "lf"), ("true", "crlf")):
+            archived = archived_skill(source, revision, relative, autocrlf=autocrlf, eol=eol)
+            if archived and inventory_digest(archived) == digest:
+                return archived
     return {}
 
 

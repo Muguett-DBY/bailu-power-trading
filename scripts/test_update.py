@@ -112,15 +112,20 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual((self.project / "CLAUDE.md").read_bytes(), custom_rules)
 
     def test_partial_legacy_ownership_recovers_stock_before_same_version_repair(self):
-        self.git(self.checkout, "pull", "--ff-only")
         self.write(self.skill, b"previous guidance\n")
+        edited = self.project / ".agents/skills/new-policy/SKILL.md"
+        self.write(edited, b"previous second skill with user edits\r\n")
         record = json.loads(self.old_manifest)
         record.update(deployment="agent-framework", sourceCommit=self.new, skillHashes={})
+        record["skills"][".agents/skills"].append("new-policy")
         self.write(self.manifest, json.dumps(record).encode())
 
-        self.run_update()
+        with patch.dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="true"):
+            self.git(self.checkout, "pull", "--ff-only")
+            self.run_update()
 
-        self.assertEqual(self.skill.read_bytes(), b"new guidance\n")
+        self.assertEqual(self.skill.read_bytes(), b"new guidance\r\n")
+        self.assertEqual(edited.read_bytes(), b"previous second skill with user edits\r\n")
         final_record = json.loads(self.manifest.read_bytes())
         self.assertIn(".agents/skills/policy", final_record["skillFiles"])
         self.assertEqual(final_record["sourceCommit"], self.new)

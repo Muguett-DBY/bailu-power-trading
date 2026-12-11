@@ -363,7 +363,7 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(check(archive, self.fetcher(site)).status, "stale")
         self.assertFalse((archive.path / "index.json").exists())
         self.assertEqual(update(archive, self.fetcher(site)).local, 3)
-        self.assertEqual(archive.root, project / ".bailu" / "ecnote")
+        self.assertEqual(archive.root, (project / ".bailu" / "ecnote").resolve())
         self.assertEqual((bundle.path / "index.json").read_bytes(), before)
         self.assertFalse((bundle.path / ".sync-state.json").exists())
 

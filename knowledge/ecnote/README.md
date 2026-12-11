@@ -15,6 +15,7 @@
 | 受影响的快照 ID | 可核对的原件 |
 | --- | --- |
 | `BJ-BJPX-NOTI-2026-001` | [发改价格〔2026〕1077 号附件 1](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/P020260710613207914509.pdf)提供原始表格。[已核验的离线电价表](../data/tariffs.txt)按省级电网列值。 |
+| `CN-HBJ-ZCFG-2026-018` | [国家能源局华北监管局转载的正式通知及附件](https://hbj.nea.gov.cn/zxbs/dlywzzxkhnyhyxyyw/flfgjxggd/202612/t20261210_314119.html)可查承装（修、试）电力设施许可证注销管理办法。 |
 | `HA-ZB-DETL-2026-001` | [河南能源监管办发布的《河南省电力中长期市场实施细则》](https://henb.nea.gov.cn/dtyw/tzgg/202606/t20260626_303656.html)含完整规则。官方文库目录也收录了该网页正文。 |
 | `NX-NXPX-DISC-2026-012` | [宁夏发展改革委发布的 V2.0 通知与附件](https://fzggw.nx.gov.cn/tzgg/202603/t20260330_5205122.html)可用于查历史试运行方案。核算调节速率需要核对附件公式和目标交易日版本。 |
 | `SN-SNPX-DISC-2026-127`、`SN-SNPX-DISC-2026-129` | [发改能源〔2026〕622 号原通知](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/t20260601_1405606.html)及[国家能源局解读](https://www.ndrc.gov.cn/xxgk/jd/jd/202606/t20260601_1405604_ext.html)分别提供指南原件和答记者问。 |
