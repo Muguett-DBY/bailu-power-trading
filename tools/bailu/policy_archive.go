@@ -26,6 +26,39 @@ type policyRecord struct {
 
 var policyID = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
+func projectPolicyArchive(home string) (string, error) {
+	home, err := filepath.Abs(home)
+	if err != nil {
+		return "", err
+	}
+	for dir := home; ; dir = filepath.Dir(dir) {
+		record, err := os.ReadFile(filepath.Join(dir, ".bailu-install.json"))
+		if err == nil {
+			var installed struct {
+				Framework string `json:"framework"`
+			}
+			if err := json.Unmarshal(record, &installed); err != nil {
+				return "", fmt.Errorf("读取部署记录：%w", err)
+			}
+			if filepath.Join(dir, installed.Framework) == home {
+				archive := filepath.Join(dir, ".bailu", "ecnote")
+				if _, err := os.Stat(filepath.Join(archive, "index.json")); err == nil {
+					return archive, nil
+				} else if !os.IsNotExist(err) {
+					return "", err
+				}
+				break
+			}
+		} else if !os.IsNotExist(err) {
+			return "", err
+		}
+		if filepath.Dir(dir) == dir {
+			break
+		}
+	}
+	return filepath.Join(home, "knowledge", "ecnote"), nil
+}
+
 func policyCommand(o options, out io.Writer) error {
 	if len(o.words) == 0 {
 		return fmt.Errorf("请选择 bailu policy search、bailu policy show 或 bailu policy official")
@@ -52,13 +85,18 @@ func policyCommand(o options, out io.Writer) error {
 		return err
 	}
 	archive := o.flag("archive", "")
+	var evidencePath string
 	var registry policyRegistry
 	if archive == "" {
 		home, err := frameworkDir(o.home)
 		if err != nil {
 			return err
 		}
-		archive = filepath.Join(home, "knowledge", "ecnote")
+		archive, err = projectPolicyArchive(home)
+		if err != nil {
+			return err
+		}
+		evidencePath = filepath.Join(home, "knowledge", "ecnote", "evidence.json")
 		registry, err = readPolicyRegistry(home)
 		if err != nil {
 			return err
@@ -83,7 +121,7 @@ func policyCommand(o options, out io.Writer) error {
 	if o.words[0] == "show" {
 		for _, record := range records {
 			if record.ID == o.words[1] {
-				return showPolicy(root, record, strings.Join(o.words[2:], " "), verified[record.ID], asOf, out)
+				return showPolicy(root, record, strings.Join(o.words[2:], " "), verified[record.ID], asOf, evidencePath, out)
 			}
 		}
 		return fmt.Errorf("政策库里没有文档 %s", o.words[1])
@@ -207,7 +245,7 @@ func readPolicy(root *os.Root, id string) (source, body string, err error) {
 	return source, strings.TrimSpace(body), nil
 }
 
-func showPolicy(root *os.Root, record policyRecord, query string, official officialPolicy, asOf string, out io.Writer) error {
+func showPolicy(root *os.Root, record policyRecord, query string, official officialPolicy, asOf, evidencePath string, out io.Writer) error {
 	source, body, err := readPolicy(root, record.ID)
 	if err != nil {
 		return err
@@ -223,9 +261,15 @@ func showPolicy(root *os.Root, record policyRecord, query string, official offic
 	if record.Status == "" {
 		result.WriteString("收录目录没有标注状态。\n")
 	}
-	if strings.ContainsRune(body, '\uFFFD') {
-		result.WriteString("快照有抽取乱码，仅用于定位。请从发布机关原件提取条款和数字。\n")
-		references, readErr := root.ReadFile("evidence.json")
+	if limitation := policyArchiveLimitation(body); limitation != "" {
+		fmt.Fprintln(&result, limitation+"，仅用于定位。请从发布机关原件提取条款和数字。")
+		var references []byte
+		var readErr error
+		if evidencePath == "" {
+			references, readErr = root.ReadFile("evidence.json")
+		} else {
+			references, readErr = os.ReadFile(evidencePath)
+		}
 		if readErr == nil {
 			var links map[string][]string
 			if err := json.Unmarshal(references, &links); err != nil {

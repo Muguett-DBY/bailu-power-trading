@@ -12,16 +12,20 @@ from urllib.parse import urlsplit
 
 if __package__:
     from .make_tariff_data import load_tables, render
+    from .project_paths import deployment_project, user_store
 else:
     from make_tariff_data import load_tables, render
+    from project_paths import deployment_project, user_store
 
 
 ARCHIVE_FIELDS = ("id", "title", "province", "category", "date", "status", "publisher",
                   "doc_no", "clauses", "channel", "chars")
 ARCHIVE_URL = "https://ecnote.alioc17.cn/doc/"
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
+MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
 WARNING_LABELS = {
     "ecnote_extraction_damage": "快照正文存在提取乱码",
+    "ecnote_original_only": "快照缺少可引用的原文或关键参数",
     "ecnote_missing_status": "快照未标注状态",
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
 }
@@ -62,6 +66,17 @@ def archive_header(text):
     return values
 
 
+def original_only(text):
+    body = text.partition("\n---\n")[2].strip()
+    blocks = body.split("\n\n", 2)
+    if len(blocks) == 3 and blocks[0].startswith("# ") and blocks[1].startswith("> "):
+        body = blocks[2].strip()
+    return ("[本件原件为扫描件/无文本层" in body
+            or len(body) <= 500 and all(word in body for word in ("已发布", "请登录", "查看具体内容"))
+            or body in ("扫一扫在手机打开当前页面相关稿件：", "云南省能源局附件下载:扫一扫在手机上查看当前页面关闭窗口")
+            or MISSING_TARIFF_HOURS.search(body) is not None)
+
+
 def check_archive(archive, errors, warnings):
     csv_rows = by_key(catalogue(archive / "index.csv"), "id", "ECNote CSV", errors)
     json_rows = by_key(json.loads((archive / "index.json").read_text(encoding="utf-8")), "id", "ECNote JSON", errors)
@@ -93,6 +108,8 @@ def check_archive(archive, errors, warnings):
         replacement_count = text.count("\ufffd")
         if replacement_count:
             warnings["ecnote_extraction_damage"].append({"archive_id": doc_id, "replacement_characters": replacement_count})
+        if original_only(text):
+            warnings["ecnote_original_only"].append(doc_id)
         if not csv_rows[doc_id]["status"]:
             warnings["ecnote_missing_status"].append(doc_id)
     return csv_rows
@@ -150,10 +167,10 @@ def check_registry(path, archive, library, errors, warnings):
     return len(records)
 
 
-def archive_evidence(knowledge, doc_id):
+def archive_evidence(knowledge, doc_id, archive=None):
     if not ARCHIVE_ID.fullmatch(doc_id):
         raise ValueError("请输入有效的 ECNote 文档 ID")
-    archive = knowledge / "ecnote"
+    archive = archive or knowledge / "ecnote"
     document = archive / "docs" / f"{doc_id}.md"
     text = document.read_text(encoding="utf-8")
     header = archive_header(text)
@@ -161,34 +178,38 @@ def archive_evidence(knowledge, doc_id):
         raise ValueError(f"ECNote 文档 ID 与正文不一致：{doc_id}")
     registry = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))
     version = next((row for row in registry["documents"] if doc_id in row.get("archive_ids", [])), None)
-    references = json.loads((archive / "evidence.json").read_text(encoding="utf-8")).get(doc_id, [])
+    references = json.loads((knowledge / "ecnote" / "evidence.json").read_text(encoding="utf-8")).get(doc_id, [])
     warnings = []
     replacement_count = text.count("\ufffd")
     if replacement_count:
         warnings.append("ecnote_extraction_damage")
+    if original_only(text):
+        warnings.append("ecnote_original_only")
     label = header.get("status", "")
     if not label:
         warnings.append("ecnote_missing_status")
     if (label == "现行有效" and version and (repealed_on := version.get("repealed_on"))
             and repealed_on <= version["checked_on"]):
         warnings.append("ecnote_status_conflicts")
-    if replacement_count:
+    if "ecnote_extraction_damage" in warnings or "ecnote_original_only" in warnings:
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"
     return {
         "id": doc_id, "title": header.get("title", ""), "archive_status": label,
-        "path": f"knowledge/ecnote/docs/{doc_id}.md", "warnings": warnings,
+        "path": f"knowledge/ecnote/docs/{doc_id}.md" if archive == knowledge / "ecnote" else str(document),
+        "warnings": warnings,
         "body_usage": body_usage, "official_version": version, "official_references": references,
     }
 
 
-def check_knowledge(knowledge):
+def check_knowledge(knowledge, archive_path=None, state_path=None):
     errors = []
     warnings = {key: [] for key in WARNING_LABELS}
     handbook = list((knowledge / "handbook").glob("*.md"))
     topics = sum(len(re.findall(r"^## ", path.read_text(encoding="utf-8"), re.M)) for path in handbook)
-    archive = check_archive(knowledge / "ecnote", errors, warnings)
+    archive_path = archive_path or knowledge / "ecnote"
+    archive = check_archive(archive_path, errors, warnings)
     official = check_official_library(knowledge / "documents", errors)
     registry_count = check_registry(knowledge / "policy_registry.json", archive, official, errors, warnings)
     evidence = json.loads((knowledge / "ecnote" / "evidence.json").read_text(encoding="utf-8"))
@@ -208,7 +229,7 @@ def check_knowledge(knowledge):
               "transmission_tariff_grids": len(tariffs["grids"]), "coal_capacity_prices": len(coal["items"])}
     errors.extend(f"{name} 为空" for name, count in counts.items() if not count)
     return {"counts": counts, "errors": errors, "warnings": warnings,
-            "snapshot": snapshot_freshness(knowledge / "ecnote")}
+            "snapshot": snapshot_freshness(state_path or archive_path)}
 
 
 def snapshot_freshness(archive):
@@ -228,8 +249,8 @@ def snapshot_freshness(archive):
             "remote_total": state.get("remote_total")}
 
 
-def tally(knowledge):
-    archive = knowledge / "ecnote"
+def tally(knowledge, archive=None):
+    archive = archive or knowledge / "ecnote"
     primary = knowledge / "documents"
     missing = []
     snapshot = Counter()
@@ -240,7 +261,7 @@ def tally(knowledge):
         if body.is_file():
             snapshot[row["province"] or "未标地区"] += 1
         else:
-            missing.append(body.relative_to(knowledge).as_posix())
+            missing.append(body.as_posix() if not body.is_relative_to(knowledge) else body.relative_to(knowledge).as_posix())
     for row in catalogue(primary / "catalogue.csv"):
         body = primary / row["文件"]
         if body.is_file():
@@ -264,11 +285,22 @@ def main():
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--check", action="store_true", help="额外检查全部索引、正文、版本引用与电价表")
     parser.add_argument("--archive-id", help="核对指定 ECNote 快照的文本质量与官方版本证据")
+    parser.add_argument("--project", type=Path, help="核对已部署项目的本地 ECNote 快照")
     args = parser.parse_args()
     knowledge = Path(__file__).resolve().parents[1] / "knowledge"
+    archive = knowledge / "ecnote"
+    state = archive
+    if args.project is not None:
+        try:
+            project = deployment_project(knowledge.parent, args.project)
+            state = user_store(project, ".bailu/ecnote", "ECNote 快照")
+        except (OSError, ValueError, TypeError) as error:
+            parser.exit(1, f"{error}\n")
+        if (state / "index.json").is_file():
+            archive = state
     if args.archive_id:
         try:
-            item = archive_evidence(knowledge, args.archive_id)
+            item = archive_evidence(knowledge, args.archive_id, archive)
         except (OSError, ValueError, KeyError) as error:
             parser.exit(1, f"{error}\n")
         if args.format == "json":
@@ -287,16 +319,16 @@ def main():
     audit = None
     if args.check:
         try:
-            audit = check_knowledge(knowledge)
+            audit = check_knowledge(knowledge, archive, state)
         except (OSError, ValueError, KeyError, TypeError) as error:
             audit = {"counts": {}, "errors": [str(error)], "warnings": {}}
-    rows, missing = ([], []) if audit and not audit["counts"] else tally(knowledge)
+    rows, missing = ([], []) if audit and not audit["counts"] else tally(knowledge, archive)
     if args.region:
         rows = [row for row in rows if row["region"] == args.region or args.region in row["region"].split("、")]
     columns = ("ecnote_files", "official_library_files", "verified_records")
     totals = {key: sum(row[key] for row in rows) for key in columns}
     if args.format == "json":
-        report = {"totals": totals, "regions": rows, "missing_files": missing}
+        report = {"totals": totals, "regions": rows, "missing_files": missing, "archive_path": str(archive)}
         if audit is not None:
             report["audit"] = audit
         print(json.dumps(report, ensure_ascii=False))

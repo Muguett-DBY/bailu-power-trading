@@ -237,6 +237,13 @@ func pricePrinter(unit string) func(decimal.Decimal) string {
 	return func(price decimal.Decimal) string { return price.StringFixed(4) }
 }
 
+func (table priceTable) weightLabel() string {
+	if forecastHeader(normalizeHeader(table.Load)) {
+		return "预测负荷"
+	}
+	return "负荷"
+}
+
 // priceStatsMarkdown summarises one price table; scope says which rows were
 // taken, such as the whole file or one month.
 func priceStatsMarkdown(name string, table priceTable, stats priceStats, scope string) string {
@@ -267,7 +274,7 @@ func priceStatsMarkdown(name string, table priceTable, stats priceStats, scope s
 		row("最高价", func(c columnStats) string { return price(c.Max) + "（" + c.MaxAt + "）" }),
 	}}
 	if table.Load != "" || stats.DayAheadWeighted != nil || stats.RealTimeWeighted != nil {
-		cells := []string{"负荷加权均价"}
+		cells := []string{table.weightLabel() + "加权均价"}
 		for _, column := range columns {
 			value := stats.RealTimeWeighted
 			if column == &stats.DayAhead {
@@ -288,6 +295,9 @@ func priceStatsMarkdown(name string, table priceTable, stats priceStats, scope s
 		interval = fmt.Sprintf("每 %d 分钟一个点", table.Interval)
 	}
 	fmt.Fprintf(&text, "**%s**：%s，共 %d 行，%s，单位 %s。\n\n%s", name, scope, stats.Rows, interval, table.Unit, summary)
+	if table.Load != "" {
+		fmt.Fprintf(&text, "\n%s加权列：%s。\n", table.weightLabel(), table.Load)
+	}
 	if stats.Spread.Count > 0 {
 		share := func(count int) string {
 			return decimal.NewFromInt(int64(count)).Mul(hundred).Div(decimal.NewFromInt(int64(stats.Spread.Count))).StringFixed(1) + "%"

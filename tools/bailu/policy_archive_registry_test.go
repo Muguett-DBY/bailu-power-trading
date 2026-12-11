@@ -32,6 +32,8 @@ func TestOfficialPolicyDatesAndSources(t *testing.T) {
 		{"archive excerpt reports official proof separately", []string{"show", "CN-CNPX-NOTI-2020-108", "附则", "--as-of", "2026-03-01"}, []string{"收录标签 现行有效", "官方来源", "核验依据", "已明确废止"}},
 		{"status filter prefers verified repeal", []string{"search", "BJ-BJPX-NOTI-2024-009", "--status", "已废止", "--limit", "1", "--as-of", "2026-03-01"}, []string{"BJ-BJPX-NOTI-2024-009", "已明确废止"}},
 		{"damaged text uses official reference", []string{"show", "BJ-BJPX-NOTI-2026-001"}, []string{"仅用于定位", "P020260710613207914509.pdf"}},
+		{"a scanned document is a locator", []string{"show", "CN-HBJ-ZCFG-2026-018"}, []string{"仅收录扫描件的目录信息", "仅用于定位"}},
+		{"a web footer is a locator", []string{"show", "SX-SXDRC-TZGG-2026-071"}, []string{"仅保留了网页导航文字", "仅用于定位"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -93,5 +95,36 @@ func TestOfficialPolicyCatalogueLinks(t *testing.T) {
 				t.Errorf("official policy %s links to missing transcript: %v", doc.ID, err)
 			}
 		}
+	}
+}
+
+func TestPolicyCommandUsesProjectSnapshotAndPublishedEvidence(t *testing.T) {
+	t.Parallel()
+	project := t.TempDir()
+	home := filepath.Join(project, "framework")
+	cache := filepath.Join(project, ".bailu", "ecnote")
+	const id = "BJ-BJPX-NOTI-2026-001"
+	files := map[string]string{
+		filepath.Join(project, ".bailu-install.json"):                  `{"framework":"framework"}`,
+		filepath.Join(home, "knowledge", "policy_registry.json"):       `{"documents":[]}`,
+		filepath.Join(home, "knowledge", "handbook", "placeholder.md"): "handbook",
+		filepath.Join(home, "knowledge", "ecnote", "evidence.json"):    `{"` + id + `":["https://example.org/policy.pdf"]}`,
+		filepath.Join(cache, "index.json"):                             `[{"id":"` + id + `","title":"Cached policy"}]`,
+		filepath.Join(cache, "docs", id+".md"):                         "---\nurl: https://example.org/cached\n---\n\n坏字\ufffd\n",
+	}
+	for path, content := range files {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var out bytes.Buffer
+	if err := run([]string{"policy", "--home", home, "show", id}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if text := out.String(); !strings.Contains(text, "Cached policy") || !strings.Contains(text, "https://example.org/policy.pdf") {
+		t.Fatalf("expected cached policy and current official evidence: %s", text)
 	}
 }

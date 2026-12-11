@@ -271,12 +271,19 @@ func TestParsePriceTablePrefersMeteredLoadOverForecast(t *testing.T) {
 	if parsed.Load != "直调负荷(实际)" || !parsed.Series.Rows[0].Load.Equal(decimalOf(t, "900")) {
 		t.Errorf("load column = %q, value %s; want the metered 900", parsed.Load, parsed.Series.Rows[0].Load)
 	}
-	forecast, err := parsePriceTable(mustGrid(t, "时刻,负荷(预测),实时价格\n00:15,100,300\n"))
+	forecast, err := parsePriceTable(mustGrid(t, "时刻,负荷(预测),日前价格,实时价格\n00:00,100,200,300\n01:00,0,500,600\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if forecast.Load != "负荷(预测)" {
 		t.Errorf("with only a forecast available it should be used, got %q", forecast.Load)
+	}
+	stats := forecast.Series.statistics()
+	if text := priceStatsMarkdown("prices.csv", forecast, stats, "全文"); !strings.Contains(text, "| 预测负荷加权均价 | 200.00 | 300.00 |") || !strings.Contains(text, "负荷(预测)") {
+		t.Errorf("expected the forecast weight and its source column: %s", text)
+	}
+	if summary := findingsFor(forecast, forecast.Series.Rows, stats); !strings.Contains(strings.Join(summary.overview, "\n"), "按预测负荷加权") {
+		t.Errorf("expected the overview to identify forecast weights: %v", summary.overview)
 	}
 	parsed, err = parsePriceTable(mustGrid(t, "delivery_time,real-time price (yuan/MWh),load forecast (MW),load (MW)\n00:00,100,100,0\n01:00,300,0,100\n"))
 	if err != nil {

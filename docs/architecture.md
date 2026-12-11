@@ -9,6 +9,7 @@ Bailu 部署到宿主 Agent 打开的项目。宿主理解请求、调用本地�
 | `AGENTS.md`、`.agents/skills/` 及所选宿主入口 | 读取项目规则和发现所选技能。部署记录关联技能组、目录及框架安装的文件 |
 | `.bailu-knowledge/` | 项目导入的知识、原件和来源，保留历史版本 |
 | `.bailu-memory/` | 项目长期偏好和经确认的更正 |
+| `.bailu/ecnote/` | 项目自己的 ECNote 增量快照、同步状态及待补索引 |
 | `bailu-workspace/` | 按任务生成的数据清单、申报草稿、台账和决策档案 |
 | `.bailu/update-last.md` | 最近一次框架升级结果 |
 
@@ -19,7 +20,7 @@ Bailu 部署到宿主 Agent 打开的项目。宿主理解请求、调用本地�
 | 目录 | 用途 |
 | --- | --- |
 | `skills/` | 电力交易、办公、数据、设计四组。各技能有自己的 `SKILL.md`，按业务目标组合 |
-| `knowledge/` | 交易手册、政策原文和目录、电价参数及 ECNote 快照。快照的检查与更新时间记在 `knowledge/ecnote/.sync-state.json`，属于本机状态，不随仓库提交 |
+| `knowledge/` | 交易手册、政策原文和目录、电价参数及发版时核验的 ECNote 内置快照 |
 | `scripts/` | 单文件部署入口、宿主安装器、项目数据工具和资料维护；`ecnote_sync.py` 增量更新 ECNote 快照，`knowledge_coverage.py` 核对索引与正文；部署、记忆、导入和同步只用 Python 标准库 |
 | `office/`、`analysis/` | 独立的办公与预测环境，各自用 uv 锁定依赖，按任务加载 |
 | `tools/bailu/` | 维护用 Go 源码和业务回归测试，与桌面项目共享部分业务实现 |

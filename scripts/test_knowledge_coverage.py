@@ -16,6 +16,11 @@ class KnowledgeCoverageTests(unittest.TestCase):
         self.assertIn("ecnote_extraction_damage", damaged["warnings"])
         self.assertIn("仅用于定位", damaged["body_usage"])
         self.assertTrue(damaged["official_references"])
+        for doc_id in ("CN-HBJ-ZCFG-2026-018", "WX-HE-20261210-2247505118-1", "SX-SXDRC-TZGG-2026-071"):
+            with self.subTest(doc_id=doc_id):
+                incomplete = archive_evidence(knowledge, doc_id)
+                self.assertIn("ecnote_original_only", incomplete["warnings"])
+                self.assertIn("仅用于定位", incomplete["body_usage"])
         old = archive_evidence(knowledge, "CN-CNPX-NOTI-2020-108")
         self.assertIn("ecnote_status_conflicts", old["warnings"])
         self.assertEqual(old["official_version"]["repealed_on"], "2026-03-01")

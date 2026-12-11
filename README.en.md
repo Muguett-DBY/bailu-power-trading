@@ -43,7 +43,7 @@ flowchart LR
 
 ## Update and verify
 
-Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.4 → v0.8.5** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md)
+Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.4 → v0.8.6** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md)
 
 If the installed updater is missing or predates v0.8.2, the agent starts with the current bootstrap from GitHub or Gitee. It also uses the current bootstrap to finish the request if an old updater exits without a current report or a matching deployment commit. The host needs workspace and official update access, Git, and Python. [Agent update steps](skills/power-trading/framework-maintenance/SKILL.md)
 
@@ -51,7 +51,7 @@ Use `--check-update` to check for a release. It can fetch Git objects to verify 
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 
-The local knowledge includes 892 handbook topics, 151 official documents, 18 verified policy-version records and 2,180 ECNote entries. The issuing authority determines which rule applies on a given date.
+The release includes 892 handbook topics, 151 official documents, 18 verified policy-version records and 3,076 ECNote entries. Incremental ECNote syncs go into the project's `.bailu/ecnote/` directory. The issuing authority determines which rule applies on a given date. [ECNote sync guide](skills/power-trading/ecnote-sync/SKILL.md)
 
 ```text
 python scripts/knowledge_coverage.py --check --format json

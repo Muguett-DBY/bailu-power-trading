@@ -1,5 +1,6 @@
 """Resolve the project and its user-owned stores consistently across commands."""
 
+import json
 from pathlib import Path
 
 
@@ -7,6 +8,23 @@ def unredirected(path: Path, label: str) -> Path:
     if path.resolve() != path:
         raise ValueError(f"{label}路径指向其他位置：{path}")
     return path
+
+
+def deployment_project(framework: Path, project_arg: Path | None = None) -> Path | None:
+    framework = framework.resolve()
+    current = Path.cwd()
+    choices = (project_arg.resolve(strict=True),) if project_arg is not None else dict.fromkeys(
+        (current, *current.parents, framework, *framework.parents)
+    )
+    for project in choices:
+        manifest = project / ".bailu-install.json"
+        if manifest.is_file():
+            record = json.loads(manifest.read_text(encoding="utf-8"))
+            if (project / record.get("framework", ".")).resolve() == framework:
+                return project
+    if project_arg is not None:
+        raise ValueError(f"部署记录未指向当前框架：{project_arg}")
+    return None
 
 
 def user_store(project_arg: Path | None, name: str, label: str) -> Path:

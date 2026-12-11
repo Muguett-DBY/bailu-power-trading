@@ -5,17 +5,17 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 # ECNote 快照同步
 
-快照在 `knowledge/ecnote/`：`index.json`、`index.csv`、`docs/<id>.md`。站点会随时新增文件、修订状态，框架只在本地保存快照，因此**每次靠快照支撑结论前先核对一次新旧**。
+框架随 `knowledge/ecnote/` 提供离线快照，其中有 `index.json`、`index.csv` 和 `docs/<id>.md`。已部署项目运行同步后，优先读取项目 `.bailu/ecnote/` 的相同文件。该处还记录检查日期和待处理条目。引用快照前先核对一次新旧。
 
 ## 1. 先检查
 
-在框架目录运行：
+在框架目录运行下列命令。自动识别不到已部署项目时，附上 `--project <项目根目录>`。
 
     python scripts/ecnote_sync.py --check --format json
 
-- `status` 为 `fresh`：快照可用，直接进入业务技能。
+- `status` 为 `fresh`：近期目录与篇数检查一致，可以进入业务技能。生效日期以发布机关的证据为准。
 - `status` 为 `stale`：有新增或更改，按第 2 步更新后再引用。
-- `status` 为 `partial`：上次只补齐了一部分，继续按第 2 步更新，直到报 `fresh`；期间可以正常使用已有条目。
+- `status` 为 `partial`：还有待处理条目或上轮写入需要续接，按第 2 步继续更新。
 - `status` 为 `local_extra`：本地多于站点，通常是被撤下的文件；照常使用，但在交付中注明快照日期。
 - 命令报 `无法读取 ECNote`：网络不可用或被站点限流。不要因此改写结论，按第 4 步降级。
 
@@ -23,12 +23,12 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 ## 2. 再更新
 
-    python scripts/ecnote_sync.py --update --refresh-meta 20 --max-seconds 180 --format json
+    python scripts/ecnote_sync.py --update --max-seconds 180 --format json
 
-- 只追加和刷新，不删除任何本地文件；索引、CSV 与正文一起改写，中途失败不改动快照。
-- `added` 是新增篇数，`updated` 是标题、日期或效力状态被改写的篇数，`skipped` 是读不到正文的条目。
-- `--limit N` 只补 N 篇，适合先看效果；`--max-seconds N` 到点停下并报告剩余篇数，适合在对话里更新，剩下的下次继续；`--no-repair` 跳过按年度补齐缺失正文。
-- 站点分页有偏移上限，缺篇时脚本按年度窗口补齐，并把待抓清单写进 `.sync-pending.json`；之后每次 `--update` 直接从清单续抓，不必再扫年度窗口。
+- 新内容写入项目缓存。单份正文和两份目录先备妥再发布，中途被打断时重复运行 `--update` 可完成上次写入。已撤下的站点条目保留备查。
+- `added` 列出新收录或补回的正文，`updated` 列出目录资料变化，`skipped` 列出读不到正文的条目。默认核对最近 50 项的目录字段，可用 `--refresh-meta` 调节。
+- `--limit N` 最多请求 N 份待抓正文。`--max-seconds N` 限制联网阶段，预算用完时留下待抓清单和分页游标，下次继续。`--no-repair` 跳过按年度窗口补查。
+- 维护公开仓库的内置快照时，显式指定 `--archive knowledge/ecnote`，同步完成后再校验并提交。
 - 同一时间只允许一个同步任务；出现「另一个 ECNote 同步正在进行」时等它结束，不要删锁文件。
 
 ## 3. 报告与引用
@@ -37,7 +37,7 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 更新后如需确认整库一致，运行：
 
-    python scripts/knowledge_coverage.py --check --format json
+    python scripts/knowledge_coverage.py --project <项目根目录> --check --format json
 
 `errors` 非空说明索引、正文或电价表不一致，先修复再交付。
 
@@ -47,6 +47,6 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 ## 5. 批量核对
 
-- 按地区看覆盖：`python scripts/knowledge_coverage.py --region 天津 --format json`
-- 单篇质量与官方证据：`python scripts/knowledge_coverage.py --archive-id <ID> --format json`
-- 索引与正文不一致时，先跑 `--update` 让脚本重写该篇，再查 `knowledge_coverage`。
+- 按地区看覆盖：`python scripts/knowledge_coverage.py --project <项目根目录> --region 天津 --format json`
+- 单篇质量与官方证据：`python scripts/knowledge_coverage.py --project <项目根目录> --archive-id <ID> --format json`
+- 同步中断或缺少正文时，先重新跑 `--update`，再查 `knowledge_coverage`。正文存在但校验仍有错时，按报错核对对应原件与索引。

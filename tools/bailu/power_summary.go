@@ -107,8 +107,8 @@ func findingsFor(table priceTable, rows []priceRow, stats priceStats) findings {
 		out.overview = append(out.overview, fmt.Sprintf("%s均价 %s。", columns[0].name, price(columns[0].stated.Mean)))
 	}
 	if stats.DayAheadWeighted != nil && stats.RealTimeWeighted != nil {
-		out.overview = append(out.overview, fmt.Sprintf("按负荷加权，日前均价 %s，实时均价 %s。",
-			price(*stats.DayAheadWeighted), price(*stats.RealTimeWeighted)))
+		out.overview = append(out.overview, fmt.Sprintf("按%s加权，日前均价 %s，实时均价 %s。",
+			table.weightLabel(), price(*stats.DayAheadWeighted), price(*stats.RealTimeWeighted)))
 	}
 	// A load that never changes has nothing to report.
 	if load := loadExtremes(rows); load != nil && load.high != load.low && table.Load != "" {
