@@ -355,6 +355,9 @@ func showPolicy(record policyRecord, query string, official officialPolicy, asOf
 		} else if !os.IsNotExist(readErr) {
 			return fmt.Errorf("读取快照补充来源：%w", readErr)
 		}
+		if link := snapshotSourceHint(body); link != "" {
+			fmt.Fprintln(&result, "快照标注的原件入口（未核验）", link)
+		}
 		_, err = io.WriteString(out, result.String())
 		return err
 	}

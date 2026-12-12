@@ -28,6 +28,9 @@ ARCHIVE_URL = "https://ecnote.alioc17.cn/doc/"
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
 MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
 MISSING_DOCUMENT_NUMBER = re.compile(r"〔\s*(?:19|20)\d{2}\s*〕\s*号")
+SNAPSHOT_SOURCE = re.compile(
+    r"来源[：:]\s*(https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)"
+    r"(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?)\s+采集时间[：:]", re.I | re.ASCII)
 WARNING_LABELS = {
     "official_review": "官方材料含历史摘录、图表或待核文字，请按转录提示查看原件",
     "ecnote_extraction_damage": "快照正文存在提取乱码",
@@ -283,11 +286,19 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     if not ARCHIVE_ID.fullmatch(doc_id):
         raise ValueError("请输入有效的 ECNote 文档 ID")
     archive = archive or knowledge / "ecnote"
-    if (archive / ECNOTE_OVERLAY).is_file() and not (archive / "docs" / f"{doc_id}.md").is_file():
-        archive = knowledge / "ecnote"
+    seed = knowledge / "ecnote"
     document = archive / "docs" / f"{doc_id}.md"
     if text is None:
-        text = document.read_text(encoding="utf-8")
+        # Standalone evidence requests should see the same repaired pages as lookup.py.
+        text = document.read_text(encoding="utf-8") if document.is_file() else ""
+        if archive != seed and (not text or not archive_header(text).get("pages")):
+            bundled = seed / "docs" / document.name
+            if bundled.is_file():
+                candidate = bundled.read_text(encoding="utf-8")
+                if not text or archive_header(candidate).get("pages"):
+                    archive, document, text = seed, bundled, candidate
+        if not text:
+            raise ValueError(f"ECNote 正文不存在或为空：{doc_id}")
     header = archive_header(text)
     if header.get("id") != doc_id:
         raise ValueError(f"ECNote 文档 ID 与正文不一致：{doc_id}")
@@ -320,12 +331,16 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"
-    return {
+    result = {
         "id": doc_id, "title": header.get("title", ""), "archive_status": label,
         "path": f"knowledge/ecnote/docs/{doc_id}.md" if archive == knowledge / "ecnote" else str(document),
         "warnings": warnings,
         "body_usage": body_usage, "official_version": version, "official_references": references,
     }
+    if "ecnote_original_only" in warnings and (match := SNAPSHOT_SOURCE.search(payload)):
+        # Preserve provenance. A portal URL recorded by the snapshot isn't reviewed evidence.
+        result["source_hint"] = match[1]
+    return result
 
 
 def check_knowledge(knowledge, archive_path=None, state_path=None):
@@ -463,6 +478,8 @@ def main():
                 print("- 尚无核验的版本记录。")
             for link in item["official_references"]:
                 print(f"- {link}")
+            if item.get("source_hint"):
+                print(f"- 快照标注的原件入口（未核验） {item['source_hint']}")
         return 0
     audit = None
     if args.check:

@@ -692,6 +692,8 @@ def finish(q, library, limit):
                 item.pop("excerpt", None)
             if info["official_references"]:
                 item["official_references"] = list(info["official_references"])
+            if info.get("source_hint"):
+                item["source_hint"] = info["source_hint"]
             if info["official_version"]:
                 version = info["official_version"]
                 item["registry_id"] = version["id"]
@@ -770,6 +772,8 @@ def render(data):
             print(warning)
         for url in item.get("official_references", ()):
             print(url)
+        if item.get("source_hint"):
+            print("快照标注的原件入口（未核验） " + item["source_hint"])
     if not data["results"]:
         print("未命中。可拆分检索词、改用文号或放宽地区。")
     for issue in data["issues"]:

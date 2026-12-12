@@ -82,6 +82,26 @@ class KnowledgeCoverageTests(unittest.TestCase):
                     self.assertEqual(evidence["official_version"], version if doc_id == "old" else None)
                     self.assertEqual(evidence["official_references"], [reference] if doc_id == "damaged" else [])
 
+    def test_source_hint_is_not_verified_evidence_and_missing_pages_use_the_seed(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            seed, local = root / "ecnote", root / "project"
+            for archive in (seed, local):
+                (archive / "docs").mkdir(parents=True)
+            path = seed / "docs/SCAN.md"
+            link = "https://pmos.ah.sgcc.com.cn:20080/file/download?fileId=abc-12"
+            snapshot = (f"---\nid: SCAN\npages: 1\nclauses: 0\n---\n\n## [第 1 页](url)\n\n来源：{link} "
+                        "采集时间：2026-05-21 [本件原件为扫描件/无文本层]")
+            path.write_text(snapshot, encoding="utf-8")
+            (local / "docs/SCAN.md").write_text("---\nid: SCAN\n---\n\nold", encoding="utf-8")
+            result = archive_evidence(root, "SCAN", local, records=[], evidence={})
+            self.assertEqual(result["path"], "knowledge/ecnote/docs/SCAN.md")
+            self.assertEqual(result["source_hint"], link)
+            self.assertFalse(result["official_references"])
+            self.assertIn("仅用于定位", result["body_usage"])
+            path.write_text(snapshot.replace(".cn:", ".cn.example.org:"), encoding="utf-8")
+            self.assertNotIn("source_hint", archive_evidence(root, "SCAN", local, records=[], evidence={}))
+
     def test_corpus_integrity_and_tianjin_grouped_region_coverage(self):
         result = subprocess.run(
             [sys.executable, str(Path(__file__).with_name("knowledge_coverage.py")),

@@ -68,7 +68,16 @@ var (
 	missingPolicyNumber = regexp.MustCompile(`〔\s*(?:19|20)\d{2}\s*〕\s*号`)
 	snapshotAttachments = regexp.MustCompile(`附件\s*\d+`)
 	snapshotHeaders     = regexp.MustCompile(`(?m)^##(?: \[第 \d+ 页\]|# \[#U\d+\]).*$`)
+	snapshotSource      = regexp.MustCompile(`(?i)来源[：:]\s*(https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?)\s+采集时间[：:]`)
 )
+
+// A portal link from a scan's metadata is an unverified locator, never a rule citation.
+func snapshotSourceHint(body string) string {
+	if match := snapshotSource.FindStringSubmatch(body); len(match) > 1 {
+		return match[1]
+	}
+	return ""
+}
 
 func (s policySnapshot) incomplete(body string, size int) bool {
 	if s.Chars != 0 && size != s.Chars {
