@@ -11,10 +11,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-from email.utils import parsedate_to_datetime
 import gzip
 import hashlib
-from http.client import HTTPException
 import html as html_module
 import io
 import json
@@ -27,10 +25,12 @@ import time
 import urllib.error
 import urllib.request
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 from pathlib import Path
-from typing import Callable
 
 if __package__:
     from .policy_text import PORTAL_URL
@@ -47,6 +47,7 @@ FIELDS = ("id", "title", "province", "category", "date", "status", "publisher",
           "doc_no", "clauses", "channel", "chars")
 LISTED_METADATA = ("title", "province", "category", "date", "status", "publisher")
 STATE_NAME = ".sync-state.json"
+PAUSE_NAME = ".sync-pause.json"
 PENDING_NAME = ".sync-pending.json"
 PAGE_CACHE = ".sync-pages"
 LOCK_NAME = ".sync.lock"
@@ -103,7 +104,7 @@ class Fetcher:
 
     def __init__(self, transport: str = "auto", timeout: float = 30.0, interval: float | None = None,
                  user_agent: str = DEFAULT_UA, opener: Callable[[str, float, str], str] | None = None,
-                 retries: int = 3, backoff: float = 1.2):
+                 retries: int = 3, backoff: float = 1.2, pause_file: Path | None = None):
         if transport not in ("auto", "direct", "reader"):
             raise ValueError("transport 只能是 auto、direct 或 reader")
         self.transport = transport
@@ -117,6 +118,26 @@ class Fetcher:
         self.requests = 0
         self._next_at = 0.0
         self.limited = ""
+        self.pause_file = pause_file
+
+    def _stop(self, reason, retry_after=""):
+        """Honour the server's wait across CLI invocations, including forced checks."""
+        now = datetime.now(timezone.utc)
+        resume = now + timedelta(hours=1)
+        if retry_after.isdecimal():
+            resume = max(resume, now + timedelta(seconds=int(retry_after)))
+            reason += f"，服务端要求至少等待 {retry_after} 秒"
+        elif retry_after:
+            try:
+                when = parsedate_to_datetime(retry_after)
+            except (ValueError, OverflowError):
+                when = None
+            if when:
+                resume = max(resume, when if when.tzinfo else when.replace(tzinfo=timezone.utc))
+        self.limited = reason + f"，最早在 {resume.isoformat(timespec='seconds')} 后复核"
+        if self.pause_file:
+            Archive._atomic(self.pause_file, json.dumps({"resume_at": resume.isoformat()}) + "\n")
+        raise RateLimited(self.limited)
 
     @staticmethod
     def _remaining(deadline: float) -> float:
@@ -146,6 +167,11 @@ class Fetcher:
         """Fetch a site path such as /list?page=1 and return the HTML text."""
         if self.limited:
             raise RateLimited(self.limited)
+        if not self.requests and self.pause_file and self.pause_file.is_file():
+            resume = datetime.fromisoformat(json.loads(self.pause_file.read_text(encoding="utf-8"))["resume_at"])
+            if resume > datetime.now(timezone.utc):
+                self.limited = f"ECNote 正在等待服务端恢复，{resume.isoformat(timespec='seconds')} 后再检查"
+                raise RateLimited(self.limited)
         url = path if path.startswith("http") else BASE + path
         errors: list[str] = []
         for transport in self._order():
@@ -165,17 +191,7 @@ class Fetcher:
                     errors.append("%s HTTP %s" % (transport, error.code))
                     retry_after = (error.headers or {}).get("Retry-After", "")
                     if error.code in (401, 403, 429, 451) or (error.code == 503 and retry_after):
-                        self.limited = f"ECNote {transport} HTTP {error.code}，本轮停止请求"
-                        if retry_after.isdecimal():
-                            self.limited += f"，服务端要求至少等待 {retry_after} 秒"
-                        elif retry_after:
-                            try:
-                                resume_at = parsedate_to_datetime(retry_after)
-                            except ValueError:
-                                pass
-                            else:
-                                self.limited += f"，服务端要求在 {resume_at.isoformat()} 后重试"
-                        raise RateLimited(self.limited) from error
+                        self._stop(f"ECNote {transport} HTTP {error.code}，本轮停止请求", retry_after)
                     if error.code in (400, 404, 410, 422, 503):
                         break
                     attempt += 1
@@ -197,8 +213,7 @@ class Fetcher:
                     waits += 1
                     errors.append("%s 限流" % transport)
                     if transport == "direct" or waits > 8:
-                        self.limited = f"ECNote {transport} 限流，本轮停止请求"
-                        raise RateLimited(self.limited)
+                        self._stop(f"ECNote {transport} 限流，本轮停止请求")
                     self._wait(_retry_after(text), deadline)
                     continue
                 if valid is not None and not valid(text):
@@ -1120,9 +1135,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if min(args.limit, args.refresh_meta, args.history_pages, args.max_seconds or 0, args.max_age_hours) < 0 or args.timeout <= 0:
         parser.error("篇数与时间预算须为非负数，网络超时须大于零")
-    fetcher = Fetcher(transport=args.transport, timeout=args.timeout, user_agent=args.user_agent)
     try:
         archive = select_archive(args.archive, args.project)
+        fetcher = Fetcher(transport=args.transport, timeout=args.timeout, user_agent=args.user_agent,
+                          pause_file=archive.path / PAUSE_NAME)
         with SyncLock(archive):
             if args.update:
                 report = update(archive, fetcher, limit=args.limit, refresh_meta=args.refresh_meta,

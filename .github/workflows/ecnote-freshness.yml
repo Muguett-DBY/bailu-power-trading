@@ -41,6 +41,12 @@ jobs:
           path: ${{ runner.temp }}/ecnote-pages/
           key: ecnote-review-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ecnote-review-v1-
+      - name: Restore source retry time
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: knowledge/ecnote/.sync-pause.json
+          key: ecnote-pause-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ecnote-pause-v1-
       - name: Check known documents from the public index
         env:
           REVIEW_IDS: ${{ inputs.review_ids }}
@@ -49,6 +55,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ecnote-pages"
           uv run python scripts/ecnote_review.py --ids "$REVIEW_IDS" --max-seconds 17400 \
             --checkpoint "$RUNNER_TEMP/ecnote-pages" --output "$RUNNER_TEMP/ecnote-review" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the retry time for both refresh and review
+        if: ${{ !cancelled() && hashFiles('knowledge/ecnote/.sync-pause.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: knowledge/ecnote/.sync-pause.json
+          key: ecnote-pause-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ecnote-review
@@ -81,6 +93,12 @@ jobs:
             knowledge/ecnote/.sync-state.json
           key: ecnote-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ecnote-sync-v1-
+      - name: Restore source retry time
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: knowledge/ecnote/.sync-pause.json
+          key: ecnote-pause-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ecnote-pause-v1-
       - name: Refresh the public snapshot
         shell: bash
         run: |
@@ -89,6 +107,12 @@ jobs:
             args+=(--dry-run)
           fi
           uv run python scripts/ecnote_sync.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the retry time for both refresh and review
+        if: ${{ !cancelled() && hashFiles('knowledge/ecnote/.sync-pause.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: knowledge/ecnote/.sync-pause.json
+          key: ecnote-pause-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Validate snapshot and run regressions
         shell: bash
         run: |

@@ -1,14 +1,14 @@
 """Re-read selected public ECNote entries for maintainers, without changing the release."""
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 if __package__:
-    from .ecnote_sync import Archive, BudgetReached, Fetcher, FRAMEWORK, RateLimited, SyncError, fetch_document
+    from . import ecnote_sync as sync
     from .knowledge_coverage import WARNING_LABELS, check_archive
 else:
-    from ecnote_sync import Archive, BudgetReached, Fetcher, FRAMEWORK, RateLimited, SyncError, fetch_document
+    import ecnote_sync as sync
     from knowledge_coverage import WARNING_LABELS, check_archive
 
 
@@ -19,7 +19,7 @@ def review(seed, target, identifiers, fetcher, max_seconds, checkpoint=None):
     if not requested or any(key not in known for key in requested):
         raise ValueError("请提供已收录的 ECNote 文档 ID，用空格隔开。")
     target.mkdir(parents=True, exist_ok=False)
-    staged = Archive(target)
+    staged = sync.Archive(target)
     staged.docs.mkdir()
     deadline = time.monotonic() + max_seconds
     completed, skipped = [], {}
@@ -27,15 +27,15 @@ def review(seed, target, identifiers, fetcher, max_seconds, checkpoint=None):
     consecutive = 0
     for pos, key in enumerate(requested, 1):
         try:
-            doc = fetch_document(fetcher, key, deadline, checkpoint or target / "progress")
-        except (RateLimited, BudgetReached) as error:
+            doc = sync.fetch_document(fetcher, key, deadline, checkpoint or target / "progress")
+        except (sync.RateLimited, sync.BudgetReached) as error:
             stop = str(error)
             break
-        except SyncError as error:
+        except sync.SyncError as error:
             skipped[key] = str(error)
             consecutive += 1
-            if consecutive >= 5:
-                stop = "连续五份未能取到完整正文，先核对站点状态。"
+            if consecutive >= 3:
+                stop = "连续三份未能取到完整正文，先核对站点状态。"
                 break
             continue
         consecutive = 0
@@ -72,10 +72,12 @@ def main():
     parser.add_argument("--checkpoint", type=Path, help="中断时保留已核对的分页，下一轮复用此目录")
     parser.add_argument("--max-seconds", type=int, default=240)
     args = parser.parse_args()
-    seed = Archive(FRAMEWORK / "knowledge" / "ecnote")
-    client = Fetcher(transport="direct", interval=15.0, retries=2)
+    seed = sync.Archive(sync.FRAMEWORK / "knowledge" / "ecnote")
+    client = sync.Fetcher(transport="direct", interval=30.0, retries=1, pause_file=seed.path / sync.PAUSE_NAME)
     result = review(seed, args.output, args.ids.split(), client, args.max_seconds, args.checkpoint)
     print(f"归档 {result['completed']}/{result['requested']}，待核 {len(result['remaining'])}。{result['stop']}")
+    if result["remaining"]:
+        print("本轮只生成已核完的文件。剩余 ID 见复核包 review.json，确认原因和限速后再继续。")
 
 
 if __name__ == "__main__":

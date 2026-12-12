@@ -707,6 +707,22 @@ class FetcherTests(unittest.TestCase):
                     fetcher.get("/doc/" + key)
             self.assertEqual(fetcher.requests, 1)
 
+    def test_new_process_honours_server_pause_without_contacting_either_transport(self):
+        def limit(url, *_):
+            raise urllib.error.HTTPError(url, 429, "limited", {"Retry-After": "7200"}, None)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pause = Path(tmp) / "pause.json"
+            first = Fetcher(pause_file=pause, opener=limit)
+            with self.assertRaisesRegex(RateLimited, "7200 秒"):
+                first.get("/list")
+            later = Fetcher(pause_file=pause, opener=FakeSite({"/list": "ok"}))
+            with self.assertRaisesRegex(RateLimited, "正在等待"):
+                later.get("/list")
+            self.assertEqual(later.requests, 0)
+            pause.write_text('{"resume_at":"2025-01-01T00:00:00+00:00"}', encoding="utf-8")
+            self.assertEqual(Fetcher(pause_file=pause, opener=later.opener).get("/list"), "ok")
+
     def test_rate_limit_waits_do_not_spend_the_retry_budget(self):
         calls = {"n": 0}
 
