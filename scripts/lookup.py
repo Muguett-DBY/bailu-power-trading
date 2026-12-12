@@ -13,11 +13,11 @@ import sys
 
 if __package__:
     from . import knowledge_coverage as coverage
-    from .policy_text import ORDINAL, fold, query_terms, region_name, term_offset
+    from .policy_text import ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
     from .project_paths import deployment_project, user_store
 else:
     import knowledge_coverage as coverage
-    from policy_text import ORDINAL, fold, query_terms, region_name, term_offset
+    from policy_text import ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
     from project_paths import deployment_project, user_store
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
@@ -26,6 +26,7 @@ HEADING = re.compile(r"^## (.+)$", re.M)
 NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
 ANNEX = re.compile(r"附件\d+")
 CLAUSE = re.compile(ORDINAL)
+SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件[:：一二三四五六七八九十0-9]|附录)")
 
 
 @dataclass(eq=False)
@@ -124,6 +125,33 @@ def official_passages(path):
             parts[i] = before._replace(text=before.text + current.text, lower=before.lower + current.lower,
                                        continuation=(len(before.text), len(before.lower), current.page))
     return parts
+
+
+def article_blocks(parts):
+    """Index whole articles once, stopping at the next heading even across printed pages."""
+    groups = {}
+    block = None
+    for part in parts:
+        if "条文锚点 #" in part.text:
+            block = None
+            continue
+        if label := CLAUSE.match(part.lower):
+            block = []
+            groups.setdefault(label[0], block)
+        elif SECTION_START.match(part.lower) or block and part.unit != block[0].unit:
+            block = None
+        if block is not None:
+            block.append(part)
+    return groups
+
+
+def article_excerpt(block):
+    """Keep the first operative paragraph with an introductory line ending in a colon."""
+    first = block[0]
+    if (len(block) > 1 and len(first.text) < 100 and first.text.endswith(("：", ":"))
+            and block[1].page == first.page and not first.continuation):
+        first = first._replace(text=first.text + " " + block[1].text)
+    return (first,)
 
 
 def excerpt(text, terms, aliases=(), *, item=None):
@@ -561,23 +589,27 @@ def scan_bodies(bodies, *, library=None, indexed=None):
     for entry, batch in bodies.items():
         if not batch:
             continue
-        if targeted and entry.source == "official":
-            # A citation in a footnote or a reference to another rule is not an article heading.
-            headings, rest = None, []
+        if targeted:
+            articles, rest = None, []
             for q, terms in batch:
-                if len(terms) != 1 or not CLAUSE.fullmatch(terms[0]):
+                ordinal = next((t for t in terms if CLAUSE.fullmatch(t)), None)
+                if not ordinal:
                     rest.append((q, terms))
                     continue
-                if headings is None:
-                    headings = {}
-                    for part in library.printed(entry.path):
-                        if match := CLAUSE.match(part.lower):
-                            headings.setdefault(match[0], part)
+                if articles is None:
+                    parts = (library.printed(entry.path) if entry.source == "official"
+                             else passages(coverage.archive_payload(library.read_archive(entry.path))))
+                    articles = article_blocks(parts)
                 q.scanned = True
-                if part := headings.get(terms[0]):
-                    item = document(*entry)
-                    item["_article"] = (part, terms)
-                    q.results.append((113, entry.issued, item))
+                block = articles.get(ordinal)
+                filters = [t for t in terms if t != ordinal]
+                if not block or not all(any(t in part.lower for part in block) for t in filters):
+                    continue
+                item = document(*entry)
+                item["_article"] = (block, filters) if filters else (article_excerpt(block), terms)
+                if filters:
+                    item["article"] = ordinal
+                q.results.append((113 if entry.source == "official" else 95, entry.issued, item))
             batch = rest
             if not batch:
                 continue
@@ -606,10 +638,9 @@ def scan_bodies(bodies, *, library=None, indexed=None):
 def body_matches(text, missing):
     if all(t in text for t in missing):
         return True
-    if any(t[0] not in text for t in missing if not t[0].isascii() and t[0] != "零"):
+    if any(t[0] not in text for t in missing if PLAIN_HAN.fullmatch(t[0])):
         return False
-    plain = all(not t.startswith("第") and "零" not in t and t.isalpha() and not t.isascii()
-                and t.upper() == t for t in missing)
+    plain = all(PLAIN_HAN.fullmatch(t) for t in missing)
     compact = "".join(text.split()) if plain else fold(text)
     return all(t in compact for t in missing)
 
@@ -690,8 +721,7 @@ def finish(q, library, limit):
             item["excerpt"] = excerpt(body, terms, aliases)
         if "_body" in item or "_article" in item:
             if "_article" in item:
-                part, missing = item.pop("_article")
-                text = (part,)
+                text, missing = item.pop("_article")
             else:
                 path, missing = item.pop("_body")
                 text = library.printed(path) if item["source"] == "official" else coverage.archive_payload(library.read_archive(path))
@@ -763,7 +793,7 @@ def render(data):
         if item.get("attachment_no"):
             line += " 附件" + str(item["attachment_no"])
         print(line)
-        details = [item[key] for key in ("region", "date", "status", "version_status", "location") if item.get(key)]
+        details = [item[key] for key in ("region", "date", "status", "version_status", "article", "location") if item.get(key)]
         if item.get("through_page"):
             details[-1] += "至第 " + item["through_page"] + " 页"
         if item.get("indexing") in ("metadata", "truncated"):

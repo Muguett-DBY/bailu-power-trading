@@ -53,6 +53,7 @@ class LookupTest(unittest.TestCase):
         scans = [call.args[0] for call in read.call_args_list if len(call.args) == 2]
         self.assertLessEqual(len(scans), len(set(scans)) + 1)
         self.assertTrue(lookup.body_matches("华中监能市场规﹝２０２６﹞１１８号", ["华中监能市场规[2026]118号"]))
+        self.assertTrue(lookup.body_matches("参照第20条", ["二十条"]))
 
     def test_optional_public_index_reuses_unchanged_text_and_invalidates_replacements(self):
         from lookup_index import matching_queries
@@ -110,6 +111,21 @@ class LookupTest(unittest.TestCase):
                 self.assertFalse(response["results"])
             self.assertEqual(last["results"][0]["attachment_no"], 5)
             self.assertIn("0.8分", last["results"][0]["excerpt"])
+
+    def test_article_qualifiers_must_occur_inside_the_named_article(self):
+        queries = [["1217号 第92条 发电侧"], ["1656号第98条 实施细则"], ["1217号第92条方式二"],
+                   ["871号 第八条 外送电量"], ["1217号第92条"], ["1656号第97条 实施细则"]]
+        for sources in ([], ["official"]):
+            first, second, late, solar, main, matched = lookup.lookup_many(LIBRARY, None, queries, sources=sources)
+            self.assertFalse(first["results"])
+            self.assertFalse(second["results"])
+            row = late["results"][0]
+            self.assertIn("方式二", row["excerpt"])
+            self.assertEqual(row["location"], "PDF 第 36 页")
+            self.assertEqual(row["article"], "第九十二条")
+            self.assertIn("外送电量", solar["results"][0]["excerpt"])
+            self.assertIn("方式一", main["results"][0]["excerpt"])
+            self.assertIn("实施细则", matched["results"][0]["excerpt"])
 
     def test_compact_output_keeps_the_clause_and_version_without_changing_json(self):
         result = lookup.lookup(LIBRARY, None, ["1656号第98条"], day="2026-03-01")

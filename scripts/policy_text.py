@@ -58,6 +58,7 @@ def query_terms(words):
     if "号" in phrase:
         phrase = re.sub(r"(?<=\d号)(?!令)\s*的?(?=[\u4e00-\u9fff])", " ", phrase)
         phrase = re.sub(r"[?？。!！]+$", "", phrase)
+    phrase = re.sub(r"(" + ORDINAL + r")(?:里的|中的|的)?(?=[^之\s])", r"\1 ", phrase)
     phrase = re.sub(r"(?<=\S)(?=" + ORDINAL + r"(?:\s|$))", " ", phrase)
     words = (fold(word.strip("《》")) for word in phrase.split())
     return list(dict.fromkeys(term for term in words if term))
