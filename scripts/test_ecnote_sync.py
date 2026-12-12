@@ -468,6 +468,27 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(len(self.archive.load()), 4)
         self.assertEqual(self.archive_errors(), [])
 
+    def test_rotating_history_finds_backdated_additions_despite_an_unchanged_total(self):
+        site = self.site()
+        older = row("SD-OLD", date="2024-04-10")
+        same = {**self.rows[0], "status": "已废止"}
+        key = "/list?from=2024-01-01&to=2024-12-31&size=50&page="
+        site.pages["/list?size=50&page=1"] = listing_html(self.rows[1:], total=2)
+        site.pages[key+"1"] = listing_html([older], pages=2, total=2)
+        site.pages[key+"2"] = listing_html([same], pages=2, total=2)
+        site.pages["/doc/SD-OLD"] = document_html({**older, "body": "早年通知"})
+        self.archive.write_state({"history": [["2024-01-01", "2024-12-31", 1]]})
+        first = update(self.archive, self.fetcher(site), history_pages=1)
+        self.assertEqual(first.added, ["SD-OLD"])
+        self.assertEqual(len(self.archive.load()), 3)
+        self.assertNotIn(key+"2", site.calls)
+        check(self.archive, self.fetcher(site), force=True)
+        second = update(self.archive, self.fetcher(site), history_pages=1)
+        self.assertEqual(second.updated, [same["id"]])
+        self.assertEqual(site.calls.count(key+"1"), 1)
+        self.assertEqual(site.calls.count(key+"2"), 1)
+        self.assertEqual(self.archive_errors(), [])
+
     def test_a_year_over_the_page_cap_is_split_into_windows(self):
         from ecnote_sync import _sweep_years
         first = listing_html([row("SD-SDPX-DISC-2026-050")], total=1200, pages=24)

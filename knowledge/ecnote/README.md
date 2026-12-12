@@ -12,7 +12,7 @@
 
 长文分多页展示。新采集的分页记录用 `pages` 标记页数，`clauses` 记录站点划分的文本单元数。`U0096` 一类锚点表示网页单元，法规条号以正文为准。同步会核对文件、页次、单元顺序与总数。中断时保留已验证的分段，下次核对首页后续取，整篇齐备后才更新索引。旧项目缺页时，检索优先采用已补齐的内置副本。
 
-站点目录篇数相等只说明计数一致。`ecnote_original_only` 表示需要找原件，`ecnote_incomplete` 提示分页或长度不符，`ecnote_extraction_damage` 提示乱码，`ecnote_missing_number` 表示发现只有年份、缺少序号的文号，`ecnote_low_quality` 表示站方标记了文字质量问题。此类材料仅用于定位。站点没有收录的文件仍需到发布机关查询。
+站点可能同一天补登旧文件、下架其他文件，篇数没有变化。仓库定时更新会轮查历史目录，每轮最多 4 页，保留历史副本。本地运行 `--update` 时可加 `--history-pages 4`，默认只在总量短缺时按年份补查。`ecnote_original_only` 表示需要找原件，`ecnote_incomplete` 提示分页或长度不符，`ecnote_extraction_damage` 提示乱码，`ecnote_missing_number` 表示发现只有年份、缺少序号的文号，`ecnote_low_quality` 表示站方标记了文字质量问题。此类材料仅用于定位。站点没有收录的文件仍需到发布机关查询。
 
 新部署的项目在 `.bailu/ecnote/` 只保存变化的正文和索引。该目录中的 `.overlay-v1` 用于区分增量和旧版整库副本。查项目总数用 `python scripts/knowledge_coverage.py --project <项目目录> --check --summary --format json`，直接数增量目录里的文件会漏掉内置文档。
 

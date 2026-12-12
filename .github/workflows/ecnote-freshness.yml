@@ -84,7 +84,7 @@ jobs:
       - name: Refresh the public snapshot
         shell: bash
         run: |
-          args=(--archive knowledge/ecnote --update --limit 35 --max-seconds 240 --timeout 12 --refresh-meta 150)
+          args=(--archive knowledge/ecnote --update --limit 35 --max-seconds 240 --timeout 12 --refresh-meta 150 --history-pages 4)
           if [[ "$DRY_RUN" == true ]]; then
             args+=(--dry-run)
           fi

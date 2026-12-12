@@ -865,7 +865,8 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
         report.status = "local_extra"
     else:
         report.status = "fresh"
-    save_report(archive, report, sweep=state.get("sweep", []), updated_at=state.get("updated_at", ""))
+    save_report(archive, report, sweep=state.get("sweep", []), history=state.get("history", []),
+                updated_at=state.get("updated_at", ""))
     return report
 
 
@@ -875,12 +876,15 @@ WINDOW_CAP = 900
 
 
 def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
-                 deadline: float = 0.0, resume: list | None = None) -> tuple[list[dict], list]:
+                 deadline: float = 0.0, resume: list | None = None,
+                 *, max_pages: int = 0) -> tuple[list[dict], list]:
     """Walk date windows, saving the exact window/page when a run pauses."""
     windows = deque(resume or [(f"{year}-01-01", f"{year}-12-31", 1)
                                for year in range(date.today().year + 1, 2001, -1)])
     found, retry = [], []
-    while windows:
+    scanned = 0
+    while windows and (not max_pages or scanned < max_pages):
+        scanned += 1
         window = windows.popleft()
         first, last, page = window
         query = f"/list?from={first}&to={last}&size={PAGE_SIZE}&page={page}"
@@ -890,7 +894,10 @@ def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
             windows.appendleft(window)
             break
         except SyncError:
-            retry.append(window)
+            # A rotating check revisits skipped windows on the next pass.
+            # A confirmed deficit needs an explicit retry list.
+            if not max_pages:
+                retry.append(window)
             continue
         if page == 1 and listing.total > WINDOW_CAP and first != last:
             start, end = date.fromisoformat(first), date.fromisoformat(last)
@@ -908,7 +915,7 @@ def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
 
 
 def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: int = PAGE_SIZE,
-           repair: bool = True, dry_run: bool = False, max_seconds: float = 0) -> Report:
+           repair: bool = True, dry_run: bool = False, max_seconds: float = 0, history_pages: int = 0) -> Report:
     archive.require()
     if not dry_run:
         archive.recover()
@@ -943,6 +950,17 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         for row in page_rows:
             collected.setdefault(row["id"], row)
 
+    state = archive.state()
+    history = state.get("history", [])
+    metadata_rows = list(collected.values())[:refresh_meta]
+    # One removal can hide an older addition in an unchanged total. When the
+    # current queue fits, rotate through a few historical pages on scheduled runs.
+    if (history_pages and repair and not incomplete and len(known) >= listing.total
+            and not missing and (not limit or len(queued) < limit)):
+        older, history = _sweep_years(fetcher, set(collected), set(), deadline, history, max_pages=history_pages)
+        metadata_rows.extend(older)
+        collected.update((row["id"], row) for row in older)
+
     todo = [collected.get(doc_id, rows[doc_id]) for doc_id in missing]
     todo.extend(row for row in collected.values() if row["id"] not in known)
     for key, item in collected.items():
@@ -954,7 +972,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     # from it instead of walking the year windows again.
     for row in todo:
         queued[row["id"]] = row
-    sweep = archive.state().get("sweep", [])
+    sweep = state.get("sweep", [])
     if repair and len(known | queued.keys()) < listing.total and (not limit or len(queued) < limit):
         sweep_deadline = (time.monotonic() + deadline) / 2 if deadline and queued else deadline
         found, sweep = _sweep_years(fetcher, set(queued) | set(collected), known, sweep_deadline, sweep)
@@ -1005,7 +1023,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
 
     # The listing is newer than the snapshot for documents it still shows.
     changed: dict[str, dict] = {}
-    for row in list(collected.values())[:refresh_meta]:
+    for row in metadata_rows:
         local = rows.get(row["id"])
         if not local or row["id"] in queued:
             continue
@@ -1031,7 +1049,8 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         if seeded or fetched or changed:
             archive.publish(rows, fetched, changed, seeded_ids)
         archive.write_pending(list(queued.values()))
-        save_report(archive, report, sweep=sweep if report.remaining else [], updated_at=report.checked_at)
+        save_report(archive, report, sweep=sweep if report.remaining else [], history=history,
+                    updated_at=report.checked_at)
     return report
 
 
@@ -1085,6 +1104,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--refresh-meta", type=int, default=PAGE_SIZE,
                         help="按站点列表刷新最近 N 篇的标题、日期与状态")
     parser.add_argument("--no-repair", action="store_true", help="跳过按年度补齐缺失文档")
+    parser.add_argument("--history-pages", type=int, default=0,
+                        help="未发现总量缺口时轮查历史目录的页数，默认不增加联网请求")
     parser.add_argument("--transport", choices=("auto", "direct", "reader"), default="auto")
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--dry-run", action="store_true", help="只报告将要发生的变更")
@@ -1094,7 +1115,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--user-agent", default=DEFAULT_UA)
     args = parser.parse_args(argv)
 
-    if min(args.limit, args.refresh_meta, args.max_seconds or 0, args.max_age_hours) < 0 or args.timeout <= 0:
+    if min(args.limit, args.refresh_meta, args.history_pages, args.max_seconds or 0, args.max_age_hours) < 0 or args.timeout <= 0:
         parser.error("篇数与时间预算须为非负数，网络超时须大于零")
     fetcher = Fetcher(transport=args.transport, timeout=args.timeout, user_agent=args.user_agent)
     try:
@@ -1103,7 +1124,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.update:
                 report = update(archive, fetcher, limit=args.limit, refresh_meta=args.refresh_meta,
                                 repair=not args.no_repair, dry_run=args.dry_run,
-                                max_seconds=args.max_seconds or 0)
+                                max_seconds=args.max_seconds or 0, history_pages=args.history_pages)
             else:
                 report = check(archive, fetcher, max_age_hours=args.max_age_hours, force=args.force,
                                max_seconds=CHECK_SECONDS if args.max_seconds is None else args.max_seconds)
