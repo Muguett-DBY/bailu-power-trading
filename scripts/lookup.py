@@ -4,7 +4,7 @@ import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
-from functools import lru_cache
+from functools import cached_property, lru_cache
 import json
 from pathlib import Path
 import re
@@ -13,16 +13,19 @@ import sys
 
 if __package__:
     from . import knowledge_coverage as coverage
-    from .policy_text import ORDINAL, fold, query_terms, region_name
+    from .policy_text import ORDINAL, fold, query_terms, region_name, term_offset
     from .project_paths import deployment_project, user_store
 else:
     import knowledge_coverage as coverage
-    from policy_text import ORDINAL, fold, query_terms, region_name
+    from policy_text import ORDINAL, fold, query_terms, region_name, term_offset
     from project_paths import deployment_project, user_store
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
 LABELS = {"registry": "版本登记", "official": "官方文库", "project": "项目资料", "handbook": "手册", "ecnote": "ECNote"}
 HEADING = re.compile(r"^## (.+)$", re.M)
+NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
+ANNEX = re.compile(r"附件\d+")
+CLAUSE = re.compile(ORDINAL)
 
 
 @dataclass(eq=False)
@@ -31,6 +34,8 @@ class Query:
 
     terms: list[str]
     cited: dict
+    numbers: tuple = ()
+    unmapped_annex: bool = False
     results: list = field(default_factory=list)
     issues: list = field(default_factory=list)
     scanned: bool = False
@@ -143,7 +148,7 @@ def excerpt(text, terms, aliases=(), *, item=None):
         pos = min((i for term in terms if (i := compact.find(term)) >= 0), default=0)
         at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
     width = 160 if page and not unit else 140
-    if item is not None and item.get("source") == "official" and any(re.fullmatch(ORDINAL, t) for t in terms):
+    if item is not None and item.get("source") == "official" and any(CLAUSE.fullmatch(t) for t in terms):
         width = 210
     start = max(0, min(at - 34, len(line) - width))
     if item is not None and where.continuation and start + width > where.continuation[0]:
@@ -184,6 +189,7 @@ def number_aliases(value):
             issuer = re.sub(r"\d{4}年$", "", prefix)
             date_part = prefix[len(issuer):]
             aliases.extend((seq + "令", "第" + seq + "令", "令第" + seq, "第" + seq,
+                            date_part + "第" + seq + "令", date_part + "第" + seq,
                             prefix + "第" + seq + "令", issuer + "令" + date_part + "第" + seq,
                             issuer + "令第" + seq))
     return aliases
@@ -240,7 +246,7 @@ def date_preferences(records, day):
 def versions(records, terms, region, day, cited):
     by_id = {r["id"]: r for r in records}
     for row in records:
-        if region and region not in row["province"]:
+        if (region and region not in row["province"]) or (cited and row["id"] not in cited):
             continue
         extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], row["province"], *row.get("archive_ids", ()))
         text = "\n".join(map(fold, (row["title"], *extra)))
@@ -261,52 +267,58 @@ def versions(records, terms, region, day, cited):
             result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
         exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
         score = 140 if exact or row["id"] in cited else 98
-        if row["id"] in cited and not any(fold(row["basis"]).startswith(t) for t in terms if re.fullmatch(ORDINAL, t)):
+        if row["id"] in cited and not any(fold(row["basis"]).startswith(t) for t in terms if CLAUSE.fullmatch(t)):
             score = 100
         yield score, row.get("effective_on", row.get("issued_on", "")), result
 
 
-def handbook(files, terms, region):
-    for path, text in files:
+def handbook(folder, queries, region):
+    """Read and normalize one file at a time, sharing its sections across requests."""
+    if not queries:
+        return
+    for path in sorted(folder.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
         if region and region not in text:
             continue
-        if not all(t in text for t in terms):
-            compact = fold(text)
-            if not all(t in compact for t in terms):
-                continue
-        sections = list(HEADING.finditer(text))
+        if len(queries) == 1 and not body_matches(text, queries[0].terms):
+            continue
+        headings = list(HEADING.finditer(text))
+        file_scope = not region or region in text.partition("\n")[0]
         previous, line = 0, 1
-        for i, heading in enumerate(sections):
+        for i, heading in enumerate(headings):
             start = heading.start()
             line += text.count("\n", previous, start)
             previous = start
-            body = text[heading.end():sections[i + 1].start() if i + 1 < len(sections) else None].strip()
+            body = text[heading.end():headings[i + 1].start() if i + 1 < len(headings) else None].strip()
             title = heading[1].strip()
-            if region and region not in title and region not in body and region not in text.split("\n", 1)[0]:
+            if not file_scope and region not in title and region not in body:
                 continue
-            if not all(term in title or term in body for term in terms):
-                section = fold(title) + " " + fold(body)
-                if not all(term in section for term in terms):
-                    continue
-            keywords = body.split("\n", 1)[0]
-            aliases = [fold(s) for s in keywords[4:].split("、")] if keywords.startswith("关键词：") else []
             normal_title = fold(title)
+            section = normal_title + " " + fold(body)
+            matches = [q for q in queries if all(t in section for t in q.terms)
+                       and all(term_offset(section, t) >= 0 for t in q.numbers)]
+            if not matches:
+                continue
+            keywords = body.partition("\n")[0]
+            aliases = [fold(s) for s in keywords[4:].split("、")] if keywords.startswith("关键词：") else []
             lead = normal_title + " " + " ".join(aliases)
-            score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
-            if all(t in normal_title for t in terms):
-                score += 15
-            if title and normal_title in terms:
-                score += 15
-            if path.stem == "glossary" and all(t in aliases for t in terms):
-                score += 25
-            if not region and path.stem.startswith("province-"):
-                score -= 8
             item = {"source": "handbook", "title": title, "path": f"knowledge/handbook/{path.name}",
                     "line": line, "_section": (body, aliases)}
             basis = next((s for s in body.splitlines() if s.startswith("依据：")), "")
             if basis:
                 item["basis"] = basis[3:163]
-            yield score, "", item
+            for q in matches:
+                terms = q.terms
+                score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
+                if all(t in normal_title for t in terms):
+                    score += 15
+                if title and normal_title in terms:
+                    score += 15
+                if path.stem == "glossary" and all(t in aliases for t in terms):
+                    score += 25
+                if not region and path.stem.startswith("province-"):
+                    score -= 8
+                q.results.append((score, "", item.copy()))
 
 
 def project_documents(project, queries, region, limit):
@@ -381,12 +393,83 @@ def body_text(path, source):
     payload = text.split("\n\n", 2)[-1]
     return PDF_PAGE.sub("", payload) if "## PDF 第 " in payload else payload
 
-def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official):
+
+class Library:
+    """A short-lived view of the selected sources. No data survives the query batch."""
+
+    def __init__(self, knowledge, sources, day):
+        self.knowledge = knowledge
+        self.sources = sources
+        self.day = day
+        records = []
+        if sources.intersection(("registry", "ecnote", "official")):
+            records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
+        self.records = records
+        self.by_path = {r["local_document"]: r for r in records if r.get("local_document")}
+        self.archive_refs = {r["id"] for r in records if r.get("archive_ids")}
+        self.registered = {key: r["id"] for r in records for key in r.get("archive_ids", ())}
+        self.registered.update({key: r["id"] for key, r in self.by_path.items()})
+        self.preferences = date_preferences(records, day)
+        self.official = {}
+        if "official" in sources:
+            rows = coverage.catalogue(knowledge / "documents" / "catalogue.csv")
+            self.official = {row["文件"]: row for row in rows}
+        self.printed = lru_cache(maxsize=8)(official_passages)
+
+        @lru_cache(maxsize=8)
+        def read_archive(path):
+            return path.read_text(encoding="utf-8")
+
+        evidence = None
+
+        @lru_cache(maxsize=8)
+        def verified(root, key):
+            nonlocal evidence
+            if evidence is None:
+                evidence = json.loads((knowledge / "ecnote/evidence.json").read_text(encoding="utf-8"))
+            return coverage.archive_evidence(knowledge, key, root, records=records, evidence=evidence,
+                                             text=read_archive(root / "docs" / (key + ".md")))
+
+        self.read_archive = read_archive
+        self.verified = verified
+
+    @cached_property
+    def citations(self):
+        return citation_index(self.records, self.official)
+
+    def query(self, words, region):
+        terms = query_terms(words)
+        if not terms:
+            raise ValueError("请给出检索词和正整数 --limit")
+        numbers = tuple(t for t in terms if NUMBER.fullmatch(t))
+        annexes = [t for t in terms if ANNEX.fullmatch(t)]
+        cited = {}
+        if numbers or annexes or any(CLAUSE.fullmatch(t) for t in terms):
+            index = self.citations
+            targets = [index.get(t, {}) for t in terms if t in index or t in annexes or t in numbers]
+            if targets:
+                cited = {key: value for key, value in min(targets, key=len).items()
+                         if all(key in group for group in targets)}
+        # A repost may list the number of a different rule cited in its body. Prefer verified mappings.
+        if self.sources == {"ecnote"} and numbers and not annexes and (region or self.archive_refs.isdisjoint(cited)):
+            cited = {}
+        q = Query(terms, cited, numbers, bool(annexes and numbers and not cited))
+        if q.unmapped_annex and self.sources.intersection(("registry", "official", "ecnote")):
+            q.issues.append("公开文库未登记该文号对应的附件，请核对附件号和标题。")
+        if len(cited) > 1:
+            q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
+        if "registry" in self.sources and (not (numbers or annexes) or cited):
+            q.results.extend(versions(self.records, terms, region, self.day, cited))
+        return q
+
+
+def documents(library, snapshot, queries, region, full_text, cache):
     """Plan every query against one catalogue and read each candidate body once per pass."""
+    knowledge, sources = library.knowledge, library.sources
+    registered, official = library.registered, library.official
     targeted, bodies = defaultdict(list), defaultdict(list)
-    references = {q: [t for t in q.terms if re.search(r"\d号令?$", t)] for q in queries}
     only = None
-    if not full_text and all(q.cited for q in queries):
+    if all(q.cited for q in queries):
         cited = {ref for q in queries for ref in q.cited}
         only = {key for key, ref in registered.items() if ref in cited} | (cited & official.keys())
     issues, eligible = [], defaultdict(dict)
@@ -405,13 +488,14 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
         base = heading + "\n" + meta + "\n" + area
         for q in queries:
             pinned = ref in q.cited
-            if q.cited and not pinned and not full_text:
+            if q.cited and not pinned:
+                continue
+            if q.numbers and not pinned and not all(t in number_aliases(number) for t in q.numbers):
                 continue
             haystack = base + "\n" + q.cited[ref] if pinned else base
-            missing = [term for term in q.terms if term not in haystack]
+            missing = [term for term in q.terms if term not in haystack and term not in q.numbers]
             if missing:
-                specific = pinned or key.lower() in q.terms or heading in q.terms or any(
-                    t in number for t in references[q])
+                specific = pinned or key.lower() in q.terms or heading in q.terms or q.numbers
                 (targeted if specific else bodies)[entry].append((q, missing))
                 continue
             exact = fold(key) in q.terms or heading in q.terms
@@ -426,13 +510,13 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
             q.results.append((score, issued, document(*entry)))
 
     before = {q: len(q.results) for q in queries}
-    scan_bodies(targeted, targeted=True)
+    scan_bodies(targeted, library=library)
     active = set()
     for q in queries:
         q.issues.extend(issues)
         if q.cited and q.scanned and len(q.results) == before[q]:
             q.issues.append("指定文件的本地正文未命中该条，请核对发布机关原文。")
-        if full_text or (not q.cited and not any(not region or item["source"] in {"registry", "official", "ecnote"}
+        if not q.cited and (full_text or not any(not region or item["source"] in {"registry", "official", "ecnote"}
                                                  for _, _, item in q.results)):
             active.add(q)
     if not active or not bodies:
@@ -454,12 +538,36 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
     scan_bodies(bodies, indexed=indexed)
 
 
-def scan_bodies(bodies, *, targeted=False, indexed=None):
+def scan_bodies(bodies, *, library=None, indexed=None):
+    targeted = library is not None
     for entry, batch in bodies.items():
         if not batch:
             continue
+        if targeted and entry.source == "official":
+            # A citation in a footnote or a reference to another rule is not an article heading.
+            headings, rest = None, []
+            for q, terms in batch:
+                if len(terms) != 1 or not CLAUSE.fullmatch(terms[0]):
+                    rest.append((q, terms))
+                    continue
+                if headings is None:
+                    headings = {}
+                    for part in library.printed(entry.path):
+                        if match := CLAUSE.match(part.lower):
+                            headings.setdefault(match[0], part)
+                q.scanned = True
+                if part := headings.get(terms[0]):
+                    item = document(*entry)
+                    item["_article"] = (part, terms)
+                    q.results.append((113, entry.issued, item))
+            batch = rest
+            if not batch:
+                continue
         cached = indexed.get(entry.source) if indexed else None
-        text = "" if cached is not None else body_text(entry.path, entry.source)
+        if targeted and entry.source == "ecnote":
+            text = coverage.archive_payload(library.read_archive(entry.path))
+        else:
+            text = "" if cached is not None else body_text(entry.path, entry.source)
         if len(batch) > 1 and cached is None:
             text = fold(text)
         for q, missing in batch:
@@ -502,59 +610,27 @@ def lookup(knowledge, project, query, **options):
 
 
 def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None):
+    if limit < 1:
+        raise ValueError("请给出检索词和正整数 --limit")
     sources = set(sources or LABELS)
     region = region_name(region)
-    records = []
-    if sources.intersection(("registry", "ecnote", "official")):
-        records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
-    files = ()
-    if "handbook" in sources:
-        files = ((path, path.read_text(encoding="utf-8")) for path in sorted((knowledge / "handbook").glob("*.md")))
-        if len(requests) > 1:
-            files = list(files)
-    official = {}
-    if "official" in sources:
-        official = {row["文件"]: row for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv")}
-    citations = None
-    queries = []
-    for words in requests:
-        terms = query_terms(words)
-        if not terms or limit < 1:
-            raise ValueError("请给出检索词和正整数 --limit")
-        cited = {}
-        ambiguous = False
-        if any(re.fullmatch(ORDINAL, term) or re.fullmatch(r"附件\d+", term) for term in terms):
-            if citations is None:
-                citations = citation_index(records, official)
-            targets = [citations[term] for term in terms if term in citations]
-            if targets:
-                cited = {key: value for key, value in min(targets, key=len).items()
-                         if all(key in group for group in targets)}
-                ambiguous = len(cited) > 1
-        q = Query(terms, cited)
-        if ambiguous:
-            q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
-        if "registry" in sources:
-            q.results.extend(versions(records, terms, region, day, q.cited))
-        queries.append(q)
+    library = Library(knowledge, sources, day)
+    queries = [library.query(words, region) for words in requests]
     if "project" in sources and project:
         project_documents(project, queries, region, limit)
     if "handbook" in sources:
-        for q in queries:
-            if not q.cited or full_text:
-                q.results.extend(handbook(files, q.terms, region))
+        candidates = [q for q in queries if not q.cited and (not q.numbers or sources == {"handbook"})]
+        handbook(knowledge / "handbook", candidates, region)
     if sources.intersection(("official", "ecnote")):
-        snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
-        registered = {key: row["id"] for row in records for key in row.get("archive_ids", ())}
-        registered.update({row["local_document"]: row["id"] for row in records if row.get("local_document")})
-        documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official)
-    preferences = date_preferences(records, day)
-    # Keep only the most recent source pages, and only for this batch.
-    printed = lru_cache(maxsize=8)(official_passages) if len(queries) > 1 else official_passages
-    return [finish(q, knowledge, records, limit, day, official, preferences, printed) for q in queries]
+        eligible = [q for q in queries if not q.unmapped_annex]
+        if eligible:
+            snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
+            documents(library, snapshot, eligible, region, full_text, cache)
+    return [finish(q, library, limit) for q in queries]
 
 
-def finish(q, knowledge, records, limit, day, official, preferences, printed):
+def finish(q, library, limit):
+    day, preferences = library.day, library.preferences
     results, terms, issues = q.results, q.terms, q.issues
 
     def rank(row):
@@ -566,18 +642,17 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
 
     results.sort(key=rank, reverse=True)
     selected = []
-    evidence = None
     for _, _, item in results[:limit]:
         if item["source"] == "official":
             path = item["path"].removeprefix("knowledge/documents/")
-            row = official[path]
+            row = library.official[path]
             if row.get("文号"):
                 item["number"] = row["文号"]
             if row.get("附件地址"):
                 item["attachment_url"] = row["附件地址"]
             if row.get("转录提示"):
                 item["warnings"] = [row["转录提示"]]
-            version = next((r for r in records if r.get("local_document") == path), None)
+            version = library.by_path.get(path)
             if version:
                 item["registry_id"] = version["id"]
                 if version.get("number"):
@@ -592,9 +667,13 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
         if "_section" in item:
             body, aliases = item.pop("_section")
             item["excerpt"] = excerpt(body, terms, aliases)
-        if "_body" in item:
-            path, missing = item.pop("_body")
-            text = printed(path) if item["source"] == "official" else body_text(path, item["source"])
+        if "_body" in item or "_article" in item:
+            if "_article" in item:
+                part, missing = item.pop("_article")
+                text = (part,)
+            else:
+                path, missing = item.pop("_body")
+                text = library.printed(path) if item["source"] == "official" else coverage.archive_payload(library.read_archive(path))
             item["excerpt"] = excerpt(text, missing, item=item)
             if item["source"] == "official":
                 if "〔图符〕" in item["excerpt"]:
@@ -604,10 +683,7 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
                     if item[key].lower().endswith(".pdf"):
                         item[key] += f"#page={match[1]}"
         if item["source"] == "ecnote":
-            if evidence is None:
-                evidence = json.loads((knowledge / "ecnote/evidence.json").read_text(encoding="utf-8"))
-            info = coverage.archive_evidence(knowledge, item["id"], item.pop("_root"),
-                                             records=records, evidence=evidence)
+            info = library.verified(item.pop("_root"), item["id"])
             item["path"] = info["path"]
             if info["archive_status"]:
                 item["status"] = "收录标注 " + info["archive_status"]
@@ -615,7 +691,7 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
             if info["warnings"]:
                 item.pop("excerpt", None)
             if info["official_references"]:
-                item["official_references"] = info["official_references"]
+                item["official_references"] = list(info["official_references"])
             if info["official_version"]:
                 version = info["official_version"]
                 item["registry_id"] = version["id"]
@@ -630,8 +706,34 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
     return {"results": selected, "scanned_bodies": q.scanned, "issues": issues}
 
 
+def display_rows(results):
+    """Show the version and its local text once. JSON keeps each independently ranked hit."""
+    rules = {row["id"]: row for row in results if row["source"] == "registry"}
+    pairs = {}
+    for row in results:
+        ref = row.get("registry_id")
+        if row["source"] != "official" or ref not in rules or rules[ref].get("path") != row["path"]:
+            continue
+        rule = rules[ref]
+        combined = {**rule, **row, "excerpt": row.get("excerpt"), "basis": rule["excerpt"]}
+        combined.pop("version_status", None)
+        combined["warnings"] = list(dict.fromkeys([*rule.get("warnings", ()), *row.get("warnings", ())]))
+        pairs[ref] = combined
+    seen = set()
+    for row in results:
+        if row["source"] in {"registry", "official"}:
+            ref = row.get("registry_id") or row.get("id")
+            if ref in seen:
+                continue
+            if ref in pairs:
+                seen.add(ref)
+                yield pairs[ref]
+                continue
+        yield row
+
+
 def render(data):
-    for item in data["results"]:
+    for item in display_rows(data["results"]):
         line = f"【{LABELS[item['source']]}】{item['title']}"
         if item.get("number"):
             line += " · " + item["number"]

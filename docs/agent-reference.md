@@ -9,7 +9,7 @@
 | LMP、偏差电量、统一结算点等概念 | `knowledge/handbook/glossary.md`。专题可搜 `knowledge/handbook/` |
 | 已知文号、标题、施行或废止日期 | `knowledge/policy_registry.json`、`knowledge/documents/catalogue.csv`，再打开正文或发布页 |
 | 项目内部规则和用户提供的材料 | 查项目知识库、原始附件与来源。 [项目资料导入与检索](project-knowledge.md) |
-| 官方库未收录的文件 | 查 `.bailu/ecnote/index.csv`，项目没有自己的快照时查框架的 `knowledge/ecnote/index.csv`，按 ID 找正文及发布机关原件 |
+| 官方库未收录的文件 | 用 `python scripts/lookup.py 检索词 --source ecnote` 合并检索。手动查时按 ID 合并 `.bailu/ecnote/index.csv` 和 `knowledge/ecnote/index.csv`，旧副本缺页时用已补齐的内置正文，再核对发布机关原件 |
 | 快照是不是最新 | `python scripts/ecnote_sync.py --project "<项目>" --check --format json` 查状态。按需 `--update` 后再检索，站点不可达时注明检查时间 |
 | 输配电价、电压档、线损与煤电容量电价 | `knowledge/data/tariffs.txt`，核对电网、适用周期和计价单位 |
 

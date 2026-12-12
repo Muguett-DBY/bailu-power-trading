@@ -154,8 +154,6 @@ func (p officialPolicy) writeEvidence(result *strings.Builder, asOf string) {
 	}
 }
 
-var docNumberPunctuation = strings.NewReplacer("[", "〔", "]", "〕", "【", "〔", "】", "〕", " ", "", "　", "")
-
 func (p officialPolicy) numberLabel() string {
 	if p.AttachmentNo > 0 {
 		return p.Number + " 附件" + strconv.Itoa(p.AttachmentNo)
@@ -195,15 +193,16 @@ func officialPolicies(o options, out io.Writer) error {
 		return strings.Compare(max(right.PublishedOn, right.IssuedOn), max(left.PublishedOn, left.IssuedOn))
 	})
 	if query != "" {
-		number := docNumberPunctuation.Replace(query)
+		match := policyNumberMatcher(query)
+		specified := policyDocNumber.MatchString(policyReferenceText(query))
+		annex := annexReference(query)
 		var exact []officialPolicy
 		for _, doc := range candidates {
-			if strings.EqualFold(query, doc.ID) || doc.Number != "" && (number == docNumberPunctuation.Replace(doc.Number) ||
-				number == docNumberPunctuation.Replace(doc.numberLabel())) {
+			if strings.EqualFold(query, doc.ID) || match(doc.Number) && (annex == 0 || doc.AttachmentNo == annex) {
 				exact = append(exact, doc)
 			}
 		}
-		if len(exact) == 0 {
+		if len(exact) == 0 && !specified {
 			indexed := make([]tokenWeights, 0, len(candidates))
 			for _, doc := range candidates {
 				indexed = append(indexed, indexTokens([]weightedText{

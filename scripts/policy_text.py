@@ -8,6 +8,7 @@ EQUIVALENTS = tuple(zip("〇〔〕【】()（）［］﹝﹞０１２３４５�
 HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALENTS)) + "]")
 ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
+SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
 PLAIN_HAN = re.compile(r"(?!.*[零一二三四五六七八九十百千])[\u4e00-\u9fff]+")
 
 
@@ -39,6 +40,10 @@ def query_terms(words):
     phrase = normalize("NFKC", " ".join(words))
     phrase = re.sub(r"第\s*(\d{1,4})\s*条", r"第\1条", phrase)
     phrase = re.sub(r"(?<=\d)\s+号", "号", phrase)
+    # Strip only boilerplate immediately around a legal citation. Preserve
+    # arbitrary qualifiers, names and dates as independent constraints.
+    phrase = re.sub(r"(" + ORDINAL + r")(?:怎么规定的?|是怎么规定的|的?原文|的?内容|是什么)?[?？。!！]*\s*$", r"\1", phrase)
+    phrase = re.sub(r"^(?:请问|请帮我查一下|查一下|请查阅|请查|查找|查询)\s*(?=.*" + ORDINAL + r")", "", phrase)
     # Publications with several annexes restart article numbers for each one.
     def annex(match):
         token = match[1]
@@ -57,6 +62,14 @@ def region_name(region):
     return re.sub(r"(?<=..)(?:省|市|自治区)$", "", region)
 
 
+def term_offset(text, term):
+    at = text.find(term)
+    if at > 0 and SHORT_NUMBER.fullmatch(term):
+        while at > 0 and text[at - 1].isdigit():
+            at = text.find(term, at + 1)
+    return at
+
+
 def match_offsets(text, groups):
     """Keep the fast path for literal matches and normalize only once per source."""
     groups = list(groups)
@@ -64,13 +77,13 @@ def match_offsets(text, groups):
     raw = text if plain else text.casefold()
     compact = None
     for terms in groups:
-        if all(term in raw for term in terms):
-            yield raw.find(terms[0])
+        if (at := term_offset(raw, terms[0])) >= 0 and all(term_offset(raw, term) >= 0 for term in terms[1:]):
+            yield at
             continue
         if compact is None:
             compact = "".join(text.split()) if plain else fold(text)
-        if all(term in compact for term in terms):
-            yield original_offset(text, compact.find(terms[0]))
+        if (at := term_offset(compact, terms[0])) >= 0 and all(term_offset(compact, term) >= 0 for term in terms[1:]):
+            yield original_offset(text, at)
         else:
             yield -1
 

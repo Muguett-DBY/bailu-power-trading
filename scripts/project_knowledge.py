@@ -15,12 +15,12 @@ from pathlib import Path
 
 if __package__:
     from .fetch_cited_sources import Text
-    from .policy_text import fold, match_offsets, query_terms, region_name
+    from .policy_text import fold, match_offsets, query_terms, region_name, term_offset
     from .project_paths import unredirected, user_store
     from .project_source import bounded_read, fetch_source
 else:
     from fetch_cited_sources import Text
-    from policy_text import fold, match_offsets, query_terms, region_name
+    from policy_text import fold, match_offsets, query_terms, region_name, term_offset
     from project_paths import unredirected, user_store
     from project_source import bounded_read, fetch_source
 
@@ -379,7 +379,7 @@ def collect_matches(store, record, groups, matches, issues, checked):
     metadata = "\n".join(map(fold, (*(record[key] for key in METADATA), record["source"]["original"])))
     needed = []
     for i, terms in enumerate(groups):
-        missing = [term for term in terms if term not in metadata]
+        missing = [term for term in terms if term_offset(metadata, term) < 0]
         if not missing:
             matches[i].append((len(terms), record))
         elif "text_path" in record:

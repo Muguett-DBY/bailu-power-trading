@@ -9,6 +9,29 @@ import (
 	"testing"
 )
 
+func TestSnapshotQuotability(t *testing.T) {
+	const complete = "## [第 1 页](https://example.org)\n\n### [#U0001] 正文\n\n第一条 数据归档。"
+	index := policySnapshot{Clauses: 1, Pages: 1}
+	if reason := index.limitation(complete); reason != "" {
+		t.Fatal(reason)
+	}
+	for _, tc := range []struct {
+		snapshot policySnapshot
+		body     string
+	}{
+		{index, strings.ReplaceAll(complete, "0001", "0002")},
+		{index, strings.ReplaceAll(complete, "第一条 数据归档。", "已发布，请登录交易平台。")},
+		{policySnapshot{Quality: "低质文本"}, complete},
+		{policySnapshot{Clauses: 22}, "[#U0001]第一段\n\n[#U0002]第二段"},
+		{policySnapshot{}, "按发改价格〔2026〕号印发。"},
+		{policySnapshot{}, "附件1：价格表 附件2：时段表"},
+	} {
+		if tc.snapshot.limitation(tc.body) == "" {
+			t.Errorf("unreliable text returned as a quotation: %s", tc.body)
+		}
+	}
+}
+
 func TestPolicyArchiveSearchAndShow(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()

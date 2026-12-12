@@ -279,14 +279,15 @@ def check_registry(path, archive, library, errors, warnings):
     return len(records)
 
 
-def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=None):
+def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=None, text=None):
     if not ARCHIVE_ID.fullmatch(doc_id):
         raise ValueError("请输入有效的 ECNote 文档 ID")
     archive = archive or knowledge / "ecnote"
     if (archive / ECNOTE_OVERLAY).is_file() and not (archive / "docs" / f"{doc_id}.md").is_file():
         archive = knowledge / "ecnote"
     document = archive / "docs" / f"{doc_id}.md"
-    text = document.read_text(encoding="utf-8")
+    if text is None:
+        text = document.read_text(encoding="utf-8")
     header = archive_header(text)
     if header.get("id") != doc_id:
         raise ValueError(f"ECNote 文档 ID 与正文不一致：{doc_id}")

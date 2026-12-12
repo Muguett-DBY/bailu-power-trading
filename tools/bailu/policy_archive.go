@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,6 +15,8 @@ import (
 // The archive supplies publication metadata and document text. Its dates and
 // status labels describe the snapshot, and do not establish legal validity.
 type policyRecord struct {
+	policySnapshot
+	root      *os.Root
 	ID        string `json:"id"`
 	Title     string `json:"title"`
 	Province  string `json:"province"`
@@ -25,6 +28,7 @@ type policyRecord struct {
 }
 
 var policyID = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+var archiveReference = regexp.MustCompile(`(?i)^[A-Z]{2,8}-[A-Z0-9]+-(?:[A-Z]+-)?20[0-9]{2}(?:[0-9]{4})?-[A-Z0-9-]+$`)
 
 func projectPolicyArchive(home string) (string, error) {
 	home, err := filepath.Abs(home)
@@ -85,7 +89,7 @@ func policyCommand(o options, out io.Writer) error {
 		return err
 	}
 	archive := o.flag("archive", "")
-	var evidencePath string
+	var bundled, evidencePath string
 	var registry policyRegistry
 	if archive == "" {
 		home, err := frameworkDir(o.home)
@@ -96,7 +100,8 @@ func policyCommand(o options, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		evidencePath = filepath.Join(home, "knowledge", "ecnote", "evidence.json")
+		bundled = filepath.Join(home, "knowledge", "ecnote")
+		evidencePath = filepath.Join(bundled, "evidence.json")
 		registry, err = readPolicyRegistry(home)
 		if err != nil {
 			return err
@@ -104,32 +109,100 @@ func policyCommand(o options, out io.Writer) error {
 	} else if asOf != "" {
 		return fmt.Errorf("--as-of 需要框架自带的官方政策目录，去掉 --archive 或使用 bailu policy official")
 	}
+	if _, err := os.Stat(filepath.Join(archive, ".sync-change", ".ready")); err == nil {
+		return fmt.Errorf("ECNote 更新尚未提交，请先运行 ecnote_sync.py --update")
+	}
 	root, err := os.OpenRoot(archive)
 	if err != nil {
 		return fmt.Errorf("打开政策库 %s：%w", archive, err)
 	}
 	defer root.Close()
-	data, err := root.ReadFile("index.json")
+	records, err := policyRows(root)
 	if err != nil {
-		return fmt.Errorf("读取政策库目录：%w", err)
+		return err
 	}
-	var records []policyRecord
-	if err := json.Unmarshal(data, &records); err != nil {
-		return fmt.Errorf("解析政策库目录：%w", err)
+	_, marker := root.Stat(".overlay-v1")
+	if bundled == "" && marker == nil {
+		return fmt.Errorf("这是项目增量目录，请用 --home 指向项目中的框架目录")
+	}
+	if bundled != "" && archive != bundled {
+		// Full copies from early installations need no seed to work. When
+		// available, merge new IDs and corrected paginated texts too.
+		if _, err := os.Stat(filepath.Join(bundled, "index.json")); err == nil || marker == nil || !os.IsNotExist(err) {
+			seed, err := os.OpenRoot(bundled)
+			if err != nil {
+				return err
+			}
+			defer seed.Close()
+			records, err = mergePolicyRows(root, records, seed)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	verified := registry.byArchiveID()
 	if o.words[0] == "show" {
 		for _, record := range records {
 			if record.ID == o.words[1] {
-				return showPolicy(root, record, strings.Join(o.words[2:], " "), verified[record.ID], asOf, evidencePath, out)
+				return showPolicy(record, strings.Join(o.words[2:], " "), verified[record.ID], asOf, evidencePath, out)
 			}
 		}
 		return fmt.Errorf("政策库里没有文档 %s", o.words[1])
 	}
-	return searchPolicies(root, records, o, verified, asOf, out)
+	return searchPolicies(records, o, verified, asOf, out)
 }
 
-func searchPolicies(root *os.Root, records []policyRecord, o options, verified map[string]officialPolicy, asOf string, out io.Writer) error {
+func policyRows(root *os.Root) ([]policyRecord, error) {
+	data, err := root.ReadFile("index.json")
+	if err != nil {
+		return nil, fmt.Errorf("读取政策库目录：%w", err)
+	}
+	var records []policyRecord
+	if err := json.Unmarshal(data, &records); err != nil {
+		return nil, fmt.Errorf("解析政策库目录：%w", err)
+	}
+	for i := range records {
+		records[i].root = root
+	}
+	return records, nil
+}
+
+func mergePolicyRows(local *os.Root, changes []policyRecord, seed *os.Root) ([]policyRecord, error) {
+	records, err := policyRows(seed)
+	if err != nil {
+		return nil, err
+	}
+	files, err := fs.ReadDir(local.FS(), "docs")
+	if err != nil && !os.IsNotExist(err) {
+		return nil, err
+	}
+	present := make(map[string]bool, len(files))
+	for _, file := range files {
+		if id, ok := strings.CutSuffix(file.Name(), ".md"); ok && !file.IsDir() {
+			present[id] = true
+		}
+	}
+	index := make(map[string]int, len(records))
+	for i, record := range records {
+		index[record.ID] = i
+	}
+	for _, change := range changes {
+		if !present[change.ID] {
+			continue
+		}
+		if i, ok := index[change.ID]; ok {
+			if change.Pages != 0 || records[i].Pages == 0 {
+				records[i] = change
+			}
+		} else {
+			index[change.ID] = len(records)
+			records = append(records, change)
+		}
+	}
+	return records, nil
+}
+
+func searchPolicies(records []policyRecord, o options, verified map[string]officialPolicy, asOf string, out io.Writer) error {
 	limit, err := policyLimit(o)
 	if err != nil {
 		return err
@@ -168,7 +241,7 @@ func searchPolicies(root *os.Root, records []policyRecord, o options, verified m
 	if phrase != "" {
 		filtered := candidates[:0]
 		for _, record := range candidates {
-			_, body, err := readPolicy(root, record.ID)
+			_, body, err := readPolicy(record.root, record.ID)
 			if err != nil {
 				return err
 			}
@@ -184,15 +257,16 @@ func searchPolicies(root *os.Root, records []policyRecord, o options, verified m
 	}
 	if query != "" {
 		var exact, remaining []policyRecord
+		match := policyNumberMatcher(query)
 		for _, record := range candidates {
-			if strings.EqualFold(query, record.ID) || record.Number != "" && query == record.Number {
+			if strings.EqualFold(query, record.ID) || match(record.Number) || record.Number != "" && query == record.Number {
 				exact = append(exact, record)
 			} else {
 				remaining = append(remaining, record)
 			}
 		}
 		candidates = exact
-		if slots := limit - len(exact); slots > 0 {
+		if slots := limit - len(exact); slots > 0 && !policyDocNumber.MatchString(policyReferenceText(query)) && !archiveReference.MatchString(query) {
 			indexed := make([]tokenWeights, 0, len(remaining))
 			for _, record := range remaining {
 				indexed = append(indexed, indexTokens([]weightedText{
@@ -245,8 +319,8 @@ func readPolicy(root *os.Root, id string) (source, body string, err error) {
 	return source, strings.TrimSpace(body), nil
 }
 
-func showPolicy(root *os.Root, record policyRecord, query string, official officialPolicy, asOf, evidencePath string, out io.Writer) error {
-	source, body, err := readPolicy(root, record.ID)
+func showPolicy(record policyRecord, query string, official officialPolicy, asOf, evidencePath string, out io.Writer) error {
+	source, body, err := readPolicy(record.root, record.ID)
 	if err != nil {
 		return err
 	}
@@ -261,12 +335,12 @@ func showPolicy(root *os.Root, record policyRecord, query string, official offic
 	if record.Status == "" {
 		result.WriteString("收录目录没有标注状态。\n")
 	}
-	if limitation := policyArchiveLimitation(body); limitation != "" {
+	if limitation := record.limitation(body); limitation != "" {
 		fmt.Fprintln(&result, limitation+"，仅用于定位。请从发布机关原件提取条款和数字。")
 		var references []byte
 		var readErr error
 		if evidencePath == "" {
-			references, readErr = root.ReadFile("evidence.json")
+			references, readErr = record.root.ReadFile("evidence.json")
 		} else {
 			references, readErr = os.ReadFile(evidencePath)
 		}

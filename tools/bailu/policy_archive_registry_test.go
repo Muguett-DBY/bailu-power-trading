@@ -27,6 +27,10 @@ func TestOfficialPolicyDatesAndSources(t *testing.T) {
 		{"guangxi scope and linked amendment", []string{"official", "--province", "广西", "--category", "结算", "--as-of", "2026-11-27"}, []string{"【gx-spot-settlement-2026-v1】", "【gx-spot-settlement-2026-amendment】", "施行 2026-05-19", "36564.html", "36558.html", "正文需打开官方来源链接"}},
 		{"tianjin notice distinguishes working scope", []string{"official", "津工信电力〔2026〕19号", "--as-of", "2026-11-19"}, []string{"文件性质 工作通知", "印发 2026-11-13", "五份附件"}},
 		{"specific annex", []string{"official", "津工信电力[2026]19号附件5", "--limit", "1"}, []string{"tj-trading-2027-annex-5", "第七条", "1741号"}},
+		{"annex in ordinary Chinese", []string{"official", "津工信电力﹝2026﹞19号附件五"}, []string{"tj-trading-2027-annex-5"}},
+		{"no fuzzy substitution for missing annex", []string{"official", "1490号附件五"}, []string{"没有找到匹配的已核验政策"}},
+		{"no substitution for a different year", []string{"official", "发改能源规〔2024〕1656号"}, []string{"没有找到匹配的已核验政策"}},
+		{"order alias", []string{"official", "国家发展改革委令2024年第20号"}, []string{"国家发展改革委2024年第20号令"}},
 		{"review period", []string{"official", "1595号", "--as-of", "2026-12-10"}, []string{"过渡安排"}},
 		{"known future effective date", []string{"official", "north-grid-2026-306", "--as-of", "2026-12-01"}, []string{"尚未施行", "施行 2027-01-01", "本地官方原文转录"}},
 		{"future assessment is bounded by review date", []string{"official", "north-grid-2026-306", "--as-of", "2027-01-01"}, []string{"按已核验日期推算", "核验日 2026-12-12"}},
@@ -148,5 +152,45 @@ func TestPolicyCommandUsesProjectSnapshotAndPublishedEvidence(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPolicyOverlayReadsTheSelectedBody(t *testing.T) {
+	project := t.TempDir()
+	home := filepath.Join(project, "framework")
+	cache := filepath.Join(project, ".bailu", "ecnote")
+	bundled := filepath.Join(home, "knowledge", "ecnote")
+	files := map[string]string{
+		filepath.Join(project, ".bailu-install.json"):                  `{"framework":"framework"}`,
+		filepath.Join(home, "knowledge", "policy_registry.json"):       `{"documents":[]}`,
+		filepath.Join(home, "knowledge", "handbook", "placeholder.md"): "handbook",
+		filepath.Join(cache, ".overlay-v1"):                            "1",
+		filepath.Join(cache, "index.json"):                             `[{"id":"A","title":"更新版"},{"id":"C","title":"旧版缺页"},{"id":"D","title":"本地新增"}]`,
+		filepath.Join(bundled, "index.json"):                           `[{"id":"A","title":"旧版"},{"id":"B","title":"框架内置"},{"id":"C","title":"补页版","pages":1,"clauses":1}]`,
+	}
+	for _, row := range []struct{ root, id, text string }{
+		{bundled, "A", "原副本"}, {cache, "A", "市场规则更新"}, {bundled, "B", "内置市场规则"},
+		{bundled, "C", "## [第 1 页](https://example.org)\n\n### [#U0001] 条文\n\n已补市场规则"},
+		{cache, "C", "旧副本"}, {cache, "D", "项目市场规则"},
+	} {
+		files[filepath.Join(row.root, "docs", row.id+".md")] = "---\nurl: https://example.org\n---\n\n" + row.text
+	}
+	for path, text := range files {
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id, want := range map[string]string{"A": "市场规则更新", "B": "内置市场规则", "C": "已补市场规则", "D": "项目市场规则"} {
+		var out bytes.Buffer
+		if err := run([]string{"policy", "--home", home, "show", id}, &out); err != nil || !strings.Contains(out.String(), want) {
+			t.Errorf("show %s: %v, %s", id, err, &out)
+		}
+	}
+	var out bytes.Buffer
+	if err := run([]string{"policy", "--home", home, "search", "--text", "市场规则"}, &out); err != nil || strings.Count(out.String(), "\n- ") != 4 {
+		t.Errorf("overlay text search: %v, %s", err, &out)
 	}
 }

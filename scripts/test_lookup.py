@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -70,6 +72,53 @@ class LookupTest(unittest.TestCase):
         missing = lookup.lookup(LIBRARY, None, ["411号第99条"], sources=["official"])
         self.assertEqual(missing["results"], [])
         self.assertIn("未命中该条", missing["issues"][0])
+        full = lookup.lookup(LIBRARY, None, ["411号第99条"], sources=["official"], full_text=True)
+        self.assertEqual(full["results"], [])
+        self.assertIn("未命中该条", full["issues"][0])
+
+    def test_numbers_and_articles_stay_with_their_sources(self):
+        self.assertFalse(lookup.lookup(LIBRARY, None, ["741号"], sources=["handbook"])["results"])
+        self.assertTrue(lookup.lookup(LIBRARY, None, ["1741号"], sources=["handbook"])["results"])
+        for full_text in (False, True):
+            queries = [["19号"], ["741号第32条"], ["741号附件2第7条"], ["217号第92条"], ["1490号附件6第7条"],
+                       ["发改能源规〔2024〕1656号"], ["津工信电力〔2026〕19号附件五第7条怎么规定？"]]
+            multi, *missing, last = lookup.lookup_many(LIBRARY, None, queries, sources=["official"], full_text=full_text)
+            self.assertTrue(multi["results"])
+            self.assertTrue(all(r["number"].endswith("〕19号") for r in multi["results"]))
+            self.assertTrue(any("多个版本或附件" in s for s in multi["issues"]))
+            for response in missing:
+                self.assertFalse(response["results"])
+            self.assertEqual(last["results"][0]["attachment_no"], 5)
+            self.assertIn("0.8分", last["results"][0]["excerpt"])
+
+    def test_compact_output_keeps_the_clause_and_version_without_changing_json(self):
+        result = lookup.lookup(LIBRARY, None, ["1656号第98条"], day="2026-03-01")
+        original = json.dumps(result)
+        buf = StringIO()
+        with redirect_stdout(buf):
+            lookup.render(result)
+        text = buf.getvalue()
+        self.assertEqual(json.dumps(result), original)
+        self.assertEqual(text.count("knowledge/documents/"), 1)
+        self.assertEqual(text.count("iteminfo.jsp?id=20581"), 1)
+        self.assertIn("核验 ", text)
+        self.assertIn("第九十八条 本规则", text)
+        self.assertIn("施行 2026-03-01", text)
+        self.assertIn("889号", text)
+
+    def test_archive_batch_reuses_verified_text_and_respects_known_ids(self):
+        name = "CN-CNPX-RULE-2025-002"
+        read_text = Path.read_text
+        reads = []
+        def read(p, *args, **kwargs):
+            reads.append(p.name)
+            return read_text(p, *args, **kwargs)
+        with unittest.mock.patch.object(Path, "read_text", read):
+            results = lookup.lookup_many(LIBRARY, None, [["1656号"], [name], ["1656号第98条"]], sources=["ecnote"])
+        self.assertEqual([hit["id"] for hit in results[0]["results"]], [name])
+        self.assertEqual(reads.count("evidence.json"), 1)
+        self.assertEqual(reads.count(name + ".md"), 1)
+        self.assertIsNot(results[0]["results"][0], results[1]["results"][0])
 
     def test_concurrent_policy_editions_are_resolved_by_date_and_attachment(self):
         for day, expected in [("2025-06-01", "1595号"), ("2027-01-01", "1741号")]:

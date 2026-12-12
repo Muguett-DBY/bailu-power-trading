@@ -2,30 +2,146 @@ package main
 
 import (
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
 
-var missingTariffHours = regexp.MustCompile(`(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)`)
+var (
+	policyDocNumber   = regexp.MustCompile(`[0-9]{1,6}号`)
+	policyCalendarDay = regexp.MustCompile(`月[0-9]{1,2}号`)
+	policyAnnex       = regexp.MustCompile(`附件([0-9一二三四五六七八九十百零〇]+)`)
+	policyOrderYear   = regexp.MustCompile(`(?:19|20)\d\d年第\d+号`)
+	policyYearNumber  = regexp.MustCompile(`〔(?:19|20)\d\d〕\d+号`)
+	foldPolicyRef     = strings.NewReplacer("[", "〔", "]", "〕", "【", "〔", "】", "〕",
+		"［", "〔", "］", "〕", "﹝", "〔", "﹞", "〕", "(", "〔", ")", "〕", "（", "〔", "）", "〕", " ", "", "　", "")
+)
 
-func policyArchiveLimitation(body string) string {
+func policyReferenceText(query string) string {
+	return policyCalendarDay.ReplaceAllString(foldPolicyRef.Replace(fullWidthDigits.Replace(query)), " ")
+}
+
+func annexReference(query string) int {
+	if match := policyAnnex.FindStringSubmatch(foldPolicyRef.Replace(fullWidthDigits.Replace(query))); match != nil {
+		n, _ := numeralValue(match[1])
+		return n
+	}
+	return 0
+}
+
+// A qualified document number must not collapse to its trailing sequence.
+// For instance, “2026年第42号令” and “沪发改价管〔2026〕42号” are different.
+func policyNumberMatcher(query string) func(string) bool {
+	folded := policyReferenceText(query)
+	short := policyDocNumber.FindAllString(folded, -1)
+	yearOrder := policyOrderYear.FindString(folded)
+	order := containsAny(folded, "号令", "令第") || yearOrder != ""
+	qualified := policyYearNumber.MatchString(folded)
+	return func(number string) bool {
+		if len(short) == 0 || !strings.Contains(number, "号") {
+			return false
+		}
+		number = foldPolicyRef.Replace(fullWidthDigits.Replace(number))
+		if qualified {
+			return policyYearNumber.MatchString(number) && strings.Contains(folded, number)
+		}
+		if !slices.Contains(short, policyDocNumber.FindString(number)) {
+			return false
+		}
+		return !order || strings.Contains(number, "令") && strings.Contains(number, yearOrder)
+	}
+}
+
+// Fields from the ECNote JSON index. Check a selected document when reading
+// it, without scanning the entire archive at startup.
+type policySnapshot struct {
+	Clauses int    `json:"clauses,omitempty"`
+	Channel string `json:"channel,omitempty"`
+	Chars   int    `json:"chars,omitempty"`
+	Pages   int    `json:"pages,omitempty"`
+	Quality string `json:"quality,omitempty"`
+}
+
+var (
+	missingTariffHours  = regexp.MustCompile(`(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)`)
+	missingPolicyNumber = regexp.MustCompile(`〔\s*(?:19|20)\d{2}\s*〕\s*号`)
+	snapshotAttachments = regexp.MustCompile(`附件\s*\d+`)
+	snapshotHeaders     = regexp.MustCompile(`(?m)^##(?: \[第 \d+ 页\]|# \[#U\d+\]).*$`)
+)
+
+func (s policySnapshot) incomplete(body string, size int) bool {
+	if s.Chars != 0 && size != s.Chars {
+		return true
+	}
+	if s.Pages != 0 {
+		pages, units := 0, 0
+		for line := range strings.SplitSeq(body, "\n") {
+			if suffix, ok := strings.CutPrefix(line, "## [第 "); ok {
+				pages++
+				number, _, _ := strings.Cut(suffix, " 页](")
+				if n, err := strconv.Atoi(number); err != nil || n != pages {
+					return true
+				}
+			} else if suffix, ok := strings.CutPrefix(line, "### [#U"); ok {
+				units++
+				number, _, _ := strings.Cut(suffix, "]")
+				if n, err := strconv.Atoi(number); err != nil || n != units {
+					return true
+				}
+			}
+		}
+		return pages != s.Pages || units != s.Clauses
+	}
+	if s.Clauses == 0 {
+		return false
+	}
+	if strings.Contains(body, "[#U") {
+		seen := make(map[string]bool)
+		for _, suffix := range strings.Split(body, "[#U")[1:] {
+			number, _, _ := strings.Cut(suffix, "]")
+			seen[number] = true
+		}
+		return len(seen) < s.Clauses
+	}
+	return (s.Channel == "direct" || s.Channel == "reader") && strings.Count(body, "\n\n")+1 < s.Clauses
+}
+
+func (s policySnapshot) limitation(body string) string {
 	if _, rest, heading := strings.Cut(body, "\n\n"); heading && strings.HasPrefix(body, "# ") && strings.HasPrefix(rest, "> ") {
 		if _, text, cited := strings.Cut(rest, "\n\n"); cited {
 			body = strings.TrimSpace(text)
 		}
 	}
-	switch {
-	case strings.ContainsRune(body, '\uFFFD'):
+	size := utf8.RuneCountInString(body)
+	if strings.ContainsRune(body, '\uFFFD') {
 		return "快照正文存在提取乱码"
-	case strings.Contains(body, "[本件原件为扫描件/无文本层"):
+	}
+	if strings.Contains(body, "[本件原件为扫描件/无文本层") {
 		return "快照仅收录扫描件的目录信息"
-	case utf8.RuneCountInString(body) <= 500 && strings.Contains(body, "已发布") &&
-		strings.Contains(body, "请登录") && strings.Contains(body, "查看具体内容"):
+	}
+	if s.incomplete(body, size) {
+		return "快照分页、条文或字数不全"
+	}
+	if size < 2048 && strings.HasPrefix(body, "## [第 ") {
+		body = strings.TrimSpace(snapshotHeaders.ReplaceAllString(body, ""))
+		size = utf8.RuneCountInString(body)
+	}
+	switch {
+	case size <= 500 && containsAny(body, "登录", "登陆") && containsAny(body, "已发布", "更多信息"):
 		return "快照仅收录登录平台查看的通知"
+	case size <= 500 && (containsAny(body, "附件查看路径", "扉页.indd") ||
+		strings.Contains(body, "展示图") && strings.Contains(body, "红色") && strings.Contains(body, "黄色") ||
+		size < 200 && len(snapshotAttachments.FindAllStringIndex(body, 2)) == 2):
+		return "快照只提供附件或图件线索"
 	case body == "扫一扫在手机打开当前页面相关稿件：" || body == "云南省能源局附件下载:扫一扫在手机上查看当前页面关闭窗口":
 		return "快照仅保留了网页导航文字"
 	case missingTariffHours.MatchString(body):
 		return "快照缺少分时电价的时段参数"
+	case s.Quality == "低质文本":
+		return "快照标记为低质文本"
+	case missingPolicyNumber.MatchString(body):
+		return "快照正文存在残缺文号"
 	default:
 		return ""
 	}
