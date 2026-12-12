@@ -4,7 +4,7 @@
 
 快照由 `index.json`、`index.csv` 和归一化的 `docs/` 组成。`evidence.json` 单独登记复核过的发布机关链接。转录中的 Word 内网链接域代码已清除，保留法规标题。站点页面、登录页面和抓取日志不随框架发布。
 
-遇到扫描件时，`lookup.py` 和 `knowledge_coverage.py --archive-id` 会尽量显示收录页标注的原件入口。`source_hint` 是站方记录的线索，未验证其可访问性和文件版本。先核对发布机关、文号和附件名称，再引用正文。检索过程不会自动访问这些链接。
+遇到扫描件、低质量文字或缺页时，`lookup.py` 和 `knowledge_coverage.py --archive-id` 会尽量显示收录页标注的原件入口。`source_hint` 只随正文头部保存，读取目录时无需加载。它来自收录页，链接可访问性和文件版本均未核实，不计作 `evidence.json` 中的证据。先核对发布机关、文号和附件名称，再引用正文。检索过程不会自动访问这些链接。
 
 政策快照随公开仓库部署，可以离线检索。在框架根目录运行 `python scripts/lookup.py 1656号第98条 --source ecnote --limit 2`，或用宿主搜索工具在 `index.csv` 中按地区、标题和文号筛选，按匹配的 `id` 打开 `docs/<id>.md` 核对正文。
 

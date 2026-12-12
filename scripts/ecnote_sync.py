@@ -32,8 +32,10 @@ from pathlib import Path
 from typing import Callable
 
 if __package__:
+    from .policy_text import PORTAL_URL
     from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 else:
+    from policy_text import PORTAL_URL
     from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 
 BASE = "https://ecnote.alioc17.cn"
@@ -337,8 +339,8 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
     kv = re.search(r'<div class="kvline"[^>]*>([\s\S]*?)</div>', html)
     kv_values = [value for value in (clean_text(item) for item in
                  re.findall(r"<span[^>]*>([\s\S]*?)</span>", kv.group(1))) if value] if kv else []
-    plain = {clean_text(key): clean_text(value) for key, value in
-             re.findall(r'<div class="meta-row"><dt>([\s\S]*?)</dt><dd>([\s\S]*?)</dd></div>', html)}
+    metadata = {clean_text(key): value for key, value in
+                re.findall(r'<div class="meta-row"><dt>([\s\S]*?)</dt><dd>([\s\S]*?)</dd></div>', html)}
     if body is None:
         body = document_body(html)
     if not body:
@@ -356,12 +358,17 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
         "category": categories[0] if categories else UNCATEGORISED,
         "date": published,
         "status": status,
-        "publisher": plain.get("发文机关", ""),
-        "doc_no": plain.get("文号", ""),
+        "publisher": clean_text(metadata.get("发文机关", "")),
+        "doc_no": clean_text(metadata.get("文号", "")),
         "clauses": clause_count,
     }
     if any("低质文本" in value for value in kv_values):
         fields["quality"] = "低质文本"
+    link = metadata.get("来源 URL", "")
+    href = re.search(r'<a\s[^>]*?\bhref="([^"]+)"', link)
+    hint = html_module.unescape(href[1]) if href else clean_text(link)
+    if PORTAL_URL.fullmatch(hint):
+        fields["source_hint"] = hint
     return Document(fields, body)
 
 
@@ -480,6 +487,9 @@ def render_document(fields: dict, body: str) -> str:
     for key in ("pages", "quality"):
         if fields.get(key):
             header.append(f"{key}: {fields[key]}")
+    # This belongs to the source page, not its searchable body or the hot index.
+    if PORTAL_URL.fullmatch(fields.get("source_hint", "")):
+        header.append("source_hint: " + fields["source_hint"])
     header.append("url: %s%s" % (DOC_URL, fields["id"]))
     header.append("---")
     meta = " · ".join(str(fields[key]) for key in
@@ -590,7 +600,8 @@ class Archive:
         rest = body.removeprefix(heading)
         if rest != body and "\n\n" in rest:
             _, _, body = rest.partition("\n\n")
-        self._atomic(target / path.name, render_document(fields, body.strip()))
+        updated = {"source_hint": old.get("source_hint", ""), **fields}
+        self._atomic(target / path.name, render_document(updated, body.strip()))
 
     def state(self) -> dict:
         path = self.path / STATE_NAME

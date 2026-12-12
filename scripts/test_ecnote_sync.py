@@ -247,6 +247,23 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_portal_metadata_survives_a_status_change_outside_the_search_index(self):
+        link = "https://pmos.ah.sgcc.com.cn:20080/file/download?fileId=A-12"
+        html = ('<h1>分时电价通知</h1><div class="meta-row"><dt>来源 URL</dt>'
+                f'<dd><a href="{link}">原件</a></dd></div><div class="body-text">扫描件</div>')
+        doc = parse_document(html, "AH-SCAN")
+        self.assertEqual(doc.fields["source_hint"], link)
+        self.assertNotIn(link, doc.body)
+        self.assertNotIn("source_hint", parse_document(html.replace(link, link + "&token=private"), "AH-SCAN").fields)
+        self.archive.write_document(doc.fields, doc.body)
+        self.archive.write([doc.fields])
+        updated = self.archive.load()[0]
+        self.assertNotIn("source_hint", updated)
+        self.archive.rewrite_header({**updated, "status": "已废止"}, self.archive.docs)
+        header, _ = read_header((self.archive.docs / "AH-SCAN.md").read_text(encoding="utf-8"))
+        self.assertEqual(header["source_hint"], link)
+        self.assertEqual(header["status"], "已废止")
+
     def test_changed_clause_count_refreshes_existing_body_without_publishing_a_partial(self):
         key = self.rows[0]["id"]
         listing = listing_html(self.rows).replace("</span></div>", "</span><span>条文：2 条</span></div>", 1)

@@ -296,7 +296,7 @@ func searchPolicies(records []policyRecord, o options, verified map[string]offic
 	return err
 }
 
-func readPolicy(root *os.Root, id string) (source, body string, err error) {
+func readPolicy(root *os.Root, id string) (front, body string, err error) {
 	if !policyID.MatchString(id) {
 		return "", "", fmt.Errorf("政策库目录包含无效的文档 ID %q", id)
 	}
@@ -310,20 +310,15 @@ func readPolicy(root *os.Root, id string) (source, body string, err error) {
 	if !opened || !closed {
 		return "", "", fmt.Errorf("政策库文档 %s 缺少元数据", id)
 	}
-	for line := range strings.SplitSeq(front, "\n") {
-		if value, found := strings.CutPrefix(line, "url:"); found {
-			source = strings.Trim(strings.TrimSpace(value), `"'`)
-			break
-		}
-	}
-	return source, strings.TrimSpace(body), nil
+	return front, strings.TrimSpace(body), nil
 }
 
 func showPolicy(record policyRecord, query string, official officialPolicy, asOf, evidencePath string, out io.Writer) error {
-	source, body, err := readPolicy(record.root, record.ID)
+	front, body, err := readPolicy(record.root, record.ID)
 	if err != nil {
 		return err
 	}
+	source, hint := snapshotLinks(front)
 	var result strings.Builder
 	fmt.Fprintf(&result, "【%s】\n文档 ID %s\n目录日期 %s｜收录标签 %s｜发布者 %s｜文号 %s\n镜像来源 %s\n",
 		record.Title, record.ID, record.Date, record.Status, record.Publisher, record.Number, source)
@@ -338,6 +333,9 @@ func showPolicy(record policyRecord, query string, official officialPolicy, asOf
 	if limitation := record.limitation(body); limitation != "" {
 		fmt.Fprintln(&result, limitation+"，仅用于定位。请从发布机关原件提取条款和数字。")
 		var references []byte
+		if hint == "" {
+			hint = snapshotSourceHint(body)
+		}
 		var readErr error
 		if evidencePath == "" {
 			references, readErr = record.root.ReadFile("evidence.json")
@@ -351,12 +349,15 @@ func showPolicy(record policyRecord, query string, official officialPolicy, asOf
 			}
 			for _, link := range links[record.ID] {
 				fmt.Fprintln(&result, "补充来源", link)
+				if link == hint {
+					hint = ""
+				}
 			}
 		} else if !os.IsNotExist(readErr) {
 			return fmt.Errorf("读取快照补充来源：%w", readErr)
 		}
-		if link := snapshotSourceHint(body); link != "" {
-			fmt.Fprintln(&result, "快照标注的原件入口（未核验）", link)
+		if hint != "" && hint != official.SourceURL {
+			fmt.Fprintln(&result, "快照标注的原件入口（未核验）", hint)
 		}
 		_, err = io.WriteString(out, result.String())
 		return err

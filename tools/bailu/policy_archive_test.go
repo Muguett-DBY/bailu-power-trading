@@ -11,6 +11,12 @@ import (
 
 func TestSnapshotQuotability(t *testing.T) {
 	const portal = "https://pmos.ah.sgcc.com.cn:20080/download?fileId=A3-765"
+	if url, hint := snapshotLinks("source_hint: " + portal + "\nurl: https://example.com/doc"); url != "https://example.com/doc" || hint != portal {
+		t.Fatal("未能区分收录页面与原件入口")
+	}
+	if _, hint := snapshotLinks("source_hint: " + portal + "&key=unknown"); hint != "" {
+		t.Fatal("意外保留其他查询参数")
+	}
 	row := "来源：" + portal + " 采集时间：2026-05-21 [本件原件为扫描件/无文本层]"
 	if snapshotSourceHint(row) != portal || snapshotSourceHint(strings.Replace(row, ".cn:", ".cn.example.org:", 1)) != "" {
 		t.Fatal("快照标注的原件地址识别有误")

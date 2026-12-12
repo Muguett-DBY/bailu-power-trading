@@ -14,11 +14,11 @@ from urllib.parse import urlsplit
 
 if __package__:
     from .make_tariff_data import load_tables, render
-    from .policy_text import ORDINAL, fold
+    from .policy_text import ORDINAL, PORTAL_URL, fold
     from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 else:
     from make_tariff_data import load_tables, render
-    from policy_text import ORDINAL, fold
+    from policy_text import ORDINAL, PORTAL_URL, fold
     from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 
 
@@ -28,9 +28,7 @@ ARCHIVE_URL = "https://ecnote.alioc17.cn/doc/"
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
 MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
 MISSING_DOCUMENT_NUMBER = re.compile(r"〔\s*(?:19|20)\d{2}\s*〕\s*号")
-SNAPSHOT_SOURCE = re.compile(
-    r"来源[：:]\s*(https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)"
-    r"(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?)\s+采集时间[：:]", re.I | re.ASCII)
+SNAPSHOT_SOURCE = re.compile(r"来源[：:]\s*(" + PORTAL_URL.pattern + r")\s+采集时间[：:]", PORTAL_URL.flags)
 WARNING_LABELS = {
     "official_review": "官方材料含历史摘录、图表或待核文字，请按转录提示查看原件",
     "ecnote_extraction_damage": "快照正文存在提取乱码",
@@ -161,6 +159,8 @@ def check_archive(archive, errors, warnings, shadowed=()):
             continue
         fields = [field for field in (*ARCHIVE_FIELDS[:-1], "url") if header.get(field) != csv_rows[doc_id].get(field)]
         fields += [name for name in ("pages", "quality") if header.get(name, "") != csv_rows[doc_id].get(name, "")]
+        if "source_hint" in header and not PORTAL_URL.fullmatch(header["source_hint"]):
+            fields.append("source_hint")
         if fields:
             errors.append(f"ECNote {doc_id} 正文头部与目录不一致：{', '.join(fields)}")
         payload = archive_payload(text)
@@ -350,9 +350,13 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
         "warnings": warnings,
         "body_usage": body_usage, "official_version": version, "official_references": references,
     }
-    if "ecnote_original_only" in warnings and (match := SNAPSHOT_SOURCE.search(payload)):
-        # Preserve provenance. A portal URL recorded by the snapshot isn't reviewed evidence.
-        result["source_hint"] = match[1]
+    # An archive locator is not reviewed evidence. Older scans put it in the body.
+    if warnings:
+        hint = header.get("source_hint", "")
+        if not hint and (match := SNAPSHOT_SOURCE.search(payload)):
+            hint = match[1]
+        if PORTAL_URL.fullmatch(hint) and hint not in references and (not version or hint != version.get("source_url")):
+            result["source_hint"] = hint
     return result
 
 

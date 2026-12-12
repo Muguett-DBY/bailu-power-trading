@@ -101,6 +101,11 @@ class KnowledgeCoverageTests(unittest.TestCase):
             self.assertIn("仅用于定位", result["body_usage"])
             path.write_text(snapshot.replace(".cn:", ".cn.example.org:"), encoding="utf-8")
             self.assertNotIn("source_hint", archive_evidence(root, "SCAN", local, records=[], evidence={}))
+            meta = f"---\nid: SCAN\nquality: 低质文本\nsource_hint: {link}\n---\n\n文字待核"
+            result = archive_evidence(root, "SCAN", seed, records=[], evidence={}, text=meta)
+            self.assertEqual(result["source_hint"], link)
+            reviewed = archive_evidence(root, "SCAN", seed, records=[], evidence={"SCAN": [link]}, text=meta)
+            self.assertNotIn("source_hint", reviewed)
 
     def test_corpus_integrity_and_tianjin_grouped_region_coverage(self):
         result = subprocess.run(

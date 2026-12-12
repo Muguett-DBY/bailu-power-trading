@@ -63,13 +63,27 @@ type policySnapshot struct {
 	Quality string `json:"quality,omitempty"`
 }
 
+const snapshotPortalPattern = `https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?`
+
 var (
 	missingTariffHours  = regexp.MustCompile(`(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)`)
 	missingPolicyNumber = regexp.MustCompile(`〔\s*(?:19|20)\d{2}\s*〕\s*号`)
 	snapshotAttachments = regexp.MustCompile(`附件\s*\d+`)
 	snapshotHeaders     = regexp.MustCompile(`(?m)^##(?: \[第 \d+ 页\]|# \[#U\d+\]).*$`)
-	snapshotSource      = regexp.MustCompile(`(?i)来源[：:]\s*(https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?)\s+采集时间[：:]`)
+	snapshotSource      = regexp.MustCompile(`(?i)来源[：:]\s*(` + snapshotPortalPattern + `)\s+采集时间[：:]`)
+	snapshotPortal      = regexp.MustCompile(`(?i)^` + snapshotPortalPattern + `$`)
 )
+
+func snapshotLinks(front string) (source, hint string) {
+	for line := range strings.SplitSeq(front, "\n") {
+		if value, found := strings.CutPrefix(line, "url:"); found {
+			source = strings.Trim(strings.TrimSpace(value), `"'`)
+		} else if value, found := strings.CutPrefix(line, "source_hint: "); found && snapshotPortal.MatchString(value) {
+			hint = value
+		}
+	}
+	return source, hint
+}
 
 // A portal link from a scan's metadata is an unverified locator, never a rule citation.
 func snapshotSourceHint(body string) string {

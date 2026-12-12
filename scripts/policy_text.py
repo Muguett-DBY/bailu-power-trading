@@ -9,6 +9,11 @@ HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALE
 ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
 SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
+# Optional locator from an archive page. Do not accept accounts, arbitrary query
+# strings, private hosts or fragments, and never fetch a link during lookup.
+PORTAL_URL = re.compile(
+    r"https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn|jspec\.com\.cn)"
+    r"(?::\d{2,5})?/[a-z0-9._~%/-]+(?:\?fileId=[a-z0-9._%+=-]+)?", re.I | re.ASCII)
 PLAIN_HAN = re.compile(r"(?!.*[零一二三四五六七八九十百千])[\u4e00-\u9fff]+")
 
 
