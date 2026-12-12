@@ -112,6 +112,17 @@ class LookupTest(unittest.TestCase):
             self.assertEqual(last["results"][0]["attachment_no"], 5)
             self.assertIn("0.8分", last["results"][0]["excerpt"])
 
+    def test_numbered_items_keep_their_own_text_and_original_pdf_page(self):
+        queries = [[f"814号第{i}项"] for i in range(1, 18)]
+        rows = lookup.lookup_many(LIBRARY, None, queries + [["814号第（十二）项 基线"], ["814号第12项的原文"]], limit=1)
+        for query, answer in zip(queries, rows):
+            with self.subTest(query=query):
+                self.assertEqual(answer["results"][0]["registry_id"], "national-vpp-2026-814")
+                self.assertTrue(answer["results"][0]["excerpt"].startswith("（"))
+        self.assertFalse(rows[-2]["results"])
+        self.assertEqual(rows[-1]["results"][0]["location"], "PDF 第 4 页")
+        self.assertIn("不可互抵", rows[-1]["results"][0]["excerpt"])
+
     def test_article_qualifiers_must_occur_inside_the_named_article(self):
         queries = [["1217号 第92条 发电侧"], ["1656号第98条 实施细则"], ["1217号第92条方式二"],
                    ["871号 第八条 外送电量"], ["1217号第92条"], ["1656号第97条 实施细则"]]

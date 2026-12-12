@@ -13,11 +13,11 @@ import sys
 
 if __package__:
     from . import knowledge_coverage as coverage
-    from .policy_text import ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
+    from .policy_text import CITATION, ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
     from .project_paths import deployment_project, user_store
 else:
     import knowledge_coverage as coverage
-    from policy_text import ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
+    from policy_text import CITATION, ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
     from project_paths import deployment_project, user_store
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
@@ -26,6 +26,8 @@ HEADING = re.compile(r"^## (.+)$", re.M)
 NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
 ANNEX = re.compile(r"附件\d+")
 CLAUSE = re.compile(ORDINAL)
+REFERENCE = re.compile(CITATION)
+NUMBERED_ITEM = re.compile(r"\[([零一二三四五六七八九十百千]+)\]")
 SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件[:：一二三四五六七八九十0-9]|附录)")
 
 
@@ -127,7 +129,7 @@ def official_passages(path):
     return parts
 
 
-def article_blocks(parts):
+def article_blocks(parts, *, items=False):
     """Index whole articles once, stopping at the next heading even across printed pages."""
     groups = {}
     block = None
@@ -135,10 +137,13 @@ def article_blocks(parts):
         if "条文锚点 #" in part.text:
             block = None
             continue
-        if label := CLAUSE.match(part.lower):
+        if items and (label := NUMBERED_ITEM.match(part.lower)):
+            block = []
+            groups.setdefault("第" + label[1] + "项", block)
+        elif label := CLAUSE.match(part.lower):
             block = []
             groups.setdefault(label[0], block)
-        elif SECTION_START.match(part.lower) or block and part.unit != block[0].unit:
+        elif SECTION_START.match(part.lower) or block and part.unit != block[0].unit or items and SECTION_TITLE.match(part.text):
             block = None
         if block is not None:
             block.append(part)
@@ -184,7 +189,7 @@ def excerpt(text, terms, aliases=(), *, item=None):
         pos = min((i for term in terms if (i := compact.find(term)) >= 0), default=0)
         at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
     width = 160 if page and not unit else 140
-    if item is not None and item.get("source") == "official" and any(CLAUSE.fullmatch(t) for t in terms):
+    if item is not None and item.get("source") == "official" and any(REFERENCE.fullmatch(t) for t in terms):
         width = 210
     start = max(0, min(at - 34, len(line) - width))
     if item is not None and where.continuation and start + width > where.continuation[0]:
@@ -303,7 +308,7 @@ def versions(records, terms, region, day, cited):
             result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
         exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
         score = 140 if exact or row["id"] in cited else 98
-        if row["id"] in cited and any(CLAUSE.fullmatch(t) for t in terms):
+        if row["id"] in cited and any(REFERENCE.fullmatch(t) for t in terms):
             # A version note may cite the requested clause. Keep the actual article first.
             score = 100
         yield score, row.get("effective_on", row.get("issued_on", "")), result
@@ -490,7 +495,7 @@ class Library:
         numbers = tuple(t for t in terms if NUMBER.fullmatch(t))
         annexes = [t for t in terms if ANNEX.fullmatch(t)]
         cited = {}
-        if numbers or annexes or any(CLAUSE.fullmatch(t) for t in terms):
+        if numbers or annexes or any(REFERENCE.fullmatch(t) for t in terms):
             index = self.citations
             targets = [index.get(t, {}) for t in terms if t in index or t in annexes or t in numbers]
             if targets:
@@ -591,23 +596,26 @@ def scan_bodies(bodies, *, library=None, indexed=None):
             continue
         if targeted:
             articles, rest = None, []
+            items = library.by_path.get(entry.key, {}).get("item_count")
+            heading = REFERENCE if items else CLAUSE
             for q, terms in batch:
-                ordinal = next((t for t in terms if CLAUSE.fullmatch(t)), None)
+                ordinal = next((t for t in terms if heading.fullmatch(t)), None)
                 if not ordinal:
                     rest.append((q, terms))
                     continue
                 if articles is None:
                     parts = (library.printed(entry.path) if entry.source == "official"
                              else passages(coverage.archive_payload(library.read_archive(entry.path))))
-                    articles = article_blocks(parts)
+                    articles = article_blocks(parts, items=bool(items))
                 q.scanned = True
                 block = articles.get(ordinal)
                 filters = [t for t in terms if t != ordinal]
                 if not block or not all(any(t in part.lower for part in block) for t in filters):
                     continue
                 item = document(*entry)
-                item["_article"] = (block, filters) if filters else (article_excerpt(block), terms)
-                if filters:
+                marker = "[" + ordinal[1:-1] + "]" if ordinal.endswith("项") else ordinal
+                item["_article"] = (block, filters) if filters else (article_excerpt(block), [marker])
+                if filters or items:
                     item["article"] = ordinal
                 q.results.append((113 if entry.source == "official" else 95, entry.issued, item))
             batch = rest

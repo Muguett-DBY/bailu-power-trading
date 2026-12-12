@@ -8,6 +8,8 @@ EQUIVALENTS = tuple(zip("〇〔〕【】()（）［］﹝﹞０１２３４５�
 HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALENTS)) + "]")
 ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
+ITEM = r"第[零〇一二三四五六七八九十百千0-9]{1,10}项"
+CITATION = "(?:" + ORDINAL + "|" + ITEM + ")"
 SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
 # Optional locator from an archive page. Do not accept accounts, arbitrary query
 # strings, private hosts or fragments, and never fetch a link during lookup.
@@ -44,11 +46,13 @@ def fold(value):
 def query_terms(words):
     phrase = normalize("NFKC", " ".join(words))
     phrase = re.sub(r"第\s*(\d{1,4})\s*条", r"第\1条", phrase)
+    phrase = re.sub(r"第\s*\(([零〇一二三四五六七八九十百千0-9]+)\)\s*项", r"第\1项", phrase)
+    phrase = re.sub(r"第\s*([1-9][0-9]{0,3})\s*项", lambda m: article(m)[:-1] + "项", phrase)
     phrase = re.sub(r"(?<=\d)\s+号", "号", phrase)
     # Strip only boilerplate immediately around a legal citation. Preserve
     # arbitrary qualifiers, names and dates as independent constraints.
-    phrase = re.sub(r"(" + ORDINAL + r")(?:怎么规定的?|是怎么规定的|的?原文|的?内容|是什么)?[?？。!！]*\s*$", r"\1", phrase)
-    phrase = re.sub(r"^(?:请问|请帮我查一下|查一下|请查阅|请查|查找|查询)\s*(?=.*(?:" + ORDINAL + r"|\d号))", "", phrase)
+    phrase = re.sub(r"(" + CITATION + r")(?:怎么规定的?|是怎么规定的|的?原文|的?内容|是什么)?[?？。!！]*\s*$", r"\1", phrase)
+    phrase = re.sub(r"^(?:请问|请帮我查一下|查一下|请查阅|请查|查找|查询)\s*(?=.*(?:" + CITATION + r"|\d号))", "", phrase)
     # Publications with several annexes restart article numbers for each one.
     def annex(match):
         token = match[1]
@@ -58,8 +62,8 @@ def query_terms(words):
     if "号" in phrase:
         phrase = re.sub(r"(?<=\d号)(?!令)\s*的?(?=[\u4e00-\u9fff])", " ", phrase)
         phrase = re.sub(r"[?？。!！]+$", "", phrase)
-    phrase = re.sub(r"(" + ORDINAL + r")(?:里的|中的|的)?(?=[^之\s])", r"\1 ", phrase)
-    phrase = re.sub(r"(?<=\S)(?=" + ORDINAL + r"(?:\s|$))", " ", phrase)
+    phrase = re.sub(r"(" + CITATION + r")(?:里的|中的|的)?(?=[^之\s])", r"\1 ", phrase)
+    phrase = re.sub(r"(?<=\S)(?=" + CITATION + r"(?:\s|$))", " ", phrase)
     words = (fold(word.strip("《》")) for word in phrase.split())
     return list(dict.fromkeys(term for term in words if term))
 
