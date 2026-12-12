@@ -20,11 +20,10 @@ jobs:
   sync:
     if: >-
       github.repository == 'Muguett-DBY/bailu-power-trading' &&
-      (github.event_name == 'release' ||
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
         (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-          (github.event.workflow_run.event == 'schedule' ||
-            (github.event.workflow_run.name == 'Verify framework' && github.event.workflow_run.event != 'pull_request')) &&
+          contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
           github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,7 +38,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITEE_TOKEN: ${{ secrets.BAILU_GITEE_TOKEN }}
           GIT_TERMINAL_PROMPT: '0'
+          UPSTREAM_NAME: ${{ github.event.workflow_run.name }}
+          UPSTREAM_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          main_sha=$(git rev-parse refs/heads/main)
+          if [[ "$UPSTREAM_NAME" == "Refresh ECNote snapshot" ]]; then
+            # A successful refresh can be a preview or a no-op. Only mirror the bot's new commit.
+            if [[ "$(git log -1 --format=%P)" != "$UPSTREAM_SHA" ||
+                  "$(git log -1 --format=%ae)" != '41898282+github-actions[bot]@users.noreply.github.com' ||
+                  "$(git log -1 --format=%s)" != 'Update the ECNote policy snapshot' ]]; then
+              echo 'No new ECNote commit at the tip of main.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          elif [[ -n "$UPSTREAM_SHA" && "$main_sha" != "$UPSTREAM_SHA" ]]; then
+            echo 'Main has advanced. Its own successful run will publish it.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [[ -z "$GITEE_TOKEN" ]]; then
             echo '::error::Missing repository secret BAILU_GITEE_TOKEN.'
             exit 1
@@ -52,7 +66,6 @@ jobs:
           latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
           tag=$(jq -er '.tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$latest")
           ref="refs/tags/$tag"
-          main_sha=$(git rev-parse refs/heads/main)
           tag_sha=$(git rev-parse "$ref")
           git merge-base --is-ancestor "$ref^{commit}" "$main_sha"
 

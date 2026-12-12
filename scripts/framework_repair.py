@@ -104,7 +104,8 @@ def case_status(store: Path, folder: Path, *, remote: bool = False) -> dict:
         for name, result in upstream.items():
             if result["status"] == "ok" and result.get("head") != record.get("commit"):
                 result.update(status="pending", reason="远端 PR 与本地验证的提交不一致。")
-        if any(r.get("checks") == "failed" or r.get("state") == "closed" for r in upstream.values()):
+        if any(r["status"] == "ok" and (r.get("checks") == "failed" or r.get("state") == "closed")
+               for r in upstream.values()):
             record["status"] = "failed"
         elif len(upstream) < len(submissions) or any(
                 r["status"] != "ok" or r.get("checks") == "pending" or

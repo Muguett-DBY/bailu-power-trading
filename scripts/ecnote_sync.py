@@ -53,7 +53,7 @@ CHECK_SECONDS = 15.0
 PAGE_SIZE = 50
 DEEP_PAGE_LIMIT = 21
 DOC_ID = re.compile(r"[A-Za-z0-9_-]+")
-DEFAULT_UA = "Bailu-Power-Trading/0.9 (+https://github.com/Muguett-DBY/bailu-power-trading)"
+DEFAULT_UA = "Bailu-Power-Trading/1.0 (+https://github.com/Muguett-DBY/bailu-power-trading)"
 PROVINCE_BY_PREFIX = {
     "AH": "安徽", "BJ": "北京", "CQ": "重庆", "FJ": "福建", "GS": "甘肃", "GD": "广东",
     "GX": "广西", "GZ": "贵州", "HA": "河南", "HB": "湖北", "HE": "河北", "HLJ": "黑龙江",
@@ -66,7 +66,7 @@ CATEGORIES = ("省级政策", "国家政策", "现货", "中长期", "辅助服�
               "市场准入", "年度交易公告", "信息披露", "其他")
 UNCATEGORISED = "未分类"
 STATUSES = ("现行有效", "已废止", "已失效", "征求意见", "被替代", "未核验")
-CLAUSE_BADGE = re.compile(r"(?:条文[：:]?\s*)?\d+\s*条")
+CLAUSE_BADGE = re.compile(r"(?:条文[：:]?\s*)?(\d+)\s*条")
 
 
 class SyncError(RuntimeError):
@@ -268,6 +268,7 @@ def parse_listing(html: str) -> Listing:
         values = [value for value in (clean_text(span) for span in spans) if value]
         published = next((value for value in values if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)), "")
         status = next((value for value in values[2:] if value in STATUSES), "")
+        badge = next((m for value in values[2:] if (m := CLAUSE_BADGE.fullmatch(value))), None)
         publisher = next((value for value in values[2:]
                           if value not in (published, status) and not CLAUSE_BADGE.fullmatch(value)
                           and "低质文本" not in value and not value.startswith("聚合兜底")), "")
@@ -279,6 +280,7 @@ def parse_listing(html: str) -> Listing:
             "date": published,
             "status": status,
             "publisher": publisher,
+            **({"listed_clauses": int(badge[1])} if badge else {}),
         })
     return Listing(int(total.group(1)) if total else None,
                    int(pages.group(1)) if pages else None, rows)
@@ -774,6 +776,10 @@ def metadata_changes(current: dict, incoming: dict) -> dict:
     return {name: incoming[name] for name in LISTED_METADATA if incoming.get(name) and incoming[name] != current.get(name)}
 
 
+def changed_body(current: dict, incoming: dict) -> bool:
+    return "listed_clauses" in incoming and incoming["listed_clauses"] != current.get("clauses")
+
+
 def save_report(archive: Archive, report: Report, **details) -> None:
     archive.write_state({
         "schema": 2, "checked_at": report.checked_at, "status": report.status,
@@ -812,7 +818,8 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
     report.remote = listing.total
     report.added = [row["id"] for row in listing.rows if row["id"] not in rows]
     report.updated = [row["id"] for row in listing.rows
-                      if row["id"] in rows and metadata_changes(rows[row["id"]], row)]
+                      if row["id"] in rows and (metadata_changes(rows[row["id"]], row)
+                                                or changed_body(rows[row["id"]], row))]
     report.remaining = max(len(missing | queued | set(report.added)), listing.total - report.local, 0)
     seeded = {row["id"] for row in archive.seed_additions(rows)}
     report.remaining = max(report.remaining, len(missing | queued | seeded))
@@ -883,8 +890,9 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     known = set(rows)
     collected = {row["id"]: row for row in listing.rows}
     seeded_ids = {row["id"] for row in seeded}
-    missing = [doc_id for doc_id in archive.missing(rows) if doc_id not in seeded_ids]
-    queued = {row["id"]: row for row in archive.pending() if row["id"] not in rows or row["id"] in missing}
+    missing = dict.fromkeys(doc_id for doc_id in archive.missing(rows) if doc_id not in seeded_ids)
+    queued = {row["id"]: row for row in archive.pending() if row["id"] not in rows or row["id"] in missing
+              or changed_body(rows[row["id"]], row)}
     # Newest first: stop once a page holds nothing new and the totals already agree.
     pages = min(listing.pages, DEEP_PAGE_LIMIT)
     if limit:
@@ -903,6 +911,11 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
 
     todo = [collected.get(doc_id, rows[doc_id]) for doc_id in missing]
     todo.extend(row for row in collected.values() if row["id"] not in known)
+    for key, item in collected.items():
+        if key in known and changed_body(rows[key], item):
+            todo.append(item)
+        elif key in queued and key not in missing and "listed_clauses" in item and key in known:
+            del queued[key]
     # Keep a backlog file: a limited run fetches a slice, and the next run resumes
     # from it instead of walking the year windows again.
     for row in todo:
@@ -932,6 +945,11 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             report.skipped.append(doc_id)
             continue
         fields = dict(document.fields)
+        if changed_body(fields, row):
+            # The index and body can be updated at different times. Keep the
+            # last complete copy and retry even after the item leaves page 1.
+            report.skipped.append(doc_id)
+            continue
         # Current listing metadata describes the entry. Older backlog/index fields
         # may predate the current document and are only fallbacks.
         if doc_id in collected:
@@ -942,7 +960,9 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         fields["chars"] = len(document.body)
         fetched.append((fields, document.body))
 
-    report.added = [row["id"] for row in seeded if row["id"] not in repaired] + [fields["id"] for fields, _ in fetched]
+    replaced = {fields["id"] for fields, _ in fetched if fields["id"] in known and fields["id"] not in missing}
+    report.added = [row["id"] for row in seeded if row["id"] not in repaired] + [
+        fields["id"] for fields, _ in fetched if fields["id"] not in replaced]
     for fields, body in fetched:
         rows[fields["id"]] = fields
         queued.pop(fields["id"])
@@ -959,7 +979,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         if patch:
             local.update(patch)
             changed[row["id"]] = local
-    report.updated = sorted(changed)
+    report.updated = sorted(replaced | changed.keys())
     report.repaired = sorted(repaired)
 
     report.local = len(rows)

@@ -91,6 +91,7 @@ class FrameworkRepairTests(unittest.TestCase):
         self.assertEqual(remote["status"], "submitted")
         self.assertEqual(remote["upstream"]["github"]["checks"], "passed")
         for override, state in [({"head": verified["commit"]}, "pending"), ({"checks": "pending"}, "pending"),
+                                ({"head": verified["commit"], "checks": "failed"}, "pending"),
                                 ({"checks": "failed"}, "failed"), ({"state": "closed"}, "failed"),
                                 ({"state": "merged"}, "merged"), ({"status": "pending"}, "pending")]:
             with self.subTest(override=override), patch.object(repair, "inspect_pull", return_value={**current, **override}):

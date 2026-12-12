@@ -244,6 +244,31 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_changed_clause_count_refreshes_existing_body_without_publishing_a_partial(self):
+        key = self.rows[0]["id"]
+        listing = listing_html(self.rows).replace("</span></div>", "</span><span>条文：2 条</span></div>", 1)
+        url = "/doc/" + key
+        site = FakeSite({"/list?size=50&page=1": listing})
+        current = self.archive.docs / f"{key}.md"
+        before = current.read_bytes()
+        self.assertEqual(check(self.archive, self.fetcher(site), force=True).updated, [key])
+        first = f'<h1>修订</h1><article class="unit-card" id="U0001" data-unit="{key}#U0001"><div class="u-text">修订一</div></article>'
+        site.pages[url] = first
+        failed = update(self.archive, self.fetcher(site))
+        self.assertEqual((failed.status, failed.remaining), ("partial", 1))
+        self.assertEqual(current.read_bytes(), before)
+        site.pages[url] = first + f'<article class="unit-card" id="U0002" data-unit="{key}#U0002"><div class="u-text">修订二</div></article>'
+        # It left the front page before the retry.
+        site.pages["/list?size=50&page=1"] = listing_html(self.rows[1:], total=2)
+        resumed = update(self.archive, self.fetcher(site))
+        self.assertEqual((resumed.status, resumed.added, resumed.updated), ("fresh", [], [key]))
+        self.assertIn("修订二", current.read_text(encoding="utf-8"))
+        self.assertEqual(self.archive_errors(), [])
+        site.calls.clear()
+        site.pages["/list?size=50&page=1"] = listing
+        self.assertEqual(update(self.archive, self.fetcher(site)).status, "fresh")
+        self.assertNotIn(url, site.calls)
+
     def test_network_limit_does_not_trigger_more_requests_or_reader_fallback(self):
         site = self.site(extra=["SD-NEW"], pages=2, total=4)
 
