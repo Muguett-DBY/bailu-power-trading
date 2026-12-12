@@ -62,6 +62,15 @@ class LookupTest(unittest.TestCase):
         self.assertIn("第九十八条", response["results"][0]["excerpt"])
         self.assertLessEqual(reads.call_count, 6)
 
+    def test_order_shorthands_cannot_jump_to_a_cross_reference(self):
+        for phrase in ("20号令", "令第20号", "国家发展改革委令2024年第20号"):
+            item = lookup.lookup(LIBRARY, None, [phrase + "第30条"], limit=1)["results"][0]
+            self.assertEqual(item["title"], "电力市场运行基本规则")
+            self.assertEqual(item["location"], "PDF 第 5 页")
+        missing = lookup.lookup(LIBRARY, None, ["411号第99条"], sources=["official"])
+        self.assertEqual(missing["results"], [])
+        self.assertIn("未命中该条", missing["issues"][0])
+
     def test_official_article_from_a_cited_rule_outranks_local_cross_references(self):
         data = lookup.lookup(LIBRARY, None, ["《电力中长期市场基本规则》第98条"])
         self.assertEqual(data["results"][0]["id"], "cn-medium-2025-1656")
@@ -113,15 +122,24 @@ class LookupTest(unittest.TestCase):
         self.assertTrue(any(hit["source"] == "official" and "山东" in hit["region"] for hit in local["results"]))
 
     def test_project_policies_accept_the_same_region_and_ordinal_forms(self):
+        import project_knowledge as project_index
+
         with tempfile.TemporaryDirectory() as td:
             project = Path(td).resolve()
             args = SimpleNamespace(kind="policy", title="示例〔2026〕42号", region="广西", effective_date="")
             source = {"type": "local", "original": "案卷.txt"}
-            body = "前文" * 140 + "\n第 九 十 八 条　资料测试"
+            body = "日前合约\n" + "前文" * 140 + "\n第 九 十 八 条　资料测试"
             save_source(project / ".bailu-knowledge", "案卷.txt", body.encode(), source, args)
             data = lookup.lookup(LIBRARY, project, ["示例[2026]42号第 ９８ 条"],
                                  sources=["project"], region="广西壮族自治区")
             self.assertIn("资料测试", data["results"][0]["excerpt"])
+            groups = [["示例[2026]42号第 ９８ 条"], ["日前合约"], ["案卷"], ["未命中"]]
+            source_only = {"sources": ["project"], "region": "广西"}
+            expected = [lookup.lookup(LIBRARY, project, words, **source_only) for words in groups]
+            with unittest.mock.patch.object(project_index, "read_index", wraps=project_index.read_index) as read:
+                actual = lookup.lookup_many(LIBRARY, project, groups, **source_only)
+            self.assertEqual(expected, actual)
+            read.assert_called_once()
 
     def test_user_material_and_incomplete_project_snapshot_do_not_hide_bundle(self):
         with tempfile.TemporaryDirectory() as td:

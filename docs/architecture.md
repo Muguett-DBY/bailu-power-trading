@@ -10,7 +10,7 @@ Bailu 部署到宿主 Agent 打开的项目。宿主理解请求、调用本地�
 | `.bailu-knowledge/` | 项目导入的知识、原件和来源，保留历史版本 |
 | `.bailu-memory/` | 项目长期偏好和经确认的更正 |
 | `.bailu/ecnote/` | 项目自己的 ECNote 增量快照、同步状态及待补索引 |
-| `.bailu/ecnote-search.tsv` | 连续跨地区全文查询的可选缓存，只含 ECNote 文本 |
+| `.bailu/official-search.tsv`、`.bailu/ecnote-search.tsv` | 跨地区全文检索的可选缓存，按官方文库和 ECNote 分开存放 |
 | `.bailu/repairs/` | 框架纠错的授权设置、独立源码副本、验证结果与 PR 状态 |
 | `bailu-workspace/` | 按任务生成的数据清单、申报草稿、台账和决策档案 |
 | `.bailu/update-last.md` | 最近一次框架升级结果 |

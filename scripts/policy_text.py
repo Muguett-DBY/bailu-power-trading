@@ -8,6 +8,7 @@ EQUIVALENTS = tuple(zip("〇〔〕【】()（）［］﹝﹞０１２３４５�
 HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALENTS)) + "]")
 ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
+PLAIN_HAN = re.compile(r"(?!.*[零一二三四五六七八九十百千])[\u4e00-\u9fff]+")
 
 
 def article(match):
@@ -50,15 +51,26 @@ def region_name(region):
     return re.sub(r"(?<=..)(?:省|市|自治区)$", "", region)
 
 
-def match_offset(text, terms):
-    """Keep direct hits fast and map a formatted match back to its line in the original."""
-    raw = text.casefold()
-    if all(term in raw for term in terms):
-        return raw.find(terms[0])
-    compact = fold(text)
-    if not all(term in compact for term in terms):
-        return -1
-    offset = compact.find(terms[0])
+def match_offsets(text, groups):
+    """Keep the fast path for literal matches and normalize only once per source."""
+    groups = list(groups)
+    plain = all(PLAIN_HAN.fullmatch(t) for group in groups for t in group)
+    raw = text if plain else text.casefold()
+    compact = None
+    for terms in groups:
+        if all(term in raw for term in terms):
+            yield raw.find(terms[0])
+            continue
+        if compact is None:
+            compact = "".join(text.split()) if plain else fold(text)
+        if all(term in compact for term in terms):
+            yield original_offset(text, compact.find(terms[0]))
+        else:
+            yield -1
+
+
+def original_offset(text, offset):
+    """Map a formatted match back to the original line."""
     start = 0
     for line in text.splitlines(keepends=True):
         width = len(fold(line))

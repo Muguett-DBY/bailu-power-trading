@@ -15,12 +15,12 @@ from pathlib import Path
 
 if __package__:
     from .fetch_cited_sources import Text
-    from .policy_text import fold, match_offset, query_terms, region_name
+    from .policy_text import fold, match_offsets, query_terms, region_name
     from .project_paths import unredirected, user_store
     from .project_source import bounded_read, fetch_source
 else:
     from fetch_cited_sources import Text
-    from policy_text import fold, match_offset, query_terms, region_name
+    from policy_text import fold, match_offsets, query_terms, region_name
     from project_paths import unredirected, user_store
     from project_source import bounded_read, fetch_source
 
@@ -334,12 +334,10 @@ def archive_file(path: Path) -> Path:
     return path
 
 
-def match_source(path: Path, store: Path, args, terms: list[str], region: str) -> tuple | None:
+def source_record(path, store, kind, region):
     record = read_source(path, store)
-    if (args.kind and record["kind"] != args.kind) or (region and region not in record["region"].casefold()):
+    if (kind and record["kind"] != kind) or (region and region not in record["region"].casefold()):
         return None
-    metadata = "\n".join(map(fold, (*(record[key] for key in METADATA), record["source"]["original"])))
-    missing = [term for term in terms if term not in metadata]
     body = path.with_name("text.txt")
     if record["indexing"] != "metadata":
         try:
@@ -354,38 +352,63 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
                 raise ValueError(f"缺少正文索引，请用同一来源重新导入：{body}") from None
     else:
         body = None
-    if missing:
-        if body is None:
-            return None
-        content = read_index(body, record)
-        at = match_offset(content, missing)
-        if at < 0:
-            return None
-        excerpt_at = max(0, at - 60)
-        excerpt_end = excerpt_at + 220
-        if record.get("extractor"):
-            start = content.rfind("\n", 0, at) + 1
-            end = content.find("】", start, start + 100)
-            if end > start:
-                record["location"] = content[start + 1:end]
-                excerpt_at = max(end + 1, excerpt_at)
-                excerpt_end = content.find("\n", excerpt_at, excerpt_at + 220)
-                if excerpt_end < 0:
-                    excerpt_end = excerpt_at + 220
-        record["excerpt"] = content[excerpt_at:excerpt_end].strip()
     if body is not None:
         record["text_path"] = f"{STORE}/{path.parent.name}/text.txt"
-    return len(terms) - len(missing), record, not missing and body is not None
+    return record
 
 
-def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
-    terms = query_terms(getattr(args, "query", []))
-    region = region_name(args.region).casefold()
-    matches, issues = [], []
+def excerpt_record(record, content, at):
+    """Each result has its own location, even when the underlying file was read only once."""
+    hit = record.copy()
+    excerpt_at = max(0, at - 60)
+    excerpt_end = excerpt_at + 220
+    if record.get("extractor"):
+        start = content.rfind("\n", 0, at) + 1
+        end = content.find("】", start, start + 100)
+        if end > start:
+            hit["location"] = content[start + 1:end]
+            excerpt_at = max(end + 1, excerpt_at)
+            excerpt_end = content.find("\n", excerpt_at, excerpt_at + 220)
+            if excerpt_end < 0:
+                excerpt_end = excerpt_at + 220
+    hit["excerpt"] = content[excerpt_at:excerpt_end].strip()
+    return hit
+
+
+def collect_matches(store, record, groups, matches, issues, checked):
+    metadata = "\n".join(map(fold, (*(record[key] for key in METADATA), record["source"]["original"])))
+    needed = []
+    for i, terms in enumerate(groups):
+        missing = [term for term in terms if term not in metadata]
+        if not missing:
+            matches[i].append((len(terms), record))
+        elif "text_path" in record:
+            needed.append((i, missing))
+    if not needed:
+        return
+    try:
+        content = read_index(store.parent / record["text_path"], record)
+    except (OSError, ValueError) as error:
+        for i, _ in needed:
+            issues[i].append(f"{record['id']} {error}")
+        return
+    checked.add(record["id"])
+    offsets = match_offsets(content, (missing for _, missing in needed))
+    for (i, missing), at in zip(needed, offsets):
+        if at >= 0:
+            matches[i].append((len(groups[i]) - len(missing), excerpt_record(record, content, at)))
+
+
+def find_sources_many(store, groups, *, region="", kind=None, limit=0):
+    """Read each project record and its text at most once. Keep no private cache on disk."""
+    region = region_name(region).casefold()
+    matches = [[] for _ in groups]
+    issues = [[] for _ in groups]
+    checked, verified = set(), set()
     try:
         directory = os.scandir(store)
     except FileNotFoundError:
-        return [], []
+        return list(zip(matches, issues))
     with directory as entries:
         for entry in entries:
             if not ENTRY_ID.fullmatch(entry.name):
@@ -394,26 +417,39 @@ def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
                 info = entry.stat(follow_symlinks=False)
                 if not stat.S_ISDIR(info.st_mode) or redirected(info):
                     raise ValueError("资料目录已损坏或指向其他位置")
-                match = match_source(Path(entry.path) / "source.json", store, args, terms, region)
+                record = source_record(Path(entry.path) / "source.json", store, kind, region)
             except (OSError, ValueError) as error:
-                issues.append(f"{entry.name} {error}")
+                for problems in issues:
+                    problems.append(f"{entry.name} {error}")
                 continue
-            if match is not None:
-                matches.append(match)
-    matches.sort(key=lambda match: (match[0], match[1]["imported_at"], match[1]["id"]), reverse=True)
-    results = []
-    for _, record, verify_index in matches:
-        try:
-            verify_original(store, record)
-            if verify_index:
-                read_index(store.parent / record["text_path"], record)
-        except (OSError, ValueError) as error:
-            issues.append(f"{record['id']} {error}")
-            continue
-        results.append(record)
-        if args.limit and len(results) == args.limit:
-            break
-    return results, issues
+            if record:
+                collect_matches(store, record, groups, matches, issues, checked)
+    replies = []
+    for candidates, problems in zip(matches, issues):
+        candidates.sort(key=lambda hit: (hit[0], hit[1]["imported_at"], hit[1]["id"]), reverse=True)
+        results = []
+        for _, record in candidates:
+            key = record["id"]
+            try:
+                if key not in verified:
+                    verify_original(store, record)
+                    verified.add(key)
+                if key not in checked and "text_path" in record:
+                    read_index(store.parent / record["text_path"], record)
+                    checked.add(key)
+            except (OSError, ValueError) as error:
+                problems.append(f"{key} {error}")
+                continue
+            results.append(record)
+            if limit and len(results) == limit:
+                break
+        replies.append((results, problems))
+    return replies
+
+
+def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
+    terms = query_terms(getattr(args, "query", []))
+    return find_sources_many(store, [terms], kind=args.kind, region=args.region, limit=args.limit)[0]
 
 
 def main() -> int:

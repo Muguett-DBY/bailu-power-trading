@@ -7,7 +7,6 @@ from datetime import date
 import json
 from pathlib import Path
 import re
-from types import SimpleNamespace
 from typing import NamedTuple
 import sys
 
@@ -107,19 +106,42 @@ def version_status(record, day):
     return "适用范围及后续修订待核"
 
 
-def cited_versions(records, terms):
-    """A specific rule and clause must not resolve to that clause of a document quoting the rule."""
-    if not any(re.fullmatch(ORDINAL, term) for term in terms):
-        return {}
-    cited = {}
+def number_aliases(value):
+    """Match a complete document number, including the two common positions of 令."""
+    number = fold(value)
+    if not number:
+        return ()
+    aliases = [number]
+    if tail := re.search(r"(\d+)号令?$", number):
+        seq = tail[1] + "号"
+        aliases.append(seq)
+        if "令" in number:
+            prefix = number[:tail.start()].removesuffix("第").replace("令", "")
+            issuer = re.sub(r"\d{4}年$", "", prefix)
+            date_part = prefix[len(issuer):]
+            aliases.extend((seq + "令", "第" + seq + "令", "令第" + seq, "第" + seq,
+                            prefix + "第" + seq + "令", issuer + "令" + date_part + "第" + seq,
+                            issuer + "令第" + seq))
+    return aliases
+
+
+def citation_index(records, official):
+    """Map exact titles, numbers and archive IDs to their sources once for the query batch."""
+    index = defaultdict(dict)
+    def add(key, identifiers):
+        aliases = tuple(filter(None, identifiers))
+        label = "\n".join(aliases)
+        for name in aliases:
+            index[name][key] = label
+
     for row in records:
-        keys = (row["id"], row["title"], row.get("number", ""), *row.get("archive_ids", ()))
-        aliases = tuple(map(fold, keys))
-        if any(term in aliases or (term.endswith("号") and any(c.isdigit() for c in term)
-                                   and re.search(r"(?<!\d)" + re.escape(term) + "$", aliases[2]))
-               for term in terms):
-            cited[row["id"]] = "\n".join(aliases)
-    return cited
+        add(row["id"], (fold(row["id"]), fold(row["title"]), *number_aliases(row.get("number", "")),
+                        *map(fold, row.get("archive_ids", ()))))
+    registered = {row["local_document"] for row in records if row.get("local_document")}
+    for key, row in official.items():
+        if key not in registered:
+            add(key, (fold(row["标题"]), *number_aliases(row.get("文号", ""))))
+    return index
 
 
 def versions(records, terms, region, day, cited):
@@ -189,21 +211,22 @@ def handbook(files, terms, region):
             yield score, "", item
 
 
-def project_documents(project, query, region, limit, issues):
+def project_documents(project, queries, region, limit):
     store = user_store(project, ".bailu-knowledge", "项目知识库")
     if not store.is_dir():
         return
     if __package__:
-        from .project_knowledge import find_sources
+        from .project_knowledge import find_sources_many
     else:
-        from project_knowledge import find_sources
-    records, problems = find_sources(store, SimpleNamespace(kind=None, region=region, query=query, limit=limit))
-    issues.extend(problems)
-    for record in records:
-        item = {key: record[key] for key in ("title", "path", "region", "effective_date", "indexing", "location", "excerpt")
-                if record.get(key)}
-        item["source"] = "project"
-        yield 88 if "excerpt" in item else 96, record["imported_at"], item
+        from project_knowledge import find_sources_many
+    groups = find_sources_many(store, [q.terms for q in queries], region=region, limit=limit)
+    for q, (records, problems) in zip(queries, groups):
+        q.issues.extend(problems)
+        for record in records:
+            item = {key: record[key] for key in ("title", "path", "region", "effective_date", "indexing", "location", "excerpt")
+                    if record.get(key)}
+            item["source"] = "project"
+            q.results.append((88 if "excerpt" in item else 96, record["imported_at"], item))
 
 
 def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
@@ -266,18 +289,19 @@ def body_text(path, source, item=None):
 def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official):
     """Plan every query against one catalogue and read each candidate body once per pass."""
     targeted, bodies = defaultdict(list), defaultdict(list)
-    references = {q: [t for t in q.terms if t.endswith("号") and any(c.isdigit() for c in t)] for q in queries}
+    references = {q: [t for t in q.terms if re.search(r"\d号令?$", t)] for q in queries}
     only = None
     if not full_text and all(q.cited for q in queries):
-        only = {key for key, ref in registered.items() if any(ref in q.cited for q in queries)}
-    issues, eligible = [], {}
+        cited = {ref for q in queries for ref in q.cited}
+        only = {key for key, ref in registered.items() if ref in cited} | (cited & official.keys())
+    issues, eligible = [], defaultdict(dict)
     for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only, official):
-        if cache and not region and source == "ecnote":
-            eligible[key] = root
+        if cache and not region:
+            eligible[source][key] = root
         if region and region not in area:
             continue
         entry = Entry(source, title, area, issued, key, root, url)
-        ref = registered.get(key)
+        ref = registered.get(key, key)
         heading = fold(title)
         number = meta.split("\n", 2)[1]
         if source == "official":
@@ -297,7 +321,7 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
                 continue
             exact = fold(key) in q.terms or heading in q.terms
             score = (81 if source == "official" else 62) + (35 if exact else 0)
-            if source == "ecnote" and ref:
+            if source == "ecnote" and key in registered:
                 score += 15
             if number not in ("", "无") and any(t in number and any(c.isdigit() for c in t) for t in q.terms):
                 score += 8
@@ -320,14 +344,18 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
         return
     if len(active) < len(queries):
         bodies = {entry: [(q, terms) for q, terms in batch if q in active] for entry, batch in bodies.items()}
-    indexed = None
+    indexed = {}
     if eligible:
         if __package__:
             from .lookup_index import matching_queries
         else:
             from lookup_index import matching_queries
-        searches = ((entry.key, batch) for entry, batch in bodies.items() if batch and entry.source == "ecnote")
-        indexed = matching_queries(cache, eligible, searches, lambda path: fold(body_text(path, "ecnote")))
+        for source, entries in eligible.items():
+            searches = [(entry.key, batch) for entry, batch in bodies.items() if batch and entry.source == source]
+            if searches:
+                target = cache.with_name("official-search.tsv") if source == "official" else cache
+                indexed[source] = matching_queries(target, entries, searches, lambda path: fold(body_text(path, source)),
+                                                   official=source == "official")
     scan_bodies(bodies, indexed=indexed)
 
 
@@ -335,14 +363,14 @@ def scan_bodies(bodies, *, targeted=False, indexed=None):
     for entry, batch in bodies.items():
         if not batch:
             continue
-        cached = entry.source == "ecnote" and indexed is not None
-        text = "" if cached else body_text(entry.path, entry.source)
-        if len(batch) > 1 and not cached:
+        cached = indexed.get(entry.source) if indexed else None
+        text = "" if cached is not None else body_text(entry.path, entry.source)
+        if len(batch) > 1 and cached is None:
             text = fold(text)
         for q, missing in batch:
             q.scanned = True
-            if cached:
-                hit = (entry.key, q) in indexed
+            if cached is not None:
+                hit = (entry.key, q) in cached
             elif len(batch) > 1:
                 hit = all(t in text for t in missing)
             else:
@@ -389,22 +417,32 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         files = ((path, path.read_text(encoding="utf-8")) for path in sorted((knowledge / "handbook").glob("*.md")))
         if len(requests) > 1:
             files = list(files)
+    official = {}
+    if "official" in sources:
+        official = {row["文件"]: row for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv")}
+    citations = None
     queries = []
     for words in requests:
         terms = query_terms(words)
         if not terms or limit < 1:
             raise ValueError("请给出检索词和正整数 --limit")
-        q = Query(terms, cited_versions(records, terms))
+        cited = {}
+        if any(re.fullmatch(ORDINAL, term) for term in terms):
+            if citations is None:
+                citations = citation_index(records, official)
+            for term in terms:
+                if term in citations:
+                    cited.update(citations[term])
+        q = Query(terms, cited)
         if "registry" in sources:
             q.results.extend(versions(records, terms, region, day, q.cited))
-        if "project" in sources and project:
-            q.results.extend(project_documents(project, words, region, limit, q.issues))
-        if "handbook" in sources:
-            q.results.extend(handbook(files, terms, region))
         queries.append(q)
-    official = {}
-    if "official" in sources:
-        official = {row["文件"]: row for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv")}
+    if "project" in sources and project:
+        project_documents(project, queries, region, limit)
+    if "handbook" in sources:
+        for q in queries:
+            if not q.cited or full_text:
+                q.results.extend(handbook(files, q.terms, region))
     if sources.intersection(("official", "ecnote")):
         snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
         registered = {key: row["id"] for row in records for key in row.get("archive_ids", ())}
@@ -526,7 +564,7 @@ def main():
     parser.add_argument("--source", action="append", choices=LABELS, help="只查指定来源，可重复")
     parser.add_argument("--project", type=Path)
     parser.add_argument("--full-text", action="store_true", help="即使已命中也搜索官方及 ECNote 正文")
-    parser.add_argument("--cache", action="store_true", help="连续全文查询时在项目内建立并复用 ECNote 检索缓存")
+    parser.add_argument("--cache", action="store_true", help="在项目内复用官方资料和 ECNote 的全文检索缓存")
     parser.add_argument("--limit", type=int, default=5)
     parser.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args()
