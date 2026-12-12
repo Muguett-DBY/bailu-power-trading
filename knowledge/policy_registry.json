@@ -12,7 +12,7 @@
       "issued_on": "2025-12-17",
       "published_on": "2025-12-26",
       "effective_on": "2026-03-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "cn-medium-2020-889",
         "cn-green-2024-1123"
@@ -21,7 +21,9 @@
       "basis": "第九十八条载明施行日期和五年有效期，并废止889号和1123号。",
       "archive_ids": [
         "CN-CNPX-RULE-2025-002"
-      ]
+      ],
+      "review_on": "2031-03-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-medium-2020-889",
@@ -33,7 +35,7 @@
       "issued_on": "2020-06-10",
       "published_on": "2020-07-01",
       "repealed_on": "2026-03-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "cn-medium-2025-1656"
       ],
@@ -42,7 +44,9 @@
       "basis": "原文第一百二十八条规定自发布日起施行、有效期五年。印发与官网公开日期分开登记。1656号第九十八条明确废止日期，不能据此推定原定期限届满后仍继续适用。",
       "archive_ids": [
         "CN-CNPX-NOTI-2020-108"
-      ]
+      ],
+      "review_on": "2025-06-01",
+      "review_note": "889号原定五年有效期在2025年进入届满窗口。1656号列明2026年3月1日废止，之前是否续行需另核。"
     },
     {
       "id": "cn-green-2024-1123",
@@ -53,7 +57,7 @@
       "issuer": "国家发展改革委、国家能源局",
       "issued_on": "2024-07-24",
       "repealed_on": "2026-03-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "cn-medium-2025-1656"
       ],
@@ -77,7 +81,7 @@
       "issued_on": "2023-09-07",
       "effective_on": "2023-10-15",
       "original_end_on": "2026-10-15",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "cn-spot-2026-draft"
       ],
@@ -96,7 +100,7 @@
       "issuer": "国家发展改革委",
       "kind": "征求意见稿",
       "published_on": "2026-10-19",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "cn-spot-2023-1217"
       ],
@@ -115,12 +119,14 @@
       "issuer": "国家发展改革委、国家能源局",
       "issued_on": "2025-07-18",
       "effective_on": "2025-10-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20533",
       "basis": "第五十四条载明施行日期，第五十六条载明五年有效期。",
       "archive_ids": [
         "CN-CNPX-RULE-2025-011"
-      ]
+      ],
+      "review_on": "2030-10-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-market-2024-order20",
@@ -131,7 +137,7 @@
       "issuer": "国家发展改革委",
       "published_on": "2024-04-25",
       "effective_on": "2024-07-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20379",
       "basis": "第20号令载明公布和施行日期。",
       "archive_ids": [
@@ -149,13 +155,14 @@
       "issuer": "天津市工业和信息化局",
       "kind": "工作通知",
       "issued_on": "2026-11-13",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
-      "evidence_url": "https://zz-zx.cast.org.cn/kjzx/kjzc/art/2026/art_707532bc6b3840f0b76615773fe9a996.html",
-      "basis": "通知及五份附件分别规定交易安排。按所引附件核实施行时间。印发日期来自政府发文落款。",
+      "basis": "正文列出五份附件，分别涉及中长期、零售、绿电、独立储能和履约保障。以各附件适用范围和施行安排为准。",
       "archive_ids": [
         "TJ-TJPX-DISC-2026-004"
-      ]
+      ],
+      "published_on": "2026-11-13",
+      "local_document": "天津/津工信电力〔2026〕19号-市工业和信息化局关于做好天津市2027年电力市场化交易工作的通知.md"
     },
     {
       "id": "north-grid-2026-306",
@@ -167,7 +174,7 @@
       "issued_on": "2026-11-18",
       "published_on": "2026-11-19",
       "effective_on": "2027-01-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312766.html",
       "evidence_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/P020261120347618272148.pdf",
       "basis": "印发通知规定2027-01-01执行，并列出并网、辅助服务、风光和新型储能的配套附件。",
@@ -183,7 +190,7 @@
       "kind": "工作通知",
       "issued_on": "2026-10-14",
       "published_on": "2026-10-28",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202610/t20261028_1408423.html",
       "basis": "复函同意南方区域市场转入正式运行。结算细节仍按区域和各省规则查证。",
       "local_document": "南方区域/002-关于同意南方区域电力市场转入正式运行的复函.md"
@@ -196,12 +203,13 @@
       "issuer": "广西电力交易中心",
       "published_on": "2026-04-02",
       "effective_on": "2026-04-02",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "gx-spot-settlement-2026-amendment"
       ],
       "source_url": "https://www.gzpec.cn/law/jygz/202607/t20260701_36564.html",
-      "basis": "发布通知附件2是现货结算细则。广州电力交易中心目录列出公开及实施日期为2026-04-02，使用具体条款还应核对修订通知。"
+      "basis": "发布通知附件2是现货结算细则。广州电力交易中心目录列出公开及实施日期为2026-04-02，使用具体条款还应核对修订通知。",
+      "source_note": "复核时直连交易中心未通过站点证书校验，日期依据公开收录的交易中心目录或文件。引用具体条款前请核对可访问的原件。"
     },
     {
       "id": "gx-spot-settlement-2026-amendment",
@@ -209,13 +217,16 @@
       "province": "广西",
       "category": "结算",
       "issuer": "广西电力交易中心",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "related": [
         "gx-spot-settlement-2026-v1"
       ],
       "source_url": "https://www.gzpec.cn/law/jygz/202607/t20260701_36558.html",
       "evidence_url": "https://www.gzpec.cn/law/jygz/index.html",
-      "basis": "广州电力交易中心目录列出5月修订条款。分月合同电量及偏差执行口径应查验修订原文。"
+      "basis": "广州电力交易中心目录将修订条款的发布日和实施日均列为2026年5月19日。分月合同电量和偏差口径须再查修订原件。",
+      "published_on": "2026-05-19",
+      "effective_on": "2026-05-19",
+      "source_note": "复核时直连交易中心未通过站点证书校验，日期依据公开收录的交易中心目录或文件。引用具体条款前请核对可访问的原件。"
     },
     {
       "id": "yn-spot-2026-v1",
@@ -225,10 +236,11 @@
       "issuer": "云南电力调度控制中心",
       "published_on": "2026-10-20",
       "effective_on": "2026-10-20",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://www.gzpec.cn/law/jygz/202611/t20261103_37344.html",
       "evidence_url": "https://www.gzpec.cn/law/jygz/index.html",
-      "basis": "交易中心正式目录列出发布和实施日期。云南配套细则需与南方区域规则结合使用。"
+      "basis": "交易中心正式目录列出发布和实施日期。云南配套细则需与南方区域规则结合使用。",
+      "source_note": "复核时直连交易中心未通过站点证书校验，日期依据公开收录的交易中心目录或文件。引用具体条款前请核对可访问的原件。"
     },
     {
       "id": "gd-registration-2026",
@@ -236,9 +248,10 @@
       "province": "广东",
       "category": "市场注册",
       "issuer": "广东电力交易中心",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://www.gzpec.cn/law/jygz/202606/P020260629624893482675.pdf",
-      "basis": "正文只列明2026年1月起执行。目录保留月份精度，适用特定日时查证发布通知。"
+      "basis": "正文只列明2026年1月起执行。目录保留月份精度，适用特定日时查证发布通知。",
+      "source_note": "复核时直连交易中心未通过站点证书校验，日期依据公开收录的交易中心目录或文件。引用具体条款前请核对可访问的原件。"
     },
     {
       "id": "sc-medium-2026-24",
@@ -248,9 +261,9 @@
       "number": "川监能市场〔2026〕24号",
       "issuer": "国家能源局四川监管办公室、四川省发展和改革委员会、四川省能源局",
       "issued_on": "2026-04-09",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://scb.nea.gov.cn/dtyw/tzgg/202604/P020260409670497652886.pdf",
-      "basis": "第一百二十二条规定自发布之日起施行，同时废止川监能市场〔2024〕145号。原件落款登记为印发日期。",
+      "basis": "发布机关扫描原件第28页第一二二条规定自发布之日起施行，同时废止川监能市场〔2024〕145号。原件落款登记为印发日期。",
       "archive_ids": [
         "SC-SCPX-DETL-2026-003"
       ]
@@ -262,7 +275,7 @@
       "category": "市场运行",
       "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
       "published_on": "2026-07-15",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
       "evidence_url": "https://hunb.nea.gov.cn/xxgk/zcjd/202607/t20260724_305341.html",
       "basis": "发布通知提供系列规则全文。重点修订中长期、现货和调频辅助服务三项细则，按所引附件核对施行安排。"
@@ -276,10 +289,10 @@
       "issuer": "国家能源局西北监管局、陕西省发展和改革委员会",
       "issued_on": "2026-02-28",
       "effective_on": "2026-03-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://xbj.nea.gov.cn/dtyw/tzgg/202602/P020260228694897427117.pdf",
       "evidence_url": "https://xbj.nea.gov.cn/xxgk/zcjd/202603/t20260320_298290.html",
-      "basis": "印发原文载有完整细则，同一发布机关的政策解读确认2026-03-01施行。ECNote 收录了通知简讯，引用条款请打开官方原文。",
+      "basis": "原件为扫描文件，发布机关政策解读确认2026年3月1日施行。引用条款请打开原始扫描件。",
       "archive_ids": [
         "SN-SNPX-DISC-2026-122"
       ]
@@ -294,10 +307,15 @@
       "issued_on": "2026-11-18",
       "published_on": "2026-11-19",
       "effective_on": "2026-12-01",
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-12",
       "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312765.html",
       "evidence_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/P020261119341107854504.pdf",
-      "basis": "印发通知明确2026-12-01执行。发布页附件2为细则全文。"
+      "basis": "印发通知及附件2第五十二条载明自2026年12月1日起施行，有效期5年。",
+      "review_on": "2031-12-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。",
+      "local_document": "蒙西/华北监能市场〔2026〕305号-附件2-蒙西电力市场调频辅助服务交易实施细则（2026修订版）.md",
+      "article_count": 53,
+      "attachment_no": 2
     },
     {
       "id": "cn-retail-2026-1741",
@@ -309,7 +327,6 @@
       "issued_on": "2026-11-30",
       "published_on": "2026-12-09",
       "effective_on": "2027-01-01",
-      "original_end_on": "2032-01-01",
       "checked_on": "2026-12-12",
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20683",
       "basis": "第五十条明确自2027年1月1日起施行，有效期5年。第三十二条和第三十七条涉及履约保障及地方调整系数。通知列明废止1595号。",
@@ -320,7 +337,9 @@
       ],
       "related": [
         "cn-retail-2021-1595"
-      ]
+      ],
+      "review_on": "2032-01-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-retail-2021-1595",
@@ -348,7 +367,8 @@
       ],
       "evidence_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20683",
       "review_on": "2026-11-01",
-      "review_note": "2021年历史版本，原定期限在2026年11月届满。1741号已列明废止，过渡安排须另核。"
+      "review_note": "2021年历史版本，原定期限在2026年11月届满。1741号已列明废止，过渡安排须另核。",
+      "repealed_on": "2027-01-01"
     },
     {
       "id": "cn-energy-law-2024",
@@ -450,7 +470,9 @@
       "local_document": "国家/国能发资质规﹝2025﹞107号-可再生能源绿色电力证书管理实施细则（试行）.md",
       "archive_ids": [
         "CN-CNPX-DETL-2025-005"
-      ]
+      ],
+      "review_on": "2028-11-28",
+      "review_note": "已到按施行日期与3年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-renewable-2026-order42",
@@ -481,7 +503,9 @@
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20275",
       "basis": "第四十四条载明施行日期、五年有效期及旧办法废止安排。",
       "article_count": 44,
-      "local_document": "国家/电力负荷管理办法（2023年版）.md"
+      "local_document": "国家/电力负荷管理办法（2023年版）.md",
+      "review_on": "2028-10-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-demand-2023-1283",
@@ -499,7 +523,9 @@
       "local_document": "国家/电力需求侧管理办法（2023年版）.md",
       "archive_ids": [
         "BJ-BJPX-MEAS-2023-002"
-      ]
+      ],
+      "review_on": "2028-10-01",
+      "review_note": "已到按施行日期与5年有效期推算的复核节点，须查续行或替代文件。"
     },
     {
       "id": "cn-tariff-2025-1490-cost",
@@ -515,7 +541,10 @@
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/t20251127_1401964_ext.html",
       "basis": "第三十条载明实施日期和十年有效期。1490号有四个附件，实施日期须按附件分别判断。",
       "article_count": 30,
-      "local_document": "国家/输配电定价成本监审办法.md"
+      "local_document": "国家/输配电定价成本监审办法.md",
+      "review_on": "2035-12-01",
+      "review_note": "已到按施行日期与10年有效期推算的复核节点，须查续行或替代文件。",
+      "attachment_no": 1
     },
     {
       "id": "cn-tariff-2025-1490-provincial",
@@ -531,7 +560,10 @@
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/t20251127_1401964_ext.html",
       "basis": "第二十七条载明实施日期和十年有效期。1490号有四个附件，实施日期须按附件分别判断。",
       "article_count": 28,
-      "local_document": "国家/省级电网输配电价定价办法.md"
+      "local_document": "国家/省级电网输配电价定价办法.md",
+      "review_on": "2036-01-01",
+      "review_note": "已到按施行日期与10年有效期推算的复核节点，须查续行或替代文件。",
+      "attachment_no": 2
     },
     {
       "id": "cn-tariff-2025-1490-regional",
@@ -547,7 +579,10 @@
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/t20251127_1401964_ext.html",
       "basis": "第十八条载明实施日期和十年有效期。1490号有四个附件，实施日期须按附件分别判断。",
       "article_count": 18,
-      "local_document": "国家/发改价格规〔2025〕1490号-区域电网输电价格定价办法.md"
+      "local_document": "国家/发改价格规〔2025〕1490号-区域电网输电价格定价办法.md",
+      "review_on": "2036-01-01",
+      "review_note": "已到按施行日期与10年有效期推算的复核节点，须查续行或替代文件。",
+      "attachment_no": 3
     },
     {
       "id": "cn-tariff-2025-1490-dedicated",
@@ -563,7 +598,191 @@
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/t20251127_1401964_ext.html",
       "basis": "第二十四条载明实施日期和十年有效期。1490号有四个附件，实施日期须按附件分别判断。",
       "article_count": 24,
-      "local_document": "国家/发改价格规〔2025〕1490号-跨省跨区专项工程输电价格定价办法.md"
+      "local_document": "国家/发改价格规〔2025〕1490号-跨省跨区专项工程输电价格定价办法.md",
+      "review_on": "2036-01-01",
+      "review_note": "已到按施行日期与10年有效期推算的复核节点，须查续行或替代文件。",
+      "attachment_no": 4
+    },
+    {
+      "id": "cn-retail-2026-draft",
+      "title": "电力零售市场基本规则（试行）（公开征求意见稿）",
+      "province": "国家",
+      "category": "零售",
+      "issuer": "国家发展改革委",
+      "kind": "征求意见稿",
+      "published_on": "2026-11-25",
+      "checked_on": "2026-12-12",
+      "source_url": "https://yyglxxbsgw.ndrc.gov.cn/sa.html#/dlscjbgz",
+      "evidence_url": "https://policy.mofcom.gov.cn/claw/opinionInfo.shtml?id=7790",
+      "basis": "征求意见期为2026年11月25日至12月24日。与售电公司管理办法分开核对，不能将征求意见文本用作结算或签约依据。"
+    },
+    {
+      "id": "cn-risk-2026-draft",
+      "title": "电力市场风险防控管理办法（公开征求意见稿）",
+      "province": "国家",
+      "category": "风险防控",
+      "issuer": "国家发展改革委",
+      "kind": "征求意见稿",
+      "published_on": "2026-09-30",
+      "checked_on": "2026-12-12",
+      "source_url": "https://yyglxxbsgw.ndrc.gov.cn/sa.html#/dlscfxfkglbf",
+      "evidence_url": "https://policy.mofcom.gov.cn/claw/opinionInfo.shtml?id=7671",
+      "basis": "征求意见期为2026年9月30日至10月30日。意见征集结束不代表正式施行，风控阈值以各市场生效文件为准。"
+    },
+    {
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-11-13",
+      "number": "津工信电力〔2026〕19号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
+      "published_on": "2026-11-13",
+      "id": "tj-trading-2027-annex-1",
+      "title": "天津市电力中长期交易工作方案（2026年修订版）",
+      "province": "天津",
+      "category": "中长期",
+      "attachment_no": 1,
+      "local_document": "天津/津工信电力〔2026〕19号-附件1-天津市电力中长期交易工作方案（2026年修订版）.md",
+      "article_count": 48,
+      "basis": "第四十六条规定结算依据异议和通知时限。实际结算前核对当期交易机构通知。"
+    },
+    {
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-11-13",
+      "number": "津工信电力〔2026〕19号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
+      "published_on": "2026-11-13",
+      "id": "tj-trading-2027-annex-2",
+      "title": "天津市电力零售市场交易工作方案（2026年修订版）",
+      "province": "天津",
+      "category": "零售",
+      "attachment_no": 2,
+      "local_document": "天津/津工信电力〔2026〕19号-附件2-天津市电力零售市场交易工作方案（2026年修订版）.md",
+      "article_count": 19,
+      "basis": "第十七条涉及批零电能量交易损益。文后合同表格请查 DOCX 原件。"
+    },
+    {
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-11-13",
+      "number": "津工信电力〔2026〕19号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
+      "published_on": "2026-11-13",
+      "id": "tj-trading-2027-annex-3",
+      "title": "天津市绿电交易工作方案（2026年修订版）",
+      "province": "天津",
+      "category": "绿电",
+      "attachment_no": 3,
+      "local_document": "天津/津工信电力〔2026〕19号-附件3-天津市绿电交易工作方案（2026年修订版）.md",
+      "article_count": 45,
+      "basis": "第四十五条规定自发布之日起执行，第四十一至四十三条涉及环境价值结算及偏差责任。",
+      "effective_on": "2026-11-13"
+    },
+    {
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-11-13",
+      "number": "津工信电力〔2026〕19号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
+      "published_on": "2026-11-13",
+      "id": "tj-trading-2027-annex-4",
+      "title": "天津市独立储能市场交易工作方案（2026年修订版）",
+      "province": "天津",
+      "category": "储能",
+      "attachment_no": 4,
+      "local_document": "天津/津工信电力〔2026〕19号-附件4-天津市独立储能市场交易工作方案（2026年修订版）.md",
+      "article_count": 19,
+      "basis": "第十九条规定自发布之日起执行，其他事项按相关交易规定办理。",
+      "effective_on": "2026-11-13"
+    },
+    {
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-11-13",
+      "number": "津工信电力〔2026〕19号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
+      "published_on": "2026-11-13",
+      "id": "tj-trading-2027-annex-5",
+      "title": "天津市电力市场履约保障凭证工作方案（2026年修订版）",
+      "province": "天津",
+      "category": "履约保障",
+      "attachment_no": 5,
+      "local_document": "天津/津工信电力〔2026〕19号-附件5-天津市电力市场履约保障凭证工作方案（2026年修订版）.md",
+      "article_count": 24,
+      "basis": "第六条保留现货运营后另定标准，第七条区分首次参与。第二十三条规定国家政策变化按新要求办理，须核对1741号和最新本地口径。",
+      "related": [
+        "cn-retail-2026-1741",
+        "cn-retail-2021-1595"
+      ],
+      "evidence_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20683"
+    },
+    {
+      "issuer": "国家能源局华北监管局",
+      "issued_on": "2026-11-18",
+      "number": "华北监能市场〔2026〕306号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312766.html",
+      "published_on": "2026-11-19",
+      "effective_on": "2027-01-01",
+      "id": "north-grid-2026-306-annex-2",
+      "title": "华北区域电力并网运行管理实施细则（2026修订版）",
+      "province": "华北区域",
+      "category": "并网及辅助服务",
+      "attachment_no": 2,
+      "local_document": "华北区域/华北监能市场〔2026〕306号-附件2-华北区域电力并网运行管理实施细则（2026修订版）.md",
+      "article_count": 72,
+      "basis": "通知附件2，第七十二条载明自2027年1月1日起施行。按调度管辖和适用主体核对。"
+    },
+    {
+      "issuer": "国家能源局华北监管局",
+      "issued_on": "2026-11-18",
+      "number": "华北监能市场〔2026〕306号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312766.html",
+      "published_on": "2026-11-19",
+      "effective_on": "2027-01-01",
+      "id": "north-grid-2026-306-annex-3",
+      "title": "华北区域电力辅助服务管理实施细则（2026修订版）",
+      "province": "华北区域",
+      "category": "并网及辅助服务",
+      "attachment_no": 3,
+      "local_document": "华北区域/华北监能市场〔2026〕306号-附件3-华北区域电力辅助服务管理实施细则（2026修订版）.md",
+      "article_count": 44,
+      "basis": "通知附件3，第四十四条载明自2027年1月1日起施行。按调度管辖和适用主体核对。"
+    },
+    {
+      "issuer": "国家能源局华北监管局",
+      "issued_on": "2026-11-18",
+      "number": "华北监能市场〔2026〕306号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312766.html",
+      "published_on": "2026-11-19",
+      "effective_on": "2027-01-01",
+      "id": "north-grid-2026-306-annex-4",
+      "title": "华北区域风电场光伏电站并网运行管理实施细则（2026修订版）",
+      "province": "华北区域",
+      "category": "并网及辅助服务",
+      "attachment_no": 4,
+      "local_document": "冀北、天津、河北南网/003-华北区域风电场光伏电站并网运行管理实施细则（2026 修订版）.md",
+      "article_count": 41,
+      "basis": "通知附件4，第四十一条载明自2027年1月1日起施行。按调度管辖和适用主体核对。"
+    },
+    {
+      "issuer": "国家能源局华北监管局",
+      "issued_on": "2026-11-18",
+      "number": "华北监能市场〔2026〕306号",
+      "checked_on": "2026-12-12",
+      "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/scxxgk/202611/t20261119_312766.html",
+      "published_on": "2026-11-19",
+      "effective_on": "2027-01-01",
+      "id": "north-grid-2026-306-annex-5",
+      "title": "华北区域新型储能电站并网运行管理实施细则（2026修订版）",
+      "province": "华北区域",
+      "category": "并网及辅助服务",
+      "attachment_no": 5,
+      "local_document": "冀北、天津、河北南网/001-华北区域新型储能电站并网运行管理实施细则（2026 修订版）.md",
+      "article_count": 43,
+      "basis": "通知附件5，第四十三条载明自2027年1月1日起施行。按调度管辖和适用主体核对。"
     }
   ]
 }

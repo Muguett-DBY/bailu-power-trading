@@ -24,10 +24,12 @@ func TestOfficialPolicyDatesAndSources(t *testing.T) {
 		{"original term includes its stated last day", []string{"official", "1217号", "--as-of", "2026-10-15"}, []string{"落在已登记施行区间", "原定有效期至 2026-10-15"}},
 		{"original term is over without presumed replacement", []string{"official", "1217号", "--as-of", "2026-10-16"}, []string{"已过原定有效期，需核实后续安排"}},
 		{"consultation is a draft", []string{"official", "cn-spot-2026-draft", "--as-of", "2026-11-27"}, []string{"文件性质 征求意见稿", "正文需打开官方来源链接"}},
-		{"guangxi scope and linked amendment", []string{"official", "--province", "广西", "--category", "结算", "--as-of", "2026-11-27"}, []string{"【gx-spot-settlement-2026-v1】", "【gx-spot-settlement-2026-amendment】", "施行日期未登记", "36564.html", "36558.html", "正文需打开官方来源链接"}},
+		{"guangxi scope and linked amendment", []string{"official", "--province", "广西", "--category", "结算", "--as-of", "2026-11-27"}, []string{"【gx-spot-settlement-2026-v1】", "【gx-spot-settlement-2026-amendment】", "施行 2026-05-19", "36564.html", "36558.html", "正文需打开官方来源链接"}},
 		{"tianjin notice distinguishes working scope", []string{"official", "津工信电力〔2026〕19号", "--as-of", "2026-11-19"}, []string{"文件性质 工作通知", "印发 2026-11-13", "五份附件"}},
+		{"specific annex", []string{"official", "津工信电力[2026]19号附件5", "--limit", "1"}, []string{"tj-trading-2027-annex-5", "第七条", "1741号"}},
+		{"review period", []string{"official", "1595号", "--as-of", "2026-12-10"}, []string{"过渡安排"}},
 		{"known future effective date", []string{"official", "north-grid-2026-306", "--as-of", "2026-12-01"}, []string{"尚未施行", "施行 2027-01-01", "本地官方原文转录"}},
-		{"future assessment is bounded by review date", []string{"official", "north-grid-2026-306", "--as-of", "2027-01-01"}, []string{"按已核验日期推算", "核验日 2026-11-27"}},
+		{"future assessment is bounded by review date", []string{"official", "north-grid-2026-306", "--as-of", "2027-01-01"}, []string{"按已核验日期推算", "核验日 2026-12-12"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

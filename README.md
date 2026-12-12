@@ -81,8 +81,8 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 | 本地内容 | 覆盖 |
 | --- | --- |
-| 电力交易手册 | 47 个文件，892 个主题，主题条目标注文件与条款 |
-| 官方政策文库 | 211 份文件及目录，其中 69 份 PDF 可按页查找，33 条版本记录已核验 |
+| 电力交易手册 | 47 个文件，895 个主题，主题条目标注文件与条款 |
+| 官方政策文库 | 220 份文件及目录，其中 72 份 PDF 可按页查找，44 条版本记录注明核验范围 |
 | ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
 | 电价参数 | 34 张电网输配电价表、33 条煤电容量电价 |
 
@@ -90,6 +90,7 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 ```sh
 python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py 津工信电力〔2026〕19号附件5第6条 --source official --limit 1
 python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
 python scripts/lookup.py 中长期 交易周期 --region 山东 --full-text --limit 3
 ```

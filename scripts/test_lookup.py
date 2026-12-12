@@ -99,6 +99,26 @@ class LookupTest(unittest.TestCase):
             source = (LIBRARY.parent / item["path"]).read_text(encoding="utf-8").splitlines()[item["line"] - 1]
             self.assertTrue(lookup.fold(source).startswith(lookup.fold(f"第{ordinal}条")))
 
+    def test_attachment_numbers_do_not_mix_independent_sets_of_clauses(self):
+        queries = [["津工信电力〔2026〕19号附件五第六条"], ["19号", "附件 4", "第19条"],
+                   ["华北监能市场[2026]306号附件４第11条"], ["1490号附件二第18条"]]
+        items = [r["results"][0] for r in lookup.lookup_many(LIBRARY, None, queries, sources=["official"])]
+        self.assertEqual([r["attachment_no"] for r in items], [5, 4, 4, 2])
+        self.assertIn("另行确定", items[0]["excerpt"])
+        self.assertTrue(items[0]["attachment_url"].endswith(".docx"))
+        self.assertIn("独立储能", items[1]["title"])
+        self.assertIn("风电场", items[2]["title"])
+        self.assertIn("省级电网", items[3]["title"])
+        self.assertTrue(all("多个版本" not in i for i in lookup.lookup(LIBRARY, None, queries[0])["issues"]))
+        old = lookup.lookup(LIBRARY, None, ["889号"], sources=["registry"], limit=1)
+        self.assertEqual(old["results"][0]["status"], "已到登记废止日")
+        last = lookup.lookup(LIBRARY, None, ["1217号"], day="2026-10-15", sources=["registry"])
+        self.assertEqual(last["results"][0]["status"], "原定有效期最后一日")
+        self.assertIn("已过原定届满日", lookup.lookup(
+            LIBRARY, None, ["1217号"], sources=["registry"])["results"][0]["status"])
+        draft = lookup.lookup(LIBRARY, None, ["电力零售市场基本规则"], sources=["registry"], limit=1)
+        self.assertIn("征求意见稿", draft["results"][0]["status"])
+
     def test_page_and_clause_follow_the_matching_text(self):
         item = {"url": "https://ecnote.alioc17.cn/doc/TEST"}
         text = "## [第 2 页](url)\n### [#U0022] 第十六条\n\n其他\n### [#U0023] 第十七条\n\n主条款中的 889 号文"

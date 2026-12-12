@@ -143,6 +143,8 @@ def excerpt(text, terms, aliases=(), *, item=None):
         pos = min((i for term in terms if (i := compact.find(term)) >= 0), default=0)
         at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
     width = 160 if page and not unit else 140
+    if item is not None and item.get("source") == "official" and any(re.fullmatch(ORDINAL, t) for t in terms):
+        width = 210
     start = max(0, min(at - 34, len(line) - width))
     if item is not None and where.continuation and start + width > where.continuation[0]:
         item["through_page"] = where.continuation[2]
@@ -153,19 +155,18 @@ def version_status(record, day):
     if record.get("kind") == "征求意见稿":
         return "征求意见稿，不能作为生效依据"
     as_of = day or record["checked_on"]
+    if record.get("repealed_on") and as_of >= record["repealed_on"]:
+        return "已到登记废止日"
     if record.get("review_on") and as_of >= record["review_on"]:
         return record["review_note"]
-    if not day and record.get("effective_on", "") > as_of:
-        return "截至核验日尚未施行"
-    if day:
-        if record.get("repealed_on") and day >= record["repealed_on"]:
-            return "已到登记废止日"
-        if record.get("effective_on") and day < record["effective_on"]:
-            return "尚未施行"
-        if record.get("original_end_on") and day >= record["original_end_on"]:
-            return "已到原定届满日，续行依据待核"
-        if day > record["checked_on"]:
-            return "晚于核验日，需复核"
+    if record.get("effective_on", "") > as_of:
+        return "尚未施行" if day else "截至核验日尚未施行"
+    if record.get("original_end_on") and as_of >= record["original_end_on"]:
+        return "原定有效期最后一日" if as_of == record["original_end_on"] else "已过原定届满日，续行依据待核"
+    if not record.get("effective_on") and (record.get("issued_on") or record.get("published_on", "")) > as_of:
+        return "早于已登记的发文日期，需复核"
+    if day and day > record["checked_on"]:
+        return "晚于核验日，需复核"
     return "适用范围及后续修订待核"
 
 
@@ -199,8 +200,11 @@ def citation_index(records, official):
             index[name][key] = label
 
     for row in records:
-        add(row["id"], (fold(row["id"]), fold(row["title"]), *number_aliases(row.get("number", "")),
-                        *map(fold, row.get("archive_ids", ()))))
+        title = fold(row["title"])
+        short = re.sub(r"\[20\d\d年?(?:修订)?版\]$", "", title)
+        annex = f"附件{row['attachment_no']}" if row.get("attachment_no") else ""
+        add(row["id"], (fold(row["id"]), title, short if short != title else "", annex,
+                        *number_aliases(row.get("number", "")), *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
     registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
     for key, row in official.items():
@@ -225,8 +229,8 @@ def date_preferences(records, day):
             continue
         for row in group:
             after = row.get("effective_on") or row.get("issued_on") or row.get("published_on", "")
-            if day >= after and not any(row.get(key) and day >= row[key]
-                                        for key in ("repealed_on", "original_end_on", "review_on")):
+            if (day >= after and day <= row.get("original_end_on", day)
+                    and not any(row.get(key) and day >= row[key] for key in ("repealed_on", "review_on"))):
                 for key in (row["id"], row.get("local_document"), *row.get("archive_ids", ())):
                     if key:
                         changes[key] = 40
@@ -240,15 +244,17 @@ def versions(records, terms, region, day, cited):
             continue
         extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], row["province"], *row.get("archive_ids", ()))
         text = "\n".join(map(fold, (row["title"], *extra)))
-        if not (all(term in text for term in terms) or (
-                row["id"] in cited
-                and all(term in text or term in fold(row["basis"]) for term in terms))):
+        if row["id"] in cited:
+            text += "\n" + cited[row["id"]] + "\n" + fold(row["basis"])
+        if not all(term in text for term in terms):
             continue
         result = {"source": "registry", "id": row["id"], "title": row["title"], "region": row["province"],
                   "url": row["source_url"], "status": version_status(row, day), "excerpt": row["basis"]}
-        for key in ("number", "effective_on", "repealed_on", "original_end_on", "checked_on", "evidence_url"):
+        for key in ("number", "attachment_no", "effective_on", "repealed_on", "original_end_on", "checked_on", "evidence_url"):
             if row.get(key):
                 result[key] = row[key]
+        if row.get("source_note"):
+            result["warnings"] = [row["source_note"]]
         if local := row.get("local_document"):
             result["path"] = f"knowledge/documents/{local}"
         if row.get("related"):
@@ -328,7 +334,7 @@ def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
                 continue
             yield ("official", row["标题"], row["省份或区域"], row["日期"], row["站点"] + "\n" + row.get("文号", ""),
                    row["文件"], knowledge / "documents", row["来源"])
-    if "ecnote" in sources:
+    if "ecnote" in sources and (only is None or any(coverage.ARCHIVE_ID.fullmatch(k) for k in only)):
         bundled = knowledge / "ecnote"
         base_rows = json.loads((bundled / "index.json").read_text(encoding="utf-8"))
         verified = {row["id"] for row in base_rows if row.get("pages")}
@@ -517,12 +523,13 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
             raise ValueError("请给出检索词和正整数 --limit")
         cited = {}
         ambiguous = False
-        if any(re.fullmatch(ORDINAL, term) for term in terms):
+        if any(re.fullmatch(ORDINAL, term) or re.fullmatch(r"附件\d+", term) for term in terms):
             if citations is None:
                 citations = citation_index(records, official)
             targets = [citations[term] for term in terms if term in citations]
             if targets:
-                cited = min(targets, key=len)
+                cited = {key: value for key, value in min(targets, key=len).items()
+                         if all(key in group for group in targets)}
                 ambiguous = len(cited) > 1
         q = Query(terms, cited)
         if ambiguous:
@@ -575,6 +582,8 @@ def finish(q, knowledge, records, limit, day, official, preferences, printed):
                 item["registry_id"] = version["id"]
                 if version.get("number"):
                     item["number"] = version["number"]
+                if version.get("attachment_no"):
+                    item["attachment_no"] = version["attachment_no"]
                 item["version_status"] = version_status(version, day)
                 if "effective_on" in version:
                     item["effective_on"] = version["effective_on"]
@@ -626,6 +635,8 @@ def render(data):
         line = f"【{LABELS[item['source']]}】{item['title']}"
         if item.get("number"):
             line += " · " + item["number"]
+        if item.get("attachment_no"):
+            line += " 附件" + str(item["attachment_no"])
         print(line)
         details = [item[key] for key in ("region", "date", "status", "version_status", "location") if item.get(key)]
         if item.get("through_page"):

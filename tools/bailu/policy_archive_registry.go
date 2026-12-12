@@ -22,6 +22,7 @@ type officialPolicy struct {
 	Province      string   `json:"province"`
 	Category      string   `json:"category"`
 	Number        string   `json:"number"`
+	AttachmentNo  int      `json:"attachment_no"`
 	Issuer        string   `json:"issuer"`
 	Kind          string   `json:"kind"`
 	IssuedOn      string   `json:"issued_on"`
@@ -30,6 +31,9 @@ type officialPolicy struct {
 	OriginalEndOn string   `json:"original_end_on"`
 	RepealedOn    string   `json:"repealed_on"`
 	CheckedOn     string   `json:"checked_on"`
+	ReviewOn      string   `json:"review_on"`
+	ReviewNote    string   `json:"review_note"`
+	SourceNote    string   `json:"source_note"`
 	Related       []string `json:"related"`
 	SourceURL     string   `json:"source_url"`
 	EvidenceURL   string   `json:"evidence_url"`
@@ -80,6 +84,9 @@ func policyDate(o options, key string) (string, error) {
 
 func (p officialPolicy) status(asOf string) string {
 	if asOf == "" {
+		if p.ReviewOn != "" && p.CheckedOn >= p.ReviewOn && (p.RepealedOn == "" || p.CheckedOn < p.RepealedOn) {
+			return p.ReviewNote
+		}
 		if p.RepealedOn != "" {
 			return "明确废止日期 " + p.RepealedOn
 		}
@@ -107,6 +114,8 @@ func (p officialPolicy) status(asOf string) string {
 		return "截至 " + asOf + " 尚未施行"
 	case p.OriginalEndOn != "" && asOf > p.OriginalEndOn:
 		return "截至 " + asOf + " 已过原定有效期，需核实后续安排"
+	case p.ReviewOn != "" && asOf >= p.ReviewOn:
+		return p.ReviewNote
 	case p.EffectiveOn == "":
 		return "施行日期未登记，需查看官方原件"
 	case asOf > p.CheckedOn:
@@ -118,6 +127,9 @@ func (p officialPolicy) status(asOf string) string {
 
 func (p officialPolicy) writeEvidence(result *strings.Builder, asOf string) {
 	fmt.Fprintf(result, "官方来源 %s\n核验依据 %s\n", p.SourceURL, p.Basis)
+	if p.SourceNote != "" {
+		fmt.Fprintln(result, p.SourceNote)
+	}
 	if p.EvidenceURL != "" {
 		fmt.Fprintf(result, "补充依据 %s\n", p.EvidenceURL)
 	}
@@ -143,6 +155,13 @@ func (p officialPolicy) writeEvidence(result *strings.Builder, asOf string) {
 }
 
 var docNumberPunctuation = strings.NewReplacer("[", "〔", "]", "〕", "【", "〔", "】", "〕", " ", "", "　", "")
+
+func (p officialPolicy) numberLabel() string {
+	if p.AttachmentNo > 0 {
+		return p.Number + " 附件" + strconv.Itoa(p.AttachmentNo)
+	}
+	return p.Number
+}
 
 func officialPolicies(o options, out io.Writer) error {
 	if err := o.only("province", "category", "as-of", "limit"); err != nil {
@@ -179,7 +198,8 @@ func officialPolicies(o options, out io.Writer) error {
 		number := docNumberPunctuation.Replace(query)
 		var exact []officialPolicy
 		for _, doc := range candidates {
-			if strings.EqualFold(query, doc.ID) || doc.Number != "" && number == docNumberPunctuation.Replace(doc.Number) {
+			if strings.EqualFold(query, doc.ID) || doc.Number != "" && (number == docNumberPunctuation.Replace(doc.Number) ||
+				number == docNumberPunctuation.Replace(doc.numberLabel())) {
 				exact = append(exact, doc)
 			}
 		}
@@ -187,7 +207,7 @@ func officialPolicies(o options, out io.Writer) error {
 			indexed := make([]tokenWeights, 0, len(candidates))
 			for _, doc := range candidates {
 				indexed = append(indexed, indexTokens([]weightedText{
-					{doc.Title, 3}, {doc.Number, 2}, {doc.Category, 1}, {doc.Issuer, 1}, {doc.Province, 1},
+					{doc.Title, 3}, {doc.numberLabel(), 2}, {doc.Category, 1}, {doc.Issuer, 1}, {doc.Province, 1},
 				}))
 			}
 			for _, i := range newTokenIndex(indexed...).search(query, limit, 0.5) {
@@ -204,7 +224,7 @@ func officialPolicies(o options, out io.Writer) error {
 	for _, doc := range candidates[:min(limit, len(candidates))] {
 		fmt.Fprintf(&result, "\n【%s】%s\n%s｜%s｜%s", doc.ID, doc.Title, doc.Province, doc.Category, doc.Issuer)
 		if doc.Number != "" {
-			fmt.Fprintf(&result, "｜%s", doc.Number)
+			fmt.Fprintf(&result, "｜%s", doc.numberLabel())
 		}
 		result.WriteByte('\n')
 		doc.writeEvidence(&result, asOf)

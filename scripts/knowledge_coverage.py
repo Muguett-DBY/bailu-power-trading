@@ -223,8 +223,8 @@ def status_warning(record, label):
     day = record.get("checked_on", "")
     if record.get("repealed_on") and record["repealed_on"] <= day:
         return "ecnote_status_conflicts"
-    if (record.get("effective_on", "") > day or any(
-            record.get(key) and record[key] <= day for key in ("review_on", "original_end_on"))):
+    if (record.get("effective_on", "") > day or day > record.get("original_end_on", day)
+            or record.get("review_on") and record["review_on"] <= day):
         return "ecnote_version_review"
 
 
@@ -232,7 +232,16 @@ def check_registry(path, archive, library, errors, warnings):
     rows = json.loads(path.read_text(encoding="utf-8"))["documents"]
     records = by_key(rows, "id", "官方政策版本登记", errors)
     seen_archive_ids = set()
+    annexes = set()
     for doc_id, record in records.items():
+        if "attachment_no" in record:
+            number, annex = record.get("number"), record["attachment_no"]
+            if not number or type(annex) is not int or annex <= 0:
+                errors.append(f"政策版本 {doc_id} 需要文号和正整数附件序号")
+            elif (number, annex) in annexes:
+                errors.append(f"政策版本 {doc_id} 重复登记了 {number} 附件{annex}")
+            else:
+                annexes.add((number, annex))
         for field in ("title", "province", "category", "issuer", "basis", "checked_on"):
             if not record.get(field):
                 errors.append(f"政策版本 {doc_id} 缺少 {field}")

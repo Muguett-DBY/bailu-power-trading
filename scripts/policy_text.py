@@ -39,6 +39,12 @@ def query_terms(words):
     phrase = normalize("NFKC", " ".join(words))
     phrase = re.sub(r"第\s*(\d{1,4})\s*条", r"第\1条", phrase)
     phrase = re.sub(r"(?<=\d)\s+号", "号", phrase)
+    # Publications with several annexes restart article numbers for each one.
+    def annex(match):
+        token = match[1]
+        number = token if token.isdigit() else str("零一二三四五六七八九十".index(token))
+        return " 附件" + number + " "
+    phrase = re.sub(r"附件\s*([1-9]\d{0,2}|[一二三四五六七八九十])(?=\s|第|$)", annex, phrase)
     phrase = re.sub(r"(?<=\S)(?=" + ORDINAL + r"(?:\s|$))", " ", phrase)
     words = (fold(word.strip("《》")) for word in phrase.split())
     return list(dict.fromkeys(term for term in words if term))
