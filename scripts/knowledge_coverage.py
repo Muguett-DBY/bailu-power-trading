@@ -36,6 +36,7 @@ WARNING_LABELS = {
     "ecnote_low_quality": "收录站已标记低质文本",
     "ecnote_missing_number": "文号缺少序号，须核对原件或确认是否为空白模板",
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
+    "ecnote_version_review": "快照标注现行有效，核验时新版尚未施行或旧版已到复核期，请查发布机关原件",
     "ecnote_incomplete": "旧快照的条文单元或正文长度与索引不符，需补页",
 }
 
@@ -216,6 +217,17 @@ def check_official_library(library, errors):
     return records
 
 
+def status_warning(record, label):
+    if not record or label != "现行有效":
+        return
+    day = record.get("checked_on", "")
+    if record.get("repealed_on") and record["repealed_on"] <= day:
+        return "ecnote_status_conflicts"
+    if (record.get("effective_on", "") > day or any(
+            record.get(key) and record[key] <= day for key in ("review_on", "original_end_on"))):
+        return "ecnote_version_review"
+
+
 def check_registry(path, archive, library, errors, warnings):
     rows = json.loads(path.read_text(encoding="utf-8"))["documents"]
     records = by_key(rows, "id", "官方政策版本登记", errors)
@@ -247,13 +259,13 @@ def check_registry(path, archive, library, errors, warnings):
             actual = [fold(term) for term in re.findall("^" + ORDINAL, text, re.M)]
             if actual != [fold(f"第{i}条") for i in range(1, count + 1)]:
                 errors.append(f"政策版本 {doc_id} 的官方正文条次或总数不符，应有 {count} 条")
-        repealed_on = record.get("repealed_on")
+        if bool(record.get("review_on")) != bool(record.get("review_note")):
+            errors.append(f"政策版本 {doc_id} 应同时提供复核日期与说明")
         for archive_id in record.get("archive_ids", ()):
             if archive_id not in archive or archive_id in seen_archive_ids:
                 errors.append(f"政策版本 {doc_id} 关联了不存在或重复的快照：{archive_id}")
-            elif (repealed_on and repealed_on <= record.get("checked_on", "")
-                    and archive[archive_id]["status"] == "现行有效"):
-                warnings["ecnote_status_conflicts"].append({"archive_id": archive_id, "policy_id": doc_id})
+            elif warning := status_warning(record, archive[archive_id]["status"]):
+                warnings[warning].append({"archive_id": archive_id, "policy_id": doc_id})
             seen_archive_ids.add(archive_id)
     return len(records)
 
@@ -291,9 +303,8 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     label = header.get("status", "")
     if not label:
         warnings.append("ecnote_missing_status")
-    if (label == "现行有效" and version and (repealed_on := version.get("repealed_on"))
-            and repealed_on <= version["checked_on"]):
-        warnings.append("ecnote_status_conflicts")
+    if warning := status_warning(version, label):
+        warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete",
         "ecnote_low_quality", "ecnote_missing_number"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"

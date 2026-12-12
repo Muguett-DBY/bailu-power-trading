@@ -25,6 +25,7 @@
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
 | 问概念、机制或通用公式 | `concept-explainer` |
 | 用给定数据算结算、偏差、价费、合约或储能 | 按计算目标选择 `spot-settlement`、`deviation-assessment`、`tou-tariff-bill`、`contract-decomposition`、`storage-arbitrage-estimate` 等 |
+| 比较零售套餐、算售电履约保障或保函缺口 | `retail-package-comparison`，保障试算用 `analysis/guarantee.py` |
 | 整理并验收行情、负荷、风光或气象数据 | `market-data-intake` |
 | 预测及回测，监控已持有头寸和风险 | 预测用 `market-forecasting`，已有持仓用 `position-monitoring` |
 | 查账单收费或跨文件对数，交付办公文件 | 费用复算用 `bill-review`，跨表对账和文件交付用 `office-workflow` |

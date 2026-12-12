@@ -94,6 +94,11 @@ def excerpt(text, terms, aliases=(), *, item=None):
 def version_status(record, day):
     if record.get("kind") == "征求意见稿":
         return "征求意见稿，不能作为生效依据"
+    as_of = day or record["checked_on"]
+    if record.get("review_on") and as_of >= record["review_on"]:
+        return record["review_note"]
+    if not day and record.get("effective_on", "") > as_of:
+        return "截至核验日尚未施行"
     if day:
         if record.get("repealed_on") and day >= record["repealed_on"]:
             return "已到登记废止日"
@@ -128,6 +133,7 @@ def number_aliases(value):
 def citation_index(records, official):
     """Map exact titles, numbers and archive IDs to their sources once for the query batch."""
     index = defaultdict(dict)
+
     def add(key, identifiers):
         aliases = tuple(filter(None, identifiers))
         label = "\n".join(aliases)
@@ -138,10 +144,35 @@ def citation_index(records, official):
         add(row["id"], (fold(row["id"]), fold(row["title"]), *number_aliases(row.get("number", "")),
                         *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
+    registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
     for key, row in official.items():
         if key not in registered:
-            add(key, (fold(row["标题"]), *number_aliases(row.get("文号", ""))))
+            # An announcement may carry the same number as a registered attachment, but has no articles.
+            number = fold(row.get("文号", ""))
+            aliases = () if number in registered_numbers else number_aliases(number)
+            add(key, (fold(row["标题"]), *aliases))
     return index
+
+
+def date_preferences(records, day):
+    """Only break ties among editions of the same title. Explicit historical citations still work."""
+    if not day:
+        return {}
+    editions = defaultdict(list)
+    for row in records:
+        editions[row["title"], row["province"]].append(row)
+    changes = {}
+    for group in editions.values():
+        if len(group) == 1:
+            continue
+        for row in group:
+            after = row.get("effective_on") or row.get("issued_on") or row.get("published_on", "")
+            if day >= after and not any(row.get(key) and day >= row[key]
+                                        for key in ("repealed_on", "original_end_on", "review_on")):
+                for key in (row["id"], row.get("local_document"), *row.get("archive_ids", ())):
+                    if key:
+                        changes[key] = 40
+    return changes
 
 
 def versions(records, terms, region, day, cited):
@@ -165,7 +196,10 @@ def versions(records, terms, region, day, cited):
         if row.get("related"):
             result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
         exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
-        yield (140 if exact or row["id"] in cited else 98), row.get("effective_on", ""), result
+        score = 140 if exact or row["id"] in cited else 98
+        if row["id"] in cited and not any(fold(row["basis"]).startswith(t) for t in terms if re.fullmatch(ORDINAL, t)):
+            score = 100
+        yield score, row.get("effective_on", row.get("issued_on", "")), result
 
 
 def handbook(files, terms, region):
@@ -427,13 +461,17 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         if not terms or limit < 1:
             raise ValueError("请给出检索词和正整数 --limit")
         cited = {}
+        ambiguous = False
         if any(re.fullmatch(ORDINAL, term) for term in terms):
             if citations is None:
                 citations = citation_index(records, official)
-            for term in terms:
-                if term in citations:
-                    cited.update(citations[term])
+            targets = [citations[term] for term in terms if term in citations]
+            if targets:
+                cited = min(targets, key=len)
+                ambiguous = len(cited) > 1
         q = Query(terms, cited)
+        if ambiguous:
+            q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
         if "registry" in sources:
             q.results.extend(versions(records, terms, region, day, q.cited))
         queries.append(q)
@@ -448,12 +486,21 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         registered = {key: row["id"] for row in records for key in row.get("archive_ids", ())}
         registered.update({row["local_document"]: row["id"] for row in records if row.get("local_document")})
         documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official)
-    return [finish(q, knowledge, records, limit, day, official) for q in queries]
+    preferences = date_preferences(records, day)
+    return [finish(q, knowledge, records, limit, day, official, preferences) for q in queries]
 
 
-def finish(q, knowledge, records, limit, day, official):
+def finish(q, knowledge, records, limit, day, official, preferences):
     results, terms, issues = q.results, q.terms, q.issues
-    results.sort(key=lambda row: (row[0], row[1]), reverse=True)
+
+    def rank(row):
+        score, issued, item = row
+        if preferences:
+            key = item.get("id") or item.get("path", "").removeprefix("knowledge/documents/")
+            score += preferences.get(key, 0)
+        return score, issued
+
+    results.sort(key=rank, reverse=True)
     selected = []
     evidence = None
     for _, _, item in results[:limit]:
@@ -472,6 +519,8 @@ def finish(q, knowledge, records, limit, day, official):
                 if version.get("number"):
                     item["number"] = version["number"]
                 item["version_status"] = version_status(version, day)
+                if "effective_on" in version:
+                    item["effective_on"] = version["effective_on"]
                 if version["source_url"] != item["url"]:
                     item["official_url"] = version["source_url"]
         if "_section" in item:
@@ -506,7 +555,7 @@ def finish(q, knowledge, records, limit, day, official):
                 item["official_url"] = version["source_url"]
                 if version.get("evidence_url"):
                     item["evidence_url"] = version["evidence_url"]
-                if day or version.get("kind") == "征求意见稿":
+                if day or version.get("kind") == "征求意见稿" or "ecnote_version_review" in info["warnings"]:
                     item["version_status"] = version_status(version, day)
         selected.append(item)
     if any(item["source"] == "ecnote" for item in selected):

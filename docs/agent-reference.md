@@ -31,6 +31,8 @@ python scripts/lookup.py 电量偏差 交易周期 --full-text --cache --limit 3
 
 ## 结算、对账与台账
 
+- 售电公司的[履约保障试算](../analysis/README.md#售电履约保障)用 `analysis/guarantee.py`。分业务地给日期、电量单位、适用参数。2026 年 11、12 月核当地过渡安排，1741 号自 2027 年 1 月 1 日施行。
+
 - 符合发改能源规〔2023〕1217 号第九十二条的用户侧电能量费用 [`analysis/settle.py`](../analysis/README.md#复算电能量费) 批量复算，保留结算方式、参考点和负电价。账单与月表对数用 [`office/reconcile.py`](../office/README.md#核对结算总表)，一次生成底稿和交付件。
 
 - 结算、偏差、合约分解、分时电费、零售比较和储能估算按各自技能确定输入和公式。用 Python `Decimal` 从用户材料中的十进制文本取值，或在 Excel 中保留公式。元/千瓦时与元/兆瓦时、电量与功率要换算，按市场规则舍入。交付结果带算式、单位和数据位置。

@@ -26,24 +26,20 @@ var (
 	qReactive, reactiveUnit           = unitPatterns(`(?i)(` + figures + `)\s*(万)?\s*(千乏时|kvarh|乏时)`)
 	qCapacityPrice, capacityPriceUnit = unitPatterns(`(?i)(` + figures + `)\s*(?:元|圆)?\s*/\s*(?:千伏安|kva)\s*(?:[·•*/]\s*)?(?:每)?(?:个)?月`)
 	qDemandPrice, demandPriceUnit     = unitPatterns(`(?i)(` + figures + `)\s*(?:元|圆)?\s*/\s*(?:千瓦|kw)\s*(?:[·•*/]\s*)?(?:每)?(?:个)?月`)
-	moneyUnit                         = regexp.MustCompile(`^\s*(` + figures + `)\s*(万)?\s*(?:元|圆)\s*$`)
+	moneyUnit                         = regexp.MustCompile(`^\s*(` + figures + `)\s*(万|亿)?\s*(?:元|圆)\s*$`)
 )
 
 func unitPatterns(body string) (found, whole *regexp.Regexp) {
 	return regexp.MustCompile(body), regexp.MustCompile(`^\s*` + body + `\s*$`)
 }
 
-// unitValue reads the number of a unit and scales it by the ten-thousand
-// mark before the unit and by the unit itself.
+// unitValue applies the magnitude prefix and converts the unit.
 func unitValue(match []string, scale decimal.Decimal) (decimal.Decimal, error) {
 	value, _, err := parseNumber(match[1])
 	if err != nil {
 		return decimal.Zero, err
 	}
-	if match[2] != "" {
-		value = value.Mul(tenThousand)
-	}
-	return value.Mul(scale), nil
+	return scaleAmount(value, match[2]).Mul(scale), nil
 }
 
 func parseCapacity(text string) (decimal.Decimal, error) {
@@ -437,6 +433,9 @@ func guarantee(in guaranteeInput) (guaranteeResult, error) {
 	if in.Rate12.IsNegative() || in.Rate2.IsNegative() {
 		return r, errors.New("标准不能为负数")
 	}
+	if in.Submitted.IsNegative() {
+		return r, errors.New("已提交额度不能为负数")
+	}
 	// Two markets, two months.
 	if len(in.RecentVolumes) > 4 {
 		return r, errors.New("近两个月的交易电量最多给四个数：批发、零售两个市场各两个月")
@@ -454,6 +453,9 @@ func guarantee(in guaranteeInput) (guaranteeResult, error) {
 	if r.rate2.IsZero() {
 		r.rate2 = nationalRate2
 	}
+	if r.rate12.LessThan(nationalRate12) || r.rate2.LessThan(nationalRate2) {
+		return r, errors.New("1595号标准下限分别为0.008、0.05元/千瓦时，请核对单位和地方标准")
+	}
 	r.ByYear, r.ByRecent = in.Wholesale12.Mul(r.rate12), r.recent.Mul(r.rate2)
 	r.By = "过去12个月"
 	if r.ByRecent.GreaterThan(r.ByYear) {
@@ -469,7 +471,7 @@ func guarantee(in guaranteeInput) (guaranteeResult, error) {
 // guaranteeMarkdown states the guarantee due. posted says whether the user
 // gave what has been posted already, without which no gap is stated.
 func guaranteeMarkdown(in guaranteeInput, r guaranteeResult, posted bool, notes []string) string {
-	head := fmt.Sprintf("**履约保障额度：应缴 %s", formatYuan(r.Required))
+	head := fmt.Sprintf("**历史复算（1595号） · 履约保障额度应缴 %s", formatYuan(r.Required))
 	if posted {
 		switch {
 		case r.Shortfall.IsPositive():
@@ -507,7 +509,7 @@ func guaranteeMarkdown(in guaranteeInput, r guaranteeResult, posted bool, notes 
 1. 0.8 分和 5 分是国家标准的下限。现货市场地区，地方主管部门可以根据市场风险状况适当提高，具体标准由各地自行确定，以本省为准。
 2. 在多个省开展售电业务的，分别提交。
 3. 额度不足的，交易机构通知后 3 个工作日内提交足额的保函或保险。
-4. 《售电公司管理办法》的有效期在 2026 年 11 月届满，新版正在修订。新版出台后按新版执行。
+4. 仅复算旧口径。原定期限在 2026 年 11 月届满，过渡期另核当地通知。1741号自 2027 年 1 月 1 日起施行，需改用预计年售电量和调整系数。
 `)
 	return out.String()
 }

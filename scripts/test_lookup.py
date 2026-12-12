@@ -71,6 +71,20 @@ class LookupTest(unittest.TestCase):
         self.assertEqual(missing["results"], [])
         self.assertIn("未命中该条", missing["issues"][0])
 
+    def test_concurrent_policy_editions_are_resolved_by_date_and_attachment(self):
+        for day, expected in [("2025-06-01", "1595号"), ("2027-01-01", "1741号")]:
+            hit = lookup.lookup(LIBRARY, None, ["售电公司管理办法第32条"], day=day, limit=1)["results"][0]
+            self.assertTrue(hit["number"].endswith(expected))
+            self.assertIn("第三十二条", hit["excerpt"])
+        transition = lookup.lookup(LIBRARY, None, ["1741号第32条"], day="2026-12-12", limit=1)["results"][0]
+        self.assertEqual(transition["version_status"], "尚未施行")
+        self.assertEqual(transition["location"], "PDF 第 8 页")
+        old = lookup.lookup(LIBRARY, None, ["1595号第24条"], day="2026-12-12", limit=1)["results"][0]
+        self.assertIn("过渡", old["version_status"])
+        multi = lookup.lookup(LIBRARY, None, ["1490号第18条"], sources=["official"])
+        self.assertTrue(any("多个版本或附件" in note for note in multi["issues"]))
+        self.assertGreater(len(multi["results"]), 1)
+
     def test_official_article_from_a_cited_rule_outranks_local_cross_references(self):
         data = lookup.lookup(LIBRARY, None, ["《电力中长期市场基本规则》第98条"])
         self.assertEqual(data["results"][0]["id"], "cn-medium-2025-1656")

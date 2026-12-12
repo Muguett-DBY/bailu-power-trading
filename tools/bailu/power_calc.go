@@ -15,7 +15,7 @@ import (
 
 var (
 	plainNumber = regexp.MustCompile(`^\s*(-?\d[\d,，]*(?:\.\d+)?)\s*(%|％)?\s*$`)
-	energyUnit  = regexp.MustCompile(`(?i)^\s*(-?\d[\d,，]*(?:\.\d+)?)\s*(万)?\s*(千瓦时|kwh|兆瓦时|mwh|度)\s*$`)
+	energyUnit  = regexp.MustCompile(`(?i)^\s*(-?\d[\d,，]*(?:\.\d+)?)\s*(万|亿)?\s*(千瓦时|kwh|兆瓦时|mwh|吉瓦时|gwh|度)\s*$`)
 	priceUnit   = regexp.MustCompile(`(?i)^\s*(-?\d[\d,，]*(?:\.\d+)?)\s*(元|圆|角|厘|分)?\s*/\s*(兆瓦时|mwh|千瓦时|kwh|度)\s*$`)
 )
 
@@ -31,8 +31,18 @@ func parseNumber(text string) (decimal.Decimal, bool, error) {
 	if match == nil {
 		return decimal.Zero, false, errors.New("无法识别的数字")
 	}
-	value, err := decimal.NewFromString(strings.NewReplacer(",", "", "，", "").Replace(match[1]))
+	value, err := decimal.NewFromString(strings.ReplaceAll(strings.ReplaceAll(match[1], ",", ""), "，", ""))
 	return value, match[2] != "", err
+}
+
+func scaleAmount(value decimal.Decimal, prefix string) decimal.Decimal {
+	switch prefix {
+	case "万":
+		return value.Shift(4)
+	case "亿":
+		return value.Shift(8)
+	}
+	return value
 }
 
 func parseEnergy(text string) (decimal.Decimal, error) {
@@ -44,13 +54,13 @@ func parseEnergy(text string) (decimal.Decimal, error) {
 	if err != nil {
 		return decimal.Zero, err
 	}
-	if unit := strings.ToLower(match[3]); unit == "兆瓦时" || unit == "mwh" {
-		value = value.Mul(thousand)
+	switch strings.ToLower(match[3]) {
+	case "兆瓦时", "mwh":
+		value = value.Shift(3)
+	case "吉瓦时", "gwh":
+		value = value.Shift(6)
 	}
-	if match[2] != "" {
-		value = value.Mul(tenThousand)
-	}
-	return value, nil
+	return scaleAmount(value, match[2]), nil
 }
 
 func parsePrice(text string) (decimal.Decimal, error) {

@@ -39,6 +39,10 @@ var tradeFields = []quantityField{
 	{"rate12", "批发项标准", kindPrice},
 	{"rate2", "近期项标准", kindPrice},
 	{"submitted", "已提交的保函或保险金额", kindMoney},
+	{"forecast_sales", "业务地预计年售电量", kindEnergy},
+	{"round_trip", "往复交易量", kindEnergy},
+	{"security_factor", "履约保障调整系数", kindFactor},
+	{"security_max", "适用调整系数最大值", kindFactor},
 	// a user-side battery
 	{"power", "额定功率", kindPower},
 	{"battery", "储能容量", kindEnergy},
@@ -105,6 +109,8 @@ var tradeFields = []quantityField{
 // structures are the lists a message states quantities in, which one field
 // cannot hold.
 type structures struct {
+	retailRule          string
+	twoWay, regularOnly bool
 	// lines are the incoming lines of a two-part tariff customer, each as a message states it.
 	lines []lineQuantity
 	// volumes are the monthly volumes of a retailer's recent two months, each market apart.
@@ -228,7 +234,11 @@ var tradeRoles = map[string][]roleWord{
 		{nil, "days", "天"},
 	},
 	intentGuarantee: {
-		{[]string{"已提交", "保函", "保险"}, "submitted", ""},
+		{[]string{"调整系数最大值", "系数最大值", "最大调整系数", "最高系数", "最大系数", "系数上限"}, "security_max", ""},
+		{[]string{"调整系数", "保障系数", "系数"}, "security_factor", ""},
+		{[]string{"往复交易量", "往复电量", "往返交易量"}, "round_trip", ""},
+		{[]string{"年售电量", "年度售电量", "年预计售电量", "预计售电量", "预计年销量"}, "forecast_sales", ""},
+		{[]string{"已提交", "已缴", "已交", "已提供", "保函", "保证金", "保险"}, "submitted", ""},
 		{[]string{"近期", "近两个月", "近2个月"}, "rate2", ""},
 		{[]string{"批发", "批发项", "不低于", "本省", "标准"}, "rate12", ""},
 		{[]string{"过去", "总电量"}, "wholesale12", ""},
@@ -338,7 +348,10 @@ var tradeRanges = map[string][2]string{intentPreCheck: {"forecast_low", "forecas
 func tradeRole(number *stated, before, after, intent string, exclude map[string]bool) string {
 	// A number followed by 万 and no unit of its own is an energy in ten-thousand
 	// kWh or kvarh, the way platforms and contracts write one: "批发 120 万、100 万千瓦时".
-	volume := number.kind == kindBare && strings.HasPrefix(number.after, "万")
+	volume := number.kind == kindBare && (strings.HasPrefix(number.after, "万") || strings.HasPrefix(number.after, "亿"))
+	if volume && intent == intentGuarantee && containsAny(before, "已交", "已提交", "已缴", "已提供") {
+		return "submitted"
+	}
 	// "0.85 对应增收 2%" states the power factor a rate goes with before the rate itself.
 	if stated := tradeStated[intent]; stated != "" && number.kind == kindBare && !exclude[stated] && strings.HasPrefix(number.after, tradeStatedAfter) {
 		return stated
@@ -608,10 +621,15 @@ func readTrade(message, intent string, numbers []stated, q *quantities) {
 		q.lines = readLines(message)
 		monthDays(message, q)
 	case intentGuarantee:
+		q.twoWay = q.field("round_trip").set || containsAny(message, "往复交易", "往复电量", "同时允许买入和卖出", "双向集中交易", "双向交易")
+		if containsAny(message, "无双向交易", "不涉及双向", "没有双向", "不涉及往复", "没有往复", "无往复交易") {
+			q.twoWay, q.regularOnly = false, true
+		}
 		// Every volume that is not the twelve months' total is one of the recent months.
 		for i := range numbers {
 			number := &numbers[i]
-			if number.role == "wholesale12" || !(number.kind == kindEnergy || number.kind == kindBare && strings.HasPrefix(number.after, "万")) {
+			if number.role == "wholesale12" || number.role == "forecast_sales" || number.role == "round_trip" || number.role == "submitted" ||
+				!(number.kind == kindEnergy || number.kind == kindBare && (strings.HasPrefix(number.after, "万") || strings.HasPrefix(number.after, "亿"))) {
 				continue
 			}
 			number.role = inList
@@ -620,7 +638,7 @@ func readTrade(message, intent string, numbers []stated, q *quantities) {
 					number.optional = optional{value: value, text: formatEnergy(value), set: true}
 				}
 			} else {
-				number.optional = readBareEnergy(number.text, tenThousand, "万千瓦时")
+				number.optional = tradeEnergy(number)
 			}
 			if number.set {
 				q.volumes = append(q.volumes, number.optional)
@@ -751,6 +769,12 @@ func shareSides(base, live *sideQuantity) (given []string) {
 
 // mergeTrade completes the lists of a message with those of the messages before.
 func mergeTrade(fresh *quantities, earlier quantities) {
+	if fresh.retailRule == "" {
+		fresh.retailRule = earlier.retailRule
+	}
+	if !fresh.regularOnly && !fresh.twoWay {
+		fresh.twoWay, fresh.regularOnly = earlier.twoWay, earlier.regularOnly
+	}
 	for _, pair := range [][2]*[]decimal.Decimal{{&fresh.load, &earlier.load}, {&fresh.charge, &earlier.charge}, {&fresh.discharge, &earlier.discharge}, {&fresh.scenarios, &earlier.scenarios}} {
 		if len(*pair[0]) == 0 {
 			*pair[0] = *pair[1]

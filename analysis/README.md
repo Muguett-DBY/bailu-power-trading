@@ -19,6 +19,20 @@ uv run --project office --locked python office/report.py 复算.json --output �
 
 方式 1 先算合约差价，再计日前和实时部分。方式 2 把合约覆盖量对应的现货费用计入合约项，从现货项扣除。示例的两个时段包含负电价，两种方式合计均为 66,695 元，分项口径不同。明细按输入精度相加，地方舍入规则另核。
 
+## 售电履约保障
+
+按业务地分开试算。以元填已提交金额，以 `--unit` 统一各项电量。业务日用 `--date`，指定口径的情景试算改用 `--rule 1741` 或 `--rule 1595`。脚本只依赖 Python 3.10+ 标准库。
+
+```sh
+python analysis/guarantee.py --date 2027-01-01 --unit 万千瓦时 --annual 15000 --factor 2 --posted 2000000
+python analysis/guarantee.py --rule 1741 --unit 亿千瓦时 --annual 1.5 --factor 2 --round-trip 0.4 --max-factor 10
+python analysis/guarantee.py --rule 1595 --unit MWh --wholesale-12 3600 --recent-max 600 --posted 35000
+```
+
+[1741 号](https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20683)自 2027 年 1 月 1 日施行。第一例常规额度 300 万元，已提交 200 万元，缺口 100 万元。第二例假设符合月度及以下周期内同时允许买卖的集中式交易条件，往复交易量项提高至 400 万元。调整系数和最大值须按业务地文件提供。数值示例仅用于演示。
+
+第三例按 [1595 号](https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202111/t20211122_1304658.html)历史复算，按两个国家下限取大得 3 万元，已交高出 5,000 元。近两个月的大值和上调标准按当地口径填，`--rate-12` 和 `--rate-2` 的单位为元/千瓦时。2026 年 11、12 月等版本交界期先查当地通知。输出保留分项，省略已交金额时不推算缺口。退还需另核申请条件。
+
 ## 基线预测
 
 在框架根目录运行：

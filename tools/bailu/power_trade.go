@@ -14,7 +14,7 @@ import (
 
 const (
 	exampleBasic     = "例如：变压器容量 1600 千伏安，容量电价 33 元/千伏安·月，需量电价 52 元/千瓦·月，合同最大需量 1096 千瓦，实际最大需量 1150 千瓦。"
-	exampleGuarantee = "例如：过去 12 个月批发交易电量 360 万千瓦时，近两个月交易电量最大 60 万千瓦时，已提交保函 20 万元。"
+	exampleGuarantee = "例如，按1741号试算，预计年售电量 1.5 亿千瓦时，调整系数 2，已交保函 200 万元。"
 	exampleStorage   = "例如：功率 500 千瓦，容量 1000 千瓦时，往返效率 88%，年运行 330 天，每天 1 次，充电价 0.30 元，放电价 0.95 元，单位投资 900 元/千瓦时，循环寿命 6000 次。"
 	exampleShift     = "例如：把 2000 千瓦时从尖峰 1.2 元移到低谷 0.3 元。"
 	exampleBreakEven = "例如：零售价 0.65 元，中长期比例 80%、价格 0.58 元，现货价 0.60 元，年电量 360 万千瓦时。"
@@ -195,6 +195,17 @@ func (f *powerFlow) basicCharge(m *chatMemory, q quantities, message string) (st
 // guarantee states what a retailer must post before it trades and, where it
 // said what it has posted, what is still missing of that or may be refunded.
 func (f *powerFlow) guarantee(m *chatMemory, q quantities) (string, error) {
+	if q.retailRule != "1595" {
+		modern := q.field("forecast_sales").set || q.field("security_factor").set || q.field("security_max").set || q.twoWay
+		legacy := q.field("wholesale12").set || len(q.volumes) > 0
+		switch {
+		case q.retailRule == "check" || q.retailRule == "" && modern == legacy:
+			m.pending = &pendingCalc{intent: intentGuarantee, q: q}
+			return "请确认业务日期和测算口径。1595号原定期限在2026年11月届满，过渡期须查业务地通知。1741号自2027年1月1日起施行。可以指定按1595号历史复算或按1741号试算。", nil
+		case q.retailRule == "1741" || modern:
+			return estimateRetailGuarantee(m, q)
+		}
+	}
 	get := func(name string) optional { return *q.field(name) }
 	wholesale, rate12, rate2, submitted := get("wholesale12"), get("rate12"), get("rate2"), get("submitted")
 	var missing []string
@@ -211,6 +222,9 @@ func (f *powerFlow) guarantee(m *chatMemory, q quantities) (string, error) {
 	var volumes []decimal.Decimal
 	for _, volume := range q.volumes {
 		volumes = append(volumes, volume.value)
+	}
+	if rate12.set && rate12.value.IsZero() || rate2.set && rate2.value.IsZero() {
+		return refuse(m, intentGuarantee, q, "1595号标准不能为零，请核对单位和地方标准"), nil
 	}
 	in := guaranteeInput{Wholesale12: wholesale.value, RecentVolumes: volumes, Rate12: rate12.value, Rate2: rate2.value, Submitted: submitted.value}
 	result, err := guarantee(in)

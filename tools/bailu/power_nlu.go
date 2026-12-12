@@ -222,7 +222,7 @@ var calculatorRoles = map[string][]string{
 	intentContract:  {"contract_energy", "contract_price", "realtime_price", "dayahead_price"},
 	intentBasic: {"capacity", "motor", "reduced", "changed_capacity", "capacity_price", "demand_price", "declared", "actual", "step",
 		"demand_factor", "month_energy", "days", "calendar_days", "change_day", "reduction_days"},
-	intentGuarantee: {"wholesale12", "rate12", "rate2", "submitted"},
+	intentGuarantee: {"wholesale12", "rate12", "rate2", "submitted", "forecast_sales", "round_trip", "security_factor", "security_max"},
 	intentStorage: {"power", "battery", "efficiency", "dod", "days", "cycle_life", "cycles", "charge_price", "discharge_price", "unit_investment",
 		"total_investment", "annual_oem", "oem_share", "demand_before", "demand_after", "offpeak_load", "night_charge", "demand_price", "capacity"},
 	intentShift: {"shift_energy", "max_energy", "source_price", "target_price", "aux_charge", "aux_discharge", "efficiency", "demand_before", "demand_after",
@@ -265,12 +265,13 @@ type stated struct {
 // figures is a number as a message writes it: plain, or with a thousands
 // separator between groups of three, which is the only place a comma belongs
 // to a number. A comma that ends a number closes its clause instead.
-const figures = `\d{1,3}(?:[,，]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`
+const figures = `-?(?:\d{1,3}(?:[,，]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)`
 
 var (
 	// The groups of qDate hold the day of a date, when it has one.
-	qDate = regexp.MustCompile(`\d{4}\s*年(?:\d{1,2}\s*月(\d{1,2}\s*日)?)?|\d{1,2}\s*月(\d{1,2}\s*日)?`)
-	qTime = regexp.MustCompile(`\d{1,2}:\d{2}(?::\d{2})?`)
+	qDate    = regexp.MustCompile(`\d{4}\s*年(?:\d{1,2}\s*月(\d{1,2}\s*日)?)?|\d{1,2}\s*月(\d{1,2}\s*日)?`)
+	qISODate = regexp.MustCompile(`\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b`)
+	qTime    = regexp.MustCompile(`\d{1,2}:\d{2}(?::\d{2})?`)
 	// A voltage level and a number of minutes are no quantities either.
 	qVolt   = regexp.MustCompile(`(?i)(?:` + figures + `)(?:\s*[~～\-—]\s*(?:` + figures + `))?(?:\s*[（(]\s*(?:` + figures + `)\s*[）)])?\s*(?:千伏|kv)`)
 	qMinute = regexp.MustCompile(`\d+\s*分钟`)
@@ -278,8 +279,8 @@ var (
 	qHour = regexp.MustCompile(`\d{1,2}\s*点(?:\s*(?:到|至|~|～|-|—)\s*(?:次日\s*)?\d{1,2}\s*点)?`)
 	// A price in yuan may be written down to the fen.
 	qPrice   = regexp.MustCompile(`(?i)(?:` + figures + `)\s*(?:元|圆|角|厘|分)?\s*/\s*(?:兆瓦时|mwh|千瓦时|kwh|度)`)
-	qEnergy  = regexp.MustCompile(`(?i)(?:` + figures + `)\s*(?:万)?\s*(?:千瓦时|kwh|兆瓦时|mwh|度)`)
-	qYuan    = regexp.MustCompile(`(?:` + figures + `)\s*(万)?\s*(?:元|圆)(?:\s*/\s*度)?`)
+	qEnergy  = regexp.MustCompile(`(?i)(?:` + figures + `)\s*(?:万|亿)?\s*(?:千瓦时|kwh|兆瓦时|mwh|吉瓦时|gwh|度)`)
+	qYuan    = regexp.MustCompile(`(?:` + figures + `)\s*(万|亿)?\s*(?:元|圆)(?:\s*/\s*度)?`)
 	qPercent = regexp.MustCompile(`±?(?:` + figures + `)\s*[%％]`)
 	qWeights = regexp.MustCompile(`\d+(?:\.\d+)?(?:\s*[:：]\s*\d+(?:\.\d+)?)+`)
 	// Dates are claimed before counts, so "8月" is a month and "3个月" a number of shares.
@@ -347,7 +348,7 @@ func scanAll(message string) scanned {
 			found.counts = append(found.counts, stated{text: strings.TrimSpace(message[day[0]:day[1]]), kind: kindCount, start: day[0], end: day[1]})
 		}
 	}
-	for _, pattern := range []*regexp.Regexp{qTime, qMinute, qHour} {
+	for _, pattern := range []*regexp.Regexp{qISODate, qTime, qMinute, qHour} {
 		for _, at := range pattern.FindAllStringIndex(message, -1) {
 			if !overlaps(at) {
 				take(at)
@@ -572,7 +573,12 @@ func labelRoles(numbers []stated, intent string) {
 
 // readQuantities states what a message says for a calculator.
 func readQuantities(message, intent string) quantities {
-	found := scanAll(fullWidthDigits.Replace(message))
+	var q quantities
+	message = fullWidthDigits.Replace(message)
+	if intent == intentGuarantee {
+		q.retailRule, message = readRetailRule(message)
+	}
+	found := scanAll(message)
 	numbers := found.numbers
 	// The trading calculators read the days and cycles a message counts.
 	if len(tradeRoles[intent]) > 0 {
@@ -581,7 +587,6 @@ func readQuantities(message, intent string) quantities {
 	}
 	// What a calculator reads as a list takes its numbers before the words
 	// beside them are let to name them one by one.
-	var q quantities
 	readLists(message, intent, numbers, &q)
 	labelRoles(numbers, intent)
 	// The trading calculators take a count as a quantity of days or cycles; a
@@ -701,11 +706,11 @@ func readValue(number *stated) {
 	}
 	switch kindOf[number.role] {
 	case kindEnergy:
-		number.optional = readBareEnergy(number.text, tenThousand, "万千瓦时")
+		number.optional = tradeEnergy(number)
 	case kindRate:
 		// "减收 0.75%" is a rate of −0.75%: the words beside the number say which way it goes.
 		if value, err := parseRate(strings.TrimPrefix(number.text, "±")); err == nil {
-			if containsAny(number.before+" "+number.after, reducedWords[number.role]...) {
+			if value.IsPositive() && containsAny(number.before+" "+number.after, reducedWords[number.role]...) {
 				value = value.Neg()
 			}
 			number.optional = optional{value: value, text: formatRate(value), set: true, bare: number.kind == kindBare}
@@ -733,7 +738,14 @@ func readValue(number *stated) {
 	case kindDemandPrice:
 		inUnit(number, parseDemandPrice, one, func(value decimal.Decimal) string { return formatPrice(value) + " 元/千瓦·月" })
 	case kindMoney:
-		inUnit(number, parseMoney, one, formatYuan)
+		scale := one
+		if strings.HasPrefix(number.after, "万") {
+			scale = tenThousand
+		}
+		if strings.HasPrefix(number.after, "亿") {
+			scale = one.Shift(8)
+		}
+		inUnit(number, parseMoney, scale, formatYuan)
 	case kindUnitCost:
 		// "900元/千瓦时" is a price as written; "900元" and a bare 900 are its figure in yuan.
 		inUnit(number, parsePrice, one, func(value decimal.Decimal) string { return formatPrice(value) + " 元/千瓦时" })
@@ -833,6 +845,13 @@ func readBarePrice(text, after string) optional {
 	}
 	value = value.Div(part)
 	return optional{value: value, text: formatPrice(value) + " 元/千瓦时", set: true, bare: !unitWritten}
+}
+
+func tradeEnergy(number *stated) optional {
+	if strings.HasPrefix(number.after, "亿") {
+		return readBareEnergy(number.text, one.Shift(8), "亿千瓦时")
+	}
+	return readBareEnergy(number.text, tenThousand, "万千瓦时")
 }
 
 // readBareEnergy reads a volume written without its unit, next to a word that
@@ -969,7 +988,7 @@ func mergeQuantities(fresh, earlier quantities, adds bool) quantities {
 	return fresh
 }
 
-var fullWidthDigits = strings.NewReplacer("０", "0", "１", "1", "２", "2", "３", "3", "４", "4", "５", "5", "６", "6", "７", "7", "８", "8", "９", "9")
+var fullWidthDigits = strings.NewReplacer("０", "0", "１", "1", "２", "2", "３", "3", "４", "4", "５", "5", "６", "6", "７", "7", "８", "8", "９", "9", "．", ".", "−", "-", "－", "-")
 
 // numberToken reads a plain number or one with thousands separators, which
 // keeps "3, 5" two numbers while reading "1,234.50" as one.

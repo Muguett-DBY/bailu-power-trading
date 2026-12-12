@@ -4,6 +4,7 @@
 """
 
 import contextlib
+from decimal import Decimal
 import io
 import sys
 import tempfile
@@ -17,6 +18,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest  # noqa: E402
 import forecasts  # noqa: E402
+import guarantee  # noqa: E402
 import settle  # noqa: E402
 from tables import read_table  # noqa: E402
 
@@ -31,6 +33,34 @@ def table(days: int = 12, ahead=None, realtime=None) -> pd.DataFrame:
         "ahead": np.tile(SHAPE, days) if ahead is None else ahead,
         "realtime": np.tile(SHAPE + 20, days) if realtime is None else realtime,
     }, index=pd.DatetimeIndex(times, name="time"))
+
+
+class GuaranteeTest(unittest.TestCase):
+    @staticmethod
+    def run_case(command):
+        return guarantee.calculate(guarantee.parse_args(command.split()))
+
+    def test_region_and_two_way(self):
+        first = "--date 2027-01-01 --unit 万千瓦时 --annual 15000 --factor 2 --posted 2000000"
+        regular = self.run_case(first)
+        self.assertEqual(Decimal(regular["required_cny"]), 3000000)
+        self.assertEqual(Decimal(regular["shortfall_cny"]), 1000000)
+        two_way = self.run_case(first + " --round-trip 4000 --max-factor 10")
+        self.assertEqual(Decimal(two_way["required_cny"]), 4000000)
+        low = self.run_case("--rule 1741 --unit GWh --annual 2.5 --factor 2.5")
+        self.assertEqual(Decimal(low["required_cny"]), 2000000)
+        self.assertNotIn("shortfall_cny", low)
+
+    def test_history_and_scope(self):
+        old = self.run_case("--date 2026-10-31 --unit MWh --wholesale-12 3600 --recent-max 600 --posted 35000")
+        self.assertEqual(Decimal(old["required_cny"]), 30000)
+        self.assertEqual(Decimal(old["excess_cny"]), 5000)
+        for command in ("--date 2026-11-30", "--date 2032-01-01", "--rule 1741 --factor 0",
+                        "--rule 1741 --annual 100 --factor 2 --round-trip 0",
+                        "--rule 1741 --annual 100 --factor 2 --recent-max 3",
+                        "--rule 1595 --wholesale-12 1 --recent-max 2 --rate-12 0.001"):
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                self.run_case("--unit kWh " + command)
 
 
 class SettlementTest(unittest.TestCase):

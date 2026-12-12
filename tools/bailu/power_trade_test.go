@@ -345,11 +345,57 @@ func TestGuaranteeOnTheCasesOfTheSpec(t *testing.T) {
 	}{
 		{"电量为负", guaranteeInput{Wholesale12: numOf("-1")}, "不能为负数"},
 		{"标准为负", guaranteeInput{Rate2: numOf("-0.01")}, "不能为负数"},
+		{"低于标准下限", guaranteeInput{Rate12: numOf("0.001")}, "标准下限"},
 		{"多于四个月电量", guaranteeInput{RecentVolumes: []decimal.Decimal{one, one, one, one, one}}, "最多给四个数"},
 	} {
 		if _, err := guarantee(c.in); err == nil || !strings.Contains(err.Error(), c.problem) {
 			t.Errorf("%s: err = %v, want it to say %q", c.name, err, c.problem)
 		}
+	}
+}
+
+func TestGuaranteeTransitionAndAdjustment(t *testing.T) {
+	tools := tradeTools(t)
+	for _, tc := range []struct{ message, want string }{
+		{"按1741号试算，预计年售电量 1.5 亿千瓦时，调整系数 2，已交保函 200 万元", "试算缺口 1000000.00 元"},
+		{"2027-01-02 的履约保障，预计年售电量 2.5 GWh，调整系数 2.5", "履约保障试算 2000000.00 元"},
+		{"2027年按预计年售电量２．５亿度，调整系数２．５，算履约保函", "履约保障试算 6250000.00 元"},
+		{"预计年售电量1.5亿，调整系数2，已交200万，没有双向交易", "试算缺口 1000000.00 元"},
+		{"发改能源规〔2026〕1741号第32条，预计年售电量 1000 万度，系数 1，往复交易量 4000 万度，调整系数最大值10", "履约保障试算 4000000.00 元"},
+		{"按1741号，预计年售电量 1 亿度，调整系数 -1", "1 至 10"},
+		{"2027年履约保障，预计年售电量 1 亿度，调整系数11", "1 至 10"},
+		{"2032年履约保障，预计年售电量 1 亿度，调整系数2", "请确认业务日期"},
+		{"2027年履约保障，预计年售电量 1 亿度，系数2，双向交易，往复交易量4000万度", "适用调整系数最大值"},
+		{"2027年履约保障，过去 12 个月批发交易电量360万千瓦时，近两个月交易电量最大60万千瓦时", "预计年售电量"},
+		{"2026年12月，过去 12 个月批发交易电量360万千瓦时，近两个月交易电量最大60万千瓦时", "过渡期"},
+		{"2025年5月，过去 12 个月批发交易电量360万千瓦时，近两个月交易电量最大60万千瓦时", "历史复算"},
+	} {
+		answer := use(t, tools, &chatMemory{}, "calculate", calculate("guarantee"), tc.message)
+		if !strings.Contains(answer, tc.want) {
+			t.Errorf("%s expected %s, got %s", tc.message, tc.want, answer)
+		}
+	}
+	mem := &chatMemory{}
+	use(t, tools, mem, "calculate", calculate("guarantee"), "2027年预计年售电量1.5亿度，履约保障要多少")
+	if mem.pending == nil {
+		t.Fatal("missing regional coefficient must prompt")
+	}
+	answer := use(t, tools, mem, "calculate", calculate("guarantee"), "调整系数 2")
+	if !strings.Contains(answer, "履约保障试算 3000000.00 元") {
+		t.Fatal(answer)
+	}
+	mem = &chatMemory{}
+	use(t, tools, mem, "calculate", calculate("guarantee"), "2027年预计年售电量 1 亿千瓦时，调整系数 2，双向交易")
+	answer = use(t, tools, mem, "calculate", calculate("guarantee"), "确认没有双向交易")
+	if !strings.Contains(answer, "履约保障试算 2000000.00 元") {
+		t.Fatal(answer)
+	}
+}
+
+func TestSignedSpotPricesAndVolumes(t *testing.T) {
+	q := readQuantities("合约电量100万千瓦时，合约价0.4元/千瓦时，日前价−75元/MWh，实时价－0.5元/度", intentSettle)
+	if !q.dayAheadPrice.value.Equal(numOf("-0.075")) || !q.realTimePrice.value.Equal(numOf("-0.5")) {
+		t.Fatalf("incorrect signed prices %s %s", q.dayAheadPrice.value, q.realTimePrice.value)
 	}
 }
 
@@ -1386,7 +1432,7 @@ func TestTheExamplesAreTheSpecsAndCompute(t *testing.T) {
 	for _, c := range []struct{ kind, sentence string }{
 		{"basic_charge", "变压器容量 1600 千伏安，容量电价 33 元/千伏安·月，需量电价 52 元/千瓦·月，合同最大需量 1096 千瓦，实际最大需量 1150 千瓦"},
 		{"power_factor", "有功电量 30 万千瓦时，无功电量 20 万千乏时，功率因数标准 0.9，增收比例 3.5%，调整基数 19.5 万元"},
-		{"guarantee", "过去 12 个月批发交易电量 360 万千瓦时，近两个月交易电量最大 60 万千瓦时，已提交保函 20 万元"},
+		{"guarantee", "按1741号试算，预计年售电量 1.5 亿千瓦时，调整系数 2，已交保函 200 万元"},
 		{"retail_compare", "峰 10 万、平 15 万、谷 5 万千瓦时；固定价 0.65 元；分时价峰 0.95、平 0.62、谷 0.36 元；联动传导系数 1、加价 0.03 元、上限 0.9 元、下限 0.45 元；市场价峰 0.85、平 0.55、谷 0.25 元"},
 		{"fixed_break_even", "零售价 0.65 元，中长期比例 80%、价格 0.58 元，现货价 0.60 元，年电量 360 万千瓦时"},
 		{"storage_arbitrage", "功率 500 千瓦，容量 1000 千瓦时，往返效率 88%，年运行 330 天，每天 1 次，充电价 0.30 元，放电价 0.95 元，单位投资 900 元/千瓦时，循环寿命 6000 次"},
