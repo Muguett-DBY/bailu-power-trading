@@ -34,7 +34,8 @@ class ProjectMemoryTest(unittest.TestCase):
     def test_save_update_filter_and_forget(self):
         self.assertEqual(self.show(), [])
         self.assertFalse(self.store.exists())
-        self.invoke("save", "preference", "月报显示", "金额保留两位小数")
+        self.invoke("--project", str(self.project), "save", "preference", "月报显示", "金额保留两位小数",
+                    cwd=self.project.parent, project=False)
         previous = self.show()[0]
         self.assertEqual(previous["source"], "用户明确表达")
         self.invoke("save", "preference", "月报显示", "金额保留两位小数")

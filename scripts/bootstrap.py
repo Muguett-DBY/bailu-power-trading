@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from uuid import uuid4
 
@@ -222,7 +222,15 @@ def version_label(source: Path, commit: str, tags_by_mirror: dict[str, dict[str,
         exact = [tag for tag in local_git(source, "tag", "--points-at", commit).stdout.splitlines()
                  if tags.get(tag, commit) == commit]
     releases = [(tuple(map(int, match.groups())), tag) for tag in exact if (match := RELEASE_TAG.fullmatch(tag))]
-    return max(releases)[1] if releases else commit[:12]
+    if releases:
+        return max(releases)[1]
+    # Snapshot pushes are untagged. A depth-one checkout may not contain
+    # the release commit, but it has its changelog and the mirror's tag list.
+    if tags and local_git(source, "log", "-1", "--format=%s", commit).stdout.strip() == "Update the ECNote policy snapshot":
+        latest = RELEASE_HEADING.search(local_git(source, "show", f"{commit}:CHANGELOG.md").stdout)
+        if latest and (tag := "v" + latest[1]) in tags:
+            return f"{tag}（快照 {commit[:7]}）"
+    return commit[:12]
 
 
 def update_report(title: str, *, current: str = "", tip: str = "", mirror: str = "", notes: str = "",
@@ -607,10 +615,15 @@ def apply_candidate(project: Path, source: Path, tip: str, current: str, stage: 
     """Apply the selected commit without reselecting mirrors or fetching."""
     global GIT_EXECUTABLE
     GIT_EXECUTABLE = git
-    with candidate_checkout(source, tip, stage / "candidate", notices) as preview:
-        deploy_and_check(preview, preview, [], no_skills=True)
+    checkout = candidate_checkout(source, tip, stage / "candidate", notices) if tip != current else nullcontext(source)
+    with checkout as preview:
+        if tip == current:
+            # Repairing a local adapter needs no second checkout of the policy library.
+            verify_source_data(source)
+        else:
+            deploy_and_check(preview, preview, [], no_skills=True)
         with update_lock(source):
-            backup = apply_update(project, source, tip, current, directories, preview, hosts=hosts, groups=groups)
+            backup = apply_update(project, source, tip, current, directories, preview, stage, hosts=hosts, groups=groups)
             finish_backup(backup, notices)
             return backup
 
@@ -693,7 +706,7 @@ def update_failure_reason(error: BaseException) -> str:
 
 
 def apply_update(project: Path, source: Path, tip: str, current: str, directories: list[str],
-                 preview: Path, *, hosts=(), groups=()) -> Path:
+                 preview: Path, stage: Path, *, hosts=(), groups=()) -> Path:
     if local_git(source, "rev-parse", "HEAD").stdout.strip() != current:
         raise SystemExit("预检期间框架版本发生变化，请重新检查更新。")
     status = local_git(source, "status", "--porcelain", "--untracked-files=no")
@@ -734,7 +747,7 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
         files.extend(project_path(project, directory) / name for directory in plan["skills"] for name in sorted(names))
     relative = [path.relative_to(project) for path in dict.fromkeys(files)]
     backup = project_path(source, ".bailu/update-backups/" + uuid4().hex[:12])
-    snapshots = {name: (preview.parent / "retired-tools" if name in legacy_binaries else backup / "before") / name
+    snapshots = {name: (stage / "retired-tools" if name in legacy_binaries else backup / "before") / name
                  for name in relative}
     for name, saved in snapshots.items():
         path = project / name
@@ -747,25 +760,27 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
                 copy_deployment_tree(path, saved)
             else:
                 shutil.copy2(path, saved)
-    merged = local_git(source, "merge", "--ff-only", "--no-overwrite-ignore", tip)
-    if merged.returncode:
-        raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
+    if tip != current:
+        merged = local_git(source, "merge", "--ff-only", "--no-overwrite-ignore", tip)
+        if merged.returncode:
+            raise SystemExit(merged.stderr.strip() or merged.stdout.strip())
     try:
         if legacy_ownership := plan.get("legacyOwnership"):
             record.update(legacy_ownership)
-            staged_record = preview.parent / MANIFEST
+            staged_record = stage / MANIFEST
             staged_record.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             staged_record.replace(project / MANIFEST)
         deploy_and_check(project, source, directories, no_skills=no_skills, hosts=hosts, groups=groups,
                          source_verified=True, source_commit=tip)
     except (OSError, ValueError, KeyError, SystemExit, KeyboardInterrupt) as error:
         rollback_errors = []
-        try:
-            reverted = local_git(source, "reset", "--keep", current)
-            if reverted.returncode:
-                rollback_errors.append(f"源码：{reverted.stderr.strip() or reverted.stdout.strip()}")
-        except OSError as rollback_error:
-            rollback_errors.append(f"源码：{rollback_error}")
+        if tip != current:
+            try:
+                reverted = local_git(source, "reset", "--keep", current)
+                if reverted.returncode:
+                    rollback_errors.append(f"源码：{reverted.stderr.strip() or reverted.stdout.strip()}")
+            except OSError as rollback_error:
+                rollback_errors.append(f"源码：{rollback_error}")
         for name, saved in snapshots.items():
             restore_snapshot(project / name, saved, backup / "failed" / name, rollback_errors)
         reason = update_failure_reason(error)

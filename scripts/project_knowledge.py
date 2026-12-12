@@ -16,12 +16,12 @@ from pathlib import Path
 if __package__:
     from .fetch_cited_sources import Text
     from .policy_text import fold, match_offsets, query_terms, region_name, term_offset
-    from .project_paths import unredirected, user_store
+    from .project_paths import project_arguments, unredirected, user_store
     from .project_source import bounded_read, fetch_source
 else:
     from fetch_cited_sources import Text
     from policy_text import fold, match_offsets, query_terms, region_name, term_offset
-    from project_paths import unredirected, user_store
+    from project_paths import project_arguments, unredirected, user_store
     from project_source import bounded_read, fetch_source
 
 
@@ -456,7 +456,6 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="导入、列出和搜索项目自有的电力交易资料。")
-    parser.add_argument("--project", type=Path)
     actions = parser.add_subparsers(dest="action", required=True)
     add = actions.add_parser("import", help="导入本地文件、文件夹或一个公开 URL")
     add.add_argument("source")
@@ -476,7 +475,7 @@ def main() -> int:
         action.add_argument("--region", default="")
         action.add_argument("--limit", type=int, choices=range(101), metavar="0..100", default=20,
                             help="最多返回多少条，0 返回全部")
-    args = parser.parse_args()
+    args = project_arguments(parser, actions)
     try:
         store = user_store(args.project, STORE, STORE_LABEL)
         if args.action == "import":

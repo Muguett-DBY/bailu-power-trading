@@ -12,7 +12,10 @@ from datetime import datetime, timezone
 from functools import cached_property
 from pathlib import Path
 
-from project_paths import unredirected, user_store
+if __package__:
+    from .project_paths import project_arguments, unredirected, user_store
+else:
+    from project_paths import project_arguments, unredirected, user_store
 
 KINDS = ("preference", "correction")
 STORE = ".bailu-memory"
@@ -166,14 +169,13 @@ def main() -> None:
     save = actions.add_parser("save", help="保存或更新项目记忆")
     forget = actions.add_parser("forget", help="撤回指定项目记忆")
     for action in (show, save, forget):
-        action.add_argument("--project", type=Path)
         action.add_argument("--scope")
     for action in (save, forget):
         action.add_argument("kind", choices=KINDS)
         action.add_argument("key")
     save.add_argument("value")
     save.add_argument("--source", default="")
-    args = parser.parse_args()
+    args = project_arguments(parser, actions)
     try:
         store = user_store(args.project, STORE, STORE_LABEL)
         if args.action == "show":

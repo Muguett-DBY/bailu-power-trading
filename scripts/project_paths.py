@@ -7,6 +7,19 @@ from pathlib import Path
 ECNOTE_OVERLAY = ".overlay-v1"
 
 
+def project_arguments(parser, actions):
+    """The directory can precede or follow a subcommand in all project tools."""
+    parser.add_argument("--project", type=Path, help="项目根目录")
+    for action in actions.choices.values():
+        action.add_argument("--project", type=Path, dest="action_project", metavar="PROJECT", help="项目根目录")
+    args = parser.parse_args()
+    if args.action_project:
+        if args.project and args.project.resolve() != args.action_project.resolve():
+            parser.error("请为本次操作指定同一项目目录。")
+        args.project = args.action_project
+    return args
+
+
 def unredirected(path: Path, label: str) -> Path:
     if path.resolve() != path:
         raise ValueError(f"{label}路径指向其他位置：{path}")

@@ -14,12 +14,12 @@ from uuid import uuid4
 
 if __package__:
     from . import bootstrap
-    from .project_paths import user_store
+    from .project_paths import project_arguments, user_store
     from .repair_publish import inspect_pull, publish
     from .repair_verify import verify
 else:
     import bootstrap
-    from project_paths import user_store
+    from project_paths import project_arguments, user_store
     from repair_publish import inspect_pull, publish
     from repair_verify import verify
 
@@ -253,7 +253,6 @@ def submit_case(store: Path, folder: Path, platform: str | None, title: str, sum
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path)
     actions = parser.add_subparsers(dest="action", required=True)
     init = actions.add_parser("start")
     init.add_argument("case")
@@ -269,7 +268,7 @@ def main() -> int:
     submission.add_argument("--platform", choices=PLATFORMS)
     submission.add_argument("--title", required=True)
     submission.add_argument("--summary", required=True)
-    args = parser.parse_args()
+    args = project_arguments(parser, actions)
     try:
         store = store_path(args.project)
         if args.action == "configure":

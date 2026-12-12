@@ -220,6 +220,20 @@ class UpdateTest(unittest.TestCase):
         self.assertIn("- 当前版本：`v0.7.0`", output.getvalue())
         self.assertEqual(report.read_text(encoding="utf-8"), result)
 
+    def test_snapshot_shows_the_release_version_on_shallow_installs(self):
+        self.write(self.remote / "CHANGELOG.md", b"# Changes\n\n## [1.0.0] - 2026-12-12\n")
+        release = self.commit("release")
+        tags = {"gitee": {"v1.0.0": release}}
+        self.write(self.remote / "knowledge/ecnote/docs/policy.md", b"Updated record\n")
+        snapshot = self.commit("Update the ECNote policy snapshot")
+        shallow = self.remote.parent / "shallow"
+        self.git(self.project, "clone", "--depth", "1", self.mirrors["gitee"], str(shallow))
+        label = bootstrap.version_label(shallow, snapshot, tags, "gitee")
+        self.assertTrue(label.startswith("v1.0.0") and "快照" in label, label)
+        self.write(self.remote / "AGENTS.md", b"updated rules\n")
+        change = self.commit("rule development")
+        self.assertEqual(bootstrap.version_label(self.remote, change, tags, "gitee"), change[:12])
+
     def test_update_uses_selected_commits_updater_without_fetching_again(self):
         source = Path(bootstrap.__file__).read_text(encoding="utf-8")
         successor = source + (
@@ -494,7 +508,8 @@ class UpdateTest(unittest.TestCase):
         ordinary.unlink()
         ordinary.parent.rmdir()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            report = bootstrap.update(self.project, "github", [], False)
+            with patch.object(bootstrap, "candidate_checkout", side_effect=AssertionError("redundant checkout")):
+                report = bootstrap.update(self.project, "github", [], False)
             self.assertIn("已修复项目部署", report)
             self.assertIn("已是本次检查可用的版本", bootstrap.update(self.project, "github", [], False))
         self.assertTrue(ordinary.is_file())
