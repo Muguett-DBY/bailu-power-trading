@@ -31,7 +31,9 @@ Copyright 2026 GreenFlex contributors
 
 `knowledge/handbook/` 的内容出自国家发展改革委、国家能源局及其派出机构、各省发展改革委与能源局、电力交易中心等公开发布的文件，每个主题的「依据」一行写明文件与条款。`knowledge/data/tariffs.txt` 转录自国家发展改革委公开发布的附件（发改价格〔2026〕1077 号附件 1、发改价格〔2023〕1501 号附件）。
 
-`knowledge/documents/` 收着手册所依据的官方文件全文：国家机关和监管机构公开发布的规则、通知和新闻稿，由 `scripts/build_documents.py` 从各主题引用的官方地址取回的页面和附件生成，每份文件开头写明来源地址和取回日期，`catalogue.csv` 是目录。这些文件不是本框架的创作，权利归发布机关；引用时以官方地址上的原文为准。
+`knowledge/documents/` 收录发布机关公开的政策、通知、附件与新闻稿。查阅 [目录](knowledge/documents/catalogue.csv) 可定位发布页面及已核对的附件地址。栏目日期仅供检索，施行日期见适用条款。原件 SHA-256 指本地留存的附件或转码后网页，正文 SHA-256 指去掉资料说明与末尾换行的 UTF-8 转录文本。
+
+转录文本保留 PDF 物理页码，个别历史摘录、扫描页、图符和表格需按提示核对原件。正文已略去个别保障人员的联系手机。这些资料的权利归原权利人，引用以发布机关原件为准。维护者用 `uv run --project office --locked --extra pdf-tools python -m scripts.build_documents` 从本地资料缓存追加转录，提交前核对标题、日期、附件和正文。
 
 `knowledge/ecnote/` 收录早期添加的 [ECNote 电圈小笔记](https://ecnote.alioc17.cn/) 政策快照。文档保留发布机构及收录来源，原始权利由各自权利人保留，框架的 MIT 许可证只覆盖框架自身内容。范围见 `knowledge/ecnote/README.md`。
 

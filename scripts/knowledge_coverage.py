@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import csv
 from datetime import date, datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,7 @@ ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
 MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
 MISSING_DOCUMENT_NUMBER = re.compile(r"〔\s*(?:19|20)\d{2}\s*〕\s*号")
 WARNING_LABELS = {
+    "official_review": "官方材料含历史摘录、图表或待核文字，请按转录提示查看原件",
     "ecnote_extraction_damage": "快照正文存在提取乱码",
     "ecnote_original_only": "快照缺少可引用的原文或关键参数",
     "ecnote_missing_status": "快照未标注状态",
@@ -189,9 +191,28 @@ def check_official_library(library, errors):
         source, _, text = body.partition("\n\n")
         record = records[name]
         url = record["来源"]
+        text = text.rstrip("\n")
         if (not text.strip() or evidence != f"# {record['标题']}" or f"来源：{url} ·" not in source
-                or urlsplit(url).hostname != record["站点"] or str(len(text.rstrip("\n"))) != record["字数"]):
+                or urlsplit(url).hostname != record["站点"] or str(len(text)) != record["字数"]):
             errors.append(f"官方文库正文与目录不一致：{name}")
+        if mark := record.get("原件SHA256"):
+            if not re.fullmatch("[0-9a-f]{64}", mark) or f"原始文件 SHA-256：{mark}" not in source:
+                errors.append(f"原件校验值与目录不一致：{name}")
+        if "正文SHA256" in record and record["正文SHA256"] != hashlib.sha256(text.encode()).hexdigest():
+            errors.append(f"官方文库正文校验值与目录不一致：{name}")
+        if file_url := record.get("附件地址"):
+            parsed = urlsplit(file_url)
+            if parsed.scheme not in {"http", "https"} or not parsed.hostname or file_url not in source:
+                errors.append(f"官方附件链接与目录不一致：{name}")
+        if record.get("PDF页数"):
+            pages = re.findall(r"^## PDF 第 (\d+) 页$", text, re.M)
+            if str(len(pages)) != record["PDF页数"] or any(int(p) != i for i, p in enumerate(pages, 1)):
+                errors.append(f"官方 PDF 页码或总页数不符：{name}")
+        if record["日期"]:
+            try:
+                date.fromisoformat(record["日期"])
+            except ValueError:
+                errors.append(f"官方文库日期无效：{name}")
     return records
 
 
@@ -296,6 +317,7 @@ def check_knowledge(knowledge, archive_path=None, state_path=None):
     if (archive_path / ECNOTE_OVERLAY).is_file():
         archive.update(check_archive(knowledge / "ecnote", errors, warnings, shadowed=archive))
     official = check_official_library(knowledge / "documents", errors)
+    warnings["official_review"] = [name for name, row in official.items() if row.get("转录提示")]
     registry_count = check_registry(knowledge / "policy_registry.json", archive, official, errors, warnings)
     evidence = json.loads((knowledge / "ecnote" / "evidence.json").read_text(encoding="utf-8"))
     for archive_id, references in evidence.items():

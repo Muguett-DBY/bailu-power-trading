@@ -206,12 +206,12 @@ def project_documents(project, query, region, limit, issues):
         yield 88 if "excerpt" in item else 96, record["imported_at"], item
 
 
-def catalogues(knowledge, snapshot, sources, issues, only=None):
+def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
     if "official" in sources:
-        for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv"):
+        for row in official.values():
             if only is not None and row["文件"] not in only:
                 continue
-            yield ("official", row["标题"], row["省份或区域"], row["日期"], row["站点"],
+            yield ("official", row["标题"], row["省份或区域"], row["日期"], row["站点"] + "\n" + row.get("文号", ""),
                    row["文件"], knowledge / "documents", row["来源"])
     if "ecnote" in sources:
         bundled = knowledge / "ecnote"
@@ -263,7 +263,7 @@ def body_text(path, source, item=None):
     return payload
 
 
-def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache):
+def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official):
     """Plan every query against one catalogue and read each candidate body once per pass."""
     targeted, bodies = defaultdict(list), defaultdict(list)
     references = {q: [t for t in q.terms if t.endswith("号") and any(c.isdigit() for c in t)] for q in queries}
@@ -271,7 +271,7 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
     if not full_text and all(q.cited for q in queries):
         only = {key for key, ref in registered.items() if any(ref in q.cited for q in queries)}
     issues, eligible = [], {}
-    for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only):
+    for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only, official):
         if cache and not region and source == "ecnote":
             eligible[key] = root
         if region and region not in area:
@@ -279,8 +279,11 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
         entry = Entry(source, title, area, issued, key, root, url)
         ref = registered.get(key)
         heading = fold(title)
-        number = meta.split("\n", 2)[1] if source == "ecnote" else ""
-        base = heading + "\n" + (meta if source == "ecnote" else fold(meta)) + "\n" + area
+        number = meta.split("\n", 2)[1]
+        if source == "official":
+            number = fold(number)
+            meta = meta.split("\n", 1)[0] + "\n" + number
+        base = heading + "\n" + meta + "\n" + area
         for q in queries:
             pinned = ref in q.cited
             if q.cited and not pinned and not full_text:
@@ -294,13 +297,12 @@ def documents(knowledge, snapshot, sources, queries, region, full_text, register
                 continue
             exact = fold(key) in q.terms or heading in q.terms
             score = (81 if source == "official" else 62) + (35 if exact else 0)
-            if source == "ecnote":
-                if ref:
-                    score += 15
-                if number not in ("", "无") and any(t in number and any(c.isdigit() for c in t) for t in q.terms):
-                    score += 8
-                if area == "国家" and not region:
-                    score += 2
+            if source == "ecnote" and ref:
+                score += 15
+            if number not in ("", "无") and any(t in number and any(c.isdigit() for c in t) for t in q.terms):
+                score += 8
+            if source == "ecnote" and area == "国家" and not region:
+                score += 2
             score += 9 * sum(t in heading or t in number for t in q.terms) / len(q.terms)
             q.results.append((score, issued, document(*entry)))
 
@@ -400,22 +402,33 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         if "handbook" in sources:
             q.results.extend(handbook(files, terms, region))
         queries.append(q)
+    official = {}
+    if "official" in sources:
+        official = {row["文件"]: row for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv")}
     if sources.intersection(("official", "ecnote")):
         snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
         registered = {key: row["id"] for row in records for key in row.get("archive_ids", ())}
         registered.update({row["local_document"]: row["id"] for row in records if row.get("local_document")})
-        documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache)
-    return [finish(q, knowledge, records, limit, day) for q in queries]
+        documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official)
+    return [finish(q, knowledge, records, limit, day, official) for q in queries]
 
 
-def finish(q, knowledge, records, limit, day):
+def finish(q, knowledge, records, limit, day, official):
     results, terms, issues = q.results, q.terms, q.issues
     results.sort(key=lambda row: (row[0], row[1]), reverse=True)
     selected = []
     evidence = None
     for _, _, item in results[:limit]:
         if item["source"] == "official":
-            version = next((r for r in records if r.get("local_document") == item["path"].removeprefix("knowledge/documents/")), None)
+            path = item["path"].removeprefix("knowledge/documents/")
+            row = official[path]
+            if row.get("文号"):
+                item["number"] = row["文号"]
+            if row.get("附件地址"):
+                item["attachment_url"] = row["附件地址"]
+            if row.get("转录提示"):
+                item["warnings"] = [row["转录提示"]]
+            version = next((r for r in records if r.get("local_document") == path), None)
             if version:
                 item["registry_id"] = version["id"]
                 if version.get("number"):
@@ -429,6 +442,13 @@ def finish(q, knowledge, records, limit, day):
         if "_body" in item:
             path, missing = item.pop("_body")
             item["excerpt"] = excerpt(body_text(path, item["source"], item), missing, item=item)
+            if item["source"] == "official":
+                if "〔图符〕" in item["excerpt"]:
+                    item.pop("excerpt")
+                if match := re.fullmatch(r"PDF 第 (\d+) 页", item.get("location", "")):
+                    key = "attachment_url" if item.get("attachment_url") else "url"
+                    if item[key].lower().endswith(".pdf"):
+                        item[key] += f"#page={match[1]}"
         if item["source"] == "ecnote":
             if evidence is None:
                 evidence = json.loads((knowledge / "ecnote/evidence.json").read_text(encoding="utf-8"))
@@ -480,6 +500,8 @@ def render(data):
                 print(item[key])
         if item.get("official_url"):
             print("发布机关 " + item["official_url"])
+        if item.get("attachment_url"):
+            print("原件 " + item["attachment_url"])
         if item.get("evidence_url"):
             print("补充依据 " + item["evidence_url"])
         if item.get("path"):
@@ -498,7 +520,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="一次定位版本登记、官方原文、项目资料、手册和 ECNote。")
     parser.add_argument("query", nargs="+", help="空格分开的检索词，须全部命中")
-    parser.add_argument("--also", action="append", default=[], help="追加一组独立问题，多词用引号包住。可重复")
+    parser.add_argument("--also", action="append", nargs="+", default=[], help="追加一组独立检索词，可重复")
     parser.add_argument("--region", default="", help="地区，例如 山东、华北区域 或 国家")
     parser.add_argument("--date", type=date.fromisoformat, help="交易日 YYYY-MM-DD")
     parser.add_argument("--source", action="append", choices=LABELS, help="只查指定来源，可重复")
@@ -517,7 +539,7 @@ def main():
         if args.cache:
             folder = user_store(project or FRAMEWORK, ".bailu", "检索缓存")
             cache = folder / "ecnote-search.tsv"
-        requests = [args.query] + [[words] for words in args.also]
+        requests = [args.query, *args.also]
         replies = lookup_many(FRAMEWORK / "knowledge", project, requests, region=args.region,
                               day=args.date.isoformat() if args.date else "", sources=args.source,
                               limit=args.limit, full_text=args.full_text, cache=cache)

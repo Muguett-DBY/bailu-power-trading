@@ -13,6 +13,18 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_official_sources_keep_the_correct_attachment_region_and_page(self):
+        requests = [["电力辅助服务市场基本规则", "第67条"], ["供电营业规则 第110条"],
+                    ["安徽", "市场报价"], ["广东", "储能"], ["黑龙江省电力现货"]]
+        items = [reply["results"][0] for reply in lookup.lookup_many(
+            LIBRARY, None, requests, sources=["official"], limit=1)]
+        self.assertTrue(items[0]["url"].endswith(".pdf#page=13"))
+        self.assertIn("第六十七条", items[0]["excerpt"])
+        self.assertIn("第一百一十条", items[1]["excerpt"])
+        for hit, region, keyword in zip(items[2:], ["安徽", "广东", "黑龙江"], ["优化市场报价", "新型储能", "3.0版"]):
+            self.assertEqual(hit["region"], region)
+            self.assertIn(keyword, hit["title"])
+
     def test_multiple_lookups_are_independent_and_share_the_same_scan(self):
         queries = [["1656号第98条"], ["节点电价"], ["中长期", "交易周期"], ["未收录测试词xx"]]
         options = {"limit": 2, "sources": ["registry", "handbook", "official"], "full_text": True}

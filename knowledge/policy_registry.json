@@ -13,10 +13,15 @@
       "published_on": "2025-12-26",
       "effective_on": "2026-03-01",
       "checked_on": "2026-11-27",
-      "related": ["cn-medium-2020-889", "cn-green-2024-1123"],
+      "related": [
+        "cn-medium-2020-889",
+        "cn-green-2024-1123"
+      ],
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20581",
       "basis": "第九十八条载明施行日期和五年有效期，并废止889号和1123号。",
-      "archive_ids": ["CN-CNPX-RULE-2025-002"]
+      "archive_ids": [
+        "CN-CNPX-RULE-2025-002"
+      ]
     },
     {
       "id": "cn-medium-2020-889",
@@ -29,11 +34,15 @@
       "published_on": "2020-07-01",
       "repealed_on": "2026-03-01",
       "checked_on": "2026-11-27",
-      "related": ["cn-medium-2025-1656"],
+      "related": [
+        "cn-medium-2025-1656"
+      ],
       "source_url": "https://zfxxgk.ndrc.gov.cn/upload/images/202210/202210412211818.pdf",
       "evidence_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20581",
       "basis": "原文第一百二十八条规定自发布日起施行、有效期五年。印发与官网公开日期分开登记。1656号第九十八条明确废止日期，不能据此推定原定期限届满后仍继续适用。",
-      "archive_ids": ["CN-CNPX-NOTI-2020-108"]
+      "archive_ids": [
+        "CN-CNPX-NOTI-2020-108"
+      ]
     },
     {
       "id": "cn-green-2024-1123",
@@ -45,11 +54,16 @@
       "issued_on": "2024-07-24",
       "repealed_on": "2026-03-01",
       "checked_on": "2026-11-27",
-      "related": ["cn-medium-2025-1656"],
+      "related": [
+        "cn-medium-2025-1656"
+      ],
       "source_url": "https://hbj.nea.gov.cn/xxgk/fdzdgknr/hbjgfl/gfxwj/202408/t20240827_268457.html",
       "evidence_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20581",
       "basis": "1656号第九十八条明确废止日期。印发日期来自通知落款。",
-      "archive_ids": ["BJ-BJPX-NOTI-2024-009"]
+      "archive_ids": [
+        "BJ-BJPX-NOTI-2024-009"
+      ],
+      "local_document": "国家/发改能源〔2024〕1123号-电力中长期交易基本规则——绿色电力交易专章.md"
     },
     {
       "id": "cn-spot-2023-1217",
@@ -64,11 +78,15 @@
       "effective_on": "2023-10-15",
       "original_end_on": "2026-10-15",
       "checked_on": "2026-11-27",
-      "related": ["cn-spot-2026-draft"],
+      "related": [
+        "cn-spot-2026-draft"
+      ],
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20272",
       "evidence_url": "https://www.ndrc.gov.cn/hdjl/yjzq/yjfk/dlxhscjbgz/202611/t20261123_1409047.html",
       "basis": "第一百二十九条载明施行和原定届满日期。补充链接为2026年修订意见反馈。",
-      "archive_ids": ["SC-SCPX-NOTI-2023-008"]
+      "archive_ids": [
+        "SC-SCPX-NOTI-2023-008"
+      ]
     },
     {
       "id": "cn-spot-2026-draft",
@@ -79,7 +97,9 @@
       "kind": "征求意见稿",
       "published_on": "2026-10-19",
       "checked_on": "2026-11-27",
-      "related": ["cn-spot-2023-1217"],
+      "related": [
+        "cn-spot-2023-1217"
+      ],
       "source_url": "https://yyglxxbsgw.ndrc.gov.cn/htmls/article/article.html?articleId=2c97d16c-9ff00a63-01a1-524711ba-002f",
       "evidence_url": "https://www.ndrc.gov.cn/hdjl/yjzq/yjfk/dlxhscjbgz/202611/t20261123_1409047.html",
       "basis": "征求意见期为2026-10-19至2026-11-18。适用结算时应核查正式发文和过渡条款。"
@@ -98,7 +118,9 @@
       "checked_on": "2026-11-27",
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20533",
       "basis": "第五十四条载明施行日期，第五十六条载明五年有效期。",
-      "archive_ids": ["CN-CNPX-RULE-2025-011"]
+      "archive_ids": [
+        "CN-CNPX-RULE-2025-011"
+      ]
     },
     {
       "id": "cn-market-2024-order20",
@@ -112,7 +134,11 @@
       "checked_on": "2026-11-27",
       "source_url": "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20379",
       "basis": "第20号令载明公布和施行日期。",
-      "archive_ids": ["CN-CNPX-NOTI-2024-007"]
+      "archive_ids": [
+        "CN-CNPX-NOTI-2024-007"
+      ],
+      "local_document": "国家/国家发展改革委2024年第20号令-电力市场运行基本规则.md",
+      "article_count": 45
     },
     {
       "id": "tj-trading-2027-notice",
@@ -127,7 +153,9 @@
       "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202611/t20261113_7655646.html",
       "evidence_url": "https://zz-zx.cast.org.cn/kjzx/kjzc/art/2026/art_707532bc6b3840f0b76615773fe9a996.html",
       "basis": "通知及五份附件分别规定交易安排。按所引附件核实施行时间。印发日期来自政府发文落款。",
-      "archive_ids": ["TJ-TJPX-DISC-2026-004"]
+      "archive_ids": [
+        "TJ-TJPX-DISC-2026-004"
+      ]
     },
     {
       "id": "north-grid-2026-306",
@@ -158,7 +186,7 @@
       "checked_on": "2026-11-27",
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202610/t20261028_1408423.html",
       "basis": "复函同意南方区域市场转入正式运行。结算细节仍按区域和各省规则查证。",
-      "local_document": "南方区域/002-【关于同意南方区域电力市场转入正式运行的复函(发改办体改〔2026〕715号)】-国家发展和改革委员会.md"
+      "local_document": "南方区域/002-关于同意南方区域电力市场转入正式运行的复函.md"
     },
     {
       "id": "gx-spot-settlement-2026-v1",
@@ -169,7 +197,9 @@
       "published_on": "2026-04-02",
       "effective_on": "2026-04-02",
       "checked_on": "2026-11-27",
-      "related": ["gx-spot-settlement-2026-amendment"],
+      "related": [
+        "gx-spot-settlement-2026-amendment"
+      ],
       "source_url": "https://www.gzpec.cn/law/jygz/202607/t20260701_36564.html",
       "basis": "发布通知附件2是现货结算细则。广州电力交易中心目录列出公开及实施日期为2026-04-02，使用具体条款还应核对修订通知。"
     },
@@ -180,7 +210,9 @@
       "category": "结算",
       "issuer": "广西电力交易中心",
       "checked_on": "2026-11-27",
-      "related": ["gx-spot-settlement-2026-v1"],
+      "related": [
+        "gx-spot-settlement-2026-v1"
+      ],
       "source_url": "https://www.gzpec.cn/law/jygz/202607/t20260701_36558.html",
       "evidence_url": "https://www.gzpec.cn/law/jygz/index.html",
       "basis": "广州电力交易中心目录列出5月修订条款。分月合同电量及偏差执行口径应查验修订原文。"
@@ -219,7 +251,9 @@
       "checked_on": "2026-11-27",
       "source_url": "https://scb.nea.gov.cn/dtyw/tzgg/202604/P020260409670497652886.pdf",
       "basis": "第一百二十二条规定自发布之日起施行，同时废止川监能市场〔2024〕145号。原件落款登记为印发日期。",
-      "archive_ids": ["SC-SCPX-DETL-2026-003"]
+      "archive_ids": [
+        "SC-SCPX-DETL-2026-003"
+      ]
     },
     {
       "id": "hn-market-2026-v2",
@@ -246,7 +280,9 @@
       "source_url": "https://xbj.nea.gov.cn/dtyw/tzgg/202602/P020260228694897427117.pdf",
       "evidence_url": "https://xbj.nea.gov.cn/xxgk/zcjd/202603/t20260320_298290.html",
       "basis": "印发原文载有完整细则，同一发布机关的政策解读确认2026-03-01施行。ECNote 收录了通知简讯，引用条款请打开官方原文。",
-      "archive_ids": ["SN-SNPX-DISC-2026-122"]
+      "archive_ids": [
+        "SN-SNPX-DISC-2026-122"
+      ]
     },
     {
       "id": "nmw-frequency-2026-305",

@@ -7,10 +7,29 @@ import tempfile
 import unittest
 
 from knowledge_coverage import (ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, archive_evidence,
-                                check_archive, check_registry, snapshot_freshness)
+                                check_archive, check_official_library, check_registry, snapshot_freshness)
 
 
 class KnowledgeCoverageTests(unittest.TestCase):
+    def test_same_length_change_in_an_official_document_is_detected(self):
+        source = Path(__file__).resolve().parents[1] / "knowledge" / "documents"
+        with (source / "catalogue.csv").open(encoding="utf-8", newline="") as stream:
+            row = next(r for r in csv.DictReader(stream) if r["PDF页数"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (root / "catalogue.csv").open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=row)
+                writer.writeheader()
+                writer.writerow(row)
+            target = root / row["文件"]
+            target.parent.mkdir()
+            text = (source / row["文件"]).read_text(encoding="utf-8")
+            target.write_text(text.replace("## PDF 第 1 页", "## PDF 第 2 页", 1), encoding="utf-8")
+            errors = []
+            check_official_library(root, errors)
+            self.assertTrue(any("正文校验值" in issue for issue in errors))
+            self.assertTrue(any("页码" in issue for issue in errors))
+
     def test_page_headings_cannot_hide_attachment_only_documents(self):
         from knowledge_coverage import original_only
 
