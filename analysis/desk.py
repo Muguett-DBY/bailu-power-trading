@@ -13,6 +13,7 @@ from trading import (
     examples,
     green,
     interregional,
+    invoice,
     meter,
     position,
     preflight,
@@ -21,6 +22,7 @@ from trading import (
     response,
     rolling,
     supply,
+    tariffs,
     tianjin,
 )
 from trading.book import Book, plain
@@ -40,6 +42,8 @@ TASKS = {
     "green": ("绿电环境价值三取小或天津套餐四取小", green.green),
     "response": ("虚拟电厂分户计量、响应方向和机构认定差额", response.evaluate),
     "meter": ("按关口与方向核对抄表、分时和结算电量", meter.evaluate),
+    "bill": ("解释两期应付电费的用量、时段结构、价格与其他费用变化", invoice.evaluate),
+    "tariff": ("从两期官方电网价表复算输配电量费和容需量费", tariffs.evaluate),
     "monthly": ("核对日清累计、按月科目与月结", billing.monthly),
     "credit": ("售电公司履约凭证覆盖期、结构和补缴提醒", credit.evaluate),
     "revisions": ("追退补、已入账调整及问询草稿", billing.revisions),
@@ -50,7 +54,7 @@ SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": exam
            "response": examples.response, "meter": examples.meter, "roll": examples.rolling,
            "supply": examples.supply, "sd-credit": province_examples.shandong_credit,
            "sd-quota": province_examples.shandong_quota, "path": province_examples.path,
-           "interpolate": province_examples.interpolation}
+           "interpolate": province_examples.interpolation, "bill": examples.bill}
 
 
 def save(path, tables):

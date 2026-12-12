@@ -20,6 +20,40 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_user_bill_separates_mix_from_volume_and_verifies_both_tariff_periods(self):
+        data = examples.bill()
+        report = self.run_book(data, "bill", "两期.xlsx")
+        self.assertEqual(report.alerts, [])
+        result = report.summary
+        self.assertEqual([result[k] for k in ("费用变动(元)", "电量影响(元)", "分时结构影响(元)", "分时单价影响(元)",
+                                             "同名其他费用影响(元)", "分解核对差(元)")], [6650, -4000, 11000, 1300, -1650, 0])
+        self.assertEqual([r[6] for r in report.sheets["输配复算"][1:]], [20650, 20160, 18450, 20790])
+        self.assertTrue(all(r[-1].endswith("#page=1") for r in report.sheets["输配复算"][1:]))
+        # The signed bill difference is no evidence that each period tied.
+        data["其他费用"].pop()
+        data["账单"][2] = ("2026-08", "户01", "分时新规", 90000, 93160, "本期")
+        report = self.run_book(data, "bill")
+        self.assertIsNone(report.summary["分时结构影响(元)"])
+        self.assertEqual(report.summary["不可比分时影响(元)"], 8300)
+        self.assertEqual(report.summary["未列差额绝对值合计(元)"], 1080)
+        self.assertEqual(report.summary["分解核对差(元)"], 0)
+        self.assertEqual({r[2] for r in report.alerts}, {"不可比分时", "单边费用", "未列差额"})
+
+    def test_billing_splits_do_not_assume_missing_rows_or_tariffs_are_zero(self):
+        data = examples.bill()
+        data["账单"].append(("2026-08", "户02", "单一时段", 0, 87, "单边"))
+        data["其他费用"].append(("2026-08", "户02", "基本电费", 87, "新户"))
+        data["电能量"][3] = ("2026-08", "户01", "峰", 40000, "0.82", 32799, "示例")
+        result = self.run_book(data, "bill").summary
+        self.assertEqual([result[k] for k in ("费用变动(元)", "单边账单影响(元)", "分时复算差影响(元)",
+                                             "未列差额影响(元)", "分解核对差(元)")], [6737, 87, -1, 1, 0])
+        rows = data["输配明细"]
+        rows[1:] = [("2025-03", "户甲", "1", "基本电费", "上海电网", "", "两部制", "", "10kV", "需量",
+                     1000, "kW·月", "0.9", 36000, "示例", "行1")]
+        result = self.run_book(data, "tariff").summary
+        self.assertEqual(result["输配待定位行"], 1)
+        self.assertIsNone(result["已匹配行账单减复算(元)"])
+
     def test_spot_price_scales_each_fee_and_holdback_in_physical_order(self):
         data = province_examples.path()
         data["通道"][1:] = reversed(data["通道"][1:])

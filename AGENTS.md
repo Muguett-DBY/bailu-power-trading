@@ -32,7 +32,7 @@
 | 查关口电量、换表、上下网差额或虚拟电厂响应 | 关口计量走 `bill-review` 的 `meter`，聚合调节走 `trading-review` 的 `response` |
 | 省间报价折到送端，或查华中省间中长期下发曲线 | `declaration-checklist`，分别用 `path`、`interpolate` |
 | 预测及回测，监控已持有头寸和风险 | 预测用 `market-forecasting`，已有持仓用 `position-monitoring` |
-| 查账单收费或跨文件对数，交付办公文件 | 费用复算用 `bill-review`，跨表对账和文件交付用 `office-workflow` |
+| 查账单收费或跨文件对数，交付办公文件 | 两期电费变动、费用复算用 `bill-review` 的 `bill`、`tariff`，跨表对账和文件交付用 `office-workflow` |
 | 做申报草稿、维护台账或复盘 | 分别用 `declaration-checklist`、`trading-ledger`、`trading-review`，跨环节用 `trading-workflow` |
 
 宿主未列出技能时，在框架的 `skills/` 下按名称找 `SKILL.md`。预测附回测误差。申报只生成待人工确认的草稿。

@@ -80,8 +80,32 @@ def excel(path, tables):
                     else:
                         sh.write_blank(n, i, None, style(n, i, None))
                 sh.set_row(n, min(409, 6 + 16 * lines))
+            if name == "应付拆解" and 1 < len(table) <= 15:
+                bill_chart(wb, sh, table[1:], FONT, INK)
             if name == "交班摘要" and "持仓" in tables and "电能量" in tables:
                 curves(wb, tables["持仓"], FONT, INK)
+
+
+def bill_chart(wb, sheet, changes, font, ink):
+    """Keep the signed change and its explanation together on one printable sheet."""
+    size = len(changes)
+    chart = wb.add_chart({"type": "bar"})
+    fmt = {"name": font, "size": 10, "color": ink}
+    chart.set_title({"name": "应付电费变动    /    本期减基期（元）", "name_font": {**fmt, "size": 14}})
+    chart.add_series({"categories": ["应付拆解", 1, 0, size, 0], "categories_data": [r[0] for r in changes],
+                      "values": ["应付拆解", 1, 1, size, 1], "values_data": [float(r[1]) for r in changes],
+                      "points": [{"fill": {"color": "167866" if r[1] < 0 else "D16B2F"}} for r in changes],
+                      "data_labels": {"value": True, "num_format": "+#,##0.00;-#,##0.00;0", "font": fmt},
+                      "gap": 55, "border": {"none": True}})
+    chart.set_y_axis({"reverse": True, "num_font": fmt, "label_position": "low", "major_tick_mark": "none"})
+    chart.set_x_axis({"num_font": fmt, "label_position": "low", "major_gridlines": {"visible": True,
+                      "line": {"color": "DBE8E4"}}})
+    chart.set_chartarea({"border": {"none": True}})
+    chart.set_legend({"none": True})
+    chart.set_size({"width": 708, "height": 108 + 35*size})
+    sheet.set_tab_color("12836D")
+    sheet.fit_to_pages(1, 1)
+    sheet.insert_chart(size+2, 0, chart)
 
 
 def curves(wb, positions, font, ink):
