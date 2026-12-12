@@ -985,6 +985,111 @@
       "local_document": "华中/华中监能市场规〔2026〕26号-华中区域省间电力中长期市场实施细则.md",
       "source_url": "https://hzj.nea.gov.cn/xxgk/zcfg/202604/t20260409_299356.html",
       "evidence_url": "https://hzj.nea.gov.cn/xxgk/zcfg/202604/P020260409343373677010.pdf"
+    },
+    {
+      "id": "cn-grid-2023-526",
+      "title": "关于第三监管周期省级电网输配电价及有关事项的通知",
+      "number": "发改价格〔2023〕526号",
+      "issuer": "国家发展改革委",
+      "province": "国家",
+      "category": "输配电价",
+      "issued_on": "2023-05-09",
+      "published_on": "2023-05-15",
+      "effective_on": "2023-06-01",
+      "review_on": "2026-08-01",
+      "review_note": "自 2026 年 8 月起，省级电网表价改查 1077 号附件 1。其他计费规定需另核，不能据此认定整份通知废止。",
+      "basis": "末段规定自 2023 年 6 月 1 日起执行。第一项核定第三监管周期省级电网输配电价，第三项涉及计费方式、容量门槛和需量优惠条件。",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改价格〔2023〕526号-关于第三监管周期省级电网输配电价及有关事项的通知.md",
+      "source_url": "https://www.ndrc.gov.cn/xwdt/tzgg/202305/t20230515_1355748.html",
+      "related": [
+        "cn-grid-2023-526-table",
+        "cn-grid-2026-1077"
+      ]
+    },
+    {
+      "id": "cn-grid-2026-1077",
+      "title": "关于第四监管周期省级电网输配电价、区域电网输电价格及有关事项的通知",
+      "number": "发改价格〔2026〕1077号",
+      "issuer": "国家发展改革委",
+      "province": "国家",
+      "category": "输配电价",
+      "issued_on": "2026-07-08",
+      "published_on": "2026-07-10",
+      "effective_on": "2026-08-01",
+      "basis": "首段规定两类价格自 2026 年 8 月 1 日起执行。省级电网输配电价见附件 1，区域电网输电价格见附件 2。",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改价格〔2026〕1077号-关于第四监管周期省级电网输配电价、区域电网输电价格及有关事项的通知.md",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/t20260710_1406431.html",
+      "related": [
+        "cn-grid-2026-1077-provincial",
+        "cn-grid-2026-1077-regional",
+        "cn-grid-2023-526"
+      ]
+    },
+    {
+      "id": "cn-grid-2023-526-table",
+      "title": "第三监管周期省级电网输配电价表",
+      "number": "发改价格〔2023〕526号",
+      "issuer": "国家发展改革委",
+      "province": "国家",
+      "category": "输配电价",
+      "issued_on": "2023-05-09",
+      "published_on": "2023-05-15",
+      "effective_on": "2023-06-01",
+      "review_on": "2026-08-01",
+      "review_note": "自 2026 年 8 月起，省级电网表价改查 1077 号附件 1。其他计费规定需另核，不能据此认定整份通知废止。",
+      "basis": "通知只有一份附件，原文未编号。按所属电网、用电类别、计费方式、电压等级及表注查第三监管周期价格。",
+      "attachment_no": 1,
+      "evidence_url": "https://www.ndrc.gov.cn/xwdt/tzgg/202305/P020230515609095630098.pdf",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改价格〔2023〕526号-第三监管周期省级电网输配电价表.md",
+      "source_url": "https://www.ndrc.gov.cn/xwdt/tzgg/202305/t20230515_1355748.html",
+      "related": [
+        "cn-grid-2023-526",
+        "cn-grid-2026-1077-provincial"
+      ]
+    },
+    {
+      "id": "cn-grid-2026-1077-provincial",
+      "title": "第四监管周期省级电网输配电价表",
+      "number": "发改价格〔2026〕1077号",
+      "issuer": "国家发展改革委",
+      "province": "国家",
+      "category": "输配电价",
+      "issued_on": "2026-07-08",
+      "published_on": "2026-07-10",
+      "effective_on": "2026-08-01",
+      "basis": "附件 1 共 34 页。按账期、所属电网、用电类别、计费方式、电压等级及表注核对，深圳另核档次。",
+      "attachment_no": 1,
+      "evidence_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/P020260710613207914509.pdf",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改价格〔2026〕1077号-第四监管周期省级电网输配电价表.md",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/t20260710_1406431.html",
+      "related": [
+        "cn-grid-2026-1077",
+        "cn-grid-2023-526-table"
+      ]
+    },
+    {
+      "id": "cn-grid-2026-1077-regional",
+      "title": "第四监管周期区域电网输电价格表",
+      "number": "发改价格〔2026〕1077号",
+      "issuer": "国家发展改革委",
+      "province": "国家",
+      "category": "输配电价",
+      "issued_on": "2026-07-08",
+      "published_on": "2026-07-10",
+      "effective_on": "2026-08-01",
+      "basis": "附件 2 共 2 页。区分区域电网输电价格与省级电网输配电价，核对适用区域和表注，避免重复计入。",
+      "attachment_no": 2,
+      "evidence_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/P020260710613208195785.pdf",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改价格〔2026〕1077号-第四监管周期区域电网输电价格表.md",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/t20260710_1406431.html",
+      "related": [
+        "cn-grid-2026-1077"
+      ]
     }
   ]
 }

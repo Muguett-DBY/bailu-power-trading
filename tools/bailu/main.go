@@ -479,6 +479,10 @@ func openFramework(home string) (*tradingTools, error) {
 	if err != nil {
 		return nil, err
 	}
+	tariffs.withHistory(func() (string, error) {
+		raw, err := os.ReadFile(filepath.Join(home, "knowledge", "data", "tariffs-526.txt"))
+		return string(raw), err
+	})
 	return newTradingTools(&powerFlow{book: book, tariffs: tariffs, docs: &docLibrary{}, hosted: true,
 		index: filepath.Join(home, ".cache", "policy-index"), now: time.Now}, true), nil
 }

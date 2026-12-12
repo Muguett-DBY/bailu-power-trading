@@ -8,9 +8,26 @@ import unittest
 
 from knowledge_coverage import (ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, archive_evidence,
                                 check_archive, check_official_library, check_registry, snapshot_freshness)
+from make_tariff_data import load_tables, render
 
 
 class KnowledgeCoverageTests(unittest.TestCase):
+    def test_transmission_table_links_point_to_the_grid_not_the_annex_number(self):
+        source = Path(__file__).resolve().parents[1] / "knowledge"
+        rendered, _ = render(*load_tables(source / "data" / "source"))
+        history = (source / "data/tariffs-526.txt").read_text(encoding="utf-8")
+        grid_lists = []
+        for number, data in (("1077", rendered), ("526", history)):
+            headers = [line.split("|")[1:] for line in data.splitlines() if line.startswith("@grid ")]
+            grid_lists.append(headers)
+            pdf = next((source / "documents/国家").glob(f"*{number}号-*省级电网输配电价表.md"))
+            pages = pdf.read_text(encoding="utf-8").split("## PDF 第 ")[1:]
+            self.assertEqual(len(headers), len(pages))
+            for name, page in headers:
+                self.assertIn(name, "".join(pages[int(page)-1].split())[:56])
+        # Billing lookups use a stable grid index when switching periods.
+        self.assertEqual(grid_lists[0], grid_lists[1])
+
     def test_same_length_change_in_an_official_document_is_detected(self):
         source = Path(__file__).resolve().parents[1] / "knowledge" / "documents"
         with (source / "catalogue.csv").open(encoding="utf-8", newline="") as stream:

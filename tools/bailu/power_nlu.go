@@ -100,6 +100,7 @@ type optional struct {
 
 // quantities are what a message states for a calculator, field by field.
 type quantities struct {
+	basicScope                    tariffScope
 	contractEnergy, contractPrice optional
 	dayAheadEnergy, dayAheadPrice optional
 	actualEnergy, realTimePrice   optional
@@ -937,6 +938,7 @@ func tierName(before string) string {
 // names of its own is a new tariff. adds says the message adds bands to the
 // tariff before it.
 func mergeQuantities(fresh, earlier quantities, adds bool) quantities {
+	fresh.basicScope = earlier.basicScope
 	for _, field := range everyField {
 		if target, source := fresh.field(field.name), earlier.field(field.name); !target.set {
 			*target = *source

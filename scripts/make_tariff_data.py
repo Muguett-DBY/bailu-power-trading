@@ -38,7 +38,7 @@ def render(tariffs: dict, coal: dict) -> tuple[str, int]:
              "@source " + tariffs["source"]]
     prices = 0
     for grid in tariffs["grids"]:
-        page = re.search(r"\d+", grid["page"])[0]
+        page = re.fullmatch(r"附件\s*1\s*第\s*(\d+)\s*页", grid["page"])[1]
         lines.append(f"@grid {grid['province']}|{grid['grid']}|{page}")
         lines += ["!" + note for note in grid["notes"]]
         for row in grid["rows"]:

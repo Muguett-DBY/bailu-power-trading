@@ -38,40 +38,79 @@ func refuse(m *chatMemory, intent string, q quantities, problem string) string {
 	return problem + "\n\n" + examples[intent]
 }
 
-// basicRow finds the line of a grid's table that carries the basic-charge
-// prices: the two-part line of the voltage a message names, else the first of
-// them. found is false when the message names no grid, or names a voltage the
-// table has no two-part line for.
-func (t *tariffTables) basicRow(message string) (row tariffRow, grid *tariffGrid, found bool) {
-	named := t.named(message)
-	if len(named) == 0 {
-		return row, nil, false
+// A follow-up can supply the voltage or billing month without repeating the grid.
+type tariffScope struct {
+	period                  tariffPeriod
+	grids                   []int
+	volts                   []int
+	billing, customer, mode string
+}
+
+func (t *tariffTables) scope(s tariffScope, message string) tariffScope {
+	if period := pricePeriods(message); period != 0 {
+		s.period = period
 	}
-	grid = &t.grids[named[0]]
+	if named := t.named(message); len(named) > 0 {
+		s.grids = named
+	}
 	ask := tariffQuestion(message)
-	var rows []tariffRow
-	for _, line := range grid.rows {
-		// Both prices stand on a two-part line. The grid of Shenzhen bills by
-		// the class of its customers instead and has no way of billing on its lines.
-		if line.demand != "" && line.capacity != "" && (ask.billing == "" || line.billing == "" || line.billing == ask.billing) {
-			rows = append(rows, line)
-		}
+	if len(ask.voltage) != 0 {
+		s.volts = ask.voltage
 	}
-	if len(ask.voltage) > 0 {
-		rows = slices.DeleteFunc(slices.Clone(rows), func(line tariffRow) bool {
-			return !slices.ContainsFunc(ask.voltage, func(voltage int) bool { return covers(line.voltage, voltage) })
-		})
+	if ask.billing != "" {
+		s.billing = ask.billing
 	}
-	if len(rows) == 0 {
+	if strings.Contains(message, "一般工商业") {
+		s.customer = "一般工商业"
+	}
+	if strings.Contains(message, "大工业") {
+		s.customer = "大工业"
+	}
+	demand := containsAny(message, "按需量", "按最大需量", "按合同最大需量")
+	capacity := containsAny(message, "按容量", "按变压器容量")
+	switch {
+	case demand && capacity || containsAny(message, "哪种省", "哪个省", "哪种划算", "哪个划算", "更省", "哪种便宜", "临界", "盈亏平衡", "平衡点"):
+		s.mode = "比较"
+	case demand:
+		s.mode = "需量"
+	case capacity:
+		s.mode = "容量"
+	}
+	return s
+}
+
+// An automatic calculation requires one unambiguous, dated two-part row.
+func (t *tariffTables) basicRow(scope tariffScope) (row tariffRow, grid *tariffGrid, found bool) {
+	tables, note := t.series(scope.period)
+	if len(tables) != 1 || note != "" {
 		return row, nil, false
 	}
-	return rows[0], grid, true
+	if len(scope.grids) != 1 {
+		return row, nil, false
+	}
+	grid = &tables[0].grids[scope.grids[0]]
+	for _, line := range grid.rows {
+		if line.demand == "" || line.capacity == "" || line.billing == "" || scope.billing != "" && scope.billing != line.billing {
+			continue
+		}
+		if scope.customer != "" && line.customer != "工商业用电" && !strings.Contains(line.customer, scope.customer) {
+			continue
+		}
+		if len(scope.volts) != 1 || !covers(line.voltage, scope.volts[0]) {
+			continue
+		}
+		if found {
+			return row, nil, false
+		}
+		row, found = line, true
+	}
+	return row, grid, found
 }
 
 // basicCharge bills the month by transformer capacity, by maximum demand, or
 // by both to choose from. A message that names a province has the prices it
 // leaves out read from the province's table; one it gives stands.
-func (f *powerFlow) basicCharge(m *chatMemory, q quantities, message string) (string, error) {
+func (f *powerFlow) basicCharge(m *chatMemory, q quantities) (string, error) {
 	get := func(name string) optional { return *q.field(name) }
 	capacity, motor, reduced, changed := get("capacity"), get("motor"), get("reduced"), get("changed_capacity")
 	if !capacity.set && reduced.set && changed.set {
@@ -80,9 +119,9 @@ func (f *powerFlow) basicCharge(m *chatMemory, q quantities, message string) (st
 	lines := demandLines(q, capacity)
 	capacityPrice, demandPrice := get("capacity_price"), get("demand_price")
 	var priceNotes [2]string
-	if row, grid, found := f.tariffs.basicRow(message); found {
+	if row, grid, found := f.tariffs.basicRow(q.basicScope); found {
 		// The line names its prices as the attachment prints them.
-		source := fmt.Sprintf("取自 1077号附件 1 第 %s 页：%s %s %s %s", grid.page, grid.name, row.customer, row.billing, row.voltage)
+		source := fmt.Sprintf("取自 %s 第 %s 页：%s %s %s %s", grid.citation, grid.page, grid.name, row.customer, row.billing, row.voltage)
 		if !capacityPrice.set {
 			capacityPrice = optional{value: decimal.RequireFromString(row.capacity), text: row.capacity + " 元/千伏安·月", set: true}
 			priceNotes[0] = source
@@ -99,10 +138,9 @@ func (f *powerFlow) basicCharge(m *chatMemory, q quantities, message string) (st
 	// its numbers, or asks which mode is cheaper or for the break-even demand —
 	// both of which need the two; the capacity mode is left out only where the
 	// message asks for the demand one alone.
-	onlyDemand := containsAny(message, "按需量", "按最大需量", "按合同最大需量")
-	onlyCapacity := containsAny(message, "按容量", "按变压器容量")
-	asksBoth := containsAny(message, "哪种省", "哪个省", "哪种划算", "哪个划算", "更省", "哪种便宜", "临界", "盈亏平衡", "平衡点")
-	byDemand := !onlyCapacity && (onlyDemand || asksBoth || demandPrice.set || declared.set || actual.set)
+	mode := q.basicScope.mode
+	onlyDemand := mode == "需量"
+	byDemand := mode != "容量" && (onlyDemand || mode == "比较" || demandPrice.set || declared.set || actual.set)
 	sized := capacity.set || motor.set || slices.ContainsFunc(q.lines, func(line lineQuantity) bool { return line.capacity.set || line.motor.set })
 
 	var missing []string
@@ -137,6 +175,19 @@ func (f *powerFlow) basicCharge(m *chatMemory, q quantities, message string) (st
 	}
 	if len(missing) > 0 {
 		m.pending = &pendingCalc{intent: intentBasic, q: q}
+		if !onlyDemand && !capacityPrice.set || byDemand && !demandPrice.set {
+			s := q.basicScope
+			switch {
+			case s.period&beforeTariffs != 0:
+				missing = append(missing, "2023 年 6 月前的电价需按当期原表提供")
+			case s.period == thirdPeriod|fourthPeriod:
+				missing = append(missing, "具体账单年月（2026 年 8 月起换表，跨期请分月核算）")
+			case len(s.grids) > 1:
+				missing = append(missing, "账单所属的具体电网")
+			case len(s.grids) == 1 && len(s.volts) == 1 && s.customer == "":
+				missing = append(missing, "账单的用电类别或适用档次")
+			}
+		}
 		return askFor(intentBasic, missing...) + vagueNote(q), nil
 	}
 

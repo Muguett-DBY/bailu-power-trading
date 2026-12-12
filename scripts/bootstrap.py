@@ -23,7 +23,8 @@ MIRRORS = {
 }
 REQUIRED = ("AGENTS.md", "scripts/deploy.py", "knowledge/ecnote/index.json")
 KNOWLEDGE_REQUIRED = ("knowledge/ecnote/index.csv", "knowledge/documents/catalogue.csv",
-                      "knowledge/policy_registry.json", "knowledge/data/tariffs.txt", "scripts/knowledge_coverage.py")
+                      "knowledge/policy_registry.json", "knowledge/data/tariffs.txt",
+                      "knowledge/data/tariffs-526.txt", "scripts/knowledge_coverage.py")
 CLONE_TIMEOUT = 120
 MIRROR_PROBE_TIMEOUT = 20
 MANIFEST = ".bailu-install.json"

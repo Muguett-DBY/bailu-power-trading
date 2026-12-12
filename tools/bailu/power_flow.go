@@ -121,6 +121,9 @@ func (f *powerFlow) calculate(m *chatMemory, t powerTurn, chosen string, fixed b
 	}
 	// Without its numbers a calculator says which it still needs, so that they
 	// can be supplied in the next messages.
+	if intent == intentBasic {
+		q.basicScope = f.tariffs.scope(q.basicScope, t.message)
+	}
 	m.done = &pendingCalc{intent: intent, q: q}
 	switch intent {
 	case intentSettle:
@@ -130,7 +133,7 @@ func (f *powerFlow) calculate(m *chatMemory, t powerTurn, chosen string, fixed b
 	case intentContract:
 		text, err = f.contract(m, q)
 	case intentBasic:
-		text, err = f.basicCharge(m, q, t.message)
+		text, err = f.basicCharge(m, q)
 	case intentGuarantee:
 		text, err = f.guarantee(m, q)
 	case intentStorage:

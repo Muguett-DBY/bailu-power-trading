@@ -29,7 +29,7 @@ Copyright 2026 GreenFlex contributors
 
 ## 知识库与数据的出处 / Sources of the knowledge and the data
 
-`knowledge/handbook/` 的内容出自国家发展改革委、国家能源局及其派出机构、各省发展改革委与能源局、电力交易中心等公开发布的文件，每个主题的「依据」一行写明文件与条款。`knowledge/data/tariffs.txt` 转录自国家发展改革委公开发布的附件（发改价格〔2026〕1077 号附件 1、发改价格〔2023〕1501 号附件）。
+`knowledge/handbook/` 的内容出自国家发展改革委、国家能源局及其派出机构、各省发展改革委与能源局、电力交易中心等公开发布的文件，每个主题的「依据」一行写明文件与条款。`knowledge/data/tariffs-526.txt` 和 `knowledge/data/tariffs.txt` 转录自国家发展改革委公开发布的附件（发改价格〔2023〕526 号附件、发改价格〔2026〕1077 号附件 1、发改价格〔2023〕1501 号附件）。
 
 `knowledge/documents/` 收录发布机关公开的政策、通知、附件与新闻稿。查阅 [目录](knowledge/documents/catalogue.csv) 可定位发布页面及已核对的附件地址。栏目日期仅供检索，施行日期见适用条款。原件 SHA-256 指本地留存的附件或转码后网页，正文 SHA-256 指去掉资料说明与末尾换行的 UTF-8 转录文本。
 

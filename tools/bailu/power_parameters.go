@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // The prices the State publishes for each province are a table, not prose: the
@@ -24,6 +25,7 @@ type tariffRow struct {
 
 type tariffGrid struct {
 	province, name, page string
+	citation             string
 	notes                []string
 	rows                 []tariffRow
 }
@@ -36,11 +38,26 @@ type capacityPrice struct {
 
 type tariffTables struct {
 	document, from, source                         string
+	until                                          string
+	previous                                       func() (*tariffTables, error)
 	grids                                          []tariffGrid
 	coalDocument, coalPeriod, coalSource, coalUnit string
 	coal                                           []capacityPrice
 	coalNotes                                      []string
 }
+
+// Opening a current-period table does not read, parse or allocate the prior tables.
+func (t *tariffTables) withHistory(read func() (string, error)) {
+	t.previous = sync.OnceValues(func() (*tariffTables, error) {
+		text, err := read()
+		if err != nil {
+			return nil, err
+		}
+		return parseTariffs(text)
+	})
+}
+
+var tariffCitation = regexp.MustCompile(`(\d+号)）(附件(?: \d+)?)`)
 
 // parseTariffs reads the file. A line that starts with "@" says what follows:
 // the document, a grid — its province, its name and its page — or the coal
@@ -49,6 +66,7 @@ type tariffTables struct {
 // grid's table, its cells between "|".
 func parseTariffs(text string) (*tariffTables, error) {
 	tables := &tariffTables{}
+	var citation string
 	var notes *[]string
 	for number, raw := range strings.Split(strings.TrimSpace(text), "\n") {
 		// A line ends with a carriage return where the file was checked out with Windows line endings.
@@ -62,8 +80,13 @@ func parseTariffs(text string) (*tariffTables, error) {
 			switch key {
 			case "doc":
 				tables.document = value
+				if ref := tariffCitation.FindStringSubmatch(value); ref != nil {
+					citation = ref[1] + ref[2]
+				}
 			case "from":
 				tables.from = value
+			case "until":
+				tables.until = value
 			case "source":
 				tables.source = value
 			case "coal-doc":
@@ -79,7 +102,7 @@ func parseTariffs(text string) (*tariffTables, error) {
 				if len(cells) != 3 {
 					return nil, errors.New("省级电网输配电价表的电网行不完整：" + line)
 				}
-				tables.grids = append(tables.grids, tariffGrid{province: cells[0], name: cells[1], page: cells[2]})
+				tables.grids = append(tables.grids, tariffGrid{province: cells[0], name: cells[1], page: cells[2], citation: citation})
 				notes = &tables.grids[len(tables.grids)-1].notes
 			default:
 				return nil, errors.New("省级电网输配电价表里不认识的行：" + line)
@@ -151,11 +174,14 @@ var tariffPlaces = []struct {
 	{"新疆", []string{"新疆电网"}},
 }
 
+var tariffLocation = strings.NewReplacer("广东省深圳", "深圳", "广东深圳", "深圳", "河北省冀北", "冀北", "河北冀北", "冀北", "陕西省榆林", "榆林", "陕西榆林", "榆林")
+
 // named returns the grids a question names, in the order of the tables. Of
 // the two grids of Inner Mongolia, the western or the eastern one alone is
 // meant when the question says which.
 func (t *tariffTables) named(query string) []int {
 	query = strings.ReplaceAll(query, " ", "")
+	query = tariffLocation.Replace(query)
 	var found []int
 	for i, grid := range t.grids {
 		if strings.HasPrefix(grid.name, "蒙") && (strings.Contains(query, "西部") && grid.name != "蒙西电网" ||
@@ -217,7 +243,7 @@ func (t *tariffTables) places() string {
 	return strings.Join(out, "、")
 }
 
-var kilovolts = regexp.MustCompile(`(?i)(\d+)\s*(?:千伏|kv)`)
+var kilovolts = regexp.MustCompile(`(?i)(\d+(?:\.\d+)?)\s*(千伏安|kva|千伏|kv|伏|v)`)
 
 // tariffAsk is what a question narrows a table down to.
 type tariffAsk struct {
@@ -250,9 +276,22 @@ func tariffQuestion(query string) tariffAsk {
 			ask.billing = ""
 		}
 	}
-	for _, kilovolt := range kilovolts.FindAllStringSubmatch(query, -1) {
-		voltage, _ := strconv.Atoi(kilovolt[1])
-		ask.voltage = append(ask.voltage, voltage)
+	for _, value := range kilovolts.FindAllStringSubmatch(fullWidthDigits.Replace(query), -1) {
+		switch strings.ToLower(value[2]) {
+		case "千伏安", "kva":
+			continue
+		}
+		voltage, _ := strconv.ParseFloat(value[1], 64)
+		if value[2] == "伏" || strings.EqualFold(value[2], "v") {
+			voltage /= 1000
+		}
+		if voltage > 0 && voltage < 1 {
+			voltage = 0 // Sub-kilovolt class.
+		}
+		if voltage != float64(int(voltage)) {
+			voltage = -1 // A fractional high-voltage class must not be rounded to a listed one.
+		}
+		ask.voltage = append(ask.voltage, int(voltage))
 	}
 	for _, price := range []struct{ word, column string }{{"电量", "energy"}, {"需量", "demand"}, {"容量", "capacity"}} {
 		if strings.Contains(query, price.word) {
@@ -271,7 +310,16 @@ var voltNumbers = regexp.MustCompile(`\d+`)
 // voltages it is for — "35~110千伏", "110（66）千伏" — or the range from its
 // voltage up, "220千伏及以上", or down to it, "10（20）千伏及以下".
 func covers(label string, voltage int) bool {
+	if strings.HasPrefix(label, "不满1千伏") {
+		return voltage == 0
+	}
+	if voltage < 0 {
+		return false
+	}
 	head, _, _ := strings.Cut(label, "千伏")
+	if strings.Contains(label, "千伏（") {
+		head = label
+	}
 	numbers := voltNumbers.FindAllString(head, -1)
 	if slices.Contains(numbers, strconv.Itoa(voltage)) {
 		return true
@@ -338,11 +386,90 @@ func (g *tariffGrid) table(ask tariffAsk) string {
 	return strings.TrimRight(out.String(), "\n")
 }
 
+var (
+	tariffMonth    = regexp.MustCompile(`(20\d\d)(?:年(?:(\d{1,2})月)?|[-./](\d{1,2})(?:[-./]\d{1,2})?)`)
+	tariffYearSpan = regexp.MustCompile(`(20\d\d)年?([1-9]|1[0-2])月?(?:至|到|—|~|～|-)([1-9]|1[0-2])月`)
+)
+
+type tariffPeriod int
+
+const (
+	beforeTariffs tariffPeriod = 1 << iota
+	thirdPeriod
+	fourthPeriod
+)
+
+func pricePeriods(text string) tariffPeriod {
+	text = strings.ReplaceAll(fullWidthDigits.Replace(text), " ", "")
+	var periods tariffPeriod
+	if containsAny(text, "第三监管周期", "上个监管周期", "526号") {
+		periods |= thirdPeriod
+	}
+	if containsAny(text, "第四监管周期", "1077号") {
+		periods |= fourthPeriod
+	}
+	if periods != 0 {
+		return periods
+	}
+	text = tariffYearSpan.ReplaceAllString(text, "${1}年${2}月 ${1}年${3}月")
+	for _, match := range tariffMonth.FindAllStringSubmatch(text, -1) {
+		y, _ := strconv.Atoi(match[1])
+		m, _ := strconv.Atoi(match[2] + match[3])
+		if m > 12 {
+			continue
+		}
+		from, to := y*100+m, y*100+m
+		if m == 0 {
+			from++
+			to += 12
+		}
+		if from < 202306 {
+			periods |= beforeTariffs
+		}
+		if to >= 202306 && from < 202608 {
+			periods |= thirdPeriod
+		}
+		if to >= 202608 {
+			periods |= fourthPeriod
+		}
+	}
+	return periods
+}
+
+func (t *tariffTables) series(periods tariffPeriod) ([]*tariffTables, string) {
+	if periods == 0 || periods == fourthPeriod {
+		return []*tariffTables{t}, ""
+	}
+	var selected []*tariffTables
+	var reminder string
+	if periods&beforeTariffs != 0 {
+		reminder = "2023 年 6 月以前的输配电价未收录，请核对历史价表。"
+	}
+	if periods&thirdPeriod != 0 {
+		if t.previous == nil {
+			return nil, "本工作区没有 526 号历史价表，请按账期核对原附件。"
+		}
+		table, err := t.previous()
+		if err != nil {
+			return nil, "526 号价表读取失败：" + err.Error()
+		}
+		selected = append(selected, table)
+	}
+	if periods&fourthPeriod != 0 {
+		selected = append(selected, t)
+	}
+	return selected, reminder
+}
+
 // lookup answers a question on the published prices of the grids it names:
 // the table of each, narrowed to what it asks for, the coal capacity prices
 // when it speaks of coal, and both when it asks for both. A question the
 // tables do not answer is told so.
 func (t *tariffTables) lookup(query string) string {
+	return t.lookupAt(query, query)
+}
+
+func (t *tariffTables) lookupAt(query, period string) string {
 	if !t.covered(query) {
 		return "这几张表里没有这一项。表里只有各省级电网的输配电价（电量电价、需量电价、容量电价）、各省的上网环节线损率，以及" + t.coalPeriod + "的煤电容量电价。"
 	}
@@ -356,23 +483,37 @@ func (t *tariffTables) lookup(query string) string {
 		}
 		return "没有说要查哪个省或电网。可以查：" + t.places() + "。"
 	}
+	var chunks []string
 	if strings.Contains(query, "煤电") {
 		// The prices of coal are asked for alone when no price of the grid's is named beside them.
 		gridsToo := containsAny(query, "输配电价", "电量电价", "需量电价", "线损率") || strings.Contains(query, "容量电价") && strings.Contains(query, "输配电价")
 		if !gridsToo {
 			return t.coalTable(named)
 		}
-		return t.coalTable(named) + "\n\n" + t.gridTables(named, tariffQuestion(query))
+		chunks = append(chunks, t.coalTable(named))
 	}
-	return t.gridTables(named, tariffQuestion(query))
+	series, note := t.series(pricePeriods(period))
+	if note != "" {
+		chunks = append(chunks, note)
+	}
+	ask := tariffQuestion(query)
+	for _, table := range series {
+		chunks = append(chunks, table.gridTables(table.named(query), ask))
+	}
+	return strings.Join(chunks, "\n\n")
 }
 
 // gridTables writes the prices of the grids named as the question asks for them.
 func (t *tariffTables) gridTables(named []int, ask tariffAsk) string {
 	out := []string{"**省级电网输配电价表**（自" + t.from + "起执行）"}
+	annex := "附件 1"
+	if t.until != "" {
+		annex = "附件"
+		out[0] = "**省级电网输配电价表**（" + t.from + "至" + t.until + "）"
+	}
 	for _, i := range named {
 		grid := &t.grids[i]
-		out = append(out, fmt.Sprintf("**%s输配电价表**（附件 1 第 %s 页）\n\n%s", grid.name, grid.page, grid.table(ask)))
+		out = append(out, fmt.Sprintf("**%s输配电价表**（%s 第 %s 页）\n\n%s", grid.name, annex, grid.page, grid.table(ask)))
 		if len(grid.notes) > 0 {
 			out = append(out, "表注：\n"+strings.Join(grid.notes, "\n"))
 		}

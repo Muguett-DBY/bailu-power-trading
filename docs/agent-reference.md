@@ -11,7 +11,7 @@
 | 项目内部规则和用户提供的材料 | 查项目知识库、原始附件与来源。 [项目资料导入与检索](project-knowledge.md) |
 | 官方库未收录的文件 | 用 `python scripts/lookup.py 检索词 --source ecnote` 合并检索。手动查时按 ID 合并 `.bailu/ecnote/index.csv` 和 `knowledge/ecnote/index.csv`，旧副本缺页时用已补齐的内置正文，再核对发布机关原件 |
 | 快照是不是最新 | `python scripts/ecnote_sync.py --project "<项目>" --check --format json` 查状态。按需 `--update` 后再检索，站点不可达时注明检查时间 |
-| 输配电价、电压档、线损与煤电容量电价 | `knowledge/data/tariffs.txt`，核对电网、适用周期和计价单位 |
+| 输配电价、电压档、线损与煤电容量电价 | 第三监管周期用 `knowledge/data/tariffs-526.txt`（2023 年 6 月至 2026 年 7 月），2026 年 8 月起用 `knowledge/data/tariffs.txt`。跨期拆月，核对电网、电压、类别、表注和计价单位。煤电容量价格表限 2024–2025 年 |
 
 在框架目录先运行一次检索，再打开相关段落和附件。按文号查条款时尽量同时给出条号。`--date` 用于和已登记的施行、废止和核验日期比对，不会替你推断适用地区。`--source` 可重复指定 `registry`、`official`、`project`、`handbook` 或 `ecnote`。默认同时查询这五类来源。检索词用空格分开，要求同时出现。查不全时加 `--full-text`，或移除可能排除全国性文件的地区筛选。
 

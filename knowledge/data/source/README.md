@@ -1,12 +1,13 @@
 # knowledge/data/source 数据来源与核验记录
 
-整理于 2026-11-26。本目录保存从国家发展改革委官方附件提取的分省电价参数。`scripts/make_tariff_data.py` 读取这里的 JSON，生成供 Agent 查询的 `knowledge/data/tariffs.txt`。
+初次整理于 2026-11-26，2026-12-12 补入历史价表并复核两期合计 68 页原件。`scripts/make_tariff_data.py` 读取这里的 JSON，生成供 Agent 查询的 `knowledge/data/tariffs.txt`。
 原则：每个数字都能回溯到附件原文；拿不准的不放进数据，列在第 11 节。
 
 ## 1. 文件清单
 
 | 文件 | 内容 | 记录数 |
 | --- | --- | --- |
+| `extract-history.py` | 按原附件复现 `../tariffs-526.txt`，第三监管周期 34 张表 | 537 个印刷价格，展开合并单元格后 573 个 |
 | `transmission-tariffs.json` | A：第四监管周期省级电网输配电价表，34 张表 | 593 条（电量电价 321、需量电价 136、容量电价 136） |
 | `coal-capacity-prices.json` | B：省级电网煤电容量电价表（2024~2025 年） | 33 条 |
 | `extract-transmission.py` | A 的解析脚本 | |
@@ -18,6 +19,12 @@
 ## 2. 数据来源
 
 文号、附件名和网址以官网页面为准（2026-11-26 下载，与手头副本的 SHA-256 相同）。
+
+### 历史价表（第三监管周期）
+
+2023 年 6 月至 2026 年 7 月的省级表价查[发改价格〔2023〕526 号](https://www.ndrc.gov.cn/xwdt/tzgg/202305/t20230515_1355748.html)的[唯一附件](https://www.ndrc.gov.cn/xwdt/tzgg/202305/P020230515609095630098.pdf)。检索时可用“526 号附件 1”定位，正式引用写“526 号附件”。2026 年 8 月起按下文第四监管周期的表价核对。该切换只涉及表价，计量和计费规定另核。
+
+从仓库根目录运行 `uv run --project office --locked --extra pdf-tools python knowledge/data/source/extract-history.py 原件.pdf 核对稿.txt`。程序先对照官方文库登记的原件 SHA-256，再按表格坐标取数。另用原件文字层按行逐页核对电网名、页码、价格和表注。两期按相同电网顺序排列，行数与类别可能不同。天津历史表低压段的电量电价与容需量电价分行，深圳另有档次，不可跨行填补空白。
 
 ### A. 省级电网输配电价（第四监管周期）
 

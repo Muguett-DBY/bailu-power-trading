@@ -394,6 +394,10 @@ def check_knowledge(knowledge, archive_path=None, state_path=None):
     expected, _ = render(tariffs, coal)
     if (knowledge / "data" / "tariffs.txt").read_text(encoding="utf-8") != expected:
         errors.append("电价表与已核验的结构化来源不一致。请从项目根运行 scripts/make_tariff_data.py 重新生成。")
+    history = knowledge / "data" / "tariffs-526.txt"
+    if (not history.is_file() or hashlib.sha256(history.read_text(encoding="utf-8").encode()).hexdigest()
+            != "b6311ff6bc864799f640458470dfc1a76c05125427a39de12a47923f18859052"):
+        errors.append("526 号历史价表缺失或与复核结果不符，请按 knowledge/data/source/README.md 从原附件复核。")
     counts = {"handbook_files": len(handbook), "handbook_topics": topics, "ecnote_documents": len(archive),
               "official_documents": len(official), "verified_records": registry_count,
               "transmission_tariff_grids": len(tariffs["grids"]), "coal_capacity_prices": len(coal["items"])}

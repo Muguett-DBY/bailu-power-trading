@@ -84,7 +84,7 @@ func (t *tradingTools) call(ctx context.Context, name string, args map[string]an
 		// The schema admits only the kinds there are.
 		return t.calculate(memory, calculationKinds[argumentOf(args, "kind")])
 	case "lookup_parameters":
-		return t.parameters(query)
+		return t.parameters(query, turn.message)
 	case "compute":
 		expression := argumentOf(args, "expression")
 		value, err := compute(expression)
@@ -133,8 +133,11 @@ func (t *tradingTools) statistics(memory *chatMemory, turn powerTurn, query stri
 
 // parameters reads the published prices of the provinces a query names and
 // keeps them as a figure of the turn.
-func (t *tradingTools) parameters(query string) string {
-	found := t.flow.tariffs.lookup(query)
+func (t *tradingTools) parameters(query, original string) string {
+	if pricePeriods(original) == 0 {
+		original = query
+	}
+	found := t.flow.tariffs.lookupAt(query, original)
 	if !t.flow.tariffs.asks(query) {
 		return found
 	}

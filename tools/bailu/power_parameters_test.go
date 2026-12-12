@@ -11,6 +11,7 @@ func loadTariffs(t *testing.T) *tariffTables {
 	if err != nil {
 		t.Fatal(err)
 	}
+	tables.withHistory(func() (string, error) { return knowledgeFile(t, "data", "tariffs-526.txt"), nil })
 	return tables
 }
 
@@ -107,6 +108,67 @@ func TestCoalCapacityPriceIsReadWithItsYears(t *testing.T) {
 
 // A question the tables do not answer is told so, in the terms of the tables,
 // and is not taken for one they answer.
+func TestTariffsRespectDeliveryDateAndCapacityUnits(t *testing.T) {
+	tables := loadTariffs(t)
+	older, err := tables.previous()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(older.grids) != 34 {
+		t.Fatal(len(older.grids))
+	}
+	for i, g := range older.grids {
+		if g.name != tables.grids[i].name || g.page != tables.grids[i].page || i != 0 && g.page == "1" {
+			t.Errorf("grid %d: %s %s", i, g.name, g.page)
+		}
+	}
+	for _, test := range []struct{ q, include, exclude string }{
+		{"2026年7月北京10千伏两部制输配电价", "0.2065", "0.2050"},
+		{"2026-08 北京 10kV 两部制输配电价", "0.2050", "0.2065"},
+		{"2025年天津10千伏需量电价", "41.6", "1077号"},
+		{"第四监管周期新疆输配电价", "附件 1 第 34 页", "第 1 页"},
+		{"2023年5月北京输配电价", "未收录", "0.2050"},
+		{"北京380V输配电价", "0.3800", "0.3100"},
+		{"北京1千伏输配电价", "0.3100", "0.3800"},
+	} {
+		got := tables.lookup(test.q)
+		if !strings.Contains(got, test.include) || strings.Contains(got, test.exclude) {
+			t.Errorf("%s -> %s", test.q, got)
+		}
+	}
+	both := tables.lookup("2026年7月至8月北京10千伏两部制输配电价")
+	if !strings.Contains(both, "0.2065") || !strings.Contains(both, "0.2050") {
+		t.Errorf("跨周期查价 %s", both)
+	}
+	for _, q := range []string{"江苏变压器容量10千伏安", "北京容量 10kVA", "内蒙古10千伏两部制", "上海2025年10千伏两部制", "北京2026年10千伏两部制"} {
+		if _, _, ok := tables.basicRow(tables.scope(tariffScope{}, q)); ok {
+			t.Errorf("%s 信息不足，不能套用首行价格", q)
+		}
+	}
+	scope := tables.scope(tariffScope{}, "北京 2025年两部制 1000kVA")
+	row, grid, ok := tables.basicRow(tables.scope(scope, "10kV"))
+	if !ok || row.capacity != "32" || grid.citation != "526号附件" {
+		t.Errorf("历史档位 %+v", row)
+	}
+}
+
+func TestBasicChargeKeepsPeriodAndModeAcrossClarification(t *testing.T) {
+	for _, tt := range []struct{ first, extra, rate, page string }{
+		{"2025年北京按容量算基本电费，变压器容量1600千伏安", "10千伏两部制", "51200.00 元", "526号附件 第 1 页"},
+		{"2026年北京10千伏两部制按容量算基本电费，变压器容量1600千伏安", "2026年8月", "52800.00 元", "1077号附件 1 第 1 页"},
+	} {
+		tools, m := tradeTools(t), &chatMemory{}
+		prompt := use(t, tools, m, "calculate", calculate("basic_charge"), tt.first)
+		if m.pending == nil || !strings.Contains(prompt, "还缺") {
+			t.Fatalf("输入有歧义却没有澄清 %s", prompt)
+		}
+		got := use(t, tools, m, "calculate", calculate("basic_charge"), tt.extra)
+		if m.pending != nil || !strings.Contains(got, tt.rate) || !strings.Contains(got, tt.page) {
+			t.Errorf("%s → %s：%s", tt.first, tt.extra, got)
+		}
+	}
+}
+
 func TestAQuestionTheTablesDoNotAnswerIsToldSo(t *testing.T) {
 	tables := loadTariffs(t)
 	if got := tables.lookup("新型储能容量电价是多少"); !strings.Contains(got, "这几张表里没有这一项") {
