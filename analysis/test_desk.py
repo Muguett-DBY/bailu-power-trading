@@ -20,6 +20,23 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_quota_uses_rolling_base_and_channel_exclusions_before_pending_orders(self):
+        data = province_examples.shandong_quota()
+        report = self.run_book(data, "quota")
+        self.assertEqual(report.summary["双边协商成交后余量(MWh)"], 200)
+        self.assertEqual(report.summary["双边协商只增不减余量(MWh)"], -30)
+        self.assertEqual(report.summary["挂牌只增不减余量(MWh)"], 0)
+        self.assertEqual(len(report.alerts), 1)
+        data["参数"][2] = ("限额方案", "自定净量比例")
+        data["限额参数"] = [("交易方式", "限额乘数(%)", "剔除绿电", "剔除电网代理"),
+                           ("双边协商", 20, "否", "否"), ("挂牌", 15, "是", "否")]
+        report = self.run_book(data, "quota")
+        self.assertEqual(report.summary["双边协商成交后余量(MWh)"], -60)
+        self.assertEqual(report.summary["挂牌只增不减余量(MWh)"], 300)
+        data["用电基数"].pop()
+        with self.assertRaisesRegex(ValueError, "连续 12 个月"):
+            self.run_book(data, "quota")
+
     def test_shandong_collateral_notes_two_windows_and_checks_the_tail(self):
         data = province_examples.shandong_credit()
         report = self.run_book(data, "credit")

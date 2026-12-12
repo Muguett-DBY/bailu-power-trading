@@ -7,11 +7,9 @@ from types import SimpleNamespace
 
 from guarantee import calculate, edition
 
+from . import SD, SD_SOURCE
 from .book import ZERO, D, Report, delivery, plain
 from .calendar_cn import deadlines
-
-SD = "山东2027"
-SD_SOURCE = "https://nyj.shandong.gov.cn/art/2026/12/10/art_59960_10315175.html"
 
 
 def evaluate(book):
