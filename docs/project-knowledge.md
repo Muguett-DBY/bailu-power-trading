@@ -9,7 +9,9 @@
 | 把这个目录里的市场培训资料导入项目知识库 | 导入目录中支持的文件 |
 | 查项目知识库里的「购电侧结算电量」，给出出处 | 返回匹配资料，然后打开原件核对条款和页码 |
 
-Markdown、纯文本、CSV、TSV、JSON、JSONL 和 HTML 可搜正文。PDF、Word、Excel、PowerPoint、OFD 等资料可按标题、地区或来源定位，再使用宿主阅读器或适用的办公脚本打开原件。导入公开网页会保存该页快照。若正文另有附件，用附件的公开直链单独导入。批量收录整个工作区时会跳过框架自带资料和隐藏子目录。
+Markdown、纯文本、CSV、TSV、JSON、JSONL 和 HTML 可直接搜正文。PDF、DOCX、XLSX、PPTX 默认登记标题、地区和来源。需要搜索内容时，用办公环境加 `--extract`，命中后返回页、文档块、工作表行或幻灯片的位置。已有资料按同一路径和参数重新导入即可补建索引。OFD、旧版 Office、图片和无文字层的扫描件仍需打开原件核实。
+
+导入公开网页会保存该页快照。若正文另有附件，用附件的公开直链单独导入。批量收录整个工作区时会跳过框架自带资料和隐藏子目录。
 
 ## 存储与升级
 
@@ -30,5 +32,15 @@ python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" 
 python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" search "购电侧结算电量"
 python "<框架目录>/scripts/project_knowledge.py" --project "<项目目录>" verify
 ```
+
+在框架目录运行下列命令可批量建索引，再按内容查出处。
+
+```sh
+uv run --project office --locked python scripts/project_knowledge.py --project "<项目目录>" import "<资料目录>" --kind knowledge --extract --summary
+python scripts/lookup.py --project "<项目目录>" --source project 购电侧结算电量 --limit 3
+python scripts/project_knowledge.py --project "<项目目录>" verify --summary
+```
+
+`metadata_only` 和 `truncated` 分别统计未取得可检索正文和只建了部分索引的材料。删去 `--summary` 可看各条路径与状态。检索片段用于找到原件，不代替完整的公式、修订或页面。
 
 使用 `import --help` 查看导入选项。下载需要网络，导入完成的内容可在本机检索。列表和检索会验证将要返回的原件。整库检查用 `verify`。查询跳过损坏条目时会报告受影响的路径。用原来源和相同的录入选项重导同一版本，可以恢复原件和正文索引。若归档原件被修改，重导会保留一份变更后的原件，返回 `preserved_path`。

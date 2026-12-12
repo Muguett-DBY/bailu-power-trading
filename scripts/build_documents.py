@@ -255,19 +255,24 @@ def main() -> None:
                     f"{'日期：' + stamp if stamp else '日期未标注'} · 取回日期：{date.today().isoformat()}\n\n")
             output[LIBRARY / place / file] = head + text + "\n"
             rows.append([f"{place}/{file}", name, place, kind, stamp, host, address, len(text)])
-    for old in LIBRARY.glob("*/"):
-        for file in old.iterdir():
-            file.unlink()
-        old.rmdir()
+    # The research cache may cover only a subset of the released library.
+    # Keep independently registered originals and any older sources not regenerated here.
+    catalogue = LIBRARY / "catalogue.csv"
+    if catalogue.is_file():
+        with catalogue.open(encoding="utf-8", newline="") as stream:
+            previous = csv.reader(stream)
+            next(previous)
+            rows.extend(row for row in previous if LIBRARY / row[0] not in output)
     for path, text in output.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
-    with open(LIBRARY / "catalogue.csv", "w", encoding="utf-8", newline="\n") as out:
+    with catalogue.open("w", encoding="utf-8", newline="\n") as out:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["文件", "标题", "省份或区域", "类型", "日期", "站点", "来源", "字数"])
         writer.writerows(rows)
-    print(len(rows), "documents in", len(numbers), "places;", dict(left))
-    print(dict(sorted(numbers.items())))
+    totals = collections.Counter(row[2] for row in rows)
+    print(len(rows), "documents in", len(totals), "regions", dict(left))
+    print(dict(sorted(totals.items())))
 
 
 if __name__ == "__main__":

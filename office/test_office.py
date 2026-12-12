@@ -18,6 +18,7 @@ from pypdf import PdfWriter
 from pypdf.generic import ArrayObject, DictionaryObject, NameObject, RectangleObject, TextStringObject
 
 import read_file
+import reconcile
 import report as report_module
 from report import load_report, settlement_report, write_reports
 
@@ -26,6 +27,103 @@ SKILLS = Path(__file__).resolve().parents[1] / "skills/office"
 
 
 class OfficeTest(unittest.TestCase):
+    def test_office_indexes_upgrade_in_place_and_return_the_matching_location(self):
+        cli = Path(__file__).resolve().parents[1] / "scripts/project_knowledge.py"
+        with tempfile.TemporaryDirectory() as temp:
+            def run(*args):
+                cmd = [sys.executable, str(cli), "--project", temp, *args]
+                result = subprocess.run(cmd, capture_output=True, encoding="utf-8")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout)
+
+            src = Path(temp) / "材料"
+            src.mkdir()
+            book = Workbook()
+            book.active["D6"] = "零售套餐"
+            book.save(src / "电量.xlsx")
+            doc = Document()
+            doc.add_paragraph("第一段")
+            doc.add_paragraph("分时电价")
+            doc.save(src / "合同.docx")
+            deck = Presentation()
+            slide = deck.slides.add_slide(deck.slide_layouts[0])
+            slide.notes_slide.notes_text_frame.text = "调峰辅助服务"
+            deck.save(src / "简报.pptx")
+            self.assertEqual(run("import", "材料", "--summary")["summary"]["imported"], 3)
+            result = run("import", "材料", "--extract", "--summary")
+            self.assertEqual(result["summary"]["indexed"], 3)
+            self.assertNotIn("entries", result)
+            for query, location in (("零售套餐", "第 6 行"), ("分时电价", "第 2 块"), ("调峰辅助服务", "第 1 张备注")):
+                self.assertIn(location, run("search", query)[0]["location"])
+            self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 3)
+            self.assertEqual(run("verify", "--summary"), {"verified": 3, "issues": []})
+
+    def test_monthly_reconciliation_decimal_units_union_and_formula_evidence(self):
+        spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "总表.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.title = spec["sheet"]
+            sheet.append(["月份", "购电量", "结算金额"])
+            sheet.append([202509, 2046, 745040])
+            sheet.append(["2025/10/01", "=1+1", "#N/A"])
+            sheet.append(["2025-11", 0, 0])
+            sheet.append(["合计", 2046, 745040])
+            book.save(path)
+            pages = [
+                ["结算月份：2025 年 9 月\n结算电量：2,046,001 kWh", "结算月份：2025-09", "应付金额：74.632 万元"],
+                ["结算月份：2025-10\n结算电量：2 MWh\n应付金额：0 元"],
+                ["结算月份：2025年12月\n结算电量：—"],
+            ]
+            with patch("reconcile.pdf_pages", side_effect=pages):
+                data = reconcile.reconcile(path, ["9.pdf", "10.pdf", "12.pdf"], spec)
+            self.assertEqual(data["summary"], {"match": 1, "different": 1, "missing": 6})
+            energy, amount, missing, error, *rest = data["findings"]
+            self.assertEqual(energy["delta_pdf_minus_workbook"], "0.001")
+            self.assertEqual((amount["pdf"]["page"], amount["workbook"]["cell"]), (3, "C2"))
+            self.assertEqual(float(amount["delta_pdf_minus_workbook"]), 1280)
+            self.assertEqual(missing["workbook_evidence"]["formula"], "=1+1")
+            self.assertEqual(error["workbook_evidence"]["cell_error"], "#N/A")
+            self.assertEqual(rest[0]["workbook"]["normalized"], "0")
+            self.assertEqual(rest[-2]["pdf_evidence"]["page"], 1)
+            self.assertEqual(rest[-1]["pdf_evidence"], {"source": "12.pdf", "absent_label": "应付金额"})
+            self.assertEqual(energy["pdf"]["unit_source"], "printed")
+            self.assertEqual(energy["workbook"]["unit_source"], "spec")
+            result = settlement_report(data)
+            out = path.with_name("核对")
+            write_reports(result, out, ["xlsx"], reconciliation=data)
+            self.assertEqual(load_report(out.with_suffix(".json"), True), result)
+            with self.assertRaises(FileExistsError):
+                write_reports(result, out, ["docx"], reconciliation=data)
+            self.assertFalse(out.with_suffix(".docx").exists())
+
+    def test_split_labels_and_accounting_amounts_keep_their_printed_signs(self):
+        spec = {**reconcile.load_spec(reconcile.DEFAULT_SPEC), "pdf_next_line": True}
+        pages = ["结算月份：\n2025年3月\n结算电量：\n应付金额：\n（1,280.00）元"]
+        with patch("reconcile.pdf_pages", return_value=pages):
+            bill = reconcile.bills(["march.pdf"], spec)["2025-03"]
+        self.assertNotIn("normalized", bill["购电侧结算电量"])
+        self.assertEqual(bill["结算金额"]["raw"], "(1,280.00)")
+        self.assertEqual(bill["结算金额"]["normalized"], "-1280.00")
+
+    def test_monthly_reconciliation_rejects_ambiguous_bills(self):
+        spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
+        with tempfile.TemporaryDirectory() as temp:
+            bad = Path(temp) / "spec.json"
+            bad.write_text(json.dumps({**spec, "fields": [None]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "name"):
+                reconcile.load_spec(bad)
+        for line, error in [("结算电量：元", "单一数值"), ("结算电量：11,22 kWh", "单一数值"),
+                            ("结算电量：34 元", "单位换算"), ("结算月份：2025-04", "月份不一致"),
+                            ("应付金额：1 元\n应付金额：2 元", "标签重复")]:
+            with self.subTest(line=line), patch("reconcile.pdf_pages", return_value=["结算月份：2025-03\n" + line]):
+                with self.assertRaisesRegex(ValueError, error):
+                    reconcile.bills(["a.pdf"], spec)
+        with patch("reconcile.pdf_pages", return_value=["结算月份：2025-03"]):
+            with self.assertRaisesRegex(ValueError, "月份 .*重复"):
+                reconcile.bills(["a.pdf", "b.pdf"], spec)
+
     def test_excel_reads_actual_rows_and_columns_beyond_declared_dimensions(self):
         with tempfile.TemporaryDirectory() as temp:
             original = Path(temp) / "original.xlsx"

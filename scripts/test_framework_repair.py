@@ -81,13 +81,20 @@ class FrameworkRepairTests(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD^"), verified["commit"])
         with patch.object(repair, "publish", return_value={"status": "existing", "url": "https://example.invalid/gitee/1"}):
             result = repair.submit_case(self.store, self.folder, "gitee", "示例故障", "以合成输入验证")
-        self.assertEqual(result["status"], "submitted")
+        self.assertEqual(result["status"], "pending", "GitHub still has the previous patch")
         self.assertEqual(result["submissions"]["gitee"]["commit"], follow_up["commit"])
         before = (self.folder / "case.json").read_bytes()
-        with patch.object(repair, "inspect_pull", return_value={"status": "ok", "checks": "passed"}) as inspect:
+        current = {"status": "ok", "checks": "passed", "head": follow_up["commit"], "state": "open"}
+        with patch.object(repair, "inspect_pull", return_value=current) as inspect:
             remote = repair.case_status(self.store, self.folder, remote=True)
         self.assertEqual(inspect.call_count, 2)
+        self.assertEqual(remote["status"], "submitted")
         self.assertEqual(remote["upstream"]["github"]["checks"], "passed")
+        for override, state in [({"head": verified["commit"]}, "pending"), ({"checks": "pending"}, "pending"),
+                                ({"checks": "failed"}, "failed"), ({"state": "closed"}, "failed"),
+                                ({"state": "merged"}, "merged"), ({"status": "pending"}, "pending")]:
+            with self.subTest(override=override), patch.object(repair, "inspect_pull", return_value={**current, **override}):
+                self.assertEqual(repair.case_status(self.store, self.folder, remote=True)["status"], state)
         self.assertEqual((self.folder / "case.json").read_bytes(), before)
         self.assertEqual(self.original.read_bytes(), b"private fixture")
 

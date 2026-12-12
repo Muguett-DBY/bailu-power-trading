@@ -1,6 +1,7 @@
 """Prepare, verify and submit an isolated repair to the Bailu framework."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import json
 import os
@@ -93,9 +94,25 @@ def case_folder(store: Path, name: str) -> Path:
 def case_status(store: Path, folder: Path, *, remote: bool = False) -> dict:
     source = folder / SOURCE
     record = {**read_json(folder / "case.json"), "source": str(source), "auto_publish": configured_platform(store)}
-    if remote:
-        record["upstream"] = {name: inspect_pull(source, name, result["url"])
-                              for name, result in record.get("submissions", {}).items() if result.get("url")}
+    submissions = record.get("submissions", {})
+    if remote and submissions:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            queries = {name: pool.submit(inspect_pull, source, name, result["url"])
+                       for name, result in submissions.items() if result.get("url")}
+        upstream = {name: query.result() for name, query in queries.items()}
+        record["upstream"] = upstream
+        for name, result in upstream.items():
+            if result["status"] == "ok" and result.get("head") != record.get("commit"):
+                result.update(status="pending", reason="远端 PR 与本地验证的提交不一致。")
+        if any(r.get("checks") == "failed" or r.get("state") == "closed" for r in upstream.values()):
+            record["status"] = "failed"
+        elif len(upstream) < len(submissions) or any(
+                r["status"] != "ok" or r.get("checks") == "pending" or
+                (name == "github" and r.get("state") == "open" and r.get("checks") == "unavailable")
+                for name, r in upstream.items()):
+            record["status"] = "pending"
+        else:
+            record["status"] = "merged" if all(r.get("state") == "merged" for r in upstream.values()) else "submitted"
     return record
 
 
@@ -213,10 +230,21 @@ def submit_case(store: Path, folder: Path, platform: str | None, title: str, sum
         body = f"## 问题与修复\n\n{summary}\n\n## 验证\n\n{checks}\n"
         results = record.setdefault("submissions", {})
         requested = PLATFORMS[:2] if target == "both" else (target,)
+        record["status"] = "pending"
         for name in requested:
-            results[name] = {**publish(source, name, record["branch"], record["base_commit"], title, body), "commit": commit}
+            results.setdefault(name, {"status": "pending", "reason": "等待提交到该平台"})
+        for name in requested:
+            result = publish(source, name, record["branch"], record["base_commit"], title, body)
+            if result["status"] == "pending":
+                result["attempted_commit"] = commit
+                if old_url := results.get(name, {}).get("url"):
+                    result.setdefault("url", old_url)
+            else:
+                result["commit"] = commit
+            results[name] = result
             save_json(path, record)
-        record["status"] = "pending" if any(results[name]["status"] == "pending" for name in requested) else "submitted"
+        if all(result.get("commit") == commit and result["status"] != "pending" for result in results.values()):
+            record["status"] = "submitted"
         save_json(path, record)
     return case_status(store, folder)
 
@@ -268,7 +296,7 @@ def main() -> int:
         print(json.dumps({"status": "failed", "reason": str(error)}, ensure_ascii=False))
         return 1
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 3 if result.get("status") == "pending" else 0
+    return {"pending": 3, "failed": 1}.get(result.get("status"), 0)
 
 
 if __name__ == "__main__":

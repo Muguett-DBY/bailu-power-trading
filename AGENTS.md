@@ -30,7 +30,9 @@
 | 查账单收费或跨文件对数，交付办公文件 | 费用复算用 `bill-review`，跨表对账和文件交付用 `office-workflow` |
 | 做申报草稿、维护台账或复盘 | 分别用 `declaration-checklist`、`trading-ledger`、`trading-review`，跨环节用 `trading-workflow` |
 
-组合任务按依赖顺序执行。技能可从宿主目录发现，也可从框架目录按需读取。预测附回测误差。申报生成待人工确认的草稿。
+宿主未列出技能时，在框架的 `skills/` 下按名称找 `SKILL.md`。预测附回测误差。申报只生成待人工确认的草稿。
+
+在框架目录优先一次取到所需证据。查条款或概念用 `python scripts/lookup.py 检索词 --limit 3`，已知文号和条号一起传。核对多月账单用 `uv run --project office --locked python office/reconcile.py 总表.xlsx 账单目录 --spec 配置.json --output 新前缀`。按第九十二条复算用户侧电能量费用 `python analysis/settle.py`，先确认方式和参考点。长表写文件，对话只给结论、差异和出处。
 
 框架工具出现异常时，按 `framework-repair` 找到原因，验证补救结果后继续原任务。对外提交依据当前会话或项目已授权的范围。
 

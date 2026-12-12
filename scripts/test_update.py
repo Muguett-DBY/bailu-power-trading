@@ -85,6 +85,18 @@ class UpdateTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             bootstrap.update(self.project, "github", [], check_only, hosts=hosts, groups=groups)
 
+    def test_rule_only_upgrade_keeps_skills_disabled_until_an_explicit_selection(self):
+        record = json.loads(self.old_manifest)
+        record["skillsEnabled"] = False
+        self.write(self.manifest, json.dumps(record).encode())
+        self.run_update()
+        self.assertFalse(json.loads(self.manifest.read_text(encoding="utf-8"))["skillsEnabled"])
+        new_skill = self.project / ".agents/skills/new-policy/SKILL.md"
+        self.assertFalse(new_skill.exists())
+        self.run_update(groups=("all",))
+        self.assertTrue(new_skill.is_file())
+        self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
+
     def test_oldest_manifest_refreshes_stock_skills_in_their_existing_directory(self):
         record = json.loads(self.old_manifest)
         record.update(skillsDir="custom-skills", skills=["policy", "new-policy"], files=["AGENTS.md", "CLAUDE.md"])

@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ecnote_sync import (  # noqa: E402
     Archive, DEEP_PAGE_LIMIT, FIELDS, Fetcher, Report, SyncError, SyncLock,
-    check, parse_document, parse_listing, read_header, render_document, select_archive, update,
+    check, document_page, parse_document, parse_listing, read_header, render_document, render_report, select_archive, update,
 )
 from knowledge_coverage import WARNING_LABELS, check_archive  # noqa: E402
 
@@ -106,6 +107,33 @@ class ArchiveCase(unittest.TestCase):
 
 
 class ParsingTests(unittest.TestCase):
+    def test_summary_counts_changes_without_expanding_ids(self):
+        report = Report("update", added=["new"], repaired=["first", "second"])
+        summary = json.loads(render_report(report, "json", summary=True))
+        self.assertEqual((summary["added_count"], summary["repaired_count"]), (1, 2))
+        self.assertNotIn("repaired", summary)
+        self.assertEqual(json.loads(render_report(report, "json"))["repaired"], ["first", "second"])
+
+    def test_replaced_policy_keeps_site_labels_and_text_quality(self):
+        html = ('<h1>湖北文件</h1><div class="kvline"><span>湖北</span><span>结算与考核</span>'
+                '<span>2024-09-12</span><span>被替代</span><span>⚠ 低质文本</span></div>'
+                '<div class="body-text">见原文。</div>')
+        document = parse_document(html, "HB-MARKET-2024-001")
+        fields = document.fields
+        self.assertEqual((fields["province"], fields["category"], fields["status"]), ("湖北", "结算与考核", "被替代"))
+        header, _ = read_header(render_document(fields, document.body))
+        self.assertEqual(header["quality"], "低质文本")
+
+    def test_unpaginated_cards_still_check_document_and_unit_identity(self):
+        html = ('<h1>交易规则</h1><div class="kvline"><span>低质文本</span></div>'
+                '<article class="unit-card" id="U0001" data-unit="HB-RULE#U0001">'
+                '<div class="u-text">第一条。</div></article>')
+        doc, pages, total = document_page(html, "HB-RULE", 1)
+        self.assertEqual((doc.fields["province"], pages, total), ("湖北", 1, 1))
+        self.assertIn("### [#U0001]", doc.body)
+        self.assertIsNone(document_page(html, "HE-RULE", 1))
+        self.assertIsNone(document_page(html.replace("U0001", "U0002"), "HB-RULE", 1))
+
     def test_listing_and_document_parse_site_markup(self):
         html = listing_html([row("SD-SDPX-DISC-2026-001")], total=2180, pages=44)
         listing = parse_listing(html)
@@ -157,6 +185,21 @@ class ParsingTests(unittest.TestCase):
 
 
 class CheckTests(ArchiveCase):
+    def test_check_shares_its_budget_with_the_reader_on_a_network_outage(self):
+        calls = []
+
+        def transport(url, timeout, user_agent):
+            calls.append((url, timeout))
+            if len(calls) == 1:
+                raise TimeoutError()
+            return listing_html(self.rows)
+
+        fetcher = Fetcher(interval=0, opener=transport)
+        result = check(self.archive, fetcher, max_seconds=8)
+        self.assertEqual((result.status, result.transport, result.requests), ("fresh", "reader", 2))
+        self.assertLessEqual(calls[0][1], 4)
+        self.assertLessEqual(calls[1][1], 8)
+
     def test_check_reports_new_documents_and_caches_the_conclusion(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-009"])
         report = check(self.archive, self.fetcher(site), max_age_hours=0)
@@ -201,6 +244,74 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_network_limit_does_not_trigger_more_requests_or_reader_fallback(self):
+        site = self.site(extra=["SD-NEW"], pages=2, total=4)
+
+        def request(url, timeout, user_agent):
+            if site.calls:
+                site.calls.append(url)
+                raise urllib.error.HTTPError(url, 429, "limited", {}, None)
+            return site(url, timeout, user_agent)
+
+        result = update(self.archive, Fetcher(interval=0, opener=request))
+        self.assertEqual(len(site.calls), 2)
+        self.assertEqual(result.status, "partial")
+        self.assertIn("429", result.error)
+        self.assertEqual([row["id"] for row in self.archive.pending()], ["SD-NEW"])
+
+    def test_missing_pagination_cannot_replace_a_long_document_with_the_first_page(self):
+        site = self.site(extra=["SD-NEW"])
+        site.pages["/doc/SD-NEW"] = ('<h1>公告</h1><span>条文：30 条 / 3 章</span>'
+                                      '<article class="unit-card"><div class="u-text">第一条</div></article>')
+        self.assertEqual(update(self.archive, self.fetcher(site)).skipped, ["SD-NEW"])
+        self.assertFalse((self.archive.docs / "SD-NEW.md").exists())
+
+    def test_complete_document_resumes_after_repeated_page_and_checks_unit_sequence(self):
+        new = "SD-SDPX-DISC-2026-112"
+        url = f"/doc/{new}"
+        site = self.site(extra=[new])
+
+        def page(n):
+            return (f'<h1>文件 {new}</h1>'
+                    f'<article class="unit-card" id="U{n:04}" data-unit="{new}#U{n:04}">'
+                    f'<div class="u-text">正文第 {n} 段</div></article>'
+                    f'<div class="pager" data-total="3" data-page="{n}" data-pages="3" data-size="1"></div>')
+
+        site.pages.update({url: page(1), url + "?page=2": page(2), url + "?page=3": page(1)})
+        original = (self.archive.path / "index.csv").read_bytes()
+        self.assertEqual(update(self.archive, self.fetcher(site)).skipped, [new])
+        self.assertFalse((self.archive.docs / (new + ".md")).exists())
+        self.assertEqual((self.archive.path / "index.csv").read_bytes(), original)
+        marker = self.archive.path / ".sync-pages" / f"{new}.json"
+        marker.write_text(marker.read_text(encoding="utf-8").replace("正文第 2 段", "损坏"), encoding="utf-8")
+        site.calls.clear()
+        self.assertEqual(update(self.archive, self.fetcher(site)).skipped, [new])
+        self.assertIn(url + "?page=2", site.calls)
+        site.pages[url + "?page=3"] = page(3)
+        site.calls.clear()
+        self.assertEqual(update(self.archive, self.fetcher(site)).added, [new])
+        self.assertNotIn(url + "?page=2", site.calls)
+        target = self.archive.docs / (new + ".md")
+        text = target.read_text(encoding="utf-8")
+        self.assertIn("正文第 2 段", text)
+        self.assertIn("正文第 3 段", text)
+        self.assertEqual(self.archive_errors(), [])
+        target.write_text(text.replace("[#U0003]", "[#U0002]"), encoding="utf-8")
+        self.assertTrue(any("条文序号" in line for line in self.archive_errors()))
+
+    def test_new_complete_bundle_replaces_a_deployed_first_page_only_copy(self):
+        bundle = Archive(self.archive.path / "bundle")
+        key = self.rows[0]["id"]
+        text = f"## [第 1 页](https://ecnote.alioc17.cn/doc/{key}?page=1)\n\n### [#U0001]\n\n完整正文"
+        upgraded = {**self.rows[0], "pages": 1, "clauses": 1, "chars": len(text)}
+        bundle.write_document(upgraded, text)
+        bundle.write([upgraded])
+        self.archive.seed = bundle.path
+        self.assertEqual(update(self.archive, self.fetcher(self.site())).repaired, [key])
+        self.assertEqual(self.archive_errors(), [])
+        self.assertIn("完整正文", (self.archive.docs / f"{key}.md").read_text(encoding="utf-8"))
+        self.assertEqual(update(self.archive, self.fetcher(self.site())).repaired, [])
+
     def test_update_adds_documents_and_keeps_the_archive_consistent(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-010", "SD-SDPX-DISC-2026-011"])
         report = update(self.archive, self.fetcher(site), dry_run=False)
@@ -351,6 +462,33 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(update(self.archive, self.fetcher(site)).status, "fresh")
         self.assertEqual(self.archive_errors(), [])
 
+    def test_metadata_override_copies_one_body_and_does_not_change_release(self):
+        key = self.rows[0]["id"]
+        before = (self.archive.docs / f"{key}.md").read_bytes()
+        delta = Archive(self.archive.path / "local", self.archive.path)
+        for status in ("被替代", "已废止"):
+            edited = {**self.rows[0], "status": status}
+            site = FakeSite({"/list?size=50&page=1": listing_html([edited, self.rows[1]])})
+            self.assertEqual(update(delta, self.fetcher(site)).updated, [key])
+            self.assertEqual(len(delta.load()), 2)
+            self.assertEqual([r["status"] for r in delta.local_rows()], [status])
+            header, body = read_header((delta.docs / f"{key}.md").read_text(encoding="utf-8"))
+            self.assertEqual(header["status"], status)
+            self.assertIn("第二条 正文", body)
+            self.assertEqual((self.archive.docs / f"{key}.md").read_bytes(), before)
+
+    def test_recycle_only_workspace_can_complete_and_resume_publication(self):
+        site = self.site(extra=["SD-NEW", "SD-NEXT"])
+        blocked = RuntimeError("SAFE_DELETE_FAIL_CLOSED")
+        with patch("shutil.rmtree", side_effect=blocked), patch.object(Path, "unlink", side_effect=blocked), \
+                patch("sys.stderr") as notices:
+            self.assertEqual(update(self.archive, self.fetcher(site), limit=1).status, "partial")
+            self.assertEqual(update(self.archive, self.fetcher(site)).status, "fresh")
+            self.assertEqual(self.archive.pending(), [])
+            self.assertEqual(check(self.archive, self.fetcher(site), force=True).status, "fresh")
+            self.assertTrue(notices.write.called)
+        self.assertEqual(self.archive_errors(), [])
+
     def test_deployed_sync_uses_the_release_as_a_seed_and_keeps_updates_local(self):
         project = self.archive.path / "project"
         framework = project / "framework"
@@ -374,9 +512,12 @@ class UpdateTests(ArchiveCase):
         bundle.write_document(release_update, "新版正文")
         bundle.write(published)
         site.pages["/list?size=50&page=1"] = listing_html([*published, row("SD-SDPX-DISC-2026-078")])
-        self.assertEqual(check(archive, self.fetcher(site)).status, "partial")
-        self.assertEqual(update(archive, self.fetcher(site)).added, [release_update["id"]])
-        self.assertTrue((archive.docs / f"{release_update['id']}.md").is_file())
+        self.assertEqual(check(archive, self.fetcher(site)).status, "fresh")
+        self.assertEqual(update(archive, self.fetcher(site)).local, 4)
+        self.assertEqual([p.name for p in archive.docs.glob("*.md")], ["SD-SDPX-DISC-2026-078.md"])
+        reopened = select_archive(None, project, framework)
+        self.assertIn(release_update["id"], {r["id"] for r in reopened.load()})
+        self.assertEqual([r["id"] for r in reopened.local_rows()], ["SD-SDPX-DISC-2026-078"])
 
     def test_update_keeps_the_index_when_a_page_fails_midway(self):
         before = (self.archive.path / "index.json").read_bytes()

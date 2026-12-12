@@ -39,6 +39,7 @@ jobs:
         with:
           path: |
             knowledge/ecnote/.sync-pending.json
+            knowledge/ecnote/.sync-pages/
             knowledge/ecnote/.sync-state.json
           key: ecnote-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ecnote-sync-v1-
@@ -76,5 +77,6 @@ jobs:
         with:
           path: |
             knowledge/ecnote/.sync-pending.json
+            knowledge/ecnote/.sync-pages/
             knowledge/ecnote/.sync-state.json
           key: ecnote-sync-v1-${{ github.run_id }}-${{ github.run_attempt }}

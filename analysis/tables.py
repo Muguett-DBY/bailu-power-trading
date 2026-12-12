@@ -1,7 +1,9 @@
 """Read exports from Chinese electricity markets into aligned time series."""
 
+import csv
 import io
 import re
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -28,8 +30,9 @@ PRICE_UNITS = ("自动", "元/千瓦时", "元/兆瓦时")
 # Common 5-, 10-, 15-, 30-, and 60-minute market intervals.
 STANDARD_PERIODS = (24, 48, 96, 144, 288)
 
-CLOCK = re.compile(r"(\d{1,2}):(\d{2})")
-PERIOD = re.compile(r"^\s*(?:第)?(\d{1,3})(?:时段|点|期|号)?\s*$")
+CLOCK_PART = r"(\d{1,2}):(\d{2})(?::00(?:\.0+)?)?"
+CLOCK = re.compile(rf"^\s*{CLOCK_PART}(?:\s*[-~至—]\s*{CLOCK_PART})?\s*$")
+PERIOD = re.compile(r"^\s*(?:第)?(\d{1,4})(?:时段|点|期|号)?\s*$")
 DAY = re.compile(r"(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})")
 STAMP_DATE = re.compile(r"(?<!\d)(?:\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{8})(?!\d)")
 
@@ -48,7 +51,7 @@ def _named(columns, words, exclude=(), preferred=()):
 
 
 def _header(column) -> str:
-    return str(column).lower().replace(" ", "").replace("（", "(").replace("）", ")")
+    return unicodedata.normalize("NFKC", str(column)).lower().replace(" ", "")
 
 
 def _role_column(columns, words, label, *, chosen=None, exclude=(), preferred=()):
@@ -65,6 +68,7 @@ def _role_column(columns, words, label, *, chosen=None, exclude=(), preferred=()
 
 
 def add_column_options(parser):
+    parser.add_argument("--sheet", help="行情工作表名称（默认第一张工作表）")
     parser.add_argument("--time-column", help="交割时段或带日期的交割时间戳列名")
     parser.add_argument("--date-column", help="单独的交割日期列名")
     parser.add_argument("--ahead-column", help="实际日前价格列名")
@@ -72,24 +76,42 @@ def add_column_options(parser):
 
 
 def column_options(options):
-    return {name: getattr(options, f"{name}_column") for name in ("time", "date", "ahead", "realtime")}
+    columns = {name: getattr(options, f"{name}_column") for name in ("time", "date", "ahead", "realtime")}
+    return {"sheet": options.sheet, **columns}
 
 
-def _read(path: Path) -> pd.DataFrame:
-    if path.suffix.lower() in (".xlsx", ".xlsm"):
-        return pd.read_excel(path)
+def _read(path: Path, sheet=None) -> pd.DataFrame:
+    if path.suffix.lower() in (".xls", ".xlsx", ".xlsm", ".xlsb", ".ods"):
+        from python_calamine import CalamineError
+
+        try:
+            frame = pd.read_excel(path, sheet_name=sheet or 0, engine="calamine")
+        except CalamineError as error:
+            raise ValueError(f"无法读取工作簿 {path.name}，检查文件格式和加密状态。{error}") from error
+        frame.columns = [str(column).strip() for column in frame.columns]
+        return frame
+    if sheet:
+        raise ValueError("--sheet 仅适用于工作簿。")
     raw = path.read_bytes()
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("gb18030", errors="replace")
-    # The delimiter is whichever the first lines use most.
-    frame = pd.read_csv(io.StringIO(text), sep=None, engine="python")
+    header = next((line for line in io.StringIO(text) if line.strip()), "")
+    try:
+        delimiter = csv.Sniffer().sniff(header, delimiters=",\t;|").delimiter
+    except csv.Error:
+        # Retain support for nonstandard separators accepted by older exports.
+        frame = pd.read_csv(io.StringIO(text), sep=None, engine="python")
+    else:
+        frame = pd.read_csv(io.StringIO(text), sep=delimiter)
     frame.columns = [str(column).strip() for column in frame.columns]
     return frame
 
 
 def _numbers(series: pd.Series) -> pd.Series:
+    if pd.api.types.is_numeric_dtype(series.dtype):
+        return series
     text = series.astype(str).str.replace(",", "", regex=False).str.replace("，", "", regex=False)
     text = text.str.replace("－", "-", regex=False).str.replace("−", "-", regex=False).str.strip()
     return pd.to_numeric(text, errors="coerce")
@@ -109,34 +131,83 @@ def _times(frame: pd.DataFrame, stamp, date, time, periods_per_day, require_date
         text = text.str.replace(r"([ T])24:00(?::00)?$", r"\g<1>00:00", regex=True)
         return pd.to_datetime(text, errors="coerce", format="mixed") + pd.to_timedelta(midnight.astype(int), unit="D")
     if date is not None:
-        parts = frame[date].astype(str).str.extract(DAY)
-        days = pd.to_datetime(parts[0] + "-" + parts[1] + "-" + parts[2], errors="coerce")
+        raw = frame[date]
+        if pd.api.types.is_datetime64_any_dtype(raw):
+            days = raw.dt.normalize()
+        elif pd.api.types.is_numeric_dtype(raw):
+            dates = raw.where(raw % 1 == 0).astype("Int64").astype(str)
+            days = pd.to_datetime(dates, format="%Y%m%d", errors="coerce")
+        else:
+            dates = raw.astype(str).str.strip().str.replace("年", "-").str.replace("月", "-").str.replace("日", "")
+            days = pd.to_datetime(dates.where(dates.str.contains(STAMP_DATE, na=False)),
+                                  errors="coerce", format="mixed").dt.normalize()
     else:
         days = pd.Series(pd.Timestamp("2000-01-01"), index=frame.index)
     if time is None:
         return days
-    labels = frame[time].astype(str)
+    if pd.api.types.is_numeric_dtype(frame[time]):
+        minutes, count = period_minutes(frame[time], periods_per_day)
+    else:
+        # Market clock labels repeat each day. Parse the distinct labels only.
+        values = frame[time].astype(str)
+        labels = pd.Series(values.unique())
+        offsets, count = clock_minutes(labels, periods_per_day)
+        minutes = values.map(pd.Series(offsets.to_numpy(), index=labels))
+    times = days + pd.to_timedelta(minutes, unit="m")
+    times.attrs["periods_per_day"] = count
+    return times
+
+
+def clock_minutes(labels, periods_per_day):
     clock = labels.str.extract(CLOCK)
     hour = pd.to_numeric(clock[0], errors="coerce")
     minute = pd.to_numeric(clock[1], errors="coerce")
     minutes = (hour * 60 + minute).where((hour < 24) & (minute < 60) | ((hour == 24) & (minute == 0)))
-    periods = pd.to_numeric(labels.str.extract(PERIOD)[0], errors="coerce")
-    if minutes.isna().any() and periods.notna().any():
-        count = periods_per_day or periods.max()
-        if not periods_per_day and count not in STANDARD_PERIODS:
-            raise ValueError("时段编号不足以确定间隔，请传入 --periods-per-day。")
-        minutes = minutes.fillna((periods.where(periods.between(1, count)) - 1) * (1440 // count))
-    return days + pd.to_timedelta(minutes, unit="m")
+    ranges = clock[2].notna()
+    if ranges.any():
+        end_hour = pd.to_numeric(clock.loc[ranges, 2])
+        end_minute = pd.to_numeric(clock.loc[ranges, 3])
+        end = end_hour * 60 + end_minute
+        widths = end.replace(0, 1440) - minutes[ranges]
+        width = widths.iloc[0]
+        if ((end_minute >= 60).any() or (end > 1440).any() or not (widths == width).all()
+                or width <= 0 or 1440 % width or (periods_per_day and width * periods_per_day != 1440)):
+            raise ValueError("时段起止时间或长度不一致，请核实交割区间。")
+        periods_per_day = int(1440 // width)
+    if minutes.isna().any():
+        periods = pd.to_numeric(labels.str.extract(PERIOD)[0], errors="coerce")
+        if periods.notna().any():
+            offsets, periods_per_day = period_minutes(periods, periods_per_day)
+            minutes = minutes.fillna(offsets)
+    return minutes, periods_per_day
 
 
-def _price_values(series, column, unit) -> pd.Series:
+def period_minutes(periods, periods_per_day):
+    count = periods_per_day or periods.max()
+    if not periods_per_day and count not in STANDARD_PERIODS:
+        raise ValueError("时段编号不足以确定间隔，请传入 --periods-per-day。")
+    valid = periods.between(1, count) & (periods % 1 == 0)
+    return (periods.where(valid) - 1) * (1440 // count), int(count)
+
+
+def _price_values(series, column, unit) -> tuple[pd.Series, str | None]:
     values = _numbers(series).astype(float)
     header = _header(column)
     if "元/千瓦时" in header or "/kwh" in header or "元/度" in header:
         unit = "元/千瓦时"
     elif "元/兆瓦时" in header or "/mwh" in header:
         unit = "元/兆瓦时"
-    return values * 1000 if unit == "元/千瓦时" or (unit == "自动" and values.abs().median() < 5) else values
+    inferred = unit == "自动"
+    if inferred:
+        unit = "元/千瓦时" if values.abs().median() < 5 else "元/兆瓦时"
+    return (values * 1000 if unit == "元/千瓦时" else values), (unit if inferred else None)
+
+
+def price_notice(data):
+    inferred = data.attrs.get("price_assumptions", {})
+    if inferred:
+        detail = "、".join(f"{name}按{unit}" for name, unit in inferred.items())
+        print(f"原表未标明价格单位，按数值推断 {detail}。请核实，或用 --price-unit 指定。\n")
 
 
 def _observed_price_header(column) -> bool:
@@ -144,6 +215,8 @@ def _observed_price_header(column) -> bool:
     if any(word in header for word in (*FORECAST_WORDS, *NON_DELIVERY_TIME)):
         return False
     if any(word in header for word in ("价格", "电价", "均价", "price", "元/", "yuan/")):
+        return True
+    if ("/mwh" in header or "/kwh" in header) and any(word in header for word in (*AHEAD_WORDS, *REAL_WORDS)):
         return True
     if header in (*AHEAD_WORDS, *REAL_WORDS):
         return True
@@ -158,7 +231,8 @@ def regular_step(index: pd.DatetimeIndex, periods_per_day=None) -> pd.Timedelta:
     gaps = index.to_series().diff().dropna()
     day = pd.Timedelta(days=1)
     step = day / periods_per_day if periods_per_day else gaps.value_counts().idxmax()
-    if step < pd.Timedelta(minutes=1) or day % step or (gaps % step != pd.Timedelta(0)).any():
+    if (step < pd.Timedelta(minutes=1) or day % step or (gaps % step != pd.Timedelta(0)).any()
+            or (index[0] - index[0].normalize()) % step):
         raise ValueError("时间戳不在同一个日内时段网格，请核实间隔或传入 --periods-per-day。")
     return step
 
@@ -166,9 +240,11 @@ def regular_step(index: pd.DatetimeIndex, periods_per_day=None) -> pd.Timedelta:
 def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_day=None,
                require_date=False, source_columns=None) -> pd.DataFrame:
     """Align price and power series and retain dates and unit metadata."""
-    frame = _read(Path(path))
-    columns = list(frame.columns)
+    if periods_per_day is not None and (periods_per_day < 1 or 1440 % periods_per_day):
+        raise ValueError("每日时段数必须是 1440 的正因数。")
     source_columns = source_columns or {}
+    frame = _read(Path(path), source_columns.get("sheet"))
+    columns = list(frame.columns)
     stamp = None
     if source_columns.get("time") is None and source_columns.get("date") is None:
         stamp = _role_column(columns, STAMP_WORDS, "交割时间戳", exclude=NON_DELIVERY_TIME, preferred=DELIVERY_TIME)
@@ -176,16 +252,18 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
         columns, DATE_WORDS, "交割日期", chosen=source_columns.get("date"),
         exclude=(*NON_DELIVERY_TIME, *STAMP_WORDS), preferred=("交易日", *DELIVERY_TIME),
     )
+    price_columns = [column for column in columns if _observed_price_header(column)]
+    time_candidates = [column for column in columns if column not in price_columns]
     time = None if stamp is not None else _role_column(
-        columns, TIME_WORDS, "交割时段", chosen=source_columns.get("time"),
-        exclude=(*DATE_WORDS, *NON_DELIVERY_TIME), preferred=DELIVERY_TIME,
+        columns if source_columns.get("time") else time_candidates, TIME_WORDS, "交割时段", chosen=source_columns.get("time"),
+        exclude=(*DATE_WORDS, *NON_DELIVERY_TIME, *PRICE_WORDS), preferred=DELIVERY_TIME,
     )
-    if time is not None and frame[time].astype(str).str.contains(r"\d{4}[-/.年]\d{1,2}").mean() > 0.5:
+    if time is not None and not pd.api.types.is_numeric_dtype(frame[time]) and (
+            frame[time].astype(str).str.contains(r"\d{4}[-/.年]\d{1,2}").mean() > 0.5):
         # A column called "time" may hold the date as well.
         stamp, date, time = time, None, None
     if require_date and stamp is None and date is None:
         raise ValueError("历史序列需要日期或包含日期的时间戳。")
-    price_columns = [column for column in columns if _observed_price_header(column)]
     ahead = _role_column(price_columns if source_columns.get("ahead") is None else columns,
                          AHEAD_WORDS, "日前价格", chosen=source_columns.get("ahead"), preferred=ACTUAL_WORDS)
     realtime = _role_column(price_columns if source_columns.get("realtime") is None else columns,
@@ -200,10 +278,13 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
                 realtime = lone
             else:
                 ahead = lone
-    data = {}
+    data, assumptions = {}, {}
     for name, source in (("ahead", ahead), ("realtime", realtime)):
         if source is not None:
-            data[name] = _price_values(frame[source], source, price_unit).to_numpy()
+            values, inferred = _price_values(frame[source], source, price_unit)
+            data[name] = values.to_numpy()
+            if inferred:
+                assumptions[source] = inferred
     energy_columns = set()
     for name, words in POWER_WORDS.items():
         source = _named(columns, words, exclude=(*PRICE_WORDS, *FORECAST_WORDS), preferred=ACTUAL_WORDS)
@@ -215,7 +296,8 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
             elif "千瓦" in header or "(kw)" in header or "/kw" in header:
                 values = values / 1000
             data[name] = values.to_numpy()
-    index = pd.DatetimeIndex(_times(frame, stamp, date, time, periods_per_day, require_date), name="time")
+    times = _times(frame, stamp, date, time, periods_per_day, require_date)
+    index = pd.DatetimeIndex(times, name="time")
     out = pd.DataFrame(data, index=index)
     # A dated row with missing data still records the extent of the source grid.
     out = out.loc[~out.index.isna() | out.notna().any(axis=1)]
@@ -224,7 +306,12 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
     if out.index.has_duplicates:
         raise ValueError("数据中有重复时段，请按市场与交割点筛选并核对原表。")
     out.attrs["energy_columns"] = energy_columns
+    out.attrs["periods_per_day"] = times.attrs.get("periods_per_day", periods_per_day)
+    out.attrs["price_assumptions"] = assumptions
     timing_source = stamp if stamp is not None else time
-    out.attrs["period_end"] = timing_source is not None and frame[timing_source].astype(str).str.contains(
-        r"24:00(?::00)?$", na=False).any()
+    out.attrs["period_end"] = bool(timing_source is not None
+                                   and not pd.api.types.is_numeric_dtype(frame[timing_source])
+                                   and frame[timing_source].astype(str).str.contains(
+                                       r"(?:^|[ T])24:00(?::00)?\s*$" if stamp else r"^\s*24:00(?::00)?\s*$",
+                                       na=False).any())
     return out.sort_index()

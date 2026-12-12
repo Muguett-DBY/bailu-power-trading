@@ -1,0 +1,132 @@
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+import unittest.mock
+
+import lookup
+from project_knowledge import save_source
+
+
+LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
+
+
+class LookupTest(unittest.TestCase):
+    def test_multiple_lookups_are_independent_and_share_the_same_scan(self):
+        queries = [["1656号第98条"], ["节点电价"], ["中长期", "交易周期"], ["未收录测试词xx"]]
+        options = {"limit": 2, "sources": ["registry", "handbook", "official"], "full_text": True}
+        separate = [lookup.lookup(LIBRARY, None, q, **options) for q in queries]
+        with unittest.mock.patch.object(lookup, "body_text", wraps=lookup.body_text) as read:
+            together = lookup.lookup_many(LIBRARY, None, queries, **options)
+        self.assertEqual(separate, together)
+        scans = [call.args[0] for call in read.call_args_list if len(call.args) == 2]
+        self.assertLessEqual(len(scans), len(set(scans)) + 1)
+        self.assertTrue(lookup.body_matches("华中监能市场规﹝２０２６﹞１１８号", ["华中监能市场规[2026]118号"]))
+
+    def test_optional_public_index_reuses_unchanged_text_and_invalidates_replacements(self):
+        from lookup_index import matching_queries
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cache = root / ".bailu" / "ecnote-search.tsv"
+            doc = root / "docs" / "EXAMPLE.md"
+            doc.parent.mkdir()
+            doc.write_text("成交 价格", encoding="utf-8")
+            read = unittest.mock.Mock(side_effect=lambda path: lookup.fold(path.read_text(encoding="utf-8")))
+            args = cache, {"EXAMPLE": root}, [("EXAMPLE", [(0, ["成交价格"]), (1, ["价格上限"])])], read
+            for _ in range(2):
+                self.assertEqual(matching_queries(*args), {("EXAMPLE", 0)})
+            read.assert_called_once()
+            doc.write_text("新文件中的电量", encoding="utf-8")
+            self.assertEqual(matching_queries(*args), set())
+            self.assertEqual(read.call_count, 2)
+
+    def test_article_shorthand_reaches_verified_record_without_scanning_other_documents(self):
+        self.assertEqual(lookup.fold("第 10 条 第 98 条 第101条 第110条 第1004条"),
+                         "第十条第九十八条第一百零一条第一百一十条第一千零四条")
+        with unittest.mock.patch.object(lookup, "body_text", wraps=lookup.body_text) as reads:
+            response = lookup.lookup(LIBRARY, None, ["1656号第９８条"], limit=3)
+        self.assertEqual(response["results"][0]["id"], "cn-medium-2025-1656")
+        self.assertIn("第九十八条", response["results"][0]["excerpt"])
+        self.assertLessEqual(reads.call_count, 6)
+
+    def test_official_article_from_a_cited_rule_outranks_local_cross_references(self):
+        data = lookup.lookup(LIBRARY, None, ["《电力中长期市场基本规则》第98条"])
+        self.assertEqual(data["results"][0]["id"], "cn-medium-2025-1656")
+        evidence = next(r for r in data["results"] if r["source"] == "official")
+        self.assertIn("1123", evidence["excerpt"])
+        self.assertFalse(any(r.get("region") not in ("国家", None) for r in data["results"]))
+        for ordinal in (92, 101):
+            rule = lookup.lookup(LIBRARY, None, [f"1217号第{ordinal}条"], day="2026-11-01", limit=1)
+            item = rule["results"][0]
+            self.assertIn("原定届满", item["version_status"])
+            self.assertIn("PDF 第", item["location"])
+            source = (LIBRARY.parent / item["path"]).read_text(encoding="utf-8").splitlines()[item["line"] - 1]
+            self.assertTrue(lookup.fold(source).startswith(lookup.fold(f"第{ordinal}条")))
+
+    def test_page_and_clause_follow_the_matching_text(self):
+        item = {"url": "https://ecnote.alioc17.cn/doc/TEST"}
+        text = "## [第 2 页](url)\n### [#U0022] 第十六条\n\n其他\n### [#U0023] 第十七条\n\n主条款中的 889 号文"
+        hit = lookup.excerpt(text, ["第十七条", "889号"], item=item)
+        self.assertIn("主条款", hit)
+        self.assertEqual(item["location"], "第 2 页 · U0023")
+        self.assertTrue(item["url"].endswith("?page=2#U0023"))
+
+    def test_version_dates_and_snapshot_disagreement(self):
+        query = ["发改能源规[2020]889号"]
+        response = lookup.lookup(LIBRARY, None, query, day="2026-03-01", limit=1)
+        old = response["results"][0]
+        self.assertEqual((old["source"], old["status"]), ("registry", "已到登记废止日"))
+        self.assertIn("发改能源规〔2025〕1656号", old["related"])
+        self.assertFalse(response["scanned_bodies"])
+        new = lookup.lookup(LIBRARY, None, ["1656号"], day="2026-02-28")
+        self.assertEqual(new["results"][0]["status"], "尚未施行")
+        archive = lookup.lookup(LIBRARY, None, ["CN-CNPX-NOTI-2020-108"], sources=["ecnote"])
+        self.assertEqual(archive["results"][0]["registry_id"], old["id"])
+        snapshot = (LIBRARY / archive["results"][0]["path"].removeprefix("knowledge/")).read_text(encoding="utf-8")
+        if "status: 现行有效" in snapshot.partition("\n---\n")[0]:
+            self.assertIn("快照状态与官方废止记录冲突", archive["results"][0]["warnings"])
+        # A document number in its own field outranks later provincial reposts.
+        direct = lookup.lookup(LIBRARY, None, query, sources=["ecnote"], limit=1)
+        self.assertEqual(direct["results"][0]["registry_id"], old["id"])
+
+    def test_definition_and_regional_full_text_evidence(self):
+        general = lookup.lookup(LIBRARY, None, ["节点电价"], sources=["handbook"])["results"][0]
+        self.assertTrue(general["path"].endswith("/glossary.md"))
+        self.assertIn("节点边际电价", general["excerpt"])
+        line = (LIBRARY.parent / general["path"]).read_text(encoding="utf-8").splitlines()[general["line"] - 1]
+        self.assertEqual(line, "## " + general["title"])
+        local = lookup.lookup(LIBRARY, None, ["中长期", "交易周期"], region="山东省", full_text=True)
+        self.assertTrue(local["scanned_bodies"])
+        self.assertTrue(any(hit["source"] == "official" and "山东" in hit["region"] for hit in local["results"]))
+
+    def test_project_policies_accept_the_same_region_and_ordinal_forms(self):
+        with tempfile.TemporaryDirectory() as td:
+            project = Path(td).resolve()
+            args = SimpleNamespace(kind="policy", title="示例〔2026〕42号", region="广西", effective_date="")
+            source = {"type": "local", "original": "案卷.txt"}
+            body = "前文" * 140 + "\n第 九 十 八 条　资料测试"
+            save_source(project / ".bailu-knowledge", "案卷.txt", body.encode(), source, args)
+            data = lookup.lookup(LIBRARY, project, ["示例[2026]42号第 ９８ 条"],
+                                 sources=["project"], region="广西壮族自治区")
+            self.assertIn("资料测试", data["results"][0]["excerpt"])
+
+    def test_user_material_and_incomplete_project_snapshot_do_not_hide_bundle(self):
+        with tempfile.TemporaryDirectory() as td:
+            project = Path(td).resolve()
+            args = SimpleNamespace(kind="policy", title="本项目偏差口径", region="天津", effective_date="")
+            store = project / ".bailu-knowledge"
+            record = save_source(store, "test.txt", "合成检索词".encode(), {"type": "local", "original": "test.txt"}, args)
+            item = lookup.lookup(LIBRARY, project, ["合成检索词"], region="天津市")["results"][0]
+            self.assertEqual(item["path"], record["path"])
+            path = project / ".bailu/ecnote"
+            path.mkdir(parents=True)
+            key = "CN-CNPX-RULE-2025-002"
+            (path / "index.json").write_text(json.dumps([{"id": key}]), encoding="utf-8")
+            response = lookup.lookup(LIBRARY, project, [key], sources=["ecnote"])
+            self.assertTrue(any("缺少" in issue for issue in response["issues"]))
+            self.assertEqual(response["results"][0]["id"], key)
+            (path / "index.json").write_text("[", encoding="utf-8")
+            response = lookup.lookup(LIBRARY, project, [key], sources=["ecnote"])
+            self.assertTrue(any("无法读取" in issue for issue in response["issues"]))
+            self.assertEqual(response["results"][0]["id"], key)

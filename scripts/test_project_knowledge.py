@@ -175,7 +175,9 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual(restored["imported_at"], before["imported_at"])
         self.assertEqual(original.read_bytes(), data)
         self.assertEqual((self.project / restored["preserved_path"]).read_bytes(), changed)
-        self.assertEqual(self.invoke("search", "现货结算")[0]["id"], before["id"])
+        result = self.invoke("search", "现货结算")[0]
+        self.assertEqual(result["id"], before["id"])
+        self.assertEqual(result["preserved_path"], restored["preserved_path"])
 
         index = original.with_name("text.txt")
         index.unlink()

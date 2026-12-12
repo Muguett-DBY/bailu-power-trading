@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
+import hashlib
+from http.client import HTTPException
 import html as html_module
 import io
 import json
@@ -29,9 +32,9 @@ from pathlib import Path
 from typing import Callable
 
 if __package__:
-    from .project_paths import deployment_project, user_store
+    from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 else:
-    from project_paths import deployment_project, user_store
+    from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 
 BASE = "https://ecnote.alioc17.cn"
 READER = "https://r.jina.ai/"
@@ -42,25 +45,27 @@ FIELDS = ("id", "title", "province", "category", "date", "status", "publisher",
 LISTED_METADATA = ("title", "province", "category", "date", "status", "publisher")
 STATE_NAME = ".sync-state.json"
 PENDING_NAME = ".sync-pending.json"
+PAGE_CACHE = ".sync-pages"
 LOCK_NAME = ".sync.lock"
 TRANSACTION_NAME = ".sync-change"
 DEFAULT_MAX_AGE_HOURS = 24.0
+CHECK_SECONDS = 15.0
 PAGE_SIZE = 50
 DEEP_PAGE_LIMIT = 21
 DOC_ID = re.compile(r"[A-Za-z0-9_-]+")
-DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+DEFAULT_UA = "Bailu-Power-Trading/0.9 (+https://github.com/Muguett-DBY/bailu-power-trading)"
 PROVINCE_BY_PREFIX = {
     "AH": "安徽", "BJ": "北京", "CQ": "重庆", "FJ": "福建", "GS": "甘肃", "GD": "广东",
-    "GX": "广西", "GZ": "贵州", "HA": "河南", "HB": "河北", "HE": "河北", "HLJ": "黑龙江",
+    "GX": "广西", "GZ": "贵州", "HA": "河南", "HB": "湖北", "HE": "河北", "HLJ": "黑龙江",
     "HN": "湖南", "HQ": "海南", "JS": "江苏", "JX": "江西", "JL": "吉林", "LN": "辽宁",
     "NX": "宁夏", "QH": "青海", "SC": "四川", "SD": "山东", "SH": "上海", "SN": "陕西",
     "SX": "山西", "TJ": "天津", "XJ": "新疆", "XZ": "西藏", "YN": "云南", "ZJ": "浙江",
-    "CN": "国家", "JIBEI": "冀北", "MD": "蒙东", "WX": "微信",
+    "CN": "国家", "JIBEI": "冀北", "MD": "蒙东", "HI": "海南", "NMG": "内蒙古",
 }
-CATEGORIES = ("省级政策", "现货", "中长期", "辅助服务", "绿电绿证", "偏差考核", "结算", "市场准入", "其他")
+CATEGORIES = ("省级政策", "国家政策", "现货", "中长期", "辅助服务", "绿电绿证", "偏差考核", "结算", "结算与考核",
+              "市场准入", "年度交易公告", "信息披露", "其他")
 UNCATEGORISED = "未分类"
-STATUSES = ("现行有效", "已废止", "已失效", "征求意见")
+STATUSES = ("现行有效", "已废止", "已失效", "征求意见", "被替代", "未核验")
 CLAUSE_BADGE = re.compile(r"(?:条文[：:]?\s*)?\d+\s*条")
 
 
@@ -70,6 +75,10 @@ class SyncError(RuntimeError):
 
 class BudgetReached(SyncError):
     """A requested pause so a later invocation can resume the sync."""
+
+
+class RateLimited(SyncError):
+    """Defer the rest of the queue until the service accepts more requests."""
 
 
 @dataclass
@@ -104,6 +113,7 @@ class Fetcher:
         self.used = "direct"
         self.requests = 0
         self._next_at = 0.0
+        self.limited = ""
 
     @staticmethod
     def _remaining(deadline: float) -> float:
@@ -120,37 +130,46 @@ class Fetcher:
         if delay > 0:
             time.sleep(delay)
 
-    def _pace(self, transport: str, deadline: float) -> None:
-        gap = self.interval if self.interval is not None else (3.1 if transport == "reader" else 0.9)
+    def _pace(self, deadline: float) -> None:
+        gap = self.interval if self.interval is not None else 3.1
         self._wait(self._next_at - time.monotonic(), deadline)
         self._next_at = time.monotonic() + gap
 
     def get(self, path: str, *, deadline: float = 0.0,
             valid: Callable[[str], bool] | None = None) -> str:
         """Fetch a site path such as /list?page=1 and return the HTML text."""
+        if self.limited:
+            raise RateLimited(self.limited)
         url = path if path.startswith("http") else BASE + path
         errors: list[str] = []
         for transport in self._order():
+            quick_probe = self.transport == "auto" and transport == "direct" and not errors
+            attempts = 1 if quick_probe else self.retries
             attempt, waits = 0, 0
-            while attempt < self.retries:
-                self._pace(transport, deadline)
-                timeout = min(self.timeout, self._remaining(deadline))
+            while attempt < attempts:
+                self._pace(deadline)
+                remaining = self._remaining(deadline)
+                timeout = min(self.timeout, remaining / 2 if quick_probe else remaining)
                 self.requests += 1
                 target = url if transport == "direct" else READER + url
                 try:
                     text = self.opener(target, timeout, self.user_agent)
                 except urllib.error.HTTPError as error:
+                    error.close()
                     errors.append("%s HTTP %s" % (transport, error.code))
-                    if error.code in (403, 429, 503):
+                    if error.code in (403, 429):
+                        self.limited = f"ECNote HTTP {error.code}，本轮停止请求，稍后再试"
+                        raise RateLimited(self.limited) from error
+                    if error.code == 503:
                         break
                     attempt += 1
-                    if attempt < self.retries:
+                    if attempt < attempts:
                         self._wait(self.backoff * attempt, deadline)
                     continue
-                except (urllib.error.URLError, TimeoutError, OSError) as error:
+                except (OSError, EOFError, HTTPException) as error:
                     errors.append("%s %s" % (transport, error.__class__.__name__))
                     attempt += 1
-                    if attempt < self.retries:
+                    if attempt < attempts:
                         self._wait(self.backoff * attempt, deadline)
                     continue
                 if _rate_limited(text):
@@ -159,7 +178,8 @@ class Fetcher:
                     waits += 1
                     errors.append("%s 限流" % transport)
                     if waits > 8:
-                        break
+                        self.limited = f"ECNote {transport} 限流，本轮停止请求"
+                        raise RateLimited(self.limited)
                     self._wait(_retry_after(text), deadline)
                     continue
                 if valid is not None and not valid(text):
@@ -183,11 +203,15 @@ def _open_url(url: str, timeout: float, user_agent: str) -> str:
         "User-Agent": user_agent,
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "zh-CN,zh;q=0.9",
+        "Accept-Encoding": "gzip",
         "X-Respond-With": "html",
     })
     with urllib.request.urlopen(request, timeout=timeout) as response:
         charset = response.headers.get_content_charset() or "utf-8"
-        return response.read().decode(charset, "replace")
+        data = response.read()
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            data = gzip.decompress(data)
+        return data.decode(charset, "replace")
 
 
 def _rate_limited(text: str) -> bool:
@@ -195,8 +219,8 @@ def _rate_limited(text: str) -> bool:
 
 
 def _retry_after(text: str) -> float:
-    match = re.search(r'"retryAfter":(\d+)', text)
-    return min(30.0, float(match.group(1) if match else 3) + 0.5)
+    match = re.search(r'"retryAfter":\s*(\d+)', text)
+    return float(match.group(1) if match else 3) + 0.5
 
 
 # --------------------------------------------------------------------------- parse
@@ -245,7 +269,8 @@ def parse_listing(html: str) -> Listing:
         published = next((value for value in values if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)), "")
         status = next((value for value in values[2:] if value in STATUSES), "")
         publisher = next((value for value in values[2:]
-                          if value not in (published, status) and not CLAUSE_BADGE.fullmatch(value)), "")
+                          if value not in (published, status) and not CLAUSE_BADGE.fullmatch(value)
+                          and "低质文本" not in value and not value.startswith("聚合兜底")), "")
         rows.append({
             "id": link.group(1),
             "title": clean_text(link.group(2)),
@@ -294,7 +319,7 @@ def document_body(html: str) -> str:
     return "\n\n".join(part for part in legacy if part)
 
 
-def parse_document(html: str, doc_id: str) -> Document | None:
+def parse_document(html: str, doc_id: str, body: str | None = None) -> Document | None:
     title = re.search(r"<h1>([\s\S]*?)</h1>", html)
     if not title:
         return None
@@ -303,18 +328,15 @@ def parse_document(html: str, doc_id: str) -> Document | None:
                  re.findall(r"<span[^>]*>([\s\S]*?)</span>", kv.group(1))) if value] if kv else []
     plain = {clean_text(key): clean_text(value) for key, value in
              re.findall(r'<div class="meta-row"><dt>([\s\S]*?)</dt><dd>([\s\S]*?)</dd></div>', html)}
-    body = document_body(html)
+    if body is None:
+        body = document_body(html)
     if not body:
         return None
-    provinces = [value for value in kv_values if re.fullmatch(r"[\u4e00-\u9fa5]{2,6}", value)
-                 and value not in CATEGORIES]
+    provinces = [value for value in kv_values if value in PROVINCE_BY_PREFIX.values()]
     categories = [value for value in kv_values if value in CATEGORIES or value == UNCATEGORISED]
     published = next((value for value in kv_values if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)), "")
     status = next((value for value in kv_values if value in STATUSES), "")
     clause_count = len(re.findall(r'class="unit-card"|class="unit"', html))
-    if not clause_count:
-        match = re.search(r"条文[：:]\s*(\d+)\s*条", body)
-        clause_count = int(match.group(1)) if match else 0
     prefix = doc_id.split("-")[0]
     fields = {
         "id": doc_id,
@@ -327,7 +349,111 @@ def parse_document(html: str, doc_id: str) -> Document | None:
         "doc_no": plain.get("文号", ""),
         "clauses": clause_count,
     }
+    if any("低质文本" in value for value in kv_values):
+        fields["quality"] = "低质文本"
     return Document(fields, body)
+
+
+PAGER = re.compile(r'<div class="pager"[^>]*>')
+UNIT = re.compile(r'<article class="unit-card" id="(U\d+)"([^>]*)>([\s\S]*?)</article>')
+
+
+def document_page(html: str, doc_id: str, page: int) -> tuple[Document, int, int] | None:
+    """Accept a complete page in order. A repeated page must never masquerade as the next one."""
+    tag = PAGER.search(html)
+    declared = re.search(r"<span>条文[：:]\s*(\d+)\s*条", html)
+    if tag:
+        info = dict(re.findall(r'data-(total|page|pages|size)="(\d+)"', tag[0]))
+        if len(info) != 4 or page != int(info["page"]):
+            return None
+        total, pages, size = int(info["total"]), int(info["pages"]), int(info["size"])
+    elif page != 1:
+        return None
+    elif 'data-unit="' in html:
+        total = size = html.count('class="unit-card"')
+        pages = 1
+    else:
+        doc = parse_document(html, doc_id)
+        if doc is None or (declared and int(declared[1]) != doc.fields["clauses"]):
+            return None
+        if not doc.fields["clauses"]:
+            doc.body = f"## [第 1 页]({DOC_URL}{doc_id}?page=1)\n\n" + doc.body
+            doc.fields["pages"] = 1
+        return doc, 1, doc.fields["clauses"]
+    if (not 1 <= page <= pages or size <= 0
+            or (declared and int(declared[1]) != total)
+            or pages != (total + size - 1) // size):
+        return None
+    first = (page - 1) * size
+    cards = UNIT.findall(html)
+    if len(cards) != min(total - first, size):
+        return None
+    parts = [f"## [第 {page} 页]({DOC_URL}{doc_id}?page={page})"]
+    for offset, (anchor, attrs, card) in enumerate(cards, first + 1):
+        if anchor != f"U{offset:04}" or f'data-unit="{doc_id}#{anchor}"' not in attrs:
+            return None
+        text = clean_text(_balanced_div(card, '<div class="u-text">'))
+        if not text:
+            return None
+        heading = " · ".join(clean_text(value) for value in
+                             re.findall(r'<span class="u-(?:no|chapter)">([\s\S]*?)</span>', card))
+        parts.extend((f"### [#{anchor}] {heading}".rstrip(), text))
+    doc = parse_document(html, doc_id, "\n\n".join(parts))
+    if doc is None:
+        return None
+    doc.fields.update(clauses=total, pages=pages)
+    return doc, pages, total
+
+
+def fetch_document(fetcher: Fetcher, doc_id: str, deadline: float = 0.0, cache: Path | None = None) -> Document:
+    """Join every public page before publishing. Only interrupted downloads leave checkpoints."""
+    if not DOC_ID.fullmatch(doc_id):
+        raise SyncError("文档编号无效")
+
+    def fetch(number):
+        parsed = None
+
+        def validate(source):
+            nonlocal parsed
+            parsed = document_page(source, doc_id, number)
+            return parsed is not None
+
+        suffix = "" if number == 1 else f"?page={number}"
+        fetcher.get(f"/doc/{doc_id}{suffix}", deadline=deadline, valid=validate)
+        return parsed
+
+    doc, pages, total = fetch(1)
+    if pages == 1:
+        return doc
+    def checkpoint_key(saved):
+        # Bind cached pages to their document and first page, including the section boundaries.
+        payload = [doc_id, total, pages, doc.fields["title"], doc.body, saved]
+        return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
+
+    progress = cache / f"{doc_id}.json" if cache else None
+    parts = [doc.body]
+    if progress and progress.is_file():
+        try:
+            state = json.loads(progress.read_text(encoding="utf-8"))
+        except ValueError:
+            state = {}
+        if isinstance(state, dict) and (saved := state.get("parts")) and state.get("key") == checkpoint_key(saved):
+            parts.extend(saved)
+    try:
+        for page in range(len(parts) + 1, pages + 1):
+            section, count, units = fetch(page)
+            if (pages, total, doc.fields["title"]) != (count, units, section.fields["title"]):
+                raise SyncError(f"{doc_id} 第 {page} 页与首页不一致")
+            parts.append(section.body)
+    except SyncError:
+        if progress and len(parts) > 1:
+            saved = parts[1:]
+            Archive._atomic(progress, json.dumps({"key": checkpoint_key(saved), "parts": saved}, ensure_ascii=False))
+        raise
+    if progress and progress.exists():
+        Archive.clear_marker(progress, "{}")
+    doc.body = "\n\n".join(parts)
+    return doc
 
 
 def render_document(fields: dict, body: str) -> str:
@@ -340,6 +466,9 @@ def render_document(fields: dict, body: str) -> str:
             header.append('%s: %s' % (name, json.dumps(str(value), ensure_ascii=False)))
         else:
             header.append("%s: %s" % (name, value))
+    for key in ("pages", "quality"):
+        if fields.get(key):
+            header.append(f"{key}: {fields[key]}")
     header.append("url: %s%s" % (DOC_URL, fields["id"]))
     header.append("---")
     meta = " · ".join(str(fields[key]) for key in
@@ -367,6 +496,8 @@ class Archive:
     def __init__(self, path: Path, seed: Path | None = None):
         self.path = path
         self.seed = seed
+        # Existing full copies stay self-contained. New projects only persist the local delta.
+        self.overlay = seed is not None and (not (path / "index.json").is_file() or (path / ECNOTE_OVERLAY).is_file())
 
     @property
     def root(self) -> Path:
@@ -381,36 +512,43 @@ class Archive:
         return "|".join(f"{index}:{index.stat().st_mtime_ns}" for index in indexes)
 
     def seed_additions(self, rows: dict[str, dict]) -> list[dict]:
-        if self.seed is None or self.root != self.path:
+        if self.seed is None or self.overlay:
             return []
         bundled = Archive(self.seed)
-        return [row for row in bundled.load() if row["id"] not in rows]
-
-    def materialize(self) -> None:
-        if self.root != self.path:
-            self.path.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(self.docs, self.path / "docs", dirs_exist_ok=True)
-            for name in ("index.csv", "index.json"):
-                self._atomic(self.path / name, (self.root / name).read_text(encoding="utf-8"))
+        return [row for row in bundled.load() if row["id"] not in rows or
+                (row.get("pages") and not rows[row["id"]].get("pages"))]
 
     def require(self) -> None:
+        if self.seed is None and (self.path / ECNOTE_OVERLAY).is_file():
+            raise SyncError("这是项目的增量目录，请用 --project 指定工作区根目录")
         if not (self.root / "index.json").is_file():
             raise SyncError("未找到 ECNote 快照索引：%s" % (self.root / "index.json"))
 
+    def local_rows(self) -> list[dict]:
+        if self.root != self.path:
+            return []
+        return json.loads((self.path / "index.json").read_text(encoding="utf-8"))
+
     def load(self) -> list[dict]:
-        rows = json.loads((self.root / "index.json").read_text(encoding="utf-8"))
-        return [dict(row) for row in rows]
+        local = self.local_rows()
+        if not self.overlay:
+            return local
+        bundled = Archive(self.seed).load()
+        overridden = {row["id"] for row in local}
+        return local + [row for row in bundled if row["id"] not in overridden]
 
     def write(self, rows: list[dict]) -> None:
         ordered = sorted((self._normalised(row) for row in rows),
                          key=lambda row: (str(row.get("date") or ""), row["id"]), reverse=True)
         self._atomic(self.path / "index.json", json.dumps(ordered, ensure_ascii=False, indent=1) + "\n")
         buffer = io.StringIO()
-        writer = csv.DictWriter(buffer, fieldnames=(*FIELDS, "url"), lineterminator="\n",
+        optional = [key for key in ("pages", "quality") if any(row.get(key) for row in ordered)]
+        keys = (*FIELDS, "url", *optional)
+        writer = csv.DictWriter(buffer, fieldnames=keys, lineterminator="\n",
                                 quoting=csv.QUOTE_ALL)
         writer.writeheader()
         for row in ordered:
-            writer.writerow({**{name: row.get(name, "") for name in FIELDS}, "url": DOC_URL + row["id"]})
+            writer.writerow({**row, "url": DOC_URL + row["id"]})
         self._atomic(self.path / "index.csv", buffer.getvalue())
 
     @staticmethod
@@ -418,6 +556,10 @@ class Archive:
         """Keep every index field present so the CSV, the JSON and the headers agree."""
         filled = {name: row.get(name, "") for name in FIELDS}
         filled["id"] = row["id"]
+        if row.get("pages"):
+            filled["pages"] = int(row["pages"])
+        if row.get("quality"):
+            filled["quality"] = row["quality"]
         for name in ("clauses", "chars"):
             try:
                 filled[name] = int(filled.get(name) or 0)
@@ -444,7 +586,8 @@ class Archive:
         if not path.is_file():
             return {}
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
         except ValueError:
             return {}
 
@@ -458,13 +601,29 @@ class Archive:
         return [row for row in rows if isinstance(row, dict) and DOC_ID.fullmatch(str(row.get("id", "")))]
 
     def write_pending(self, rows: list[dict]) -> None:
-        if not rows:
-            (self.path / PENDING_NAME).unlink(missing_ok=True)
-            return
-        self._atomic(self.path / PENDING_NAME, json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
+        pending = self.path / PENDING_NAME
+        if rows:
+            self._atomic(pending, json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
+        elif pending.is_file():
+            self.clear_marker(pending, "[]")
+
+    @staticmethod
+    def clear_marker(path: Path, empty: str) -> None:
+        try:
+            path.unlink()
+        except (OSError, RuntimeError):
+            # Recycle-only workspaces may allow writing state but not removing a file.
+            Archive._atomic(path, empty + "\n")
 
     def missing(self, rows: dict[str, dict]) -> list[str]:
-        present = {entry.stem for entry in self.docs.glob("*.md")}
+        if self.overlay:
+            local = {row["id"]: row for row in self.local_rows()}
+            base = {key: row for key, row in rows.items() if key not in local}
+            return Archive(self.path).missing(local) + Archive(self.seed).missing(base)
+        if not self.docs.is_dir():
+            return list(rows)
+        with os.scandir(self.docs) as entries:
+            present = {e.name[:-3] for e in entries if e.name.endswith(".md") and e.is_file(follow_symlinks=False)}
         return [doc_id for doc_id in rows if doc_id not in present]
 
     def write_state(self, state: dict) -> None:
@@ -472,7 +631,9 @@ class Archive:
 
     def publish(self, rows: dict[str, dict], fetched: list[tuple[dict, str]], changed: dict[str, dict],
                 seeded: set[str]) -> None:
-        self.materialize()
+        local = {row["id"] for row in self.local_rows()} if self.overlay else set()
+        if self.overlay and self.root != self.path:
+            self._atomic(self.path / ECNOTE_OVERLAY, "1\n")
         stage = Archive(self.path / TRANSACTION_NAME)
         stage.docs.mkdir(parents=True, exist_ok=True)
         for doc_id in seeded:
@@ -481,26 +642,38 @@ class Archive:
         for fields, body in fetched:
             self._atomic(stage.path / "docs" / f"{fields['id']}.md", render_document(fields, body))
         for doc_id, fields in changed.items():
-            if doc_id in seeded:
-                seed = Archive(self.seed)
-                seed.rewrite_header(fields, stage.path / "docs")
-            elif not (stage.path / "docs" / f"{doc_id}.md").is_file():
-                self.rewrite_header(fields, stage.path / "docs")
-        stage.write(list(rows.values()))
+            if doc_id not in seeded and (stage.docs / f"{doc_id}.md").is_file():
+                continue
+            original = Archive(self.seed) if doc_id in seeded or (self.overlay and doc_id not in local) else self
+            original.rewrite_header(fields, stage.docs)
+        if self.overlay:
+            local.update(changed)
+            local.update(fields["id"] for fields, _ in fetched)
+            stage.write([rows[key] for key in local])
+        else:
+            stage.write(list(rows.values()))
         self._atomic(stage.path / ".ready", "ready\n")
         self.recover()
 
     def recover(self) -> None:
         stage = self.path / TRANSACTION_NAME
         if (stage / ".ready").is_file():
-            changes = [(path, self.docs / path.name) for path in (stage / "docs").glob("*.md")]
+            docs = self.path / "docs"
+            docs.mkdir(parents=True, exist_ok=True)
+            changes = [(path, docs / path.name) for path in (stage / "docs").glob("*.md")]
             changes.extend((stage / name, self.path / name) for name in ("index.csv", "index.json"))
             for source, target in changes:
                 if source.is_file():
                     source.replace(target)
-            (stage / ".ready").unlink()
+            (stage / ".ready").replace(stage / ".applied")
         if stage.is_dir():
-            shutil.rmtree(stage)
+            try:
+                shutil.rmtree(stage)
+            except (OSError, RuntimeError) as exc:
+                # Committed documents have all moved out. Never reuse a partial pre-commit batch.
+                if any((stage / "docs").glob("*.md")):
+                    raise SyncError(f"未提交的快照暂存区无法清理：{stage}，{exc}") from exc
+                print(f"快照暂存目录保留在 {stage}，清理失败：{exc}", file=sys.stderr)
 
     @staticmethod
     def _atomic(path: Path, text: str) -> None:
@@ -564,6 +737,7 @@ class Report:
     remote: int | None = None
     added: list[str] = field(default_factory=list)
     updated: list[str] = field(default_factory=list)
+    repaired: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     transport: str = "direct"
     requests: int = 0
@@ -575,7 +749,7 @@ class Report:
     def as_json(self) -> dict:
         return {
             "action": self.action, "status": self.status, "local_total": self.local,
-            "remote_total": self.remote, "added": self.added, "updated": self.updated,
+            "remote_total": self.remote, "added": self.added, "updated": self.updated, "repaired": self.repaired,
             "skipped": self.skipped, "transport": self.transport, "requests": self.requests,
             "cached": self.cached, "checked_at": self.checked_at, "error": self.error,
             "remaining": self.remaining,
@@ -587,7 +761,7 @@ def _now() -> str:
 
 
 def _age_hours(checked_at: str) -> float | None:
-    if not checked_at:
+    if not isinstance(checked_at, str) or not checked_at:
         return None
     try:
         moment = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
@@ -609,7 +783,7 @@ def save_report(archive: Archive, report: Report, **details) -> None:
 
 
 def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_MAX_AGE_HOURS,
-          force: bool = False) -> Report:
+          force: bool = False, max_seconds: float = CHECK_SECONDS) -> Report:
     archive.require()
     rows = {row["id"]: row for row in archive.load()}
     report = Report("check", local=len(rows), checked_at=_now())
@@ -621,7 +795,7 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
     queued = {row["id"] for row in archive.pending()}
     state = archive.state()
     age = _age_hours(state.get("checked_at", ""))
-    if (not force and age is not None and 0 <= age < max_age_hours
+    if (not force and age is not None and 0 <= age < max_age_hours and state.get("status")
             and state.get("index_revision") == archive.revision()
             and (not (missing or queued) or state.get("status") == "partial")):
         report.cached = True
@@ -631,7 +805,8 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
         report.checked_at = state.get("checked_at", report.checked_at)
         report.remaining = max(state.get("remaining", 0), len(missing | queued))
         return report
-    listing = fetch_listing(fetcher, "/list?size=50&page=1")
+    deadline = time.monotonic() + max_seconds if max_seconds else 0.0
+    listing = fetch_listing(fetcher, "/list?size=50&page=1", deadline)
     report.transport = fetcher.used
     report.requests = fetcher.requests
     report.remote = listing.total
@@ -670,7 +845,7 @@ def _sweep_years(fetcher: Fetcher, seen: set[str], known: set[str],
         query = f"/list?from={first}&to={last}&size={PAGE_SIZE}&page={page}"
         try:
             listing = fetch_listing(fetcher, query, deadline)
-        except BudgetReached:
+        except (BudgetReached, RateLimited):
             windows.appendleft(window)
             break
         except SyncError:
@@ -700,6 +875,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
     rows = {row["id"]: row for row in archive.load()}
     seeded = archive.seed_additions(rows)
+    repaired = {row["id"] for row in seeded if row["id"] in rows}
     rows.update((row["id"], row) for row in seeded)
     report = Report("update", local=len(rows), checked_at=_now())
     listing = fetch_listing(fetcher, "/list?size=50&page=1", deadline)
@@ -745,16 +921,12 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         # A session cannot wait for hundreds of documents: stop at the budget and let
         # the next run continue where this one stopped.
         doc_id = row["id"]
-        document = None
-
-        def valid(html):
-            nonlocal document
-            document = parse_document(html, doc_id)
-            return document is not None
-
         try:
-            fetcher.get(f"/doc/{doc_id}", deadline=deadline, valid=valid)
+            document = fetch_document(fetcher, doc_id, deadline, None if dry_run else archive.path / PAGE_CACHE)
         except BudgetReached:
+            break
+        except RateLimited as exc:
+            report.error = str(exc)
             break
         except SyncError:
             report.skipped.append(doc_id)
@@ -770,7 +942,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         fields["chars"] = len(document.body)
         fetched.append((fields, document.body))
 
-    report.added = [row["id"] for row in seeded] + [fields["id"] for fields, _ in fetched]
+    report.added = [row["id"] for row in seeded if row["id"] not in repaired] + [fields["id"] for fields, _ in fetched]
     for fields, body in fetched:
         rows[fields["id"]] = fields
         queued.pop(fields["id"])
@@ -788,12 +960,14 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             local.update(patch)
             changed[row["id"]] = local
     report.updated = sorted(changed)
+    report.repaired = sorted(repaired)
 
     report.local = len(rows)
     report.transport = fetcher.used
     report.requests = fetcher.requests
+    report.error = fetcher.limited or report.error
     report.remaining = max(len(queued), listing.total - report.local, 0)
-    if report.remaining or incomplete:
+    if report.remaining or incomplete or report.error:
         report.status = "partial"
     elif listing.total < report.local:
         report.status = "local_extra"
@@ -807,9 +981,13 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     return report
 
 
-def render_report(report: Report, fmt: str) -> str:
+def render_report(report: Report, fmt: str, summary: bool = False) -> str:
     if fmt == "json":
-        return json.dumps(report.as_json(), ensure_ascii=False)
+        payload = report.as_json()
+        if summary:
+            for name in ("added", "updated", "repaired", "skipped"):
+                payload[name + "_count"] = len(payload.pop(name))
+        return json.dumps(payload, ensure_ascii=False)
     lines = ["# ECNote 快照%s" % ("检查" if report.action == "check" else "更新"), ""]
     lines.append("- 本地文档：%d" % report.local)
     lines.append("- 站点文档：%s" % (report.remote if report.remote is not None else "未知"))
@@ -822,6 +1000,8 @@ def render_report(report: Report, fmt: str) -> str:
                                             "…" if len(report.added) > 8 else ""))
     if report.updated:
         lines.append("- 元数据更新 %d 篇：%s" % (len(report.updated), "、".join(report.updated[:8])))
+    if report.repaired:
+        lines.append("- 从框架补齐分页正文 %d 篇：%s" % (len(report.repaired), "、".join(report.repaired[:8])))
     if report.remaining:
         lines.append("- 剩余 %d 篇未取，下次运行继续" % report.remaining)
     if report.skipped:
@@ -846,20 +1026,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="结论在该小时数内复用，0 表示每次都联网")
     parser.add_argument("--force", action="store_true", help="忽略缓存结论，强制联网检查")
     parser.add_argument("--limit", type=int, default=0, help="本次最多写入的文档数")
-    parser.add_argument("--max-seconds", type=float, default=0,
-                        help="本次最多占用的秒数，到时停止并留下剩余篇数")
+    parser.add_argument("--max-seconds", type=float,
+                        help="本轮联网预算，检查默认 15 秒，更新默认不限，0 表示不设总预算")
     parser.add_argument("--refresh-meta", type=int, default=PAGE_SIZE,
                         help="按站点列表刷新最近 N 篇的标题、日期与状态")
     parser.add_argument("--no-repair", action="store_true", help="跳过按年度补齐缺失文档")
     parser.add_argument("--transport", choices=("auto", "direct", "reader"), default="auto")
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--dry-run", action="store_true", help="只报告将要发生的变更")
+    parser.add_argument("--summary", action="store_true", help="JSON 中仅返回变更计数，不展开文档 ID")
     parser.add_argument("--fail-on-stale", action="store_true",
                         help="检查结果为 stale 或 partial 时以退出码 2 结束")
     parser.add_argument("--user-agent", default=DEFAULT_UA)
     args = parser.parse_args(argv)
 
-    if min(args.limit, args.refresh_meta, args.max_seconds, args.max_age_hours) < 0 or args.timeout <= 0:
+    if min(args.limit, args.refresh_meta, args.max_seconds or 0, args.max_age_hours) < 0 or args.timeout <= 0:
         parser.error("篇数与时间预算须为非负数，网络超时须大于零")
     fetcher = Fetcher(transport=args.transport, timeout=args.timeout, user_agent=args.user_agent)
     try:
@@ -868,15 +1049,16 @@ def main(argv: list[str] | None = None) -> int:
             if args.update:
                 report = update(archive, fetcher, limit=args.limit, refresh_meta=args.refresh_meta,
                                 repair=not args.no_repair, dry_run=args.dry_run,
-                                max_seconds=args.max_seconds)
+                                max_seconds=args.max_seconds or 0)
             else:
-                report = check(archive, fetcher, max_age_hours=args.max_age_hours, force=args.force)
+                report = check(archive, fetcher, max_age_hours=args.max_age_hours, force=args.force,
+                               max_seconds=CHECK_SECONDS if args.max_seconds is None else args.max_seconds)
     except (SyncError, OSError, ValueError) as error:
         report = Report("update" if args.update else "check", status="unknown",
                         error=str(error), checked_at=_now())
-        print(render_report(report, args.format))
+        print(render_report(report, args.format, args.summary))
         return 1
-    print(render_report(report, args.format))
+    print(render_report(report, args.format, args.summary))
     if args.fail_on_stale and report.status in ("stale", "partial"):
         return 2
     return 0

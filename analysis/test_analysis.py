@@ -17,6 +17,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest  # noqa: E402
 import forecasts  # noqa: E402
+import settle  # noqa: E402
 from tables import read_table  # noqa: E402
 
 SHAPE = np.array([100, 90, 80, 80, 90, 120, 200, 300, 350, 330, 300, 280,
@@ -32,7 +33,40 @@ def table(days: int = 12, ahead=None, realtime=None) -> pd.DataFrame:
     }, index=pd.DatetimeIndex(times, name="time"))
 
 
+class SettlementTest(unittest.TestCase):
+    def test_both_methods_reconcile_negative_prices_and_explicit_units(self):
+        path = Path(__file__).with_name("examples") / "settlement.csv"
+        for method, contract, day in [(1, "-2200", "67575"), (2, "65200", "175")]:
+            with path.open(encoding="utf-8") as source:
+                total, detail = settle.calculate(settle.input_rows(source, settle.HEADER), method, details=True)
+            self.assertEqual(list(total["fees_cny"].values()), [contract, day, "1320", "66695", "43920", "-22775"])
+            self.assertEqual([row[5] for row in detail], [str(36000 + 1950 + 1260), str(29200 - 1775 + 60)])
+        header = settle.HEADER[:4] + settle.HEADER[6:]
+        raw = [",".join(header).replace("MWh", "千瓦时"), "A,100000,.35,.38,108000,.42"]
+        for method in (1, 2):
+            total, _ = settle.calculate(settle.input_rows(raw, header), method, realtime_only=True)
+            self.assertEqual(float(total["fees_cny"]["电能量费"]), 42360)
+            self.assertNotIn("日前项", total["fees_cny"])
+        with self.assertRaisesRegex(ValueError, "重复"):
+            settle.calculate(settle.input_rows([*raw, raw[1]], header), 2, realtime_only=True)
+
+
 class TableTest(unittest.TestCase):
+    def test_compact_dates_integer_periods_and_standalone_timestamp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text("交易日;时段;日前电价(元/MWh);负荷(kW)\n20261201;1;3;3000\n20261201;96;-1;2000\n", encoding="gb18030")
+            result = read_table(path, periods_per_day=96, require_date=True)
+            self.assertEqual(result.index[-1], pd.Timestamp("2026-12-01 23:45"))
+            self.assertEqual(result["ahead"].tolist(), [3, -1])
+            self.assertEqual(result["load"].tolist(), [3, 2])
+            path.write_text("日期,时段,价格\n2026-11-30,1.5,300\n2026-12-01,3,400\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "时段"):
+                read_table(path, periods_per_day=96)
+            path.write_text("日期,时段,价格\n2026-11-30,24:00:01,300\n2026-12-01,03:00:00,400\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "时段"):
+                read_table(path)
+
     def test_a_platform_export_is_read_by_its_column_names(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "价格表.csv"
@@ -61,6 +95,21 @@ class TableTest(unittest.TestCase):
             self.assertIn("realtime", read_table(path, "实时").columns)
             self.assertIn("ahead", read_table(path, "日前").columns)
 
+    def test_clock_ranges_supply_the_grid_even_when_half_the_readings_are_missing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sparse.csv"
+            header = "date,time,real_time(CNY/MWh)\n"
+            path.write_text(header + "2026-12-01,23:15-23:30,4\n2026-12-01,23:45-00:00,3\n", encoding="utf-8")
+            data = read_table(path)
+            self.assertEqual(data.attrs["periods_per_day"], 96)
+            self.assertFalse(data.attrs["period_end"])
+            self.assertEqual(data["realtime"].tolist(), [4, 3])
+            with self.assertRaisesRegex(ValueError, "交割区间"):
+                read_table(path, periods_per_day=48)
+            path.write_text(header + "2026-12-01,23:45-24:77,3\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "交割区间"):
+                read_table(path)
+
     def test_price_unit_and_reference_power_series_are_distinguished(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "market.xlsx"
@@ -79,6 +128,18 @@ class TableTest(unittest.TestCase):
             self.assertEqual(spread.tolist(), [-97, -196])
             net, _ = forecasts.read_series(path, "净负荷")
             self.assertEqual(net.tolist(), [30, 30])
+
+    def test_excel_can_select_the_data_sheet_after_a_cover_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "多表行情.xlsx"
+            data = pd.DataFrame({"交易日": pd.to_datetime(["2026-06-01"] * 2), "时段": [1, 2],
+                                 " 日前价格(元/MWh) ": [-2.5, 1.5], "实时价格(元/MWh)": [100, 200]})
+            with pd.ExcelWriter(path, engine="openpyxl") as book:
+                pd.DataFrame({"说明": ["封面"]}).to_excel(book, sheet_name="摘要", index=False)
+                data.to_excel(book, sheet_name="结算点", index=False)
+            rows = read_table(path, source_columns={"sheet": "结算点"}, periods_per_day=96)
+            self.assertEqual(rows.index[-1], pd.Timestamp("2026-06-01 00:15"))
+            self.assertEqual(rows["ahead"].tolist(), [-2.5, 1.5])
 
     def test_unknown_interval_and_duplicate_timestamps_fail(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -215,6 +276,14 @@ class ForecastTest(unittest.TestCase):
 
 
 class BacktestTest(unittest.TestCase):
+    def test_batched_dispatch_preserves_day_boundaries_at_ties_and_negative_prices(self):
+        prices = np.array([[10, 10, 10, 10], [-100, 0, 100, 0], [100, 0, -100, 0]] * 51, dtype=float)
+        daily = backtest.storage_days(prices, 1, 100, 200, 100)
+        self.assertEqual(len(daily), len(prices))
+        self.assertEqual([row["value"] for row in daily], [0, 20000, 20000] * 51)
+        self.assertEqual([row["charged"] for row in daily], [0, 100, 100] * 51)
+        self.assertEqual([row["cycles"] for row in daily], [0, .5, .5] * 51)
+
     def test_the_spread_and_the_sweep(self):
         ahead, realtime = np.array([300.0, 300.0]), np.array([400.0, 200.0])
         gap = backtest.spread(ahead, realtime)
@@ -270,6 +339,22 @@ class BacktestTest(unittest.TestCase):
                 backtest.main()
             self.assertIn("排除 1 个价格不完整的交割日", out.getvalue())
             self.assertIn("表里最省的比例是 1.00，日均 100000.00 元", out.getvalue())
+
+    def test_end_of_interval_midnight_excludes_missing_days_and_flags_a_coarse_grid(self):
+        with tempfile.TemporaryDirectory() as folder:
+            prices = Path(folder) / "period-end.csv"
+            frame = table(3).drop(table(3).index[24:48])
+            frame.index += pd.Timedelta(hours=1)
+            frame.rename(columns={"ahead": "日前价格(元/MWh)", "realtime": "实时价格(元/MWh)"}).to_csv(prices, index_label="时间")
+            args = ["backtest.py", str(prices), "--load", "100", "--time-label", "end", "--summary",
+                    "--power", "4", "--capacity", "400", "--efficiency", "90"]
+            for extra, message in (([], "无法表示充放循环"), (["--soc-levels", "120"], "120 档 SOC")):
+                out = io.StringIO()
+                with patch.object(sys, "argv", args + extra), contextlib.redirect_stdout(out):
+                    backtest.main()
+                self.assertIn("使用 2 个完整交割日", out.getvalue())
+                self.assertIn("排除 1 个价格不完整的交割日", out.getvalue())
+                self.assertIn(message, out.getvalue())
 
     def test_weighted_daily_prices_match_interval_costs(self):
         with tempfile.TemporaryDirectory() as folder:

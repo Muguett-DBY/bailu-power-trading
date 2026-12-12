@@ -209,6 +209,25 @@ class DeploymentTest(unittest.TestCase):
         self.assertFalse((installed / "one").exists())
         self.assertEqual(edited.read_text(encoding="utf-8"), "personal instructions")
 
+    def test_plan_skips_equal_copies_and_bytecode_but_preserves_notes(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading", skills=("bill-review", "other"))
+        self.deploy_into(project)
+        folder = project / ".agents/skills"
+        cache = folder / "bill-review/__pycache__"
+        cache.mkdir()
+        (cache / "helpers.cpython-311.pyc").write_bytes(b"regenerable")
+        record = json.loads((project / self.deploy.MANIFEST).read_text(encoding="utf-8"))
+        self.assertEqual(list(self.deploy.changing_skill_paths(project, [folder], ["all"], record)), [])
+        self.assertEqual(list(self.deploy.changing_skill_paths(project, [folder], ["core"], record)),
+                         [".agents/skills/other"])
+        (folder / "other/note.md").write_bytes(b"mine")
+        (framework / "skills/power-trading/bill-review/SKILL.md").write_bytes(b"new")
+        self.quietly(self.deploy.deploy, project, [], True, False, [], groups=["core"])
+        self.assertEqual((folder / "bill-review/SKILL.md").read_bytes(), b"new")
+        self.assertEqual((folder / "other/note.md").read_bytes(), b"mine")
+        self.assertEqual([p.name for p in self.deploy.skills_of(["core", "power-trading"])], ["bill-review", "other"])
+
     def test_retry_registers_stock_and_repairs_interrupted_skill_refresh(self):
         project = self.home / "project"
         framework = self.framework_at(project / "bailu-power-trading")

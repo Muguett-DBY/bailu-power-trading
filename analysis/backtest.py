@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tables import PRICE_UNITS, add_column_options, column_options, read_table, regular_step
+from tables import PRICE_UNITS, add_column_options, column_options, price_notice, read_table, regular_step
 
 
 def spread(ahead: np.ndarray, realtime: np.ndarray) -> dict:
@@ -50,49 +50,59 @@ def sweep(ahead: np.ndarray, realtime: np.ndarray, load: np.ndarray, ratios, ban
     return pd.DataFrame(rows)
 
 
-def storage_bound(prices: np.ndarray, hours: float, power: float, capacity: float, efficiency: float, levels: int = 40) -> dict:
-    """The most a battery starting and ending the day at half full can make on
-    these prices: by dynamic programming over the levels of charge, so with the
-    grid of levels as its only approximation."""
+def storage_days(prices: np.ndarray, hours: float, power: float, capacity: float,
+                 efficiency: float, levels: int = 40) -> list[dict]:
+    """Solve independent delivery days together, starting and ending each half full."""
     unit = capacity / levels
     eta = efficiency / 100
     step = min(levels, int(power * hours / (unit * eta)))
     moves = np.arange(-step, step + 1)
-    # Standing still comes first, so that where several moves are worth the same the smallest is taken.
+    # First maximum wins: prefer standing still, then the smallest transfer.
     moves = moves[np.argsort(np.abs(moves), kind="stable")]
-    # What the grid gives or takes for a move of one level: charging loses to efficiency, delivering loses from it.
     grid = np.where(moves > 0, moves * unit / eta, moves * unit * eta)
     feasible = np.abs(grid) <= power * hours
     moves, grid = moves[feasible], grid[feasible]
-    charge = np.arange(levels + 1)
-    value = np.full(levels + 1, -np.inf)
-    value[levels // 2] = 0.0
-    plan = []
-    for price in prices:
-        best = np.full(levels + 1, -np.inf)
-        choice = np.zeros(levels + 1, dtype=int)
-        for move, taken in zip(moves, grid):
-            before = charge - move
-            ok = (before >= 0) & (before <= levels)
-            candidate = np.full(levels + 1, -np.inf)
-            candidate[ok] = value[before[ok]] - price * taken
-            better = candidate > best
-            best[better], choice[better] = candidate[better], move
-        value = best
-        plan.append(choice)
-    if not np.isfinite(value[levels // 2]):
-        return {"value": None}
-    level, delivered = levels // 2, []
-    for choice in reversed(plan):
-        move = choice[level]
-        delivered.append(move * unit * eta if move < 0 else move * unit / eta)
-        level -= move
-    out = np.array(delivered[::-1])
-    return {
-        "value": float(value[levels // 2]),
-        "charged": float(out[out > 0].sum()), "discharged": float(-out[out < 0].sum()),
-        "cycles": float(-out[out < 0].sum() / capacity),
-    }
+    start = levels // 2
+    results = []
+    # Bound the path history independently of the number of years in the export.
+    for offset in range(0, len(prices), 128):
+        block = prices[offset:offset + 128]
+        days, intervals = block.shape
+        values = np.full((days, levels + 1), -np.inf)
+        values[:, start] = 0
+        choices = np.zeros((intervals, days, levels + 1), dtype=np.min_scalar_type(-levels))
+        for tick, price in enumerate(block.T):
+            best = values.copy()
+            for move, taken in zip(moves[1:], grid[1:]):
+                # Only source and destination states inside the SOC grid are feasible.
+                origin = slice(None, -move) if move > 0 else slice(-move, None)
+                target = slice(move, None) if move > 0 else slice(None, move)
+                candidate = values[:, origin] - price[:, None] * taken
+                better = candidate > best[:, target]
+                np.copyto(best[:, target], candidate, where=better)
+                choices[tick, :, target][better] = move
+            values = best
+        day = np.arange(days)
+        level = np.full(days, start)
+        transfers = np.empty((days, intervals))
+        for tick in reversed(range(intervals)):
+            move = choices[tick, day, level]
+            transfers[:, tick] = np.where(move < 0, move * unit * eta, move * unit / eta)
+            level -= move
+        for value, flow in zip(values[:, start], transfers):
+            if not np.isfinite(value):
+                results.append({"value": None})
+                continue
+            discharged = float(-flow[flow < 0].sum())
+            results.append({"value": float(value), "charged": float(flow[flow > 0].sum()),
+                            "discharged": discharged, "cycles": discharged / capacity})
+    return results
+
+
+def storage_bound(prices: np.ndarray, hours: float, power: float, capacity: float,
+                  efficiency: float, levels: int = 40) -> dict:
+    """The original single-day API shares the batch solver."""
+    return storage_days(np.asarray(prices)[None, :], hours, power, capacity, efficiency, levels)[0]
 
 
 def main() -> None:
@@ -103,9 +113,13 @@ def main() -> None:
     parser.add_argument("--assess-price", type=float, default=0.0, help="考核电价（元/兆瓦时，默认 0 即不考核）")
     parser.add_argument("--assess-rate", type=float, default=0.1, help="考核比例（默认 0.1）")
     parser.add_argument("--ratio-max", type=float, default=1.0, help="日前申报比例最多扫到多少（默认 1.0，即最多报到用电量）")
+    parser.add_argument("--summary", action="store_true", help="省略逐档申报表，完整结果仍可写入 --out")
     parser.add_argument("--power", type=float, help="储能功率（兆瓦）")
     parser.add_argument("--capacity", type=float, help="储能容量（兆瓦时）")
     parser.add_argument("--efficiency", type=float, default=100.0, help="单程效率，百分数（默认 100）")
+    parser.add_argument("--soc-levels", type=int, default=40, help="储能 SOC 分档数，使用偶数以便从半满开始")
+    parser.add_argument("--time-label", choices=("auto", "start", "end"), default="auto",
+                        help="整点时间戳代表区间起点或终点，默认识别 24:00 为终点")
     parser.add_argument("--periods-per-day", type=int, help="每日时段数")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
     add_column_options(parser)
@@ -117,7 +131,10 @@ def main() -> None:
     if options.periods_per_day is not None and (options.periods_per_day < 1 or 1440 % options.periods_per_day):
         parser.error("--periods-per-day 须为 1440 的正因数。")
     if options.power is not None or options.capacity is not None:
-        if not (options.power and options.power > 0 and options.capacity and options.capacity > 0 and 0 < options.efficiency <= 100):
+        if options.soc_levels < 2 or options.soc_levels % 2:
+            parser.error("--soc-levels 需要正偶数。")
+        if not (options.power and options.capacity and np.isfinite((options.power, options.capacity)).all()
+                and options.power > 0 and options.capacity > 0 and 0 < options.efficiency <= 100):
             parser.error("储能情景需要正功率、正容量和 0 至 100 之间的单程效率。")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -125,58 +142,70 @@ def main() -> None:
         table = read_table(options.table, price_unit=options.price_unit,
                            periods_per_day=options.periods_per_day, require_date=True,
                            source_columns=column_options(options))
-        step = regular_step(table.index, options.periods_per_day)
+        step = regular_step(table.index, table.attrs["periods_per_day"])
     except ValueError as error:
         parser.error(str(error))
     if "ahead" not in table or "realtime" not in table:
         raise SystemExit("表里要同时有日前价格和实时价格两列。")
-    table = table.replace([np.inf, -np.inf], np.nan).dropna(subset=["ahead", "realtime"])
+    price_notice(table)
+    end_label = options.time_label == "end" or (options.time_label == "auto" and table.attrs["period_end"])
+    delivery = table.index - step if end_label else table.index
+    calendar = delivery.normalize()
+    valid = np.isfinite(table[["ahead", "realtime"]].to_numpy()).all(axis=1)
+    table = table.loc[valid]
     if table.empty:
         raise SystemExit("表里没有可用的日前和实时价格。")
     ahead, realtime = table["ahead"].to_numpy(float), table["realtime"].to_numpy(float)
     name = Path(options.table).name
     hours = step.total_seconds() / 3600
     gap = spread(ahead, realtime)
-    print(f"**价差与日前申报回测**：{name}，{len(table)} 个时段（{table.index[0]:%Y-%m-%d} 至 {table.index[-1]:%Y-%m-%d}），每 {step.total_seconds() / 60:g} 分钟一点。\n")
+    included = calendar[valid]
+    print(f"**价差与日前申报回测**：{name}，{len(table)} 个时段（交割日 {included[0]:%Y-%m-%d} 至 {included[-1]:%Y-%m-%d}），每 {step.total_seconds() / 60:g} 分钟一点。\n")
     print(f"**价差（日前 − 实时）**：平均 {gap['mean']:+.2f}，标准差 {gap['std']:.2f}；5%、50%、95% 分位是 {gap['low']:+.2f}、{gap['median']:+.2f}、{gap['high']:+.2f} 元/兆瓦时；"
           f"日前高于实时的时段占 {gap['ahead_above'] * 100:.1f}%。\n")
     # A daily volume is only assigned to complete delivery days.
-    delivery = table.index - step if table.attrs["period_end"] else table.index
     expected = int(pd.Timedelta(days=1) / step)
-    grouped = table.groupby(delivery.date)
-    days = [(date, part) for date, part in grouped if len(part) == expected]
-    if not days:
+    # Sorted unique time slots on a validated grid form contiguous daily blocks.
+    counts = included.value_counts(sort=False)
+    complete = counts.index[counts == expected]
+    if not len(complete):
         parser.error("没有价格齐全的交割日可用于日均申报或储能回测。")
-    skipped = len(grouped) - len(days)
+    skipped = (calendar[-1] - calendar[0]).days + 1 - len(complete)
+    print(f"日均情景使用 {len(complete)} 个完整交割日。")
     if skipped:
         print(f"申报和储能情景排除 {skipped} 个价格不完整的交割日。")
     ratios = np.unique(np.append(np.round(np.arange(0, options.ratio_max, 0.05), 2), options.ratio_max))
-    weighted_prices = []
-    for _, part in days:
-        if "load" in part:
-            shape = part["load"].to_numpy(float)
-            if not np.isfinite(shape).all() or (shape < 0).any() or shape.sum() <= 0:
-                parser.error("完整交割日的负荷含缺测、负值或零合计。请核对原表。")
-            share = shape / shape.sum()
-        else:
-            share = np.full(len(part), 1 / len(part))
-        weighted_prices.append((part["ahead"].to_numpy(float) @ share, part["realtime"].to_numpy(float) @ share))
+    keep = included.isin(complete)
+    profiles = ahead[keep].reshape(-1, expected)
+    actual = realtime[keep].reshape(-1, expected)
+    if "load" in table:
+        shape = table["load"].to_numpy(float)[keep].reshape(-1, expected)
+        total = shape.sum(axis=1, keepdims=True)
+        if not np.isfinite(total).all() or (shape < 0).any() or (total <= 0).any():
+            parser.error("完整交割日的负荷含缺测、负值或零合计。请核对原表。")
+        share = shape / total
+        weighted_ahead = (profiles * share).sum(axis=1)
+        weighted_realtime = (actual * share).sum(axis=1)
+    else:
+        weighted_ahead, weighted_realtime = profiles.mean(axis=1), actual.mean(axis=1)
     # Each ratio applies to every interval's share, so only the two load-weighted prices and the daily volume vary by day.
-    weighted_ahead, weighted_realtime = np.asarray(weighted_prices).T
-    per_day = sweep(weighted_ahead, weighted_realtime, np.full(len(days), options.load), ratios,
+    per_day = sweep(weighted_ahead, weighted_realtime, np.full(len(complete), options.load), ratios,
                     options.band, options.assess_price, options.assess_rate).set_index("ratio")
     best = per_day["cost"].idxmin()
     terms = f"允许偏差 ±{options.band * 100:g}%，超出的电量按 {options.assess_price:g} 元/兆瓦时 × {options.assess_rate * 100:g}% 考核" if options.assess_price else "不计考核"
     print(f"**日前申报比例**：一天买 {options.load:g} 兆瓦时，{terms}；比例从 0 扫到 {options.ratio_max:g}。\n")
-    print("| 日前申报比例 | 日均电费（元） | 其中日前 | 其中实时结算 | 其中考核 | 日均偏差电量（兆瓦时） |")
-    print("|--:|--:|--:|--:|--:|--:|")
-    for ratio in ratios:
-        row = per_day.loc[ratio]
-        print(f"| {ratio:.2f} | {row['cost']:.2f} | {row['dayahead']:.2f} | {row['realtime']:.2f} | {row['assessment']:.2f} | {row['deviation']:+.2f} |")
+    def share_text(ratio):
+        return f"{ratio:.2f}" if round(ratio, 2) == ratio else str(float(ratio))
+
+    if not options.summary:
+        print("| 日前申报比例 | 日均电费（元） | 其中日前 | 其中实时结算 | 其中考核 | 日均偏差电量（兆瓦时） |")
+        print("|--:|--:|--:|--:|--:|--:|")
+        for ratio, row in per_day.iterrows():
+            print(f"| {share_text(ratio)} | {row['cost']:.2f} | {row['dayahead']:.2f} | {row['realtime']:.2f} | {row['assessment']:.2f} | {row['deviation']:+.2f} |")
     summary = f"全部按实时价买（比例 0）日均 {per_day.loc[0.0, 'cost']:.2f} 元"
     if 1.0 in per_day.index:
         summary += f"；申报等于用电量（比例 1）日均 {per_day.loc[1.0, 'cost']:.2f} 元"
-    print(f"\n{summary}；表里最省的比例是 {best:.2f}，日均 {per_day.loc[best, 'cost']:.2f} 元。")
+    print(f"\n{summary}；表里最省的比例是 {share_text(best)}，日均 {per_day.loc[best, 'cost']:.2f} 元。")
     if options.out:
         try:
             per_day.to_csv(options.out, mode="x", encoding="utf-8-sig")
@@ -184,14 +213,18 @@ def main() -> None:
             parser.error(f"输出文件已存在，请使用新文件名：{options.out}")
         print(f"回测的表已写入 {options.out}。")
     if options.power and options.capacity:
-        results = [storage_bound(part["ahead"].to_numpy(float), hours, options.power, options.capacity, options.efficiency)
-                   for _, part in days]
+        levels = options.soc_levels
+        if options.capacity / levels > options.power * hours * options.efficiency / 100:
+            print("当前 SOC 一档超过每时段可充电量，网格无法表示充放循环。可提高 --soc-levels 后复算。")
+            results = []
+        else:
+            results = storage_days(profiles, hours, options.power, options.capacity, options.efficiency, levels)
         results = [one for one in results if one["value"] is not None]
         if results:
             value = np.mean([one["value"] for one in results])
             cycles = np.mean([one["cycles"] for one in results])
             print(f"\n**储能历史情景**（{options.power:g} 兆瓦、{options.capacity:g} 兆瓦时、单程效率 {options.efficiency:g}%，"
-                  f"以历史日前价和 40 档 SOC 回算，每天从半满回到半满）。日均 {value:.2f} 元，约 {cycles:.2f} 个循环。")
+                  f"以历史日前价和 {levels} 档 SOC 回算，每天从半满回到半满）。日均 {value:.2f} 元，约 {cycles:.2f} 个循环。")
     print("\n说明：这些是对过去的计算，不是建议；允许偏差和考核标准以所在省份现行规则为准；日前申报的上限、曲线约束等未计入。")
 
 

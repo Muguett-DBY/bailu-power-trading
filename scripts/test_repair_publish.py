@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import unittest
@@ -72,6 +73,8 @@ class Provider:
             assert "--force" not in args and "--no-follow-tags" in args
             self.writes.append(("push", args[-1]))
             self.remote = PATCH
+            if self.pull:
+                self.pull["head"]["sha"] = PATCH
             return ""
         raise AssertionError(command)
 
@@ -108,7 +111,12 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.publish("github", provider)["status"], "existing")
         self.assertEqual(provider.writes, [("push", f"{PATCH}:refs/heads/{BRANCH}")])
         provider.pull["state"] = "closed"
-        self.assertEqual(self.publish("github", provider)["state"], "closed")
+        closed = self.publish("github", provider)
+        self.assertEqual((closed["state"], closed["status"]), ("closed", "pending"))
+        provider.pull = provider.make_pull(OLD, "merged")
+        self.assertEqual(self.publish("github", provider)["status"], "pending")
+        provider.pull = provider.make_pull(PATCH, "merged")
+        self.assertEqual(self.publish("github", provider)["status"], "existing")
         self.assertEqual(len(provider.writes), 1)
 
     def test_mirror_lag_and_unsafe_branch_never_mutate(self):
@@ -157,6 +165,17 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(status, {"platform": "github", "status": "ok", "state": "open", "url": url,
                                   "head": PATCH, "checks": "failed", "failed_checks": ["Verify Windows"]})
         self.assertEqual(api.call_args.args[-1], "/repos/Muguett-DBY/bailu-power-trading/pulls/12")
+
+    def test_anonymous_pr_read_uses_the_signed_in_cli_when_the_public_quota_is_exhausted(self):
+        provider = Provider("github")
+        response = subprocess.CompletedProcess([], 0, json.dumps(provider.make_pull(PATCH, "merged")))
+        route = "/repos/Muguett-DBY/bailu-power-trading/pulls/12"
+        with (patch.object(publisher, "environment_token", return_value=""),
+              patch.object(publisher, "api", side_effect=publisher.ApiError(403, "GET", route)),
+              patch.object(publisher, "process", return_value=response) as cli):
+            status = publisher.inspect_pull(Path.cwd(), "github", "https://github.com/Muguett-DBY/bailu-power-trading/pull/12")
+        self.assertEqual(status["state"], "merged")
+        cli.assert_called_once_with(Path.cwd(), ["gh", "api", "--hostname", "github.com", route])
 
     def test_github_remote_status_falls_back_to_checks_api_when_gh_is_missing(self):
         provider = Provider("github")

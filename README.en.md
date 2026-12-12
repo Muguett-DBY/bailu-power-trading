@@ -16,7 +16,18 @@ Set up the current folder as a Bailu electricity-trading workspace using Git and
 
 The shared skill location is `.agents/skills/`. Use `--host` to add a host-specific location when needed. Hosts that can read local files can also load a skill explicitly through its `SKILL.md`. See [host setup and discovery](docs/agent-hosts.md).
 
-Ask the agent “How do I use Bailu to check a bill?” for the inputs, steps, and deliverables. All four skill groups are installed by default. Use repeatable `--skill-group` flags to select `power-trading`, `office`, `data`, or `design`. On an existing project, run its local `scripts/deploy.py` with the complete selection. Use `--skill-group all` to restore all groups. Updates reuse the saved selection.
+Ask the agent “How do I use Bailu to check a bill?” for the inputs, steps, and deliverables. All four skill groups are installed by default. Use `--skill-group core` to list just eight workflows in the host while keeping the source skills available on demand. For a custom set, repeat `--skill-group` with `power-trading`, `office`, `data`, or `design`. On an existing project, run its local `scripts/deploy.py` with the complete selection. Use `--skill-group all` to restore all groups. Updates reuse the saved selection.
+
+## Reproduce a monthly reconciliation
+
+From the framework directory, create a fresh demo folder, then compare the twelve simulated statements with the workbook in one run.
+
+```sh
+uv run --project office --locked --extra pdf-tools python office/examples/monthly_case.py demo
+uv run --project office --locked python office/reconcile.py demo/总表.xlsx demo/结算单 --output demo/check --formats xlsx docx pptx
+```
+
+Of 24 comparisons, 23 match. The September statement on page 3 exceeds the value in `月度汇总!C10` by CNY 1,280. The JSON file keeps the source values and locations. Adapt the [field mapping](office/examples/settlement-spec.json) before using your own files.
 
 ## Workflows
 
@@ -43,7 +54,7 @@ flowchart LR
 
 ## Update and verify
 
-Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.4 → v0.8.8** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md) · [Gitee mirror runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.9 → v0.9.0** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md) · [Gitee mirror runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
 
 If the installed updater is missing or predates v0.8.2, the agent starts with the current bootstrap from GitHub or Gitee. It also uses the current bootstrap to finish the request if an old updater exits without a current report or a matching deployment commit. The host needs workspace and official update access, Git, and Python. [Agent update steps](skills/power-trading/framework-maintenance/SKILL.md)
 
@@ -53,10 +64,14 @@ Ask your agent to fix a framework bug and submit pull requests to GitHub and Git
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 
-The release includes 892 handbook topics, 151 official documents, 18 verified policy-version records and the bundled ECNote snapshot. GitHub refreshes the snapshot twice daily and publishes changes after validation. On-demand syncs write to the project's `.bailu/ecnote/` directory. The issuing authority determines which rule applies on a given date. [ECNote sync guide](skills/power-trading/ecnote-sync/SKILL.md) · [Sync runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
+The release includes 892 handbook topics, 154 official documents, 18 verified policy-version records and the bundled ECNote snapshot. GitHub refreshes the snapshot twice daily and publishes changes after validation. On-demand syncs write to the project's `.bailu/ecnote/` directory. The issuing authority determines which rule applies on a given date. [ECNote sync guide](skills/power-trading/ecnote-sync/SKILL.md) · [Sync runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
 
 ```text
-python scripts/knowledge_coverage.py --check --format json
+python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
+python scripts/lookup.py 中长期 交易周期 --region 山东 --full-text --limit 3
+python scripts/knowledge_coverage.py --check --summary --format json
+python analysis/settle.py --csv analysis/examples/settlement.csv --method 1
 ```
 
 [Development tests](README.md#开发与复验) · [Agent reference](docs/agent-reference.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)

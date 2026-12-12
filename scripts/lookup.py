@@ -1,0 +1,538 @@
+"""Find short, traceable leads across the installed policy and project libraries."""
+
+import argparse
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date
+import json
+from pathlib import Path
+import re
+from types import SimpleNamespace
+from typing import NamedTuple
+import sys
+
+if __package__:
+    from . import knowledge_coverage as coverage
+    from .policy_text import ORDINAL, fold, query_terms, region_name
+    from .project_paths import deployment_project, user_store
+else:
+    import knowledge_coverage as coverage
+    from policy_text import ORDINAL, fold, query_terms, region_name
+    from project_paths import deployment_project, user_store
+
+FRAMEWORK = Path(__file__).resolve().parents[1]
+LABELS = {"registry": "版本登记", "official": "官方文库", "project": "项目资料", "handbook": "手册", "ecnote": "ECNote"}
+HEADING = re.compile(r"^## (.+)$", re.M)
+
+
+@dataclass(eq=False)
+class Query:
+    """One set of terms and its own ranking, shared only for the duration of this call."""
+
+    terms: list[str]
+    cited: dict
+    results: list = field(default_factory=list)
+    issues: list = field(default_factory=list)
+    scanned: bool = False
+
+
+class Entry(NamedTuple):
+    source: str
+    title: str
+    region: str
+    issued: str
+    key: str
+    root: Path
+    url: str
+
+    @property
+    def path(self):
+        return self.root / self.key if self.source == "official" else self.root / "docs" / f"{self.key}.md"
+
+
+def excerpt(text, terms, aliases=(), *, item=None):
+    # Keep the page and unit of the best line, even when the clause number is only in the heading.
+    page, unit, heading = "", "", ""
+    best, line, where = None, "", None
+    for number, value in enumerate(text.splitlines(), 1):
+        if value.startswith("## PDF 第 ") and (match := re.match(r"## PDF 第 (\d+) 页$", value)):
+            page = match[1]
+            continue
+        if value.startswith("## [第 ") and (match := re.match(r"## \[第 (\d+) 页\]", value)):
+            page = match[1]
+            continue
+        if value.startswith("### [#U") and (match := re.match(r"### \[#(U\d+)\](.*)", value)):
+            unit, heading = match[1], fold(match[2])
+            continue
+        if not value.strip() or value.startswith(("关键词：", "依据：", "# ", "> ")):
+            continue
+        lower = fold(value)
+        score = (sum(t in lower or t in heading for t in terms),
+                 sum(heading.startswith(t) or (t.startswith("第") and lower.startswith(t)) for t in terms),
+                 sum(alias in lower for alias in aliases))
+        if best is None or score > best:
+            best, line, where = score, value.strip(), (page, unit, number)
+    if not line:
+        return ""
+    page, unit, number = where
+    if item is not None and page and unit:
+        item["location"] = f"第 {page} 页 · {unit}"
+        item["url"] += f"?page={page}#{unit}"
+    if item is not None and item.get("source") == "official":
+        item["line"] += number
+        if page:
+            item["location"] = f"PDF 第 {page} 页"
+    lower = line.lower()
+    at = min((i for term in terms if (i := lower.find(term)) >= 0), default=-1)
+    if at < 0:
+        compact = fold(line)
+        pos = min((i for term in terms if (i := compact.find(term)) >= 0), default=0)
+        at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
+    start = max(0, at - 34)
+    return ("…" if start else "") + line[start:start + 140] + ("…" if len(line) > start + 140 else "")
+
+
+def version_status(record, day):
+    if record.get("kind") == "征求意见稿":
+        return "征求意见稿，不能作为生效依据"
+    if day:
+        if record.get("repealed_on") and day >= record["repealed_on"]:
+            return "已到登记废止日"
+        if record.get("effective_on") and day < record["effective_on"]:
+            return "尚未施行"
+        if record.get("original_end_on") and day >= record["original_end_on"]:
+            return "已到原定届满日，续行依据待核"
+        if day > record["checked_on"]:
+            return "晚于核验日，需复核"
+    return "适用范围及后续修订待核"
+
+
+def cited_versions(records, terms):
+    """A specific rule and clause must not resolve to that clause of a document quoting the rule."""
+    if not any(re.fullmatch(ORDINAL, term) for term in terms):
+        return {}
+    cited = {}
+    for row in records:
+        keys = (row["id"], row["title"], row.get("number", ""), *row.get("archive_ids", ()))
+        aliases = tuple(map(fold, keys))
+        if any(term in aliases or (term.endswith("号") and any(c.isdigit() for c in term)
+                                   and re.search(r"(?<!\d)" + re.escape(term) + "$", aliases[2]))
+               for term in terms):
+            cited[row["id"]] = "\n".join(aliases)
+    return cited
+
+
+def versions(records, terms, region, day, cited):
+    by_id = {r["id"]: r for r in records}
+    for row in records:
+        if region and region not in row["province"]:
+            continue
+        extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], row["province"], *row.get("archive_ids", ()))
+        text = "\n".join(map(fold, (row["title"], *extra)))
+        if not (all(term in text for term in terms) or (
+                row["id"] in cited
+                and all(term in text or term in fold(row["basis"]) for term in terms))):
+            continue
+        result = {"source": "registry", "id": row["id"], "title": row["title"], "region": row["province"],
+                  "url": row["source_url"], "status": version_status(row, day), "excerpt": row["basis"]}
+        for key in ("number", "effective_on", "repealed_on", "original_end_on", "checked_on", "evidence_url"):
+            if row.get(key):
+                result[key] = row[key]
+        if local := row.get("local_document"):
+            result["path"] = f"knowledge/documents/{local}"
+        if row.get("related"):
+            result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
+        exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
+        yield (140 if exact or row["id"] in cited else 98), row.get("effective_on", ""), result
+
+
+def handbook(files, terms, region):
+    for path, text in files:
+        if region and region not in text:
+            continue
+        if not all(t in text for t in terms):
+            compact = fold(text)
+            if not all(t in compact for t in terms):
+                continue
+        sections = list(HEADING.finditer(text))
+        previous, line = 0, 1
+        for i, heading in enumerate(sections):
+            start = heading.start()
+            line += text.count("\n", previous, start)
+            previous = start
+            body = text[heading.end():sections[i + 1].start() if i + 1 < len(sections) else None].strip()
+            title = heading[1].strip()
+            if region and region not in title and region not in body and region not in text.split("\n", 1)[0]:
+                continue
+            if not all(term in title or term in body for term in terms):
+                section = fold(title) + " " + fold(body)
+                if not all(term in section for term in terms):
+                    continue
+            keywords = body.split("\n", 1)[0]
+            aliases = [fold(s) for s in keywords[4:].split("、")] if keywords.startswith("关键词：") else []
+            normal_title = fold(title)
+            lead = normal_title + " " + " ".join(aliases)
+            score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
+            if all(t in normal_title for t in terms):
+                score += 15
+            if title and normal_title in terms:
+                score += 15
+            if path.stem == "glossary" and all(t in aliases for t in terms):
+                score += 25
+            if not region and path.stem.startswith("province-"):
+                score -= 8
+            item = {"source": "handbook", "title": title, "path": f"knowledge/handbook/{path.name}",
+                    "line": line, "_section": (body, aliases)}
+            basis = next((s for s in body.splitlines() if s.startswith("依据：")), "")
+            if basis:
+                item["basis"] = basis[3:163]
+            yield score, "", item
+
+
+def project_documents(project, query, region, limit, issues):
+    store = user_store(project, ".bailu-knowledge", "项目知识库")
+    if not store.is_dir():
+        return
+    if __package__:
+        from .project_knowledge import find_sources
+    else:
+        from project_knowledge import find_sources
+    records, problems = find_sources(store, SimpleNamespace(kind=None, region=region, query=query, limit=limit))
+    issues.extend(problems)
+    for record in records:
+        item = {key: record[key] for key in ("title", "path", "region", "effective_date", "indexing", "location", "excerpt")
+                if record.get(key)}
+        item["source"] = "project"
+        yield 88 if "excerpt" in item else 96, record["imported_at"], item
+
+
+def catalogues(knowledge, snapshot, sources, issues, only=None):
+    if "official" in sources:
+        for row in coverage.catalogue(knowledge / "documents" / "catalogue.csv"):
+            if only is not None and row["文件"] not in only:
+                continue
+            yield ("official", row["标题"], row["省份或区域"], row["日期"], row["站点"],
+                   row["文件"], knowledge / "documents", row["来源"])
+    if "ecnote" in sources:
+        bundled = knowledge / "ecnote"
+        base_rows = json.loads((bundled / "index.json").read_text(encoding="utf-8"))
+        verified = {row["id"] for row in base_rows if row.get("pages")}
+        seen = set()
+        for root in dict.fromkeys((snapshot, bundled)):
+            if root != bundled and not (root / "index.json").is_file():
+                continue
+            if root != bundled and (root / ".sync-change/.ready").exists():
+                issues.append("项目快照更新中断，暂用内置快照。请运行 ecnote_sync.py --update。")
+                continue
+            available = coverage.archive_ids(root) if root != bundled else None
+            incomplete = 0
+            try:
+                rows = base_rows if root == bundled else json.loads((root / "index.json").read_text(encoding="utf-8"))
+                if not isinstance(rows, list):
+                    raise ValueError("索引应为数组")
+            except (OSError, ValueError) as exc:
+                if root == bundled:
+                    raise
+                issues.append(f"项目 ECNote 索引无法读取，已使用内置快照。{exc}")
+                continue
+            for row in rows:
+                key = row["id"]
+                if key in seen or (only is not None and key not in only):
+                    continue
+                if available is not None and key not in available:
+                    incomplete += 1
+                    continue
+                if root != bundled and key in verified and not row.get("pages"):
+                    continue
+                seen.add(key)
+                if not coverage.ARCHIVE_ID.fullmatch(key):
+                    raise ValueError(f"ECNote 文档 ID 无效：{key}")
+                meta = "\n".join((key.lower(), fold(row["doc_no"]), row["category"], row["publisher"].lower()))
+                yield "ecnote", row["title"], row["province"], row["date"], meta, key, root, coverage.ARCHIVE_URL + key
+            if incomplete:
+                issues.append(f"项目快照缺少 {incomplete} 份正文，已查内置副本。请运行 ecnote_sync.py --update。")
+
+
+def body_text(path, source, item=None):
+    text = path.read_text(encoding="utf-8")
+    if source == "ecnote":
+        return coverage.archive_payload(text)
+    payload = text.split("\n\n", 2)[-1]
+    if item is not None:
+        item["line"] = text.count("\n", 0, len(text) - len(payload))
+    return payload
+
+
+def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache):
+    """Plan every query against one catalogue and read each candidate body once per pass."""
+    targeted, bodies = defaultdict(list), defaultdict(list)
+    references = {q: [t for t in q.terms if t.endswith("号") and any(c.isdigit() for c in t)] for q in queries}
+    only = None
+    if not full_text and all(q.cited for q in queries):
+        only = {key for key, ref in registered.items() if any(ref in q.cited for q in queries)}
+    issues, eligible = [], {}
+    for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only):
+        if cache and not region and source == "ecnote":
+            eligible[key] = root
+        if region and region not in area:
+            continue
+        entry = Entry(source, title, area, issued, key, root, url)
+        ref = registered.get(key)
+        heading = fold(title)
+        number = meta.split("\n", 2)[1] if source == "ecnote" else ""
+        base = heading + "\n" + (meta if source == "ecnote" else fold(meta)) + "\n" + area
+        for q in queries:
+            pinned = ref in q.cited
+            if q.cited and not pinned and not full_text:
+                continue
+            haystack = base + "\n" + q.cited[ref] if pinned else base
+            missing = [term for term in q.terms if term not in haystack]
+            if missing:
+                specific = pinned or key.lower() in q.terms or heading in q.terms or any(
+                    t in number for t in references[q])
+                (targeted if specific else bodies)[entry].append((q, missing))
+                continue
+            exact = fold(key) in q.terms or heading in q.terms
+            score = (81 if source == "official" else 62) + (35 if exact else 0)
+            if source == "ecnote":
+                if ref:
+                    score += 15
+                if number not in ("", "无") and any(t in number and any(c.isdigit() for c in t) for t in q.terms):
+                    score += 8
+                if area == "国家" and not region:
+                    score += 2
+            score += 9 * sum(t in heading or t in number for t in q.terms) / len(q.terms)
+            q.results.append((score, issued, document(*entry)))
+
+    before = {q: len(q.results) for q in queries}
+    scan_bodies(targeted, targeted=True)
+    active = set()
+    for q in queries:
+        q.issues.extend(issues)
+        if q.cited and q.scanned and len(q.results) == before[q]:
+            q.issues.append("指定文件的本地正文未命中该条，请核对发布机关原文。")
+        if full_text or (not q.cited and not any(not region or item["source"] in {"registry", "official", "ecnote"}
+                                                 for _, _, item in q.results)):
+            active.add(q)
+    if not active or not bodies:
+        return
+    if len(active) < len(queries):
+        bodies = {entry: [(q, terms) for q, terms in batch if q in active] for entry, batch in bodies.items()}
+    indexed = None
+    if eligible:
+        if __package__:
+            from .lookup_index import matching_queries
+        else:
+            from lookup_index import matching_queries
+        searches = ((entry.key, batch) for entry, batch in bodies.items() if batch and entry.source == "ecnote")
+        indexed = matching_queries(cache, eligible, searches, lambda path: fold(body_text(path, "ecnote")))
+    scan_bodies(bodies, indexed=indexed)
+
+
+def scan_bodies(bodies, *, targeted=False, indexed=None):
+    for entry, batch in bodies.items():
+        if not batch:
+            continue
+        cached = entry.source == "ecnote" and indexed is not None
+        text = "" if cached else body_text(entry.path, entry.source)
+        if len(batch) > 1 and not cached:
+            text = fold(text)
+        for q, missing in batch:
+            q.scanned = True
+            if cached:
+                hit = (entry.key, q) in indexed
+            elif len(batch) > 1:
+                hit = all(t in text for t in missing)
+            else:
+                hit = body_matches(text, missing)
+            if hit:
+                item = document(*entry)
+                item["_body"] = entry.path, missing
+                score = 57 if entry.source == "official" else 39
+                q.results.append((score + (56 if targeted else 0), entry.issued, item))
+
+
+def body_matches(text, missing):
+    if all(t in text for t in missing):
+        return True
+    if any(t[0] not in text for t in missing if not t[0].isascii() and t[0] != "零"):
+        return False
+    plain = all(not t.startswith("第") and "零" not in t and t.isalpha() and not t.isascii()
+                and t.upper() == t for t in missing)
+    compact = "".join(text.split()) if plain else fold(text)
+    return all(t in compact for t in missing)
+
+
+def document(source, title, area, issued, key, root, url):
+    item = {"source": source, "region": area, "title": title, "date": issued, "url": url}
+    if source == "official":
+        item["path"] = "knowledge/documents/" + key
+    else:
+        item.update(id=key, _root=root)
+    return item
+
+
+def lookup(knowledge, project, query, **options):
+    return lookup_many(knowledge, project, [query], **options)[0]
+
+
+def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None):
+    sources = set(sources or LABELS)
+    region = region_name(region)
+    records = []
+    if sources.intersection(("registry", "ecnote", "official")):
+        records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
+    files = ()
+    if "handbook" in sources:
+        files = ((path, path.read_text(encoding="utf-8")) for path in sorted((knowledge / "handbook").glob("*.md")))
+        if len(requests) > 1:
+            files = list(files)
+    queries = []
+    for words in requests:
+        terms = query_terms(words)
+        if not terms or limit < 1:
+            raise ValueError("请给出检索词和正整数 --limit")
+        q = Query(terms, cited_versions(records, terms))
+        if "registry" in sources:
+            q.results.extend(versions(records, terms, region, day, q.cited))
+        if "project" in sources and project:
+            q.results.extend(project_documents(project, words, region, limit, q.issues))
+        if "handbook" in sources:
+            q.results.extend(handbook(files, terms, region))
+        queries.append(q)
+    if sources.intersection(("official", "ecnote")):
+        snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
+        registered = {key: row["id"] for row in records for key in row.get("archive_ids", ())}
+        registered.update({row["local_document"]: row["id"] for row in records if row.get("local_document")})
+        documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache)
+    return [finish(q, knowledge, records, limit, day) for q in queries]
+
+
+def finish(q, knowledge, records, limit, day):
+    results, terms, issues = q.results, q.terms, q.issues
+    results.sort(key=lambda row: (row[0], row[1]), reverse=True)
+    selected = []
+    evidence = None
+    for _, _, item in results[:limit]:
+        if item["source"] == "official":
+            version = next((r for r in records if r.get("local_document") == item["path"].removeprefix("knowledge/documents/")), None)
+            if version:
+                item["registry_id"] = version["id"]
+                if version.get("number"):
+                    item["number"] = version["number"]
+                item["version_status"] = version_status(version, day)
+                if version["source_url"] != item["url"]:
+                    item["official_url"] = version["source_url"]
+        if "_section" in item:
+            body, aliases = item.pop("_section")
+            item["excerpt"] = excerpt(body, terms, aliases)
+        if "_body" in item:
+            path, missing = item.pop("_body")
+            item["excerpt"] = excerpt(body_text(path, item["source"], item), missing, item=item)
+        if item["source"] == "ecnote":
+            if evidence is None:
+                evidence = json.loads((knowledge / "ecnote/evidence.json").read_text(encoding="utf-8"))
+            info = coverage.archive_evidence(knowledge, item["id"], item.pop("_root"),
+                                             records=records, evidence=evidence)
+            item["path"] = info["path"]
+            if info["archive_status"]:
+                item["status"] = "收录标注 " + info["archive_status"]
+            item["warnings"] = [coverage.WARNING_LABELS[k] for k in info["warnings"]]
+            if info["warnings"]:
+                item.pop("excerpt", None)
+            if info["official_references"]:
+                item["official_references"] = info["official_references"]
+            if info["official_version"]:
+                version = info["official_version"]
+                item["registry_id"] = version["id"]
+                item["official_url"] = version["source_url"]
+                if version.get("evidence_url"):
+                    item["evidence_url"] = version["evidence_url"]
+                if day or version.get("kind") == "征求意见稿":
+                    item["version_status"] = version_status(version, day)
+        selected.append(item)
+    if any(item["source"] == "ecnote" for item in selected):
+        issues.append("ECNote 仅供定位，引用前检查快照并回查发布机关原文。")
+    return {"results": selected, "scanned_bodies": q.scanned, "issues": issues}
+
+
+def render(data):
+    for item in data["results"]:
+        line = f"【{LABELS[item['source']]}】{item['title']}"
+        if item.get("number"):
+            line += " · " + item["number"]
+        print(line)
+        details = [item[key] for key in ("region", "date", "status", "version_status", "location") if item.get(key)]
+        if item.get("indexing") in ("metadata", "truncated"):
+            details.append("仅索引元数据" if item["indexing"] == "metadata" else "正文索引已截断")
+        for key, name in (("effective_on", "施行"), ("repealed_on", "废止"), ("original_end_on", "原定届满"),
+                          ("checked_on", "核验"), ("effective_date", "项目标注")):
+            if key in item:
+                details.append(name + " " + item[key])
+        if details:
+            print(" · ".join(details))
+        if item.get("related"):
+            print("关联 " + "、".join(item["related"]))
+        if item.get("registry_id"):
+            print("核验登记 " + item["registry_id"])
+        for key in ("excerpt", "basis", "url"):
+            if item.get(key):
+                print(item[key])
+        if item.get("official_url"):
+            print("发布机关 " + item["official_url"])
+        if item.get("evidence_url"):
+            print("补充依据 " + item["evidence_url"])
+        if item.get("path"):
+            print(item["path"] + (f"#{item['line']}" if "line" in item else ""))
+        for warning in item.get("warnings", ()):
+            print(warning)
+        for url in item.get("official_references", ()):
+            print(url)
+    if not data["results"]:
+        print("未命中。可拆分检索词、改用文号或放宽地区。")
+    for issue in data["issues"]:
+        print(issue)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="一次定位版本登记、官方原文、项目资料、手册和 ECNote。")
+    parser.add_argument("query", nargs="+", help="空格分开的检索词，须全部命中")
+    parser.add_argument("--also", action="append", default=[], help="追加一组独立问题，多词用引号包住。可重复")
+    parser.add_argument("--region", default="", help="地区，例如 山东、华北区域 或 国家")
+    parser.add_argument("--date", type=date.fromisoformat, help="交易日 YYYY-MM-DD")
+    parser.add_argument("--source", action="append", choices=LABELS, help="只查指定来源，可重复")
+    parser.add_argument("--project", type=Path)
+    parser.add_argument("--full-text", action="store_true", help="即使已命中也搜索官方及 ECNote 正文")
+    parser.add_argument("--cache", action="store_true", help="连续全文查询时在项目内建立并复用 ECNote 检索缓存")
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    args = parser.parse_args()
+    try:
+        if args.project and not (args.project / ".bailu-install.json").exists():
+            project = args.project.resolve(strict=True)
+        else:
+            project = deployment_project(FRAMEWORK, args.project)
+        cache = None
+        if args.cache:
+            folder = user_store(project or FRAMEWORK, ".bailu", "检索缓存")
+            cache = folder / "ecnote-search.tsv"
+        requests = [args.query] + [[words] for words in args.also]
+        replies = lookup_many(FRAMEWORK / "knowledge", project, requests, region=args.region,
+                              day=args.date.isoformat() if args.date else "", sources=args.source,
+                              limit=args.limit, full_text=args.full_text, cache=cache)
+        if args.format == "json":
+            data = ([{"query": " ".join(words), **reply} for words, reply in zip(requests, replies)]
+                    if args.also else replies[0])
+            print(json.dumps(data, ensure_ascii=False))
+        else:
+            for words, reply in zip(requests, replies):
+                if args.also:
+                    print("# " + " ".join(words))
+                render(reply)
+    except (ValueError, KeyError, OSError) as exc:
+        parser.exit(1, f"检索失败：{exc}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -51,13 +52,21 @@ def api(origin: str, token: str, route: str, *, method: str = "GET", body: dict 
         headers["Content-Type"] = "application/json"
     request = Request(origin + route, json.dumps(body).encode() if body is not None else None,
                       headers, method=method)
-    try:
-        with build_opener(NoRedirect()).open(request, timeout=20) as stream:
-            return json.load(stream)
-    except HTTPError as error:
-        raise ApiError(error.code, method, route.partition("?")[0]) from None
-    except (URLError, TimeoutError, HTTPException, json.JSONDecodeError):
-        raise PublishError(f"{method} {route.partition('?')[0]} 连接失败或响应无效") from None
+    opener = build_opener(NoRedirect())
+    # Retry reads once. A lost creation response is reconciled by looking up the branch.
+    attempts = 2 if method == "GET" else 1
+    for attempt in range(attempts):
+        try:
+            with opener.open(request, timeout=12) as stream:
+                return json.load(stream)
+        except HTTPError as error:
+            error.close()
+            if attempt + 1 == attempts or error.code not in (408, 500, 502, 503, 504):
+                raise ApiError(error.code, method, route.partition("?")[0]) from None
+        except (URLError, TimeoutError, ConnectionError, HTTPException, json.JSONDecodeError):
+            if attempt + 1 == attempts:
+                raise PublishError(f"{method} {route.partition('?')[0]} 连接失败或响应无效") from None
+        time.sleep(0.35)
 
 
 def process(repo: Path, command: list[str], *, input_text: str | None = None,
@@ -166,6 +175,16 @@ def result_for(platform: str, host: str, upstream: str, pull: dict, status: str)
             "url": f"https://{host}/{upstream}/{path}/{number}"}
 
 
+def submission(platform: str, host: str, upstream: str, pull: dict, status: str, head: str) -> dict:
+    result = result_for(platform, host, upstream, pull, status)
+    remote = (pull.get("head") or {}).get("sha")
+    if result["state"] == "closed" or (result["state"] == "merged" and remote != head):
+        result.update(status="pending", reason="原 PR 已结束，未接纳当前补丁。请在最新基线上用新编号复现并验证。")
+    elif remote != head:
+        result.update(status="pending", reason="PR 尚未显示已验证的提交。请稍后用原编号重新核对。")
+    return result
+
+
 def summarize_checks(checks: list[tuple[str, str]]) -> dict:
     failed = [name for name, state in checks if state in {"fail", "cancel"}]
     if failed:
@@ -220,7 +239,21 @@ def inspect_pull(repo: Path, platform: str, url: str) -> dict:
         if not matched:
             raise PublishError("PR 地址不属于官方仓库")
         token = environment_token(platform)
-        pull = api(origin, token, f"/repos/{upstream}/pulls/{matched[1]}")
+        route = f"/repos/{upstream}/pulls/{matched[1]}"
+        try:
+            pull = api(origin, token, route)
+        except ApiError as error:
+            # Public reads share a small IP quota. Reuse a signed-in GitHub CLI
+            # for this one read without exporting its credential to the process.
+            if platform != "github" or token or error.status != 403:
+                raise
+            try:
+                reply = process(repo, ["gh", "api", "--hostname", host, route])
+                if reply.returncode:
+                    raise error
+                pull = json.loads(reply.stdout)
+            except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+                raise error from None
         if not isinstance(pull, dict) or pull.get("number") != int(matched[1]):
             raise PublishError("平台未返回对应的 PR")
         result = result_for(platform, host, upstream, pull, "ok")
@@ -265,8 +298,9 @@ def publish(repo: Path, platform: str, branch: str, base_sha: str, title: str, b
         can_push = permissions.get("push", login.casefold() == owner.casefold())
         target = upstream if can_push else f"{login}/{REPOSITORY}"
         pull = find_pull(request, route, branch, target)
-        if pull is not None and (pull.get("state") in {"closed", "merged"} or pull["head"].get("sha") == head):
-            return result_for(platform, host, upstream, pull, "existing")
+        if pull is not None and (pull.get("state") in {"closed", "merged"} or pull.get("merged_at")
+                                 or pull["head"].get("sha") == head):
+            return submission(platform, host, upstream, pull, "existing", head)
 
         public_config = (("http.followRedirects", "false"), ("core.hooksPath", os.devnull))
         upstream_url = f"https://{host}/{upstream}.git"
@@ -294,7 +328,8 @@ def publish(repo: Path, platform: str, branch: str, base_sha: str, title: str, b
                 if remote_ref(repo, target_url, ref, config) != head:
                     raise PublishError("远端修复分支与已核验提交不一致")
         if pull is not None:
-            return result_for(platform, host, upstream, pull, "existing")
+            refreshed = find_pull(request, route, branch, target)
+            return submission(platform, host, upstream, refreshed or pull, "existing", head)
 
         source_ref = branch if target == upstream else f"{login}:{branch}"
         try:
@@ -303,9 +338,9 @@ def publish(repo: Path, platform: str, branch: str, base_sha: str, title: str, b
         except PublishError:
             # A response can be lost after the host creates the PR.
             if existing := find_pull(request, route, branch, target):
-                return result_for(platform, host, upstream, existing, "existing")
+                return submission(platform, host, upstream, existing, "existing", head)
             raise
-        return result_for(platform, host, upstream, pull, "created")
+        return submission(platform, host, upstream, pull, "created", head)
     except (PublishError, OSError, subprocess.TimeoutExpired, SystemExit) as error:
         reason = str(error) if isinstance(error, (PublishError, SystemExit)) else "发布命令暂不可用或超时"
         return {"platform": platform, "status": "pending", "reason": reason}

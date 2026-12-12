@@ -277,7 +277,10 @@ def verify_source_data(source: Path) -> None:
         policy = json.loads((archive / "index.json").read_text(encoding="utf-8"))
         if not isinstance(policy, list) or not policy:
             raise ValueError("没有政策索引记录")
-        documents = {path.name for path in (archive / "docs").glob("*.md") if path.is_file()}
+        documents = set()
+        if (archive / "docs").is_dir():
+            with os.scandir(archive / "docs") as entries:
+                documents = {e.name for e in entries if e.name.endswith(".md") and e.is_file(follow_symlinks=False)}
         if any(row["id"] + ".md" not in documents for row in policy):
             raise ValueError("政策索引与原文文件不一致")
         missing = [name for name in KNOWLEDGE_REQUIRED if not (source / name).is_file()]
@@ -287,7 +290,10 @@ def verify_source_data(source: Path) -> None:
         raise SystemExit(f"本地知识库文件检查失败：{error}") from None
     checker = source / "scripts/knowledge_coverage.py"
     # The initial manifest used --format only; releases with --check validate contents.
-    mode = ["--check"] if "--check" in checker.read_text(encoding="utf-8") else []
+    checker_source = checker.read_text(encoding="utf-8")
+    mode = ["--check"] if "--check" in checker_source else []
+    if mode and "--summary" in checker_source:
+        mode.append("--summary")
     checked = subprocess.run([sys.executable, str(checker), *mode, "--format", "json"], cwd=source,
                              capture_output=True, text=True, encoding="utf-8", errors="replace",
                              env={**os.environ, "PYTHONIOENCODING": "utf-8"})
@@ -695,7 +701,12 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
         raise SystemExit("预检期间框架源码发生修改，请保存修改后重试。")
     # The candidate installer knows exactly which project adapters it writes.
     # Ask it to plan without writing so rollback includes new host paths too.
-    planned = subprocess.run([*deploy_command(project, preview, directories, hosts, groups), "--plan"], cwd=preview,
+    record = install_record(project)
+    no_skills = not (record.get("skillsEnabled", True) or groups or directories)
+    plan_command = deploy_command(project, preview, directories, hosts, groups)
+    if no_skills:
+        plan_command.append("--no-skills")
+    planned = subprocess.run([*plan_command, "--plan"], cwd=preview,
                              capture_output=True, text=True, encoding="utf-8", errors="replace",
                              env={**os.environ, "BAILU_PREVIOUS_SOURCE": str(source),
                                   "BAILU_GIT_EXECUTABLE": git_executable()})
@@ -705,7 +716,6 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
     files = [project / name for name in [MANIFEST, *plan["rules"]] if name != "AGENTS.md" or project != source]
     legacy_name = ".pi/extensions/bailu-ask-user.ts"
     legacy = project / legacy_name
-    record = install_record(project)
     if (legacy_name in record.get("files", []) and not legacy.is_symlink()
             and legacy.is_file() and legacy.resolve().is_relative_to(project)
             and hashlib.sha256(legacy.read_bytes()).hexdigest() == record.get("hashes", {}).get(legacy_name)):
@@ -746,7 +756,7 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
             staged_record = preview.parent / MANIFEST
             staged_record.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             staged_record.replace(project / MANIFEST)
-        deploy_and_check(project, source, directories, hosts=hosts, groups=groups,
+        deploy_and_check(project, source, directories, no_skills=no_skills, hosts=hosts, groups=groups,
                          source_verified=True, source_commit=tip)
     except (OSError, ValueError, KeyError, SystemExit, KeyboardInterrupt) as error:
         rollback_errors = []
@@ -800,7 +810,7 @@ def main() -> None:
     parser.add_argument("--mirror", choices=MIRRORS, help="首选镜像，失败后尝试另一个")
     parser.add_argument("--skills-dir", action="append", default=[], help="项目内的技能目录，可重复指定")
     parser.add_argument("--skill-group", action="append", default=[],
-                        help="替换技能组，可重复，如 power-trading、office、design、data、all")
+                        help="替换技能组，可重复，如 core、power-trading、office、design、data、all")
     parser.add_argument("--host", action="append", default=[], help="项目级宿主适配，例如 workbuddy 或 claude-code，可重复")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-update", action="store_true", help="检查是否能从公开镜像快进升级")

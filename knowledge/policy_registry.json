@@ -2,6 +2,8 @@
   "documents": [
     {
       "id": "cn-medium-2025-1656",
+      "article_count": 98,
+      "local_document": "国家/发改能源规〔2025〕1656号-电力中长期市场基本规则.md",
       "title": "电力中长期市场基本规则",
       "province": "国家",
       "category": "中长期",
@@ -51,6 +53,8 @@
     },
     {
       "id": "cn-spot-2023-1217",
+      "article_count": 129,
+      "local_document": "国家/发改能源规〔2023〕1217号-电力现货市场基本规则（试行）.md",
       "title": "电力现货市场基本规则（试行）",
       "province": "国家",
       "category": "现货",
@@ -82,6 +86,8 @@
     },
     {
       "id": "cn-settlement-2025-976",
+      "article_count": 56,
+      "local_document": "国家/发改能源规〔2025〕976号-电力市场计量结算基本规则.md",
       "title": "电力市场计量结算基本规则",
       "province": "国家",
       "category": "结算",

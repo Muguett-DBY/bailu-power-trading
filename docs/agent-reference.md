@@ -13,19 +13,25 @@
 | 快照是不是最新 | `python scripts/ecnote_sync.py --project "<项目>" --check --format json` 查状态。按需 `--update` 后再检索，站点不可达时注明检查时间 |
 | 输配电价、电压档、线损与煤电容量电价 | `knowledge/data/tariffs.txt`，核对电网、适用周期和计价单位 |
 
-在框架目录用宿主的文件搜索或 Git 查证据。先搜索引，再打开对应正文和附件。
+在框架目录先运行一次检索，再打开相关段落和附件。按文号查条款时尽量同时给出条号。`--date` 用于和已登记的施行、废止和核验日期比对，不会替你推断适用地区。`--source` 可重复指定 `registry`、`official`、`project`、`handbook` 或 `ecnote`。默认同时查询这五类来源。检索词用空格分开，要求同时出现。查不全时加 `--full-text`，或移除可能排除全国性文件的地区筛选。
 
 ```sh
-git grep -n -F "LMP" -- knowledge/handbook/glossary.md
-git grep -n -F "1656号" -- knowledge/policy_registry.json
-git grep -n -F "京津唐电网电力中长期交易实施细则" -- knowledge/ecnote/index.csv
+python scripts/lookup.py LMP --source handbook --limit 2
+python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
+python scripts/lookup.py 京津唐电网电力中长期交易实施细则 --source ecnote --format json
+python scripts/lookup.py 电量偏差 交易周期 --full-text --cache --limit 3
 ```
+
+同时查几组问题时，用 `--also "中长期 交易周期"` 逐组追加。每组独立排序，共用一次正文扫描。`--format json` 在批量模式下按输入顺序返回数组，每项含 `query`。跨命令多次全文搜索时加 `--cache`。首次建立 ECNote 文本缓存，多次查询共享，原件变化时重建。按文号、单地区或单份资料检索时可省略。内置资料和用户导入资料都可以用 `第98条` 查找 `第九十八条`。
 
 问「文件怎么说」时，给原句及页码或条号。问「这一天适用哪版」时，核对目标日期、市场与主体，再查原文的施行、过渡、修订和废止条款。不同地区转载同一文号时，查原发布机关及适用范围。只掌握离线版就给该版的证据和核验日期。
 
 逐时段电价、可变基金和实时行情取自对应时段的正式文件或用户资料。`python scripts/knowledge_coverage.py --region 天津 --format json` 可盘点正文和已核验记录覆盖。
 
 ## 结算、对账与台账
+
+- 符合发改能源规〔2023〕1217 号第九十二条的用户侧电能量费用 [`analysis/settle.py`](../analysis/README.md#复算电能量费) 批量复算，保留结算方式、参考点和负电价。账单与月表对数用 [`office/reconcile.py`](../office/README.md#核对结算总表)，一次生成底稿和交付件。
 
 - 结算、偏差、合约分解、分时电费、零售比较和储能估算按各自技能确定输入和公式。用 Python `Decimal` 从用户材料中的十进制文本取值，或在 Excel 中保留公式。元/千瓦时与元/兆瓦时、电量与功率要换算，按市场规则舍入。交付结果带算式、单位和数据位置。
 - 跨格式核对先从 Excel 取月份、单元格与值，从 PDF 取同期原值与页码。统一单位后逐项比较，分为一致、超差、缺项和公式缓存不可用，差额方向写清。按原件取数及报告生成见[办公工作流](../office/README.md)。
@@ -35,7 +41,7 @@ git grep -n -F "京津唐电网电力中长期交易实施细则" -- knowledge/e
 
 ## 报表与预测
 
-先按 `price-risk-check` 检查数据。月报、风险与统计图按对应技能处理，清楚标注时间区间、样本数、缺失值、币种和电量单位。[分析层](../analysis/README.md)提供基线预测及滚动回测。给预测结果时列出所用基线、回测误差和区间覆盖率。
+先按 `price-risk-check` 检查数据。月报、风险与统计图按对应技能处理，清楚标注时间区间、样本数、缺失值、币种和电量单位。[分析层](../analysis/README.md)提供基线预测及滚动回测，绘图时用 `uv run --project analysis --locked --extra charts` 加载 Matplotlib。给预测结果时列出所用基线、回测误差和区间覆盖率。
 
 项目记忆按照 `project-memory` 保存用户确认的偏好和事实。公共政策以官方原文为准，纠正的证据待确认时保留在项目范围内。
 

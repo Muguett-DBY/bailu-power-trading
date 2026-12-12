@@ -24,6 +24,8 @@ DEPLOYMENT_SCHEMA = 2
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
 SKILL_GROUPS = ("power-trading", "office", "design", "data")
+CORE = {"framework-help", "framework-maintenance", "policy-lookup", "project-knowledge",
+        "trading-workflow", "bill-review", "office-workflow", "market-forecasting"}
 COMMON_SKILLS = ".agents/skills"
 NATIVE_SKILLS = {
     "claude-code": ".claude/skills",
@@ -84,13 +86,16 @@ def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: 
 
 
 def skills_of(groups=("all",), *, source: Path | None = None) -> list[Path]:
-    return [entry.parent for group in (SKILL_GROUPS if "all" in groups else groups)
-            for entry in sorted(((source or FRAMEWORK) / "skills" / group).glob("*/SKILL.md")) if entry.is_file()]
+    root = (source or FRAMEWORK) / "skills"
+    return [entry.parent for group in SKILL_GROUPS
+            if group in groups or "all" in groups or "core" in groups and group in ("power-trading", "office")
+            for entry in sorted((root / group).glob("*/SKILL.md"))
+            if entry.is_file() and (group in groups or "all" in groups or entry.parent.name in CORE)]
 
 
 def selected_groups(requested: list[str], earlier: dict) -> list[str]:
     groups = requested or earlier.get("skillGroups", ["all"])
-    if not isinstance(groups, list) or not groups or any(group not in (*SKILL_GROUPS, "all") for group in groups):
+    if not isinstance(groups, list) or not groups or any(group not in (*SKILL_GROUPS, "core", "all") for group in groups):
         raise SystemExit("部署记录中的技能组无效，请使用 --skill-group 选择技能组。")
     return ["all"] if "all" in groups else list(dict.fromkeys(groups))
 
@@ -275,7 +280,7 @@ def retire_skills(project: Path, folder: Path, installed: list[str], active: set
 
 
 def unchanged_skill(target: Path, expected: str | None) -> bool:
-    return bool(expected and target.is_dir() and not target.is_symlink() and tree_digest(target) == expected)
+    return bool(expected and target.is_dir() and target.resolve() == target and tree_digest(target) == expected)
 
 
 def owned_legacy_question_extension(project: Path, record: dict) -> Path | None:
@@ -326,10 +331,13 @@ def refresh_skill(source: Path, target: Path, stage: Path | None = None) -> None
     if target.is_symlink() or (target.exists() and (not target.is_dir() or target.resolve() != target)):
         remove_skill_entry(target)
     if not target.exists():
-        shutil.copytree(source, target, symlinks=True, copy_function=lambda old, new: replace_skill_file(stage, old, new))
+        shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"),
+                        copy_function=lambda old, new: replace_skill_file(stage, old, new))
         return
-    remaining = {os.path.normcase(path.name): path for path in target.iterdir()}
+    remaining = {os.path.normcase(path.name): path for path in target.iterdir() if path.name != "__pycache__"}
     for path in source.iterdir():
+        if path.name == "__pycache__":
+            continue
         old = remaining.pop(os.path.normcase(path.name), None)
         destination = target / path.name
         if old is not None and old.name != path.name:
@@ -349,23 +357,40 @@ def stock_subset(observed: dict, *versions: dict) -> bool:
     return all(any(version.get(name) == blob for version in versions) for name, blob in observed.items())
 
 
-def copy_skills(project: Path, folders: list, manifest: dict, force: bool, *, reselect: bool) -> None:
-    sources = [(skill, skill_files(skill)) for skill in skills_of(manifest["skillGroups"])]
+def changing_skill_paths(project, folders, groups, earlier):
+    """Only files that can change need a rollback copy, including retired skills."""
+    stock = {skill.name: skill_files(skill) for skill in skills_of(groups)}
+    installed = installed_skills(earlier)
+    for folder in folders:
+        registered = installed.get(folder.relative_to(project).as_posix(), ())
+        for name in sorted(stock.keys() | set(registered)):
+            target = skill_target(project, folder, name)
+            if name in stock and target.is_dir() and target.resolve() == target and skill_files(target) == stock[name]:
+                continue
+            yield target.relative_to(project).as_posix()
+
+
+def copy_skills(project: Path, folders: list, manifest: dict, force: bool) -> None:
+    sources = []
+    for skill in skills_of(manifest["skillGroups"]):
+        current = skill_files(skill)
+        sources.append((skill, current, inventory_digest(current)))
     if not sources:
         raise SystemExit("选定的技能组缺少技能源码。")
-    active = {skill.name for skill, _ in sources}
+    active = {skill.name for skill, _, _ in sources}
     for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
         named = folder.relative_to(project).as_posix()
         installed = manifest["skills"].get(named, [])
-        if reselect:
+        if not active.issuperset(installed):
+            for name in set(installed) - active:
+                manifest["skillFiles"].pop(f"{named}/{name}", None)
             installed = retire_skills(project, folder, installed, active, manifest["skillHashes"])
-        for skill, current in sources:
+        for skill, current, digest in sources:
             target = skill_target(project, folder, skill.name)
             relative = target.relative_to(project).as_posix()
             occupied = target.exists() or target.is_symlink()
             owned = False
-            digest = inventory_digest(current)
             if occupied:
                 observed = skill_files(target) if target.is_dir() and target.resolve() == target else None
                 if observed is not None:
@@ -472,7 +497,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
         manifest["sourceCommit"] = commit
     binaries = owned_legacy_binaries(project, earlier)
     if with_skills:
-        copy_skills(project, skills, manifest, force, reselect=bool(groups))
+        copy_skills(project, skills, manifest, force)
     previous_hashes = earlier.get("hashes", {})
     written = rules(project, framework, previous_hashes, rule_files)
     # A rule file an earlier run wrote and this one left in place is still the deployment's.
@@ -590,14 +615,29 @@ def tree_digest(folder: Path) -> str:
 
 def skill_files(folder: Path) -> dict:
     inventory = {}
-    for path in sorted(folder.rglob("*")):
-        if path.is_symlink():
-            fingerprint = b"L" + os.fsencode(os.readlink(path)) + b"\x00"
-        elif path.is_file():
-            fingerprint = b"F" + bytes.fromhex(digest_of(path))
-        else:
-            fingerprint = b"D"
-        inventory[path.relative_to(folder).as_posix()] = fingerprint.hex()
+    pending = [(folder, "")]
+    while pending:
+        directory, prefix = pending.pop()
+        with os.scandir(directory) as children:
+            for entry in children:
+                name = prefix + entry.name
+                if entry.is_symlink():
+                    fingerprint = b"L" + os.fsencode(os.readlink(entry.path)) + b"\x00"
+                elif entry.is_file(follow_symlinks=False):
+                    with open(entry.path, "rb") as stream:
+                        fingerprint = b"F" + hashlib.sha256(stream.read()).digest()
+                else:
+                    if (not entry.is_dir(follow_symlinks=False) or
+                            (os.name == "nt" and entry.stat(follow_symlinks=False).st_reparse_tag ==
+                             stat.IO_REPARSE_TAG_MOUNT_POINT)):
+                        raise OSError(f"技能目录包含非常规文件或目录联接：{entry.path}")
+                    if entry.name == "__pycache__":
+                        with os.scandir(entry.path) as cache:
+                            if all(f.name.endswith(".pyc") and f.is_file(follow_symlinks=False) for f in cache):
+                                continue
+                    fingerprint = b"D"
+                    pending.append((entry.path, name + "/"))
+                inventory[name] = fingerprint.hex()
     return inventory
 
 
@@ -680,7 +720,7 @@ def main() -> None:
     parser.add_argument("--project", help="要工作的项目文件夹")
     parser.add_argument("--skills-dir", action="append", default=[], help="另外安装到项目内的技能目录，可重复")
     skill_mode = parser.add_mutually_exclusive_group()
-    skill_mode.add_argument("--skill-group", action="append", choices=(*SKILL_GROUPS, "all"), default=[],
+    skill_mode.add_argument("--skill-group", action="append", choices=(*SKILL_GROUPS, "core", "all"), default=[],
                             help="替换项目技能组，可重复，all 恢复全量；省略沿用当前选择")
     skill_mode.add_argument("--no-skills", action="store_true", help="不复制技能")
     parser.add_argument("--host", action="append", choices=HOST_NAMES, default=[], help="增加指定宿主的项目级适配，可重复")
@@ -710,13 +750,8 @@ def main() -> None:
         record = inside(project, project / MANIFEST)
         earlier = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
         folders, rule_files = deployment_plan(project, options.skills_dir, options.host, earlier)
-        installed = installed_skills(earlier) if options.skill_group else {}
-        names = {skill.name for skill in skills_of(selected_groups(options.skill_group, earlier))}
-        destinations = [
-            skill_target(project, folder, name).relative_to(project).as_posix()
-            for folder in folders
-            for name in sorted(names.union(installed.get(folder.relative_to(project).as_posix(), [])))
-        ]
+        groups = selected_groups(options.skill_group or [], earlier)
+        destinations = [] if options.no_skills else list(changing_skill_paths(project, folders, groups, earlier))
         plan = {"skills": [folder.relative_to(project).as_posix() for folder in folders],
                 "skillPaths": destinations, "rules": rule_files}
         if previous_source := os.getenv("BAILU_PREVIOUS_SOURCE"):

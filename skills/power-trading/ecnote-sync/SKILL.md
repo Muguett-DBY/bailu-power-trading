@@ -5,7 +5,7 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 # ECNote 快照同步
 
-框架随 `knowledge/ecnote/` 提供离线快照，其中有 `index.json`、`index.csv` 和 `docs/<id>.md`。已部署项目运行同步后，优先读取项目 `.bailu/ecnote/` 的相同文件。该处还记录检查日期和待处理条目。引用快照前先核对一次新旧。
+框架在 `knowledge/ecnote/` 提供内置快照。项目增量写入 `.bailu/ecnote/`。`scripts/lookup.py` 合并检索两处，旧副本缺页时优先选择已补齐的框架正文。引用前先核对一次新旧。
 
 [仓库同步任务](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)每天两次增量刷新内置快照。每轮最多抓取 35 篇正文，联网预算为 240 秒。超出本轮预算的条目和分页游标可随缓存续跑。任务仅提交通过完整性检查和专项回归的正文与索引。维护者可以手动运行任务，启用 `dry_run` 时只预览结果。
 
@@ -21,14 +21,15 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 - `status` 为 `local_extra`：本地多于站点，通常是被撤下的文件；照常使用，但在交付中注明快照日期。
 - 命令报 `无法读取 ECNote`：网络不可用或被站点限流。不要因此改写结论，按第 4 步降级。
 
-默认 24 小时内复用上次结论，不必每轮联网；用户明确要求「更新快照」「查最新」时加 `--force`。
+默认 24 小时内复用上次结论。联网检查默认预算 15 秒，可用 `--max-seconds` 调整。用户明确要求「更新快照」「查最新」时加 `--force`。
 
 ## 2. 再更新
 
-    python scripts/ecnote_sync.py --update --max-seconds 180 --format json
+    python scripts/ecnote_sync.py --update --max-seconds 180 --summary --format json
 
 - 新内容写入项目缓存。单份正文和两份目录先备妥再发布，中途被打断时重复运行 `--update` 可完成上次写入。已撤下的站点条目保留备查。
-- `added` 列出新收录或补回的正文，`updated` 列出目录资料变化，`skipped` 列出读不到正文的条目。默认核对最近 50 项的目录字段，可用 `--refresh-meta` 调节。
+- `added_count` 是新增或重新取得的正文数，`repaired_count` 是从框架补齐的旧记录数，`updated_count` 是目录变更数，`skipped_count` 是读取失败数。需逐篇 ID 时去掉 `--summary`。默认核对最近 50 项，可用 `--refresh-meta` 调节。
+- 站点分页单元号和法律条号按各自含义引用。中断时保留进度，整篇齐备才更新索引。收到限流或访问拒绝时本轮停止联网，明确剩余任务，之后再续取。
 - `--limit N` 最多请求 N 份待抓正文。`--max-seconds N` 限制联网阶段，预算用完时留下待抓清单和分页游标，下次继续。`--no-repair` 跳过按年度窗口补查。
 - 维护公开仓库的内置快照时，显式指定 `--archive knowledge/ecnote`，同步完成后再校验并提交。
 - 同一时间只允许一个同步任务；出现「另一个 ECNote 同步正在进行」时等它结束，不要删锁文件。
@@ -39,7 +40,7 @@ description: 检查并增量更新 ECNote 政策快照。用快照查规则、�
 
 更新后如需确认整库一致，运行：
 
-    python scripts/knowledge_coverage.py --project <项目根目录> --check --format json
+    python scripts/knowledge_coverage.py --project <项目根目录> --check --summary --format json
 
 `errors` 非空说明索引、正文或电价表不一致，先修复再交付。
 

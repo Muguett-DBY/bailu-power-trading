@@ -4,7 +4,13 @@
 
 快照由 `index.json`、`index.csv` 和归一化的 `docs/` 组成。`evidence.json` 单独登记可用于复核的发布机关链接。两份文档里合计六个内网失效链接已清除。站点页面、代理留档、登录页面和抓取日志保存在原始归档中。
 
-政策快照随公开仓库部署，可以离线检索。用宿主搜索工具在 `index.csv` 或 `index.json` 按地区、标题和文号筛选，按匹配的 `id` 打开 `docs/<id>.md` 核对正文。已知短语时，对筛出的正文文件搜索相关条款和上下文。
+政策快照随公开仓库部署，可以离线检索。在框架根目录运行 `python scripts/lookup.py 1656号第98条 --source ecnote --limit 2`，或用宿主搜索工具在 `index.csv` 中按地区、标题和文号筛选，按匹配的 `id` 打开 `docs/<id>.md` 核对正文。
+
+长文分多页展示。新采集的分页记录用 `pages` 标记页数，`clauses` 记录站点划分的文本单元数。`U0096` 一类锚点表示网页单元，法规条号以正文为准。同步会核对文件、页次、单元顺序与总数。中断时保留已验证的分段，下次核对首页后续取，整篇齐备后才更新索引。旧项目缺页时，检索优先采用已补齐的内置副本。
+
+站点目录篇数相等只说明计数一致。`ecnote_original_only` 表示需要找原件，`ecnote_incomplete` 提示分页或长度不符，`ecnote_extraction_damage` 提示乱码，`ecnote_missing_number` 表示发现只有年份、缺少序号的文号，`ecnote_low_quality` 表示站方标记了文字质量问题。此类材料仅用于定位。站点没有收录的文件仍需到发布机关查询。
+
+新部署的项目在 `.bailu/ecnote/` 只保存变化的正文和索引。该目录中的 `.overlay-v1` 用于区分增量和旧版整库副本。查项目总数用 `python scripts/knowledge_coverage.py --project <项目目录> --check --summary --format json`，直接数增量目录里的文件会漏掉内置文档。
 
 省份、日期、状态取自收录目录。索引中有历史通知、征求意见稿和解读文章，也有空白或未确认字段。需要判断某个交易日的适用规则时，请核对发布机关的原文及修订记录。框架独立核验的官方原文位于 `knowledge/documents/`。
 

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+from io import BytesIO
 from itertools import islice
 import json
 from pathlib import Path
@@ -11,14 +12,15 @@ import sys
 def pdf(path, start, limit, _):
     from pypdf import PdfReader
 
-    reader = PdfReader(path)
-    return {
-        "page_count": len(reader.pages),
-        "pages": [
-            {"page": index, "text": page.extract_text()}
-            for index, page in enumerate(islice(reader.pages, start - 1, start - 1 + limit), start)
-        ],
-    }
+    with path.open("rb") as stream:
+        reader = PdfReader(stream)
+        return {
+            "page_count": len(reader.pages),
+            "pages": [
+                {"page": index, "text": reader.pages[index - 1].extract_text()}
+                for index in range(start, min(len(reader.pages) + 1, start + limit))
+            ],
+        }
 
 
 def cells(rows, start):
@@ -38,7 +40,7 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
             selected = book.worksheets[0]
         # Exporters may emit dimensions (such as A1) smaller than the actual grid.
         selected.reset_dimensions()
-        window, formats, special, formulas = [], {}, {}, []
+        window, formats, special, formulas, errors = [], {}, {}, [], {}
         with closing(selected.iter_rows(min_row=start)) as rows:
             for row, line in enumerate(islice(rows, limit), start):
                 values = []
@@ -52,6 +54,8 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
                             value = value.text if isinstance(value, ArrayFormula) else special[cell.coordinate]
                         if include_formula_cache and cell.data_type == "f":
                             formulas.append((row, col, cell.coordinate, value))
+                        if cell.data_type == "e":
+                            errors[cell.coordinate] = value
                     values.append(value)
                 window.append({"row": row, "cells": values})
         result = {"sheets": book.sheetnames, "sheet": selected.title, "rows": window}
@@ -59,6 +63,8 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
             result["number_formats"] = formats
         if special:
             result["special_formulas"] = special
+        if errors:
+            result["cell_errors"] = errors
         if include_formula_cache:
             result["formulas"] = formula_cache(path, selected.title, start, formulas)
         return result
@@ -188,6 +194,73 @@ def slides(path, start, limit, _):
 
 
 READERS = {".pdf": pdf, ".xlsx": excel, ".xlsm": excel, ".docx": word, ".pptx": slides}
+
+
+def document_fragments(stream, suffix):
+    """Yield positions with visible text. Do not materialize whole sheets or run formulas."""
+    if suffix == ".pdf":
+        from pypdf import PdfReader
+
+        for index, page in enumerate(PdfReader(stream).pages, 1):
+            yield f"第 {index} 页", page.extract_text()
+    elif suffix == ".xlsx":
+        from openpyxl import load_workbook
+        from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
+
+        with closing(load_workbook(stream, read_only=True, data_only=False)) as book:
+            for sheet in book.worksheets:
+                sheet.reset_dimensions()
+                with closing(sheet.iter_rows()) as rows:
+                    for index, row in enumerate(rows, 1):
+                        content = "  ".join(f"{cell.coordinate}={cell.value}" for cell in row
+                                            if cell.value is not None and not isinstance(cell.value, (ArrayFormula, DataTableFormula)))
+                        if content:
+                            yield f"{sheet.title} 第 {index} 行", content
+    elif suffix == ".docx":
+        from docx import Document
+
+        doc = Document(stream)
+        for index, (element, changes) in enumerate(word_blocks(doc.element.body), 1):
+            if any(change.tag in REMOVED_REVISIONS for change in changes):
+                continue
+            if element.tag == WORD_NS + "tbl":
+                for row in word_rows(element, doc):
+                    yield f"第 {index} 块 表格第 {row['row']} 行", "  ".join(row["cells"])
+            else:
+                yield f"第 {index} 块", word_text(element)
+    elif suffix == ".pptx":
+        from pptx import Presentation
+
+        for index, slide in enumerate(Presentation(stream).slides, 1):
+            for item in slide_items(slide.shapes):
+                yield f"第 {index} 张", item.get("text", "")
+                for row in item.get("rows", []):
+                    yield f"第 {index} 张 表格第 {row['row']} 行", "  ".join(row["cells"])
+            if slide.has_notes_slide and (frame := slide.notes_slide.notes_text_frame) is not None:
+                yield f"第 {index} 张备注", frame.text
+
+
+def document_text(data, suffix, limit):
+    """Plain text for later offline searches. Keep source locators in the index."""
+    from zipfile import BadZipFile
+    from pypdf.errors import PyPdfError
+    from openpyxl.utils.exceptions import InvalidFileException
+
+    parts, size = [], 0
+    try:
+        with closing(document_fragments(BytesIO(data), suffix)) as fragments:
+            for position, text in fragments:
+                text = " ".join(text.split())
+                if not text:
+                    continue
+                block = f"【{position}】{text}\n"
+                parts.append(block[:limit - size])
+                size += len(block)
+                if size > limit:
+                    return "".join(parts), "truncated"
+    except (BadZipFile, PyPdfError, InvalidFileException, KeyError) as exc:
+        raise ValueError(f"无法抽取 {suffix} 正文，请核对文件格式和加密状态：{exc}") from exc
+    return "".join(parts), "full" if parts else "metadata"
 
 
 def main():

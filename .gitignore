@@ -33,4 +33,5 @@ __pycache__/
 knowledge/ecnote/.sync-state.json
 knowledge/ecnote/.sync.lock
 knowledge/ecnote/.sync-pending.json
+knowledge/ecnote/.sync-pages/
 knowledge/ecnote/.sync-change/

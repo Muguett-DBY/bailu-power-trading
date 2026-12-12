@@ -1,10 +1,12 @@
 # Bailu 电力交易 Agent 框架
 
-**把交易数据、政策原文和办公交付放进同一个 Agent 工作区。**
+**一年的账单，哪一页和总表对不上？那天用的又是哪一版规则？**
 
 [English](README.en.md) · [使用指南](docs/user-guide.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [更新日志](CHANGELOG.md)
 
-Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、政策库和可复算的 Python 脚本部署到当前项目。用本地资料和公开只读来源准备策略情景、核对账单或生成申报草稿，交付时保留数据、计算口径和规则出处。
+Bailu 让你正在用的 Agent 在项目里查规则、复算电费、做交易分析。每笔差额能追到页码和单元格，每项政策结论能回查发布机关。行情来自本地文件和公开只读来源，申报停在待确认的草稿。
+
+[用 12 份模拟结算单试一遍](office/README.md#核对结算总表) · [按时段复算电能量费](analysis/README.md#复算电能量费) · [全年回测与耗时对照](docs/performance.md) · [查看一次完整升级](skills/power-trading/framework-maintenance/SKILL.md)
 
 ## 一句话部署
 
@@ -16,7 +18,13 @@ Bailu 面向电力交易人员和办公 Agent。它把项目规则、技能、�
 
 所有项目都安装到 `.agents/skills/`。Claude Code、WorkBuddy 代码开发项目等需要专用路径时，通过 `--host` 一并部署。豆包工作或其他能读取本机工作区的客户端可按提示直接读取框架规则和技能。详情见[宿主接入表](docs/agent-hosts.md)。
 
-部署后可直接问 **「怎么用 Bailu？我想先查政策或核对账单」**。如果工作区只用部分功能，可以选装技能组。例如 `--skill-group power-trading --skill-group office`。 [任务示例与模块配置](docs/user-guide.md)
+部署后可直接问 **「怎么用 Bailu？我想先查政策或核对账单」**。默认安装全部技能。希望缩短宿主的技能列表，可在部署提示中加上 **「只装核心入口，传 `--skill-group core`」**。宿主只发现 8 个常用入口，其他技能仍可从源码按需读取。 [任务示例与模块配置](docs/user-guide.md)
+
+## 试一笔有差异的账
+
+> 用框架提供的模拟结算单和总表做月度核对。先告诉我哪一笔差了多少，列出账单页码和总表格位，再交付明细和简报。
+
+示例里，9 月账单第 3 页是 746,320 元，总表 `月度汇总!C10` 是 745,040 元。电量换算到同一单位后相等，金额相差 **1,280 元**。其余 23 项相符。换成实际文件时，先让 Agent 确认字段、月份和单位，再按[对账配置](office/examples/settlement-spec.json)执行。
 
 ## 能做什么
 
@@ -48,7 +56,7 @@ flowchart LR
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.4 → v0.8.8** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.9 → v0.9.0** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
@@ -73,9 +81,17 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 | 本地内容 | 覆盖 |
 | --- | --- |
 | 电力交易手册 | 47 个文件，892 个主题，主题条目标注文件与条款 |
-| 官方政策文库 | 151 份全文及目录，18 条已核验版本记录 |
+| 官方政策文库 | 154 份原文及目录，18 条已核验版本记录 |
 | ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
 | 电价参数 | 34 张电网输配电价表、33 条煤电容量电价 |
+
+在框架目录用一个命令定位版本登记、官方文库、项目资料、手册和 ECNote。默认先查索引和已知文号，没命中时再读正文。用 `--full-text` 扩大搜索，用 `--limit` 控制回传篇数。
+
+```sh
+python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
+python scripts/lookup.py 中长期 交易周期 --region 山东 --full-text --limit 3
+```
 
 政策结论按地区、交易日、主体与发文机关原文判断。对快照乱码、缺失状态与冲突标签，请查[来源说明](knowledge/ecnote/README.md)和官方文件。
 
@@ -85,7 +101,7 @@ ECNote 会持续收录新文件。GitHub 每天两次增量刷新内置快照，
 python scripts/ecnote_sync.py --project "<项目>" --check --format json
 python scripts/ecnote_sync.py --project "<项目>" --update --format json
 python scripts/knowledge_coverage.py --project "<项目>" --check --format json
-python scripts/knowledge_coverage.py --check --format json
+python scripts/knowledge_coverage.py --check --summary --format json
 python scripts/knowledge_coverage.py --region 天津
 ```
 

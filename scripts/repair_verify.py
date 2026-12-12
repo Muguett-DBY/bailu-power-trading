@@ -21,14 +21,15 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
     roots = {path.split("/", 1)[0] for path in paths}
     checks = [
         ("Git 补丁检查", (git_executable(), "diff", "--check", "HEAD", "--")),
-        ("知识库完整性", (sys.executable, "scripts/knowledge_coverage.py", "--check")),
+        ("知识库完整性", (sys.executable, "scripts/knowledge_coverage.py", "--check", "--summary")),
     ]
     if roots & {".github", "AGENTS.md", "scripts", "skills", "skills-lock.json"}:
         checks.append(("框架脚本回归", (sys.executable, "-m", "unittest", "discover", "-s", "scripts")))
     if any(path.startswith(".github/workflows/") for path in paths) and (lint := shutil.which("actionlint")):
         checks.append(("GitHub Actions 检查", (lint,)))
     for package, skill_group, label in (("office", "office", "办公回归"), ("analysis", "data", "分析回归")):
-        if package in roots or any(path.startswith(f"skills/{skill_group}/") for path in paths):
+        if (package in roots or any(path.startswith(f"skills/{skill_group}/") for path in paths)
+                or (package == "office" and "scripts/project_knowledge.py" in paths)):
             checks.append((label, ("uv", "run", "--project", package, "--locked", "--isolated", "--python", "3.10",
                                    "python", "-m", "unittest", "discover", "-s", package)))
     if roots & {"knowledge", "tools"}:

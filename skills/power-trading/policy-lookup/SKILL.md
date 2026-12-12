@@ -6,10 +6,9 @@ description: 查电力市场规则的文号、条款、生效日期或适用版�
 # 政策条款查询
 
 1. 用户给了指定文件或链接，先定位其正文和附件。查询已知文件时沿用它的标题、文号或原句。判断适用性时关注交易日、电网、市场品种和主体。先从请求与附件取得条件，只在缺项会改变答案时问一个关键问题。
-2. 按问题选择起点，找到候选后打开对应条款及上下文。要引用 ECNote 快照时按 `ecnote-sync` 检查。发现新增或变化时在项目内同步，读不到站点则注明当前快照日期。
-   - 已知文号、标题或施行时间，先查 `knowledge/policy_registry.json` 和 `knowledge/documents/catalogue.csv`，用登记链接或目录路径定位原文。只知文号时可先搜其中较独特的数字，再核完整文号。
-   - 只知主题或业务步骤，先在 `knowledge/handbook/` 查相关地区和业务小节，沿小节的依据定位条款。项目已有导入资料或相关纠正时，按 `project-knowledge` 或 `project-memory` 找到其来源。
-   - 官方文库缺项时查 ECNote 的 `index.csv`。项目已有 `.bailu/ecnote/index.csv` 时用项目快照，否则用框架 `knowledge/ecnote/index.csv`。用 `python <框架目录>/scripts/knowledge_coverage.py --project <项目目录> --archive-id <ID> --format json` 核对文本质量和官方版本证据。抽取乱码条目仅用于定位，状态冲突沿官方证据核对。精确文号未命中时去掉地区筛选。
+2. 在框架目录用 `python scripts/lookup.py 检索词 --limit 3`，可加 `--date YYYY-MM-DD` 或 `--region 山东`。文号和条号一起传，如 `1656号第98条`。同时查多项用 `--also "另一组检索词"` 追加。按返回路径打开原件和上下文。查不全时加 `--full-text` 或去掉地区筛选，连续跨区全文查询加 `--cache`。用户的更正按 `project-memory` 查来源。
+   - 定位版本用 `knowledge/policy_registry.json` 和 `knowledge/documents/catalogue.csv`，概念查 `knowledge/handbook/`，项目资料按 `project-knowledge` 复核原件。
+   - 引用 ECNote 前按 `ecnote-sync` 检查。有变更先同步，站点不可达注明快照日期。网页页码与单元号仅用于跳转。遇到缺页或乱码时查官方原件，状态冲突沿版本登记核对。
 3. 适用性以发布机关原文的适用范围、施行日期、过渡、修订和废止条款为准。用户指定「按这份材料算」时，可以在这个口径下回答并说明来源。要查现行、最新或冲突版本时，若宿主可联网，用正式文号和发布机关查发布页、附件与后续通知。快照的「现行有效」、征求意见稿和手册日期仅供定位。原件与快照的数字、单位或公式有差异时，用原件。
 4. 先给结论。注明交易日、适用主体、文件名、文号、条号或页码及发布页链接。回答办事步骤时列前置材料、时限和提交渠道，标明出处。只有离线资料时交代核到的版本或日期，把尚无证据的现行状态列为待核。
 

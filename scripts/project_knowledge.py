@@ -13,9 +13,16 @@ import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fetch_cited_sources import Text
-from project_paths import unredirected, user_store
-from project_source import bounded_read, fetch_source
+if __package__:
+    from .fetch_cited_sources import Text
+    from .policy_text import fold, match_offset, query_terms, region_name
+    from .project_paths import unredirected, user_store
+    from .project_source import bounded_read, fetch_source
+else:
+    from fetch_cited_sources import Text
+    from policy_text import fold, match_offset, query_terms, region_name
+    from project_paths import unredirected, user_store
+    from project_source import bounded_read, fetch_source
 
 
 STORE = ".bailu-knowledge"
@@ -23,6 +30,7 @@ STORE_LABEL = "项目知识库"
 KINDS = ("policy", "knowledge")
 TEXT_FORMATS = {".md", ".txt", ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm"}
 DOCUMENT_FORMATS = {".pdf", ".docx", ".doc", ".wps", ".ofd", ".xlsx", ".pptx"}
+EXTRACTABLE = {".pdf", ".docx", ".xlsx", ".pptx"}
 SUPPORTED = TEXT_FORMATS | DOCUMENT_FORMATS
 CONTENT_TYPES = {
     "text/html": ".html", "application/xhtml+xml": ".html", "text/plain": ".txt",
@@ -105,12 +113,27 @@ def verify_original(store: Path, record: dict) -> Path:
     return original
 
 
-def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: str | None) -> None:
-    text, record["indexing"] = text_for(data, suffix, charset)
+def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: str | None, *, extract=False) -> None:
+    if extract and suffix in EXTRACTABLE:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "office"))
+        try:
+            from read_file import document_text
+            text, record["indexing"] = document_text(data, suffix, MAX_TEXT_CHARS)
+        except ImportError as exc:
+            raise ValueError("正文提取需要框架的办公环境，请用 uv run --project office --locked python 运行。") from exc
+        finally:
+            sys.path.pop(0)
+        record["extractor"] = "office-v1"
+    else:
+        text, record["indexing"] = text_for(data, suffix, charset)
+    record.pop("text_sha256", None)
     if record["indexing"] != "metadata":
         content = text.encode("utf-8")
         (folder / "text.txt").write_bytes(content)
         record["text_sha256"] = hashlib.sha256(content).hexdigest()
+
+
+def write_record(folder: Path, record: dict) -> None:
     (folder / "source.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -133,7 +156,7 @@ def read_index(path: Path, record: dict) -> str:
     return content.decode("utf-8")
 
 
-def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256: str, charset: str | None) -> dict:
+def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256: str, charset: str | None, *, extract=False) -> dict:
     if record["sha256"] != sha256:
         raise ValueError(f"资料记录的指纹不匹配：{folder}")
     original = store.parent / record["path"]
@@ -142,7 +165,8 @@ def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256:
     except FileNotFoundError:
         same_original = False
     text_index = folder / "text.txt"
-    if record["indexing"] == "metadata" and same_original:
+    upgrade = extract and original.suffix in EXTRACTABLE and not record.get("extractor")
+    if record["indexing"] == "metadata" and same_original and not upgrade:
         return {"status": "already_imported", **record}
     if same_original and record.get("text_sha256"):
         try:
@@ -152,9 +176,9 @@ def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256:
         else:
             return {"status": "already_imported", **record}
 
-    with tempfile.TemporaryDirectory(prefix=".repair-", dir=store) as staging:
+    with tempfile.TemporaryDirectory(prefix=".repair-", dir=store, ignore_cleanup_errors=True) as staging:
         temporary = Path(staging)
-        write_index(temporary, record, data, original.suffix, charset)
+        write_index(temporary, record, data, original.suffix, charset, extract=extract or bool(record.get("extractor")))
         if not same_original:
             (temporary / original.name).write_bytes(data)
             if original.exists():
@@ -165,16 +189,19 @@ def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256:
                     record["preserved_path"] = Path(backup.name).relative_to(store.parent).as_posix()
                     with archive_file(original).open("rb") as stream:
                         shutil.copyfileobj(stream, backup)
+        write_record(temporary, record)
+        if not same_original:
             (temporary / original.name).replace(original)
         if record["indexing"] != "metadata":
             (temporary / "text.txt").replace(text_index)
         (temporary / "source.json").replace(folder / "source.json")
-    return {"status": "repaired", **record}
+    return {"status": "indexed" if same_original and upgrade else "repaired", **record}
 
 
 def save_source(store: Path, filename: str, data: bytes, provenance: dict, args, media_type="", charset=None) -> dict:
     filename = clean_filename(filename)
     suffix = file_format(filename, data, media_type)
+    extract = getattr(args, "extract", False)
     sha256 = hashlib.sha256(data).hexdigest()
     key = {
         "kind": args.kind, "title": args.title or Path(filename).stem or provenance["original"],
@@ -196,11 +223,11 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
             "path": f"{STORE}/{identity}/{document}", "size_bytes": len(data),
             "imported_at": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
         }
-        with tempfile.TemporaryDirectory(prefix=".import-", dir=store) as staging:
-            temporary = Path(staging) / "source"
-            temporary.mkdir()
+        temporary = Path(tempfile.mkdtemp(prefix=".import-", dir=store))
+        try:
             (temporary / document).write_bytes(data)
-            write_index(temporary, record, data, suffix, charset)
+            write_index(temporary, record, data, suffix, charset, extract=extract)
+            write_record(temporary, record)
             try:
                 temporary.rename(folder)
             except OSError:
@@ -208,8 +235,11 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
                     raise
             else:
                 return {"status": "imported", **record}
+        finally:
+            if temporary.exists():
+                shutil.rmtree(temporary, ignore_errors=True)
     record = read_source(folder / "source.json", store, require_original=False)
-    return restore_import(store, folder, record, data, sha256, charset)
+    return restore_import(store, folder, record, data, sha256, charset, extract=extract)
 
 
 def read_source(path: Path, store: Path, *, require_original: bool = True) -> dict:
@@ -308,7 +338,7 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
     record = read_source(path, store)
     if (args.kind and record["kind"] != args.kind) or (region and region not in record["region"].casefold()):
         return None
-    metadata = "\n".join((*(record[key] for key in METADATA), record["source"]["original"])).casefold()
+    metadata = "\n".join(map(fold, (*(record[key] for key in METADATA), record["source"]["original"])))
     missing = [term for term in terms if term not in metadata]
     body = path.with_name("text.txt")
     if record["indexing"] != "metadata":
@@ -328,19 +358,29 @@ def match_source(path: Path, store: Path, args, terms: list[str], region: str) -
         if body is None:
             return None
         content = read_index(body, record)
-        lowered = content.casefold()
-        if not all(term in lowered for term in missing):
+        at = match_offset(content, missing)
+        if at < 0:
             return None
-        excerpt_at = max(0, lowered.find(missing[0]) - 60)
-        record["excerpt"] = content[excerpt_at:excerpt_at + 220].strip()
+        excerpt_at = max(0, at - 60)
+        excerpt_end = excerpt_at + 220
+        if record.get("extractor"):
+            start = content.rfind("\n", 0, at) + 1
+            end = content.find("】", start, start + 100)
+            if end > start:
+                record["location"] = content[start + 1:end]
+                excerpt_at = max(end + 1, excerpt_at)
+                excerpt_end = content.find("\n", excerpt_at, excerpt_at + 220)
+                if excerpt_end < 0:
+                    excerpt_end = excerpt_at + 220
+        record["excerpt"] = content[excerpt_at:excerpt_end].strip()
     if body is not None:
         record["text_path"] = f"{STORE}/{path.parent.name}/text.txt"
     return len(terms) - len(missing), record, not missing and body is not None
 
 
 def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
-    terms = list(dict.fromkeys(" ".join(getattr(args, "query", [])).casefold().split()))
-    region = args.region.casefold()
+    terms = query_terms(getattr(args, "query", []))
+    region = region_name(args.region).casefold()
     matches, issues = [], []
     try:
         directory = os.scandir(store)
@@ -387,9 +427,12 @@ def main() -> int:
     add.add_argument("--kind", choices=KINDS, default="knowledge")
     add.add_argument("--title", default="")
     add.add_argument("--region", default="")
+    add.add_argument("--extract", action="store_true", help="用办公环境提取 PDF、DOCX、XLSX、PPTX 正文和位置")
+    add.add_argument("--summary", action="store_true", help="批量导入时仅返回计数和错误")
     add.add_argument("--effective-date", type=lambda value: date.fromisoformat(value).isoformat())
     listing = actions.add_parser("list", help="列出项目资料")
-    actions.add_parser("verify", help="核对全部项目原件和正文索引")
+    verify = actions.add_parser("verify", help="核对全部项目原件和正文索引")
+    verify.add_argument("--summary", action="store_true", help="仅输出数量和问题")
     search = actions.add_parser("search", help="搜索标题、来源和已索引正文，用空格分隔关键词")
     search.add_argument("query", nargs="+")
     for action in (listing, search):
@@ -404,14 +447,26 @@ def main() -> int:
             entries, errors = import_source(store, args)
             imported = sum(entry["status"] == "imported" for entry in entries)
             repaired = sum(entry["status"] == "repaired" for entry in entries)
-            summary = {"imported": imported, "already_imported": len(entries) - imported - repaired, "failed": len(errors)}
+            indexed = sum(entry["status"] == "indexed" for entry in entries)
+            summary = {"imported": imported, "already_imported": len(entries) - imported - repaired - indexed, "failed": len(errors)}
             if repaired:
                 summary["repaired"] = repaired
-            print(json.dumps({"summary": summary, "entries": entries, "errors": errors}, ensure_ascii=False, indent=2))
+            if indexed:
+                summary["indexed"] = indexed
+            if args.extract:
+                summary["metadata_only"] = sum(entry["indexing"] == "metadata" for entry in entries)
+                summary["truncated"] = sum(entry["indexing"] == "truncated" for entry in entries)
+            output = {"summary": summary, "errors": errors}
+            if not args.summary:
+                output["entries"] = entries
+            print(json.dumps(output, ensure_ascii=False, indent=2))
             return int(bool(errors))
         if args.action == "verify":
             args.kind, args.region, args.limit = None, "", 0
         records, issues = find_sources(store, args)
+        if args.action == "verify" and args.summary:
+            print(json.dumps({"verified": len(records), "issues": issues}, ensure_ascii=False))
+            return int(bool(issues))
         print(json.dumps(records, ensure_ascii=False, indent=2))
         for issue in issues:
             print(f"跳过无法读取的资料 {issue}", file=sys.stderr)

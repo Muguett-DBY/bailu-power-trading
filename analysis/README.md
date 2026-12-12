@@ -1,8 +1,23 @@
 # 分析层
 
-可选 Python 工具提供历史基线预测、滚动回测和交易情景计算。基础部署后按需运行，依赖锁定在 `analysis/uv.lock`，环境在项目的 `analysis/.venv/`。
+可选 Python 工具提供历史基线预测、滚动回测和交易情景计算。基础部署后按需运行，依赖锁定在 `analysis/uv.lock`，环境在项目的 `analysis/.venv/`。只有绘图时才需要 `uv run --project analysis --locked --extra charts python 绘图脚本.py`。
 
 使用 `--out` 导出时请提供新文件名。目标已存在时脚本会报错并保留该文件。
+
+## 复算电能量费
+
+用 Python 3.10+ 标准库按[发改能源规〔2023〕1217 号第九十二条](https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20272)复算用户侧电能量费。先核实交易日、适用地区、市场是否运行日前结算、当地采用的结算方式和参考点。这里只计算电能量费，账单中的输配、考核、税费等应另核。
+
+```sh
+python analysis/settle.py --csv analysis/examples/settlement.csv --method 1
+python analysis/settle.py --method 2 --row "T1,100,350,380,105,390,108,420" --out 复算.json
+python analysis/settle.py --real-time-only --method 1 --row "T1,100,350,380,108,420"
+uv run --project office --locked python office/report.py 复算.json --output 交付/复算 --formats xlsx
+```
+
+按[示例 CSV](examples/settlement.csv)提供时段、合约电量、合约价、参考点价、日前出清量、日前价、实际用电量和实时价。CSV 以表头中的单位为准，允许 kWh 或 MWh 并换算对应电价。`--row` 依次输入同样的字段，单位固定为 MWh 和元/MWh，可重复传入。仅运行实时市场时省略两项日前数据。跨日时用含日期的唯一时段标识。
+
+方式 1 先算合约差价，再计日前和实时部分。方式 2 把合约覆盖量对应的现货费用计入合约项，从现货项扣除。示例的两个时段包含负电价，两种方式合计均为 66,695 元，分项口径不同。明细按输入精度相加，地方舍入规则另核。
 
 ## 基线预测
 
@@ -11,8 +26,10 @@
 ```sh
 uv sync --project analysis --locked --cache-dir .cache/uv
 uv run --project analysis --locked --cache-dir .cache/uv python analysis/forecasts.py 价格表.csv --column 价差 --periods-per-day 96 --horizon 192 --out 价差预测.csv
-uv run --project analysis --locked --cache-dir .cache/uv python analysis/forecasts.py 供需.xlsx --column 净负荷 --periods-per-day 24 --horizon 24
+uv run --project analysis --locked --cache-dir .cache/uv python analysis/forecasts.py 供需.xlsx --sheet 实测 --column 净负荷 --periods-per-day 24 --horizon 24
 ```
+
+CSV 支持 UTF-8 和 GB18030。分析脚本通过 [pandas 的 Calamine 引擎](https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html)读取工作簿。默认用首张工作表，多表文件用 `--sheet` 指定。计算使用表中保存的值，遇到公式先确认已重算。逐个单元格核对公式和缓存用[办公读取器](../office/README.md)。
 
 | `--column` | 输入与单位 |
 | --- | --- |
@@ -29,13 +46,17 @@ uv run --project analysis --locked --cache-dir .cache/uv python analysis/forecas
 
 ## 历史情景
 
+没有真实行情也可以练习。用 `uv run --project analysis --locked python analysis/examples/annual_curve.py 电价表.csv` 生成一年 35,040 行模拟数据，或把后缀改成 `.xlsx`。详见[性能复测](../docs/performance.md)。
+
 ```sh
 uv run --project analysis --locked --cache-dir .cache/uv python analysis/backtest.py 电价表.csv --load 1000 --price-unit 元/兆瓦时 --power 100 --capacity 400 --efficiency 90 --out 回测.csv
 ```
 
 - 日前减实时的价差分布使用已配对的时段。
 - 申报比例和储能的日均结果只用价格齐全的交割日。申报回测按用户提供的日用电量、考核标准和负荷形状计算，输出不同申报比例的日前、实时和偏差费用。
-- 储能采用 40 档 SOC、指定功率和单程效率，在完整历史日前曲线上回算。结果为该离散模型的历史情景。
+- 日期和时钟采用区间终点、末段写成次日 00:00 的表，传 `--time-label end`。起点标记用 `--time-label start`，含明确 24:00 的终点表可自动识别。脚本报告完整交割日数和被排除的日期数，整日缺测也计入。
+- 储能默认采用 40 档 SOC、指定功率和单程效率，在完整历史日前曲线上分批回算。单时段充电量不足一档时会提示，可用 `--soc-levels 120` 等更细的偶数分档复算。结果是已知历史价格情况下的情景，不能当作预测收益。
+- 对话里先用 `--summary` 取摘要，配合 `--out` 留下各申报比例的完整明细。遇到省略单位的价格列，先核对脚本输出的推断依据。跨午夜时段如 `23:45-00:00` 以区间起点归日。
 - 天气、供需变化和节点价格比较按[交易工作流](../docs/trading-workflows.md)分别记录出处、发布时间、交割时刻和假设。
 
 ```sh

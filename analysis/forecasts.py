@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tables import PRICE_UNITS, add_column_options, column_options, read_table, regular_step
+from tables import PRICE_UNITS, add_column_options, column_options, price_notice, read_table, regular_step
 
 TARGETS = {
     "日前": ("ahead",), "实时": ("realtime",), "价差": ("ahead", "realtime"),
@@ -47,7 +47,7 @@ def read_series(path: str, column: str, *, price_unit="自动", periods_per_day=
     series = series.replace([np.inf, -np.inf], np.nan)
     if series.count() < 2:
         raise ValueError(f"「{column}」的有效历史记录不足。")
-    step = regular_step(table.index, periods_per_day)
+    step = regular_step(table.index, table.attrs["periods_per_day"])
     grid = pd.date_range(series.first_valid_index(), table.index[-1], freq=step)
     return series.reindex(grid), step
 
@@ -149,6 +149,8 @@ def main() -> None:
     except ValueError as error:
         parser.error(str(error))
     unit = "元/兆瓦时" if options.column in ("日前", "实时", "价差") else "兆瓦"
+    if unit == "元/兆瓦时":
+        price_notice(series)
     print(f"**{options.column}基线回测** {Path(options.table).name}，{series.count()} 个已知时段，"
           f"{series.index[0]} 至 {series.index[-1]}，每 {int(step.total_seconds() // 60)} 分钟一点。"
           f"共 {len(origins)} 个可比窗口，每个窗口 {options.horizon} 个时段。误差单位为{unit}。\n")

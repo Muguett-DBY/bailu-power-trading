@@ -7,15 +7,6 @@ from pathlib import Path
 import sys
 import tempfile
 
-from docx import Document
-from docx.shared import Pt
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.util import Inches, Pt as SlidePt
-
 
 NAVY = "173452"
 
@@ -53,6 +44,10 @@ def evidence(value, location):
     text = [address]
     if value:
         text = [str(value["normalized"]), address, f"原值 {value['raw']} {value['unit']}"]
+        if value.get("unit_source") == "spec":
+            text[-1] += "（单位按配置）"
+    if source.get("absent_label"):
+        text.append(f"未找到标签 {source['absent_label']}")
     if source.get("formula"):
         label = "公式（使用文件内缓存）" if value else "公式（无可用缓存）"
         text.append(f"{label} {source['formula']}")
@@ -91,8 +86,9 @@ def settlement_report(data):
 
 
 def word(report, target):
+    from docx import Document
     from docx.enum.section import WD_ORIENT
-    from docx.shared import Inches as WordInches
+    from docx.shared import Inches as WordInches, Pt
 
     doc = Document()
     if any(len(table["columns"]) > 6 for table in report["tables"]):
@@ -124,6 +120,9 @@ def word(report, target):
 
 
 def sheet_table(sheet, columns, rows):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     alignment = Alignment(vertical="top", wrap_text=True)
     header_font = Font(name="Arial", bold=True, color="FFFFFF")
     header_fill = PatternFill("solid", fgColor=NAVY)
@@ -149,6 +148,8 @@ def sheet_table(sheet, columns, rows):
 
 
 def excel(report, target):
+    from openpyxl import Workbook
+
     book = Workbook()
     book.properties.title = report["title"]
     overview = book.active
@@ -165,6 +166,10 @@ def excel(report, target):
 
 
 def slides(report, target):
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.util import Inches, Pt as SlidePt
+
     deck = Presentation()
     deck.core_properties.title = report["title"]
     deck.slide_width, deck.slide_height = Inches(13.333), Inches(7.5)
@@ -200,15 +205,21 @@ def slides(report, target):
 RENDERERS = {"docx": word, "xlsx": excel, "pptx": slides}
 
 
-def write_reports(report, output, formats):
-    targets = [output.with_name(f"{output.name}.{ext}") for ext in dict.fromkeys(formats)]
+def write_reports(report, output, formats, *, reconciliation=None):
+    extensions = dict.fromkeys(formats)
+    if reconciliation is not None:
+        extensions["json"] = None
+    targets = [output.with_name(f"{output.name}.{ext}") for ext in extensions]
     if any(target.exists() for target in targets):
         raise FileExistsError("至少一份目标文件已存在，请换输出文件名")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         staged = [Path(temp) / target.name for target in targets]
         for path in staged:
-            RENDERERS[path.suffix[1:]](report, path)
+            if path.suffix == ".json":
+                path.write_text(json.dumps(reconciliation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            else:
+                RENDERERS[path.suffix[1:]](report, path)
         ownership = [path.stat() for path in staged]
         try:
             for path, target in zip(staged, targets):

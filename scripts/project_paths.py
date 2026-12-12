@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 
 
+ECNOTE_OVERLAY = ".overlay-v1"
+
+
 def unredirected(path: Path, label: str) -> Path:
     if path.resolve() != path:
         raise ValueError(f"{label}路径指向其他位置：{path}")

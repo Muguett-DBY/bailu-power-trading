@@ -23,6 +23,8 @@
 
 框架按现有目录分四组。默认把四组都注册给所选宿主。选装只影响宿主主动发现的技能，框架内的手册、脚本和技能源码仍可在用到时直接读取。
 
+如果只想在宿主里列出常用功能，可以说「只注册核心技能」。`--skill-group core` 只注册框架帮助、升级、查政策、导入资料、交易工作流、账单复核、办公和预测共 8 个入口。也可以按下表选择整个模块。
+
 | 模块 | 用途 |
 | --- | --- |
 | `power-trading` | 政策、术语、交易核算、预测流程、项目知识和记忆 |
@@ -34,6 +36,7 @@
 
 ```text
 python "<框架目录>/scripts/deploy.py" --project "<项目目录>" --skill-group power-trading --skill-group office
+python "<框架目录>/scripts/deploy.py" --project "<项目目录>" --skill-group core
 ```
 
 首次部署可在 `bootstrap.py` 命令上加入相同的 `--skill-group` 参数。明确传入的组别是完整选择。恢复全部用 `--skill-group all`。以后说「更新框架」即沿用当前选择。切换时仅撤下框架安装且未经修改的技能副本。项目规则和自行维护的技能可以放在 [宿主支持的项目目录](agent-hosts.md)。

@@ -6,10 +6,30 @@ import sys
 import tempfile
 import unittest
 
-from knowledge_coverage import ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, archive_evidence, check_archive, check_registry
+from knowledge_coverage import (ARCHIVE_FIELDS, ARCHIVE_URL, WARNING_LABELS, archive_evidence,
+                                check_archive, check_registry, snapshot_freshness)
 
 
 class KnowledgeCoverageTests(unittest.TestCase):
+    def test_page_headings_cannot_hide_attachment_only_documents(self):
+        from knowledge_coverage import original_only
+
+        self.assertTrue(original_only("---\n---\n## [第 1 页](url)\n\n### [#U0001] 正文\n\n扫一扫在手机打开当前页面相关稿件："))
+
+    def test_cached_freshness_belongs_to_the_checked_indexes(self):
+        from ecnote_sync import Archive
+
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path / "index.json").write_text("[]", encoding="utf-8")
+            state = {"checked_at": "2025-01-01T10:00:00Z", "status": "fresh",
+                     "index_revision": Archive(path).revision()}
+            (path / ".sync-state.json").write_text(json.dumps(state), encoding="utf-8")
+            self.assertEqual(snapshot_freshness(path)["status"], "fresh")
+            state["index_revision"] = "old index"
+            (path / ".sync-state.json").write_text(json.dumps(state), encoding="utf-8")
+            self.assertEqual(snapshot_freshness(path), {})
+
     def test_document_evidence_exposes_unsafe_snapshot_and_repeal(self):
         with tempfile.TemporaryDirectory() as stage:
             knowledge = Path(stage)
@@ -23,9 +43,14 @@ class KnowledgeCoverageTests(unittest.TestCase):
                 ("damaged", "现行有效", "正文乱码\ufffd", "ecnote_extraction_damage", True),
                 ("scan", "现行有效", "[本件原件为扫描件/无文本层]", "ecnote_original_only", True),
                 ("login", "现行有效", "公告已发布，请登录交易平台查看具体内容。", "ecnote_original_only", True),
+                ("route", "现行有效", "结算细则的附件查看路径：交易平台-市场信息。", "ecnote_original_only", True),
+                ("files", "现行有效", "附件1 用户授权书.pdf 附件2 注册流程.docx", "ecnote_original_only", True),
                 ("footer", "现行有效", "扫一扫在手机打开当前页面相关稿件：", "ecnote_original_only", True),
+                ("cover", "现行有效", "采集站点：发布机构 电力报告扉页.indd 1", "ecnote_original_only", True),
+                ("map", "现行有效", "承载力评估展示图，红色禁止，黄色预警。", "ecnote_original_only", True),
                 ("old", "现行有效", "第一条 政策条款。", "ecnote_status_conflicts", False),
                 ("missing", "", "第一条 政策条款。", "ecnote_missing_status", False),
+                ("unnumbered", "现行有效", "所据文件为发改能源〔2024〕号。", "ecnote_missing_number", True),
             )
             for doc_id, status, body, warning, locator in cases:
                 with self.subTest(doc_id=doc_id):
