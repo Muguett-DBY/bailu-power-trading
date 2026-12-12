@@ -356,6 +356,19 @@ class BacktestTest(unittest.TestCase):
         capped = backtest.storage_bound(prices, 1.0, 4.0, 400.0, 90.0)
         self.assertEqual(capped["value"], 0.0)
 
+    def test_signed_full_capacity_move_and_neutral_price_ties(self):
+        hourly = np.array([0., 100.] * 48)
+        exact = backtest.storage_bound(hourly, .25, 10, 98, 98, 40)
+        self.assertAlmostEqual(exact["charged"], 120.)
+        self.assertAlmostEqual(exact["value"], 11524.80)
+        self.assertEqual(backtest.storage_bound(hourly, .25, 9.9999, 98, 98, 40)["value"], 0)
+        full_cycle = np.array([100., 0.] + [100.] * 22)
+        bound = backtest.storage_bound(full_cycle, 1, 100, 100, 100, 128)
+        self.assertEqual((bound["charged"], bound["discharged"], bound["value"]), (100, 100, 10000))
+        for price in (100., -100.):
+            flat = backtest.storage_bound(np.full(24, price), 1, 100, 100, 100, 120)
+            self.assertEqual((flat["value"], flat["cycles"]), (0, 0))
+
     def test_a_partial_end_labeled_day_does_not_receive_a_full_daily_volume(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "price.csv"

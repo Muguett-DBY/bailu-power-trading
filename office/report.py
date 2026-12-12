@@ -70,7 +70,7 @@ def settlement_report(data):
         note = f"差额 {delta} {unit}，容差 {tolerance} {unit}" if status == "different" else missing
         if status != "match":
             notes.append(f"{period} · {field} · {labels[status]} · {note}")
-        rows.append([period, f"{field}（{unit}）", labels[status], evidence(workbook, workbook_location),
+        rows.append([period, f"{field}（{unit}）" if unit else field, labels[status], evidence(workbook, workbook_location),
                      evidence(pdf, pdf_location), delta, tolerance, missing])
         for value in (workbook or workbook_location, pdf or pdf_location):
             if value:

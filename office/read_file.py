@@ -27,7 +27,7 @@ def cells(rows, start):
     return [{"row": index, "cells": list(row)} for index, row in enumerate(rows, start)]
 
 
-def excel(path, start, limit, sheet, include_formula_cache=False):
+def excel(path, start, limit, sheet, include_formula_cache=False, *, select_columns=None):
     from openpyxl import load_workbook
     from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
 
@@ -41,10 +41,16 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
         # Exporters may emit dimensions (such as A1) smaller than the actual grid.
         selected.reset_dimensions()
         window, formats, special, formulas, errors = [], {}, {}, [], {}
+        indices = None
         with closing(selected.iter_rows(min_row=start)) as rows:
             for row, line in enumerate(islice(rows, limit), start):
-                values = []
-                for col, cell in enumerate(line):
+                if row == start and select_columns is not None:
+                    indices = tuple(select_columns([cell.value for cell in line]))
+                values = [None] * (len(line) if indices is None else len(indices))
+                for dest, col in enumerate(range(len(line)) if indices is None else indices):
+                    if col >= len(line):
+                        continue
+                    cell = line[col]
                     value = cell.value
                     if value is not None:
                         if cell.number_format != "General":
@@ -56,9 +62,11 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
                             formulas.append((row, col, cell.coordinate, value))
                         if cell.data_type == "e":
                             errors[cell.coordinate] = value
-                    values.append(value)
+                    values[dest] = value
                 window.append({"row": row, "cells": values})
         result = {"sheets": book.sheetnames, "sheet": selected.title, "rows": window}
+        if indices is not None:
+            result["column_indices"] = indices
         if formats:
             result["number_formats"] = formats
         if special:
@@ -66,13 +74,13 @@ def excel(path, start, limit, sheet, include_formula_cache=False):
         if errors:
             result["cell_errors"] = errors
         if include_formula_cache:
-            result["formulas"] = formula_cache(path, selected.title, start, formulas)
+            result["formulas"] = formula_cache(path, selected.title, formulas)
         return result
     finally:
         book.close()
 
 
-def formula_cache(path, sheet, start, formulas):
+def formula_cache(path, sheet, formulas):
     from openpyxl import load_workbook
 
     if not formulas:
@@ -83,13 +91,15 @@ def formula_cache(path, sheet, start, formulas):
         selected = book[sheet]
         selected.reset_dimensions()
         result = []
-        with closing(selected.iter_rows(min_row=start)) as rows:
-            cached = enumerate(rows, start)
+        first, last = formulas[0][0], formulas[-1][0]
+        left, right = min(f[1] for f in formulas), max(f[1] for f in formulas)
+        with closing(selected.iter_rows(min_row=first, max_row=last, min_col=left + 1, max_col=right + 1)) as rows:
+            cached = enumerate(rows, first)
             cached_row, line = next(cached)
             for row, column, cell, formula in formulas:
                 while cached_row < row:
                     cached_row, line = next(cached)
-                value = line[column]
+                value = line[column - left]
                 state = "missing" if value.value is None else "error" if value.data_type == "e" else "available"
                 result.append({"cell": cell, "formula": formula, "cached_value": value.value, "cache_status": state})
         return result

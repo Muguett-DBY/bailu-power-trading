@@ -119,22 +119,28 @@ def quantity(value, assumed, target, location):
 
 def workbook_rows(path, spec):
     sheet = spec["sheet"]
-    data = excel(path, spec["header_row"], None, sheet, include_formula_cache=True)
+    names = list(dict.fromkeys([spec["workbook_period"], *(f["workbook_column"] for f in spec["fields"])]))
+
+    def select(header):
+        labels = [label(v) if v is not None else "" for v in header]
+        for name in names:
+            key = label(name)
+            if labels.count(key) != 1:
+                raise ValueError(f"{sheet} 中缺少或重复列 {name}")
+            yield labels.index(key)
+
+    data = excel(path, spec["header_row"], None, sheet, include_formula_cache=True, select_columns=select)
     rows = iter(data["rows"])
-    header = [label(v) if v is not None else "" for v in next(rows, {"cells": []})["cells"]]
-    columns = {}
-    for name in [spec["workbook_period"], *(f["workbook_column"] for f in spec["fields"])]:
-        key = label(name)
-        if header.count(key) != 1:
-            raise ValueError(f"{sheet} 中缺少或重复列 {name}")
-        columns[name] = header.index(key)
+    if next(rows, None) is None:
+        raise ValueError(f"{sheet} 中没有表头行")
+    columns = {name: (i, get_column_letter(col + 1)) for i, (name, col) in enumerate(zip(names, data["column_indices"]))}
     formulas = {item["cell"]: item for item in data["formulas"]}
     errors = data.get("cell_errors", {})
-    result = {}
+    result, unresolved = {}, []
     for row in rows:
         def read(name):
-            index = columns[name]
-            cell = f"{get_column_letter(index + 1)}{row['row']}"
+            index, letter = columns[name]
+            cell = f"{letter}{row['row']}"
             location = {"source": str(path), "sheet": sheet, "cell": cell}
             if cell in errors:
                 return None, {**location, "cell_error": errors[cell]}
@@ -145,10 +151,15 @@ def workbook_rows(path, spec):
                     location["cell_error"] = cached["cached_value"]
                     return None, location
                 return cached["cached_value"], location
-            return row["cells"][index] if index < len(row["cells"]) else None, location
+            return row["cells"][index], location
 
         value, where = read(spec["workbook_period"])
         if (value is None or not str(value).strip()) and not any(x not in ("", None) for x in row["cells"]):
+            continue
+        if value is None or not str(value).strip():
+            reason = "单元格错误" if "cell_error" in where else "公式无缓存" if "formula" in where else "为空"
+            unresolved.append({"period": "月份待核", "field": spec["workbook_period"], "unit": "", "tolerance": "",
+                               "status": "missing", "missing": ["总表月份" + reason], "workbook_evidence": where})
             continue
         if label(value) in ("总计", "小计", "合计", "全年合计"):
             continue
@@ -162,9 +173,9 @@ def workbook_rows(path, spec):
                 result[period][field["name"]] = quantity(value, field["workbook_unit"], field["unit"], where)
         except ValueError as exc:
             raise ValueError(f"{sheet}!{where['cell']} · {exc}") from exc
-    if not result:
+    if not result and not unresolved:
         raise ValueError(f"{sheet} 中没有可核对的月份")
-    return result
+    return result, unresolved
 
 
 def pdf_pages(path):
@@ -224,9 +235,8 @@ def bills(paths, spec):
 def reconcile(workbook, pdfs, spec):
     with localcontext() as ctx:
         ctx.prec = 64
-        table = workbook_rows(workbook, spec)
+        table, findings = workbook_rows(workbook, spec)
         invoices = bills(pdfs, spec)
-        findings = []
         for period in sorted(table.keys() | invoices.keys()):
             for field in spec["fields"]:
                 name, tol = field["name"], field["tolerance"]

@@ -16,6 +16,7 @@ the best share of the past is named so that the user sees what it was worth.
 """
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -50,18 +51,34 @@ def sweep(ahead: np.ndarray, realtime: np.ndarray, load: np.ndarray, ratios, ban
     return pd.DataFrame(rows)
 
 
+def transfer_steps(power, hours, capacity, efficiency, levels):
+    """Maximum charge and discharge moves on the grid, accepting exact limits after conversion."""
+    eta = efficiency / 100
+    steps = power * hours / (capacity / levels)
+
+    def whole(value):
+        return levels if value >= levels else int(value + 4 * math.ulp(value))
+
+    return whole(steps * eta), whole(steps / eta)
+
+
 def storage_days(prices: np.ndarray, hours: float, power: float, capacity: float,
                  efficiency: float, levels: int = 40) -> list[dict]:
     """Solve independent delivery days together, starting and ending each half full."""
     unit = capacity / levels
     eta = efficiency / 100
-    step = min(levels, int(power * hours / (unit * eta)))
-    moves = np.arange(-step, step + 1)
+    charge, discharge = transfer_steps(power, hours, capacity, efficiency, levels)
+    moves = np.arange(-discharge, charge + 1)
     # First maximum wins: prefer standing still, then the smallest transfer.
     moves = moves[np.argsort(np.abs(moves), kind="stable")]
     grid = np.where(moves > 0, moves * unit / eta, moves * unit * eta)
-    feasible = np.abs(grid) <= power * hours
-    moves, grid = moves[feasible], grid[feasible]
+    transitions = []
+    for move, taken in zip(moves[1:], grid[1:]):
+        origin = slice(None, -move) if move > 0 else slice(-move, None)
+        target = slice(move, None) if move > 0 else slice(None, move)
+        transitions.append((origin, target, move, taken))
+    # A signed byte holds -128 but not +128.
+    move_type = np.min_scalar_type(-max(charge + 1, discharge))
     start = levels // 2
     results = []
     # Bound the path history independently of the number of years in the export.
@@ -70,15 +87,15 @@ def storage_days(prices: np.ndarray, hours: float, power: float, capacity: float
         days, intervals = block.shape
         values = np.full((days, levels + 1), -np.inf)
         values[:, start] = 0
-        choices = np.zeros((intervals, days, levels + 1), dtype=np.min_scalar_type(-levels))
+        choices = np.zeros((intervals, days, levels + 1), dtype=move_type)
+        # Economically identical paths can differ in their last floating-point
+        # bits. Preserve the smaller transfer on this day, even at flat prices.
+        tolerance = (np.abs(block).max(axis=1) * capacity * (8 * np.finfo(float).eps))[:, None]
         for tick, price in enumerate(block.T):
             best = values.copy()
-            for move, taken in zip(moves[1:], grid[1:]):
-                # Only source and destination states inside the SOC grid are feasible.
-                origin = slice(None, -move) if move > 0 else slice(-move, None)
-                target = slice(move, None) if move > 0 else slice(None, move)
+            for origin, target, move, taken in transitions:
                 candidate = values[:, origin] - price[:, None] * taken
-                better = candidate > best[:, target]
+                better = candidate > best[:, target] + tolerance
                 np.copyto(best[:, target], candidate, where=better)
                 choices[tick, :, target][better] = move
             values = best
@@ -214,7 +231,7 @@ def main() -> None:
         print(f"回测的表已写入 {options.out}。")
     if options.power and options.capacity:
         levels = options.soc_levels
-        if options.capacity / levels > options.power * hours * options.efficiency / 100:
+        if not transfer_steps(options.power, hours, options.capacity, options.efficiency, levels)[0]:
             print("当前 SOC 一档超过每时段可充电量，网格无法表示充放循环。可提高 --soc-levels 后复算。")
             results = []
         else:

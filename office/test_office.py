@@ -27,6 +27,31 @@ SKILLS = Path(__file__).resolve().parents[1] / "skills/office"
 
 
 class OfficeTest(unittest.TestCase):
+    def test_period_errors_keep_their_cells_without_blocking_other_months(self):
+        spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "汇总.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.title = spec["sheet"]
+            sheet.append(["无关列", "结算金额", "月份", "购电量"])
+            sheet.append(["=1000+42", 300, "=C3-1", 10])
+            sheet.append(["=A1", 140, "2026-02", 12])
+            sheet.append(["=5", 50, "#N/A", 20])
+            sheet.append(["=B2"])
+            book.save(path)
+            pages = ["结算月份：2026-02\n结算电量：12 MWh\n应付金额：140 元"]
+            with patch("reconcile.pdf_pages", return_value=pages), patch(
+                    "read_file.formula_cache", wraps=read_file.formula_cache) as cache:
+                data = reconcile.reconcile(path, ["2.pdf"], spec)
+            self.assertEqual([item[2] for item in cache.call_args.args[-1]], ["C2"])
+            self.assertEqual(data["summary"], {"match": 2, "different": 0, "missing": 2})
+            missing = [item["workbook_evidence"] for item in data["findings"] if item["status"] == "missing"]
+            self.assertEqual([item["cell"] for item in missing], ["C2", "C4"])
+            self.assertEqual(missing[0]["formula"], "=C3-1")
+            self.assertEqual(missing[1]["cell_error"], "#N/A")
+            self.assertIn("C2", str(settlement_report(data)["tables"]))
+
     def test_office_indexes_upgrade_in_place_and_return_the_matching_location(self):
         cli = Path(__file__).resolve().parents[1] / "scripts/project_knowledge.py"
         with tempfile.TemporaryDirectory() as temp:
