@@ -150,6 +150,9 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(document.fields["title"], "文件 SD-SDPX-DISC-2026-003")
         self.assertEqual(document.fields["publisher"], "山东电力交易中心")
         self.assertEqual(document.body, "第一条 正文")
+        field = '依据 HYPERLINK &quot;http://10.1.2.3/local?q=1&quot; 电力法，见 https://www.nea.gov.cn/'
+        document = parse_document(document_html({**row("HB-RULE"), "body": field}), "HB-RULE")
+        self.assertEqual(document.body, "依据 电力法，见 https://www.nea.gov.cn/")
 
     def test_document_uses_the_clause_cards_of_the_current_layout(self):
         html = (

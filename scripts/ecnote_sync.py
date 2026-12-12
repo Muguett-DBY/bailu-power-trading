@@ -236,8 +236,17 @@ def _strip_tags(fragment: str) -> str:
     return "\n".join(lines)
 
 
+LOCAL_WORD_LINK = re.compile(
+    r' *HYPERLINK +"https?://(?:10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[0-9.]+(?:[/:?#][^"\r\n]*)?" *',
+    re.I,
+)
+
+
 def clean_text(fragment: str) -> str:
     text = _strip_tags(fragment)
+    # Some Word exports expose field instructions next to the visible legal title.
+    if "hyperlink" in text.lower():
+        text = LOCAL_WORD_LINK.sub(" ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
