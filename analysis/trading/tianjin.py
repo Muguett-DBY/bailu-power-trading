@@ -1,5 +1,6 @@
 """Tianjin 2027 retail and wholesale energy. 津工信电力〔2026〕19号, annexes 1 and 2."""
 
+from calendar import monthrange
 from datetime import date
 from decimal import ROUND_HALF_UP
 
@@ -27,6 +28,8 @@ def package(row, mean, used):
     if kind == "价差分成":
         share = row.num("分成(%)", minimum=50, maximum=100) / 100
         rate = row.num("考核系数(%)", minimum=0, maximum=2) / 100
+        if share % D(".01") or rate % D(".001"):
+            raise ValueError(f"{row.loc} 分成比例应为整数百分数，考核系数以百分数计最多一位小数。")
         threshold = ZERO
     else:
         if (row.get("分成(%)") is not None and row.num("分成(%)") != 50
@@ -34,7 +37,10 @@ def package(row, mean, used):
             raise ValueError(f"{row.loc} 包偏差按 50% 分成，考核系数为零。")
         share, rate, threshold = D(".5"), ZERO, D(2)
     deal = price(fix - max(fix - mean - threshold, ZERO) * share)
-    contract = row.num("常规合同(MWh)", minimum=0) + row.num("绿电合同(MWh)", minimum=0)
+    amounts = [row.num(key, minimum=0) for key in ("常规合同(MWh)", "绿电合同(MWh)")]
+    contract = sum(amounts)
+    if not contract or any(amount % D(".001") for amount in amounts):
+        raise ValueError(f"{row.loc} 常规、绿电合同以 MWh 计最多三位小数，至少一项大于零。")
     difference = abs(used - contract)
     exempt = min(difference, row.num("协议免责(MWh)", minimum=0))
     fee_price = price(deal * rate if used else deal * rate / 2)
@@ -73,7 +79,8 @@ def evaluate(book):
     summary["批发中长期加权均价(元/MWh)"] = mean
     if not signed:
         report.notes.append("未形成批发中长期合同，套餐定价的均价取超用电价。")
-    accounts, retail, areas = set(), [], []
+    accounts, retail, areas, capacity = set(), [], [], []
+    hours = monthrange(month.year, month.month)[1] * 24
     loads = dict.fromkeys(TYPES, ZERO)
     allocated = dict.fromkeys(TYPES[:2], ZERO)
     for r in book.rows("零售"):
@@ -99,12 +106,25 @@ def evaluate(book):
         areas.append((user, gross, first, remaining, eligible, external, green - external, conventional, r.loc))
         row = package(r, mean, remaining)
         retail.append((user, r["套餐"], remaining, *row, r.loc))
+        if r.get("合同容量(MW)") is not None or r.get("套餐外合同(MWh)") is not None:
+            maximum = r.num("合同容量(MW)", minimum=0) * hours
+            other = r.num("套餐外合同(MWh)", minimum=0)
+            left = maximum - row[0] - other
+            capacity.append((user, hours, maximum, row[0], other, left, r.loc))
+            if left < 0:
+                report.alert("复核", r.loc, "最大供电量", f"各品种合同总量超过容量折算上限 {plain(-left)} MWh。")
         if row[-2]:
             report.alert("提示", r.loc, "101%调节", f"电能量偏差损益调节费用 {plain(row[-2])} 元。")
         if not remaining and row[5]:
             report.alert("提示", r.loc, "零用电", "剩余电量为零，按约定考核系数的 50% 核算。")
     if not accounts:
         raise ValueError("零售表未提供当月购售电套餐。")
+    if capacity:
+        report.table("最大供电量", ("户号", "自然小时数", "容量折算上限(MWh)", "套餐合同(MWh)",
+                               "套餐外合同(MWh)", "上限减已签(MWh)", "原行"), capacity)
+    summary["已核最大供电量户数"] = len(capacity)
+    if len(accounts) > len(capacity):
+        report.notes.append(f"有 {len(accounts)-len(capacity)} 户未填容量和套餐外合同，未核最大供电量。")
     wholesale = []
     for k in TYPES:
         qty, amount, loc = contracts[k]

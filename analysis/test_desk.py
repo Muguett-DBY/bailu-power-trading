@@ -119,6 +119,12 @@ class DeskTest(unittest.TestCase):
         zero = self.run_book(data, "tj-retail").sheets["零售"][1]
         self.assertEqual(zero[11], 680 * D("3.58"))
         self.assertIsNone(zero[9])
+        self.assertEqual(result.sheets["最大供电量"][1][5], 744 - 700 - 25)
+        data["零售"][1] = (*data["零售"][1][:-1], 50)
+        self.assertIn("最大供电量", {a[2] for a in self.run_book(data, "tj-retail").alerts})
+        data["零售"][1] = (*data["零售"][1][:7], 0, 0, *data["零售"][1][9:])
+        with self.assertRaisesRegex(ValueError, "至少一项大于零"):
+            self.run_book(data, "tj-retail")
 
     def test_mechanism_deductions_and_green_double_allocation(self):
         data = province_examples.shandong()
@@ -134,10 +140,45 @@ class DeskTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "累积分配超过"):
             self.run_book(data, "green")
 
+    def test_response_keeps_reverse_points_and_meter_directions_separate(self):
+        data = examples.response()
+        result = self.run_book(data, "response")
+        self.assertEqual(result.summary["上网(MWh)"], D("0.4"))
+        self.assertEqual(result.summary["下网(MWh)"], 4)
+        self.assertEqual(result.summary["有向调节量(MWh)"], 1)
+        self.assertEqual(result.summary["认定减复算(MWh)"], D("0.25"))
+        self.assertEqual(result.summary["内部响应比(%)"], 50)
+        data["资源"].append(("另一个运营商", "乙", *data["资源"][1][2:]))
+        data["分户计量"].pop()
+        result = self.run_book(data, "response", "复核.xlsx")
+        self.assertNotIn("有向调节量(MWh)", result.summary)
+        self.assertEqual(result.sheets["计量缺口"][1][:3], (76, "B", "B01"))
+        self.assertTrue({"重复聚合", "反向响应", "缺计量"} <= {a[2] for a in result.alerts})
+
+    def test_register_change_and_rollover_do_not_mask_opposite_billing_errors(self):
+        data = examples.meter()
+        report = self.run_book(data, "meter")
+        self.assertEqual(report.sheets["电量复核"][1][2:5], (12, 12, 0))
+        self.assertEqual(report.sheets["电量复核"][2][2], D("0.24"))
+        self.assertEqual(report.summary["可比组结算差绝对值合计(MWh)"], D("0.04"))
+        data["分时"].pop()
+        data["抄表"].pop(1)
+        result = self.run_book(data, "meter", "计量.xlsx")
+        self.assertEqual(result.summary["分时缺点数"], 1)
+        self.assertIsNone(result.sheets["电量复核"][1][8])
+        self.assertIsNone(result.sheets["电量复核"][2][3])
+        self.assertEqual(result.sheets["缺点"][1][-1], "24:00")
+
     def test_net_balances_do_not_hide_mismatched_items(self):
         monthly = self.run_book(examples.monthly(), "monthly")
         self.assertEqual(monthly.summary["月结减复算净额(元)"], 0)
         self.assertEqual(monthly.summary["逐组差额绝对值合计(元)"], 200)
+        data = examples.monthly()
+        data["日清范围"].append(("示例01", "关口02", "电能量", "2026-09-28", "2026-09-30"))
+        data["日清"].append(("示例01", "关口02", "电能量", "E", 0, "日清!F32", "2026-09-28"))
+        covered = self.run_book(data, "monthly")
+        self.assertEqual(covered.summary["日清有记录天数"], 30)
+        self.assertEqual(covered.summary["逐组缺日数"], 2)
         data = examples.revisions()
         result = self.run_book(data, "revisions")
         self.assertEqual(result.summary["按工作日推算"], date(2026, 10, 10))

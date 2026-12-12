@@ -13,9 +13,11 @@ from trading import (
     credit,
     examples,
     green,
+    meter,
     position,
     preflight,
     province_examples,
+    response,
     tianjin,
 )
 from trading.book import Book, plain
@@ -27,13 +29,16 @@ TASKS = {
     "tj-retail": ("天津 2027 售电公司月度电能量损益", tianjin.evaluate),
     "sd-mechanism": ("山东新能源月度机制差价电费", green.shandong),
     "green": ("绿电环境价值三取小或天津套餐四取小", green.green),
+    "response": ("虚拟电厂分户计量、响应方向和机构认定差额", response.evaluate),
+    "meter": ("按关口与方向核对抄表、分时和结算电量", meter.evaluate),
     "monthly": ("核对日清累计、按月科目与月结", billing.monthly),
     "credit": ("售电公司履约凭证覆盖期、结构和补缴提醒", credit.evaluate),
     "revisions": ("追退补、已入账调整及问询草稿", billing.revisions),
 }
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
-           "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit}
+           "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
+           "response": examples.response, "meter": examples.meter}
 
 
 def excel(path, tables):

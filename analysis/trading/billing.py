@@ -141,11 +141,51 @@ def revisions(book):
     return report
 
 
+def check_days(book, month, seen, report):
+    """Coverage is contractual. A new customer need not have records before the switch date."""
+    if "日清范围" not in book.names:
+        report.notes.append("未提供日清范围。只检查整张表缺日，不能证明每个计量点的每一科目都齐全。")
+        first = date.fromisoformat(month + "-01")
+        days = {n for values in seen.values() for n in values}
+        missing = sorted(set(range(1, monthrange(first.year, first.month)[1] + 1)) - days)
+        if missing:
+            report.alert("待核", "日清", "整表缺日", "全表未见 " + "、".join(map(str, missing)) + " 日，请核实是否无交易。")
+        return
+    expected = defaultdict(set)
+    refs = defaultdict(list)
+    for r in book.rows("日清范围"):
+        k = key(r, month)
+        start, end = delivery(r["起日"]), delivery(r["止日"])
+        if end < start or start.strftime("%Y-%m") != month or end.strftime("%Y-%m") != month:
+            raise ValueError(f"{r.loc} 日清范围起止日应为账期内连续的日期。")
+        window = set(range(start.day, end.day+1))
+        if window & expected[k]:
+            raise ValueError(f"{r.loc} 日清范围重叠，请核对计量点和费用项。")
+        expected[k].update(window)
+        refs[k].append(r.loc)
+    if not expected:
+        raise ValueError("日清范围表为空，填写各组起止日或移除该表。")
+    output = []
+    for k in sorted(expected.keys() | seen.keys()):
+        actual = seen.get(k, set())
+        plan = expected.get(k, set())
+        days = sorted(plan - actual)
+        outside = sorted(actual - plan)
+        label = "、".join(refs[k])
+        fields = ["、".join(str(d) for d in subset) for subset in (days, outside)]
+        for issue, numbers in zip(("应有未见", "范围外日清"), fields):
+            if numbers:
+                report.alert("复核", label or "日清", issue, f"{' / '.join(k)}，{month} 的 {numbers} 日。查生效日、缺表或停用日期。")
+        output.append((*k, len(plan), len(actual), len(days), len(outside), *fields, label))
+    report.summary.update({"逐组缺日数": sum(r[5] for r in output), "范围外组日数": sum(r[6] for r in output)})
+    report.table("日清覆盖", (*KEY, "应有天数", "已收天数", "缺日数", "范围外天数", "缺日", "范围外日期", "范围行"), output)
+
+
 def monthly(book):
     cfg = book.settings()
     report, month = base(cfg, "日清与月结核对")
     sums, refs = defaultdict(lambda: [ZERO, ZERO, ZERO]), defaultdict(lambda: [[], [], []])
-    days = set()
+    dates = defaultdict(set)
     seen = set()
     audit = []
     for col, name in enumerate(("日清", "按月科目", "月结")):
@@ -160,7 +200,7 @@ def monthly(book):
                 when = delivery(r["交割日"])
                 if when.strftime("%Y-%m") != month:
                     raise ValueError(f"{r.loc} 交割日不属于 {month}。")
-                days.add(when)
+                dates[k].add(when.day)
             index = name, k, when, plain(r["明细号"])
             if index in seen:
                 raise ValueError(f"{r.loc} 明细号重复，请核实是否重复导出。")
@@ -172,10 +212,8 @@ def monthly(book):
             n += 1
         if n == 0 and name != "按月科目":
             raise ValueError(f"{name} 没有明细。")
-    first = date.fromisoformat(month + "-01")
-    missing = sorted(set(range(1, monthrange(first.year, first.month)[1] + 1)) - {d.day for d in days})
-    if missing:
-        report.alert("待核", "日清", "整表缺日", "全表未见 " + "、".join(map(str, missing)) + " 日，请核实是否无交易。")
+    check_days(book, month, dates, report)
+    days = set().union(*dates.values())
     rows = []
     for k, (daily, extra, invoice) in sums.items():
         raw, addition, source = refs[k]
@@ -190,5 +228,5 @@ def monthly(book):
     report.table("逐行证据", (*KEY, "来源表", "日期", "明细号", "金额(元)", "原行", "源位置"), audit)
     report.summary.update({"日清有记录天数": len(days), "汇总组数": len(rows), "不平组数": sum(r[6] != 0 for r in rows),
                            "月结减复算净额(元)": sum(r[6] for r in rows), "逐组差额绝对值合计(元)": sum(abs(r[6]) for r in rows)})
-    report.notes.extend(["按发改能源规〔2025〕976号第九条的日清月结结构比对。按月项目单加，不能在日清中重复。全表覆盖日期不代表每个计量点资料齐全。", SOURCE])
+    report.notes.extend(["按发改能源规〔2025〕976号第九条的日清月结结构比对。按月项目单加，不能在日清中重复。只核到有无日记录，不代表当天每个时段都齐全。", SOURCE])
     return report
