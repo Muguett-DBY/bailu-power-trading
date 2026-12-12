@@ -679,6 +679,23 @@ class LockTests(ArchiveCase):
 
 
 class FetcherTests(unittest.TestCase):
+    def test_unlisted_page_and_temporary_network_errors_are_distinct(self):
+        def gone(url, *_):
+            raise urllib.error.HTTPError(url, 404, "absent", {}, None)
+
+        def temporary(url, *_):
+            raise urllib.error.URLError(TimeoutError("details are private"))
+
+        direct = Fetcher(transport="direct", interval=0, opener=gone, retries=2, backoff=0)
+        with self.assertRaisesRegex(SyncError, "direct HTTP 404"):
+            direct.get("/doc/missing")
+        self.assertEqual(direct.requests, 1)
+        direct.opener = temporary
+        with self.assertRaisesRegex(SyncError, "TimeoutError") as caught:
+            direct.get("/doc/slow")
+        self.assertEqual(direct.requests, 3)
+        self.assertNotIn("private", str(caught.exception))
+
     def test_access_response_stops_the_whole_queue(self):
         for code in (401, 403, 429, 451, 503):
             def unavailable(url, timeout, user_agent):

@@ -176,14 +176,17 @@ class Fetcher:
                             else:
                                 self.limited += f"，服务端要求在 {resume_at.isoformat()} 后重试"
                         raise RateLimited(self.limited) from error
-                    if error.code == 503:
+                    if error.code in (400, 404, 410, 422, 503):
                         break
                     attempt += 1
                     if attempt < attempts:
                         self._wait(self.backoff * attempt, deadline)
                     continue
                 except (OSError, EOFError, HTTPException) as error:
-                    errors.append("%s %s" % (transport, error.__class__.__name__))
+                    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+                    # Distinguish network, timeout and TLS failures without logging URLs or credentials.
+                    kind = type(cause).__name__ if isinstance(cause, BaseException) else type(error).__name__
+                    errors.append(f"{transport} {kind}")
                     attempt += 1
                     if attempt < attempts:
                         self._wait(self.backoff * attempt, deadline)
@@ -193,7 +196,7 @@ class Fetcher:
                     # spending the retry budget and skipping the document.
                     waits += 1
                     errors.append("%s 限流" % transport)
-                    if waits > 8:
+                    if transport == "direct" or waits > 8:
                         self.limited = f"ECNote {transport} 限流，本轮停止请求"
                         raise RateLimited(self.limited)
                     self._wait(_retry_after(text), deadline)
