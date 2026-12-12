@@ -238,7 +238,7 @@ def regular_step(index: pd.DatetimeIndex, periods_per_day=None) -> pd.Timedelta:
 
 
 def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_day=None,
-               require_date=False, source_columns=None) -> pd.DataFrame:
+               require_date=False, source_columns=None, last_observed=None) -> pd.DataFrame:
     """Align price and power series and retain dates and unit metadata."""
     if periods_per_day is not None and (periods_per_day < 1 or 1440 % periods_per_day):
         raise ValueError("每日时段数必须是 1440 的正因数。")
@@ -264,6 +264,13 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
         stamp, date, time = time, None, None
     if require_date and stamp is None and date is None:
         raise ValueError("历史序列需要日期或包含日期的时间戳。")
+    times = _times(frame, stamp, date, time, periods_per_day, require_date)
+    if last_observed is not None:
+        if not (times == last_observed).any():
+            raise ValueError("观测截止时标必须是表中的一个交割时间，请核实起止时标。")
+        keep = times.isna() | (times <= last_observed)
+        times = times.loc[keep]
+        frame = frame.loc[keep]
     ahead = _role_column(price_columns if source_columns.get("ahead") is None else columns,
                          AHEAD_WORDS, "日前价格", chosen=source_columns.get("ahead"), preferred=ACTUAL_WORDS)
     realtime = _role_column(price_columns if source_columns.get("realtime") is None else columns,
@@ -296,7 +303,6 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
             elif "千瓦" in header or "(kw)" in header or "/kw" in header:
                 values = values / 1000
             data[name] = values.to_numpy()
-    times = _times(frame, stamp, date, time, periods_per_day, require_date)
     index = pd.DatetimeIndex(times, name="time")
     out = pd.DataFrame(data, index=index)
     # A dated row with missing data still records the extent of the source grid.

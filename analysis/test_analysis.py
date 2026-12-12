@@ -302,7 +302,46 @@ class ForecastTest(unittest.TestCase):
             result = pd.read_csv(output, parse_dates=["time"])
             self.assertEqual(result["time"].iloc[0], source.index[-1] + pd.Timedelta(hours=1))
             self.assertIn("表尾目标有缺测", out.getvalue())
-            self.assertIn("在线选模覆盖率需独立验证", out.getvalue())
+            self.assertIn("逐日回放 4 个窗口", out.getvalue())
+            self.assertIn("实际覆盖率 100.0%", out.getvalue())
+
+    def test_gate_separates_history_from_tomorrow_and_ignores_future_price_values(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            path, output, replay = base / "价格.csv", base / "预测.csv", base / "回放.csv"
+            data = table(32)[["ahead"]].rename(columns={"ahead": "日前价格"})
+            data.loc["2026-11-12 10:00":] = 0.4  # includes today's later slots and the entire target day
+            data.to_csv(path, index_label="时间")
+            args = ["forecasts.py", str(path), "--train", "2", "--horizon", "24",
+                    "--last-observed", "2026-11-12 09:00", "--start", "2026-11-13 00:00",
+                    "--out", str(output), "--replay-out", str(replay)]
+            with patch.object(sys, "argv", args), contextlib.redirect_stdout(io.StringIO()):
+                forecasts.main()
+            expected = pd.read_csv(output)
+            self.assertTrue(expected["time"].iloc[0].startswith("2026-11-13"))
+            np.testing.assert_allclose(expected["forecast"], SHAPE)
+            history = pd.read_csv(replay, parse_dates=["观测截至", "目标开始", "目标结束"])
+            self.assertTrue((history["观测截至"].dt.hour == 9).all())
+            self.assertTrue((history["目标开始"] - history["观测截至"] == pd.Timedelta(hours=15)).all())
+            self.assertLessEqual(history["目标结束"].max(), pd.Timestamp("2026-11-12 09:00"))
+            # On Nov 10 at 09:00 the Nov 9 delivery is known, Nov 10 is still open.
+            self.assertEqual(history["观测截至"].tolist(), [pd.Timestamp("2026-11-10 09:00")])
+            self.assertEqual(history["当时已完成窗口数"].tolist(), [1])
+
+    def test_rolling_selection_matches_manual_finished_windows_across_a_holiday_gap(self):
+        rand = np.random.default_rng(37)
+        origins = np.array([10, 12, 14, 16, 19, 22, 31, 33])
+        actual = rand.normal(size=(len(origins), 4))
+        results = {m: (rand.normal(size=actual.shape), actual) for m in ("a", "b", "c")}
+        ix, winners, residuals, width = forecasts.replay(results, origins, 90, gap=3)
+        self.assertEqual(ix.tolist(), [4, 5, 6, 7])
+        for j, origin in enumerate(ix):
+            history = origins + 4 + 3 <= origins[origin]
+            loss = [np.abs(pred[history] - actual[history]).mean() for pred, _ in results.values()]
+            selected = list(results.values())[int(np.argmin(loss))][0]
+            self.assertEqual(winners[j], np.argmin(loss))
+            np.testing.assert_allclose(residuals[j], selected[origin] - actual[origin])
+            self.assertAlmostEqual(width[j], np.quantile(np.abs(selected[history] - actual[history]), 0.9))
 
 
 class BacktestTest(unittest.TestCase):
