@@ -26,7 +26,7 @@ jobs:
           contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
           github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,15 +71,25 @@ jobs:
 
           refs_match() {
             local refs
-            refs=$(timeout 20 git ls-remote --refs "$gitee" refs/heads/main "$ref") &&
+            refs=$(timeout 30 git ls-remote --refs "$gitee" refs/heads/main "$ref") &&
               grep -Fqx "$main_sha"$'\t'refs/heads/main <<< "$refs" &&
               grep -Fqx "$tag_sha"$'\t'"$ref" <<< "$refs"
           }
+          # A large snapshot can still be uploading after 90 seconds. Distinguish
+          # a slow transfer from a stalled connection, then read back both refs.
           if ! refs_match; then
-            GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://gitee.com/.extraHeader GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
-              timeout 90 git -c http.followRedirects=false -c http.postBuffer=8388608 push --porcelain \
-                "$gitee" refs/heads/main:refs/heads/main "$ref:$ref" || echo 'Checking remote refs after the push was interrupted.'
-            refs_match || { echo '::error::Gitee main or the release tag could not be verified.'; exit 1; }
+            for attempt in 1 2; do
+              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://gitee.com/.extraHeader GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
+                timeout 300 git -c http.followRedirects=false -c http.version=HTTP/1.1 -c http.postBuffer=67108864 \
+                  -c http.lowSpeedLimit=512 -c http.lowSpeedTime=90 push --porcelain --progress \
+                  "$gitee" refs/heads/main:refs/heads/main "$ref:$ref" || echo "Checking remote refs after attempt $attempt."
+              if refs_match; then break; fi
+              if [[ $attempt == 2 ]]; then
+                echo '::error::Gitee main or the release tag could not be verified.'
+                exit 1
+              fi
+              sleep 12
+            done
           fi
 
           gitee_api() {

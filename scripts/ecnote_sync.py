@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from email.utils import parsedate_to_datetime
 import gzip
 import hashlib
 from http.client import HTTPException
@@ -133,7 +134,10 @@ class Fetcher:
             time.sleep(delay)
 
     def _pace(self, deadline: float) -> None:
-        gap = self.interval if self.interval is not None else 3.1
+        # Keep a small catalogue check responsive. Pace sustained direct reads
+        # like the maintainer review, even when a queue spans many documents.
+        default = 15.0 if self.used == "direct" and self.requests >= 5 else 3.1
+        gap = self.interval if self.interval is not None else default
         self._wait(self._next_at - time.monotonic(), deadline)
         self._next_at = time.monotonic() + gap
 
@@ -159,8 +163,18 @@ class Fetcher:
                 except urllib.error.HTTPError as error:
                     error.close()
                     errors.append("%s HTTP %s" % (transport, error.code))
-                    if error.code in (401, 403, 429, 451) or (error.code == 503 and error.headers.get("Retry-After")):
+                    retry_after = (error.headers or {}).get("Retry-After", "")
+                    if error.code in (401, 403, 429, 451) or (error.code == 503 and retry_after):
                         self.limited = f"ECNote {transport} HTTP {error.code}，本轮停止请求"
+                        if retry_after.isdecimal():
+                            self.limited += f"，服务端要求至少等待 {retry_after} 秒"
+                        elif retry_after:
+                            try:
+                                resume_at = parsedate_to_datetime(retry_after)
+                            except ValueError:
+                                pass
+                            else:
+                                self.limited += f"，服务端要求在 {resume_at.isoformat()} 后重试"
                         raise RateLimited(self.limited) from error
                     if error.code == 503:
                         break
@@ -1039,7 +1053,7 @@ def render_report(report: Report, fmt: str, summary: bool = False) -> str:
         lines.append("- 新增 %d 篇：%s%s" % (len(report.added), "、".join(report.added[:8]),
                                             "…" if len(report.added) > 8 else ""))
     if report.updated:
-        lines.append("- 元数据更新 %d 篇：%s" % (len(report.updated), "、".join(report.updated[:8])))
+        lines.append("- 正文或目录更新 %d 篇：%s" % (len(report.updated), "、".join(report.updated[:8])))
     if report.repaired:
         lines.append("- 从框架补齐分页正文 %d 篇：%s" % (len(report.repaired), "、".join(report.repaired[:8])))
     if report.remaining:

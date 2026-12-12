@@ -659,13 +659,13 @@ class LockTests(ArchiveCase):
 
 class FetcherTests(unittest.TestCase):
     def test_access_response_stops_the_whole_queue(self):
-        for code in (401, 403, 451, 503):
+        for code in (401, 403, 429, 451, 503):
             def unavailable(url, timeout, user_agent):
                 raise urllib.error.HTTPError(url, code, "unavailable", {"Retry-After": "60"}, None)
 
             fetcher = Fetcher(interval=0, opener=unavailable)
             for key in ("a", "b"):
-                with self.assertRaisesRegex(RateLimited, f"direct HTTP {code}"):
+                with self.assertRaisesRegex(RateLimited, f"direct HTTP {code}.*60 秒"):
                     fetcher.get("/doc/" + key)
             self.assertEqual(fetcher.requests, 1)
 
@@ -704,7 +704,7 @@ class ReportTests(unittest.TestCase):
                         skipped=["c"], transport="reader", requests=4)
         markdown = __import__("ecnote_sync").render_report(report, "markdown")
         self.assertIn("新增 1 篇", markdown)
-        self.assertIn("元数据更新 1 篇", markdown)
+        self.assertIn("正文或目录更新 1 篇", markdown)
         payload = json.loads(__import__("ecnote_sync").render_report(report, "json"))
         self.assertEqual(payload["status"], "stale")
         self.assertEqual(payload["requests"], 4)

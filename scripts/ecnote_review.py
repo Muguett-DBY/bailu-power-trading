@@ -12,7 +12,7 @@ else:
     from knowledge_coverage import WARNING_LABELS, check_archive
 
 
-def review(seed, target, identifiers, fetcher, max_seconds):
+def review(seed, target, identifiers, fetcher, max_seconds, checkpoint=None):
     """Only known public documents may be requested. Never replace a partial source in place."""
     known = {row["id"]: row for row in seed.load()}
     requested = list(dict.fromkeys(identifiers))
@@ -27,7 +27,7 @@ def review(seed, target, identifiers, fetcher, max_seconds):
     consecutive = 0
     for pos, key in enumerate(requested, 1):
         try:
-            doc = fetch_document(fetcher, key, deadline, target / "progress")
+            doc = fetch_document(fetcher, key, deadline, checkpoint or target / "progress")
         except (RateLimited, BudgetReached) as error:
             stop = str(error)
             break
@@ -69,10 +69,12 @@ def main():
     parser = argparse.ArgumentParser(description="仅供获授权的维护者按 ID 复核分页，不修改或发布快照")
     parser.add_argument("--ids", required=True, help="已收录的公开文档 ID，以空格分隔")
     parser.add_argument("--output", required=True, type=Path, help="用于存放复核结果的新目录")
+    parser.add_argument("--checkpoint", type=Path, help="中断时保留已核对的分页，下一轮复用此目录")
     parser.add_argument("--max-seconds", type=int, default=240)
     args = parser.parse_args()
     seed = Archive(FRAMEWORK / "knowledge" / "ecnote")
-    result = review(seed, args.output, args.ids.split(), Fetcher(transport="direct", retries=2), args.max_seconds)
+    client = Fetcher(transport="direct", interval=15.0, retries=2)
+    result = review(seed, args.output, args.ids.split(), client, args.max_seconds, args.checkpoint)
     print(f"归档 {result['completed']}/{result['requested']}，待核 {len(result['remaining'])}。{result['stop']}")
 
 
