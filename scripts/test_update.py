@@ -186,6 +186,19 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.binary.read_bytes(), b"previous binary")
         self.assertEqual(self.git(self.checkout, "for-each-ref", "refs/bailu"), "")
 
+    def test_promotion_of_a_draft_and_later_snapshot_have_different_notes(self):
+        changelog = self.remote / "CHANGELOG.md"
+        self.write(changelog, b"## [1.0.0] - 2026-12-11\n\n- Draft.\n")
+        draft = self.commit("trial")
+        self.write(changelog, b"## [1.0.0] - 2026-12-12\n\n- Release notes.\n")
+        tagged = self.commit("publish")
+        self.assertIn("- Release notes.", bootstrap.update_notes(self.remote, draft, tagged, "v1.0.0"))
+        self.write(self.remote / "knowledge/ecnote/docs/item.md", b"public text")
+        snap = self.commit("Update the ECNote policy snapshot")
+        notes = bootstrap.update_notes(self.remote, tagged, snap, "v1.0.0（快照 abcd123）")
+        self.assertIn("新增 1 篇", notes)
+        self.assertNotIn("Release notes", notes)
+
     def test_update_writes_release_notes_and_check_preserves_the_last_update_report(self):
         self.write(self.remote / "CHANGELOG.md", (
             "# Changelog\n\n## [0.7.0] - 2026-12-08\n\n### Added\n\n- Project knowledge imports.\n"

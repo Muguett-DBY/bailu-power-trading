@@ -200,12 +200,22 @@ def release_sections(changelog: str) -> dict[str, str]:
     return sections
 
 
-def update_notes(source: Path, current: str, tip: str) -> str:
+def update_notes(source: Path, current: str, tip: str, version_tag: str = "") -> str:
     previous = release_sections(local_git(source, "show", f"{current}:CHANGELOG.md").stdout)
     candidate = release_sections(local_git(source, "show", f"{tip}:CHANGELOG.md").stdout)
-    notes = "\n\n".join(body for version, body in candidate.items() if version not in previous)
+    # A pre-release checkout may already contain a draft with the final heading.
+    notes = "\n\n".join(body for version, body in candidate.items()
+                        if version not in previous or version_tag == "v" + version)
     if notes:
         return re.sub(r"^(#{2,3}) ", r"##\1 ", notes, flags=re.MULTILINE)
+    if "（快照 " in version_tag:
+        diff = local_git(source, "diff", "--name-status", "--no-renames", current, tip, "--", "knowledge/ecnote/docs")
+        if diff.returncode:
+            raise SystemExit(diff.stderr.strip() or "无法核对 ECNote 快照差异。")
+        kinds = [line[:1] for line in diff.stdout.splitlines() if line.endswith(".md")]
+        if kinds:
+            return (f"- ECNote 随框架附带的资料新增 {kinds.count('A')} 篇，修订 {kinds.count('M')} 篇，"
+                    f"移除 {kinds.count('D')} 篇。项目自行导入的资料保持原样。")
     commits = local_git(source, "log", "--first-parent", "--format=- `%h` %s", f"{current}..{tip}")
     if commits.returncode:
         raise SystemExit(commits.stderr.strip() or "无法读取框架提交历史。")
@@ -579,13 +589,14 @@ def update(project: Path, preferred: str | None, directories: list[str], check_o
                 return update_report("未发现可用更新" if check_only else "更新成功", current=current,
                                      notes="- 当前已是本次检查可用的版本，框架源码未变更。",
                                      versions=(installed_version, ""))
-            tip, mirror = current, ""
+            tip, mirror, target_version = current, "", installed_version
             notes = ("- 已修复项目部署，框架源码未变更。" if needs_repair
                      else "- 已重新部署项目级规则和技能，框架源码未变更。")
         else:
             tip, mirror = candidate
-            notes = update_notes(source, current, tip)
-        versions = (installed_version, version_label(source, tip, tags, mirror) if tip != current else installed_version)
+            target_version = version_label(source, tip, tags, mirror)
+            notes = update_notes(source, current, tip, target_version)
+        versions = (installed_version, target_version)
         verify_update_tree(source, tip)
         if check_only:
             return update_report("发现可用更新", current=current, tip=tip, mirror=mirror, notes=notes, versions=versions)
