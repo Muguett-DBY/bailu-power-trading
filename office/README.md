@@ -28,22 +28,24 @@ uv run --project office --locked --extra spreadsheet-tools markitdown data.xlsx
 
 ```sh
 uv run --project office --locked --extra pdf-tools python office/examples/monthly_case.py 模拟
-uv run --project office --locked python office/reconcile.py 模拟/总表.xlsx 模拟/结算单 --output 模拟/交付/核对 --formats xlsx docx pptx
+uv run --project office --locked python office/reconcile.py 模拟/总表.xlsx 模拟/结算单 --expect-months 2025-01 2025-12 --output 模拟/交付/核对 --formats xlsx docx pptx
 ```
 
 预期结果为 23 项相符、1 项超差、0 项缺失。9 月账单第 3 页比 `月度汇总!C10` 多 1,280 元。`核对.json` 记录全部 24 项证据，命令行只给出计数、前 5 个问题和输出路径。默认另写 Excel，末尾单独加 `--formats` 可只写 JSON。输出路径是文件前缀，已有文件保留。
 
 从 [`examples/settlement-spec.json`](examples/settlement-spec.json) 复制一份配置，填实际工作表名、表头行、月份列与账单的结算月标签。对每个字段指定列名、PDF 标签、来源单位、目标单位和容差。单位支持 kWh、MWh、GWh、千瓦时、兆瓦时、元、万元等，PDF 打印的单位优先。容差缺省为零。会计格式 `（1,280.00）元` 按负数处理，底稿保留括号。
 
-每个 PDF 对应一个月，字段标签与单一数值默认在同一行。确认版式为标签与数值分行时，在配置顶层加 `"pdf_next_line": true`。只读同页紧挨着的下一行，遇到另一个已配置标签时保留缺项。表头跨列或多值标签应先确认口径。
+每个 PDF 对应一个月。标签与单一数值默认在同一行，同一行可以有多组标签和值，用空格、分号或竖线分开。确认版式为标签与数值分行时，在配置顶层加 `"pdf_next_line": true`。只读同页紧挨着的下一行，遇到另一个已配置标签时保留缺项。表头跨列或多值标签应先确认口径。
 
-可把目录换成多份 PDF 的路径。以月份并集逐字段核对，差额按账单减总表计算。脚本用 `Decimal` 换算，区分账单印明的单位和配置提供的单位。保留公式与缓存，空缓存或错误缓存按格位报缺项，其余账期继续核对。账期本身取自公式且缺少结果时，单独列出未识别行和公式，不代猜月份。使用缓存前应确认工作簿已重算。Excel 日期型月份按工作簿日期基准读取，文本月份用 `YYYY-MM` 等年在前的格式。
+可把目录换成多份 PDF 的路径。默认取两边月份的并集。核对全年时加 `--expect-months 2025-01 2025-12`，总表和账单同时漏掉的月份也会列为缺项，范围外的记录保留。差额按账单减总表计算。保留公式与缓存，空缓存或错误缓存按格位报缺项，其余账期继续核对。账期本身取自公式且缺少结果时，单独列出未识别行和公式，不代猜月份。使用缓存前应确认工作簿已重算。Excel 日期型月份按工作簿日期基准读取，文本月份用 `YYYY-MM` 等年在前的格式。
 
 ```sh
-uv run --project office --locked python office/reconcile.py 总表.xlsx 账单 --spec 本项目配置.json --output 交付/月度核对
+uv run --project office --locked python office/reconcile.py 总表.xlsx 账单 --spec 本项目配置.json --expect-months 2025-01 2025-12 --output 交付/月度核对
 ```
 
-遇到扫描件、重复月份、多值标签或单位维度不符，先看报错位置，用 `read_file.py` 核对原件，再处理版式或文字层。缺少数据的账期不能按零计。PPT 提供摘要及复核事项，较长文字放在演讲者备注中。需要追溯时看 JSON、Word 或 Excel 明细。
+脚本用 `Decimal` 换算单位。优先看数值旁的单位、Excel 表头或 PDF 标签（如 `购电量（万千瓦时）`、`结算电量（kW·h）`）。也可识别 Excel 数字格式中带引号的单位，如 `#,##0.00" 万元"`，按存储的数字换算，不取显示舍入值。标注冲突、百分比或千倍缩放格式会提示具体位置。只有未识别到单位时才采用配置，复核前请对照原件确认。底稿保留数值来源、原始单位和换算结果。
+
+遇到扫描件、重复月份、多值标签或单位维度不符，先看报错位置，用 `read_file.py` 核对原件，再处理版式或文字层。缺少数据的账期不能按零计。Excel 按一页宽打印并重复表头，普通精度的差额与容差为数值。Word 明细按来源编号追溯。PPT 先展示待复核项的两侧金额或电量，再列逐月差额，完整路径、原值和公式放在对应页备注中。对外分享前请检查备注和明细中的本地路径。
 
 ## 输出一般报告
 

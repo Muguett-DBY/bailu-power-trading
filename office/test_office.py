@@ -132,6 +132,71 @@ class OfficeTest(unittest.TestCase):
         self.assertEqual(bill["结算金额"]["raw"], "(1,280.00)")
         self.assertEqual(bill["结算金额"]["normalized"], "-1280.00")
 
+    def test_printed_units_multiple_fields_and_month_missing_from_both_sources(self):
+        spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "总表.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.title = spec["sheet"]
+            sheet.append(["月份", "购电量（万千瓦时）", "结算金额[万元]"])
+            sheet.append(["2025-12", 204.6, 74.632])
+            book.save(path)
+            text = "结算月份：2025年12月  结 算 电 量（kW·h）：2,046,000    应付金额：746,320 元"
+            with patch("reconcile.pdf_pages", return_value=[text]):
+                data = reconcile.reconcile(path, ["账单.pdf"], spec, expect_months=("2025-12", "2026-01"))
+            self.assertEqual(data["summary"], {"match": 2, "different": 0, "missing": 2})
+            power, amount, gap, _ = data["findings"]
+            self.assertEqual(power["workbook"]["unit_cell"], "B1")
+            self.assertEqual(power["pdf"]["unit_source"], "label")
+            self.assertEqual(amount["workbook"]["unit_source"], "header")
+            self.assertEqual((gap["period"], gap["missing"]), ("2026-01", ["总表缺少月份", "账单缺少月份"]))
+            self.assertIn("B1", settlement_report(data)["tables"][0]["rows"][0][3])
+            self.assertIn("标签", settlement_report(data)["tables"][0]["rows"][0][4])
+            with patch("reconcile.pdf_pages", return_value=[text.replace("2,046,000", "2,046,000 MWh")]):
+                with self.assertRaisesRegex(ValueError, "单位冲突"):
+                    reconcile.bills(["账单.pdf"], spec)
+            with patch("reconcile.pdf_pages", return_value=[text + "  应付金额：3 元"]):
+                with self.assertRaisesRegex(ValueError, "标签重复"):
+                    reconcile.bills(["账单.pdf"], spec)
+
+    def test_excel_display_units_and_printable_delivery(self):
+        spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "总表.xlsx"
+            book = Workbook()
+            sheet = book.active
+            sheet.title = spec["sheet"]
+            sheet.append(["月份", "购电量", "结算金额"])
+            sheet.append(["2025-12", 204.6, 74.504])
+            sheet["B2"].number_format = '#,##0.000" 万千瓦时"'
+            sheet["C2"].number_format = '0.0000"万元";[Red]-0.0000"万元"'
+            book.save(path)
+            text = "结算月份：2025年12月\n结算电量：2,046,000 kWh\n应付金额：746,320.00 元"
+            with patch("reconcile.pdf_pages", return_value=[text]):
+                data = reconcile.reconcile(path, ["十二月.pdf"], spec)
+            self.assertEqual(data["summary"], {"match": 1, "different": 1, "missing": 0})
+            self.assertEqual(data["findings"][1]["workbook"]["unit_source"], "format")
+            result = settlement_report(data)
+            doc, xlsx, deck = write_reports(result, path.with_name("复核"), ["docx", "xlsx", "pptx"])
+            detail = load_workbook(xlsx)["明细 1"]
+            self.assertEqual((detail["F2"].value, detail["F3"].value, detail["G3"].value), (0, 1280, .01))
+            self.assertEqual(detail.page_setup.fitToWidth, 1)
+            self.assertTrue(detail.sheet_properties.pageSetUpPr.fitToPage)
+            self.assertIn("月度汇总!C2", Document(doc).tables[0].cell(2, 3).text)
+            slides = Presentation(deck).slides
+            self.assertEqual(len(slides), 3)
+            self.assertIn("账单比总表高", "".join(shape.text for shape in slides[1].shapes))
+            self.assertIn("十二月.pdf · 第 1 页", slides[1].notes_slide.notes_text_frame.text)
+            self.assertIn("月度汇总!B2", slides[2].notes_slide.notes_text_frame.text)
+            sheet["B1"] = "购电量（兆瓦时）"
+            book.save(path)
+            with self.assertRaisesRegex(ValueError, "B2.*单位冲突"):
+                reconcile.workbook_rows(path, spec)
+            for fmt in ('0.0,"MWh"', '0.0%', '0"万元";0"元"'):
+                with self.assertRaises(ValueError):
+                    reconcile.format_unit(fmt)
+
     def test_monthly_reconciliation_rejects_ambiguous_bills(self):
         spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
         with tempfile.TemporaryDirectory() as temp:

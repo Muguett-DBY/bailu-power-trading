@@ -23,12 +23,16 @@ UNITS = {
     unit: (dimension, power)
     for dimension, offsets in {
         "金额": {0: "元", 4: "万元", 8: "亿元"},
-        "电量": {-3: "wh 瓦时", 0: "kwh 千瓦时 度", 3: "mwh 兆瓦时", 4: "万千瓦时", 6: "gwh 吉瓦时", 8: "亿千瓦时"},
+        "电量": {-3: "wh 瓦时", 0: "kwh 千瓦时 度", 3: "mwh 兆瓦时", 4: "万千瓦时 万kwh",
+               6: "gwh 吉瓦时", 8: "亿千瓦时 亿kwh"},
     }.items()
     for power, aliases in offsets.items()
     for unit in aliases.split()
 }
-NUMBER = re.compile(r"([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+))\s*([a-zA-Z\u4e00-\u9fff]*)")
+UNIT = r"[a-zA-Z\u4e00-\u9fff][a-zA-Z\u4e00-\u9fff·⋅. \t]*"
+SUFFIX = re.compile(r"[\[(](" + UNIT + r")[\])]$")
+NUMBER = re.compile(r"([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+))\s*(" + UNIT + r")?")
+ACCOUNTING = re.compile(r"\(\s*([\d,.]+)\s*\)\s*(" + UNIT + r")?")
 BLANK = {"", "-", "—", "–"}
 
 
@@ -51,12 +55,37 @@ def month(value):
     raise ValueError(f"无法识别月份 {value!r}")
 
 
+def unit_key(unit):
+    return re.sub(r"(?<=w)[·⋅.](?=h)", "", label(unit).lower())
+
+
+def heading(text):
+    name = label(text)
+    if (suffix := SUFFIX.search(name)) and unit_key(suffix[1]) in UNITS:
+        return name[:suffix.start()], suffix[1]
+    return name, ""
+
+
 def unit_power(source, target):
-    a = UNITS.get(source.lower())
-    b = UNITS.get(target.lower())
+    a = UNITS.get(unit_key(source))
+    b = UNITS.get(unit_key(target))
     if not a or not b or a[0] != b[0]:
         raise ValueError(f"不支持单位换算 {source} → {target}")
     return a[1] - b[1]
+
+
+def format_unit(fmt):
+    """Read literal units in Excel number formats, never a rounded display value."""
+    literals = re.findall(r'"([^"]+)"', fmt)
+    numeric = re.sub(r'"[^"]*"|\\.|_.|\*.', "", fmt)
+    if "%" in numeric or re.search(r"[0#?],+(?![,0#?])", numeric):
+        raise ValueError(f"数字格式含比例或缩放，请先确认原始单位 {fmt}")
+    units = [u.strip() for u in literals if unit_key(u) in UNITS]
+    if not units:
+        return ""
+    if any(unit_power(u, units[0]) != 0 for u in units[1:]):
+        raise ValueError(f"数字格式单位冲突 {fmt}")
+    return units[0]
 
 
 def load_spec(path):
@@ -95,39 +124,56 @@ def load_spec(path):
     return spec
 
 
-def quantity(value, assumed, target, location):
+def quantity(value, assumed, target, location, heading_unit=""):
     if value is None or str(value).strip() in BLANK:
         return location
     text = normalize("NFKC", str(value)).strip().replace("−", "-")
     if isinstance(value, float):
         text = format(Decimal(text), "f")
-    accounting = re.fullmatch(r"\(\s*([\d,.]+)\s*\)\s*([a-zA-Z\u4e00-\u9fff]*)", text)
+    accounting = ACCOUNTING.fullmatch(text)
     if accounting:
-        text = "-" + accounting[1] + accounting[2]
+        text = "-" + accounting[1] + (accounting[2] or "")
     match = NUMBER.fullmatch(text)
     if not match:
         raise ValueError(f"需要单一数值和单位，收到 {text!r}")
     raw, printed = match.groups()
-    unit = printed or assumed
+    if printed and heading_unit and unit_power(printed, heading_unit) != 0:
+        raise ValueError(f"单位冲突，数值标注 {printed}，字段标注 {heading_unit}")
+    fmt_unit = format_unit(location["number_format"]) if "number_format" in location else ""
+    if fmt_unit and heading_unit and unit_power(fmt_unit, heading_unit) != 0:
+        raise ValueError(f"单位冲突，数字格式标注 {fmt_unit}，表头标注 {heading_unit}")
+    unit = printed or heading_unit or fmt_unit or assumed
+    source = "format" if fmt_unit else "spec"
+    if heading_unit:
+        source = "header" if "unit_cell" in location else "label"
+    if printed:
+        source = "printed"
     number = Decimal(raw.replace(",", ""))
     scaled = number.scaleb(unit_power(unit, target))
     if accounting:
         raw = f"({accounting[1]})"
-    return {**location, "raw": raw, "unit": unit, "unit_source": "printed" if printed else "spec",
+    return {**location, "raw": raw, "unit": unit, "unit_source": source,
             "normalized": format(scaled, "f")}
 
 
 def workbook_rows(path, spec):
     sheet = spec["sheet"]
     names = list(dict.fromkeys([spec["workbook_period"], *(f["workbook_column"] for f in spec["fields"])]))
+    units = {}
 
     def select(header):
         labels = [label(v) if v is not None else "" for v in header]
+        split = [heading(v) for v in labels]
+        used = set()
         for name in names:
             key = label(name)
-            if labels.count(key) != 1:
+            matches = [i for i, text in enumerate(labels) if key == text or key == split[i][0]]
+            if len(matches) != 1 or matches[0] in used:
                 raise ValueError(f"{sheet} 中缺少或重复列 {name}")
-            yield labels.index(key)
+            col = matches[0]
+            used.add(col)
+            units[name] = split[col][1]
+            yield col
 
     data = excel(path, spec["header_row"], None, sheet, include_formula_cache=True, select_columns=select)
     rows = iter(data["rows"])
@@ -136,6 +182,7 @@ def workbook_rows(path, spec):
     columns = {name: (i, get_column_letter(col + 1)) for i, (name, col) in enumerate(zip(names, data["column_indices"]))}
     formulas = {item["cell"]: item for item in data["formulas"]}
     errors = data.get("cell_errors", {})
+    formats = data.get("number_formats", {})
     result, unresolved = {}, []
     for row in rows:
         def read(name):
@@ -169,8 +216,13 @@ def workbook_rows(path, spec):
                 raise ValueError(f"月份 {period} 重复")
             result[period] = {}
             for field in spec["fields"]:
-                value, where = read(field["workbook_column"])
-                result[period][field["name"]] = quantity(value, field["workbook_unit"], field["unit"], where)
+                name = field["workbook_column"]
+                value, where = read(name)
+                if isinstance(value, (int, float)) and where["cell"] in formats:
+                    where["number_format"] = formats[where["cell"]]
+                if units[name]:
+                    where["unit_cell"] = f"{columns[name][1]}{spec['header_row']}"
+                result[period][field["name"]] = quantity(value, field["workbook_unit"], field["unit"], where, units[name])
         except ValueError as exc:
             raise ValueError(f"{sheet}!{where['cell']} · {exc}") from exc
     if not result and not unresolved:
@@ -184,12 +236,30 @@ def pdf_pages(path):
             yield page.extract_text()
 
 
+def labelled_values(lines, pattern, next_line):
+    """Split repeated label/value pairs in the same PDF row, without inferring column order."""
+    for i, line in enumerate(lines):
+        line = line.strip()
+        matches = list(pattern.finditer(line))
+        if not matches or matches[0].start():
+            continue
+        for j, match in enumerate(matches):
+            end = matches[j + 1].start() if j + 1 < len(matches) else len(line)
+            value = line[match.end():end].strip().removeprefix(":").strip(" \t;|")
+            if not value and next_line and len(matches) == 1 and i + 1 < len(lines):
+                following = lines[i + 1].strip()
+                if not pattern.match(following):
+                    value = following
+            name = label(match[1])
+            yield name, value, (match[2] or heading(name)[1]).strip()
+
+
 def bills(paths, spec):
     fields = {label(f["pdf_label"]): f for f in spec["fields"]}
     key = label(spec["pdf_period"])
     # Match a whole label only, even when individual Chinese glyphs have gaps.
-    patterns = [r"\s*".join(map(re.escape, name)) for name in [key, *fields]]
-    line_re = re.compile(r"^\s*(" + "|".join(patterns) + r")(?:\s*:\s*|\s+|$)(.*)$")
+    patterns = [r"\s*".join(map(re.escape, name)) for name in sorted([key, *fields], key=len, reverse=True)]
+    line_re = re.compile(r"(?<![^\s;|])(" + "|".join(patterns) + r")(?:\s*[\[(]\s*(" + UNIT + r")[\])])?(?=[:\s;|]|$)")
     result = {}
     for path in paths:
         period, values, has_text = None, {}, False
@@ -197,14 +267,7 @@ def bills(paths, spec):
             if text.strip():
                 has_text = True
             lines = normalize("NFKC", text).splitlines()
-            for i, line in enumerate(lines):
-                match = line_re.match(line)
-                if not match:
-                    continue
-                name, value = label(match[1]), match[2].strip()
-                if (not value and spec.get("pdf_next_line") and i + 1 < len(lines)
-                        and not line_re.match(lines[i + 1])):
-                    value = lines[i + 1].strip()
+            for name, value, heading_unit in labelled_values(lines, line_re, spec.get("pdf_next_line")):
                 try:
                     if name == key:
                         parsed = month(value)
@@ -217,7 +280,7 @@ def bills(paths, spec):
                     if title in values:
                         raise ValueError(f"{name} 标签重复，首次在第 {values[title]['page']} 页")
                     where = {"source": str(path), "page": page}
-                    values[title] = quantity(value, field["pdf_unit"], field["unit"], where)
+                    values[title] = quantity(value, field["pdf_unit"], field["unit"], where, heading_unit)
                 except ValueError as exc:
                     raise ValueError(f"{path} 第 {page} 页 · {exc}") from exc
         if not has_text:
@@ -232,12 +295,24 @@ def bills(paths, spec):
     return result
 
 
-def reconcile(workbook, pdfs, spec):
+def expected_periods(start, end):
+    def serial(value):
+        year, number = map(int, month(value).split("-"))
+        return year * 12 + number - 1
+
+    first, last = serial(start), serial(end)
+    if first > last:
+        raise ValueError("预期起始月份晚于截止月份")
+    return {f"{i // 12:04d}-{i % 12 + 1:02d}" for i in range(first, last + 1)}
+
+
+def reconcile(workbook, pdfs, spec, *, expect_months=None):
+    required = expected_periods(*expect_months) if expect_months else set()
     with localcontext() as ctx:
         ctx.prec = 64
         table, findings = workbook_rows(workbook, spec)
         invoices = bills(pdfs, spec)
-        for period in sorted(table.keys() | invoices.keys()):
+        for period in sorted(table.keys() | invoices.keys() | required):
             for field in spec["fields"]:
                 name, tol = field["name"], field["tolerance"]
                 item = {"period": period, "field": name, "unit": field["unit"], "tolerance": tol}
@@ -270,6 +345,8 @@ def main():
     parser.add_argument("workbook", type=Path)
     parser.add_argument("bills", nargs="+", type=Path, help="单月 PDF 文件或含多份 PDF 的目录")
     parser.add_argument("--spec", default=DEFAULT_SPEC, type=Path)
+    parser.add_argument("--expect-months", metavar=("起始月", "截止月"), nargs=2,
+                        help="额外核验连续账期，包含首尾两月，例如 2025-01 2025-12")
     parser.add_argument("--output", required=True, type=Path, help="新文件前缀，始终写出证据 JSON")
     parser.add_argument("--formats", choices=RENDERERS, nargs="*", default=["xlsx"])
     args = parser.parse_args()
@@ -283,7 +360,7 @@ def main():
                 pdfs.extend(children)
             else:
                 pdfs.append(path)
-        data = reconcile(args.workbook, pdfs, load_spec(args.spec))
+        data = reconcile(args.workbook, pdfs, load_spec(args.spec), expect_months=args.expect_months)
         outputs = write_reports(settlement_report(data), args.output, args.formats, reconciliation=data)
         issues = [item for item in data["findings"] if item["status"] != "match"]
         print(json.dumps({"summary": data["summary"], "issues": issues[:5], "remaining": max(0, len(issues) - 5),
