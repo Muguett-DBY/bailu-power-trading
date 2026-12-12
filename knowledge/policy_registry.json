@@ -872,6 +872,25 @@
         "SX-SXDRC-TZGG-2026-028"
       ],
       "evidence_url": "https://fgw.shanxi.gov.cn/sxfgwsjb/fggz/wngz/202602/P020260213582880015439.xlsx"
+    },
+    {
+      "id": "cn-business-2019-order722",
+      "title": "优化营商环境条例",
+      "number": "国务院令第722号",
+      "issuer": "国务院",
+      "province": "国家",
+      "category": "市场环境",
+      "issued_on": "2019-10-22",
+      "published_on": "2019-10-23",
+      "effective_on": "2020-01-01",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/国务院令第722号-优化营商环境条例.md",
+      "article_count": 72,
+      "source_url": "https://www.beijing.gov.cn/zhengce/gwywj/201910/t20191024_449051.html",
+      "archive_ids": [
+        "JS-JSPEC-NOTI-2025-004"
+      ],
+      "basis": "第七十二条规定施行日期。地方交易中心的目录日期仅为收录线索，引用前按国务院原文的条次复核。"
     }
   ]
 }

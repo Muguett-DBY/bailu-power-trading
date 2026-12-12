@@ -72,6 +72,10 @@ class LookupTest(unittest.TestCase):
             self.assertEqual(read.call_count, 2)
 
     def test_article_shorthand_reaches_verified_record_without_scanning_other_documents(self):
+        last = lookup.lookup(LIBRARY, None, ["国务院令第722号第72条"], limit=1)["results"][0]
+        self.assertEqual(last["source"], "official")
+        self.assertIn("本条例自2020年1月1日起施行", last["excerpt"])
+        self.assertIn("checked_on", last)
         self.assertEqual(lookup.fold("第 10 条 第 98 条 第101条 第110条 第1004条"),
                          "第十条第九十八条第一百零一条第一百一十条第一千零四条")
         with unittest.mock.patch.object(lookup, "body_text", wraps=lookup.body_text) as reads:

@@ -275,7 +275,8 @@ def versions(records, terms, region, day, cited):
             result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
         exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
         score = 140 if exact or row["id"] in cited else 98
-        if row["id"] in cited and not any(fold(row["basis"]).startswith(t) for t in terms if CLAUSE.fullmatch(t)):
+        if row["id"] in cited and any(CLAUSE.fullmatch(t) for t in terms):
+            # A version note may cite the requested clause. Keep the actual article first.
             score = 100
         yield score, row.get("effective_on", row.get("issued_on", "")), result
 
@@ -672,6 +673,9 @@ def finish(q, library, limit):
             version = library.by_path.get(path)
             if version:
                 item["registry_id"] = version["id"]
+                if "_article" in item:
+                    item["id"] = version["id"]
+                    item["checked_on"] = version["checked_on"]
                 if version.get("number"):
                     item["number"] = version["number"]
                 if version.get("attachment_no"):

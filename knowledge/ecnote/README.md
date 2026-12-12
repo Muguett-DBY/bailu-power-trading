@@ -24,6 +24,9 @@
 
 | 受影响的快照 ID | 可核对的原件 |
 | --- | --- |
+| `JS-JSPEC-NOTI-2025-004` | [国务院令第 722 号《优化营商环境条例》](https://www.beijing.gov.cn/zhengce/gwywj/201910/t20191024_449051.html)为完整的 72 条。引用时按[官方正文](../documents/国家/国务院令第722号-优化营商环境条例.md)查条次，勿将网页的 66 个单元当成 66 条法规。 |
+| `BJ-BJPX-NOTI-2026-011`、`CN-CNPX-NOTI-2026-005`、`FJ-FJPX-DISC-2026-112` | [发改能源〔2026〕884 号](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/t20260625_1406079_ext.html)及[规划原件](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/P020260625612978907651.pdf)。三个地区的目录指向同一份规划。 |
+| `QH-QHPX-DISC-2024-010` | [青发改价格〔2024〕179 号](https://pmos.qh.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n55872b098cc44ea3a8d5627dfd202133)原件为 OFD。请按原页核对时段和浮动基数，勿从缺字的分条快照提取数值。 |
 | `BJ-BJPX-NOTI-2026-001` | [发改价格〔2026〕1077 号附件 1](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/P020260710613207914509.pdf)提供原始表格。[已核验的离线电价表](../data/tariffs.txt)按省级电网列值。 |
 | `CN-HBJ-ZCFG-2026-018` | [国家能源局华北监管局转载的正式通知及附件](https://hbj.nea.gov.cn/zxbs/dlywzzxkhnyhyxyyw/flfgjxggd/202612/t20261210_314119.html)可查承装（修、试）电力设施许可证注销管理办法。 |
 | `HA-ZB-DETL-2026-001` | [河南能源监管办发布的《河南省电力中长期市场实施细则》](https://henb.nea.gov.cn/dtyw/tzgg/202606/t20260626_303656.html)含完整规则。官方文库目录也收录了该网页正文。 |
