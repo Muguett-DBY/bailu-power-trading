@@ -1,6 +1,24 @@
 {
   "documents": [
     {
+      "id": "sd-market-2026-27",
+      "title": "山东电力市场规则（试行）（2026年4月修订版）",
+      "number": "鲁监能市场规〔2026〕27号",
+      "issuer": "国家能源局山东监管办公室、山东省发展和改革委员会、山东省能源局",
+      "province": "山东",
+      "category": "综合",
+      "issued_on": "2026-04-30",
+      "published_on": "2026-05-08",
+      "effective_on": "2026-04-30",
+      "section_count": 782,
+      "basis": "通知末段规定自印发之日起施行。第一项列出的系统改造事项待相应功能完善后执行，核对启动通知。零售封顶见第12.2.12至12.2.14条，封顶数值及执行范围另核价格主管部门文件。",
+      "checked_on": "2026-12-13",
+      "related": ["sd-market-2027"],
+      "local_document": "山东/003-山东电力市场规则（试行）（2026年4月修订版）.md",
+      "source_url": "https://sdb.nea.gov.cn/dtyw/tzgg/202605/t20260508_300824.html",
+      "evidence_url": "https://sdb.nea.gov.cn/dtyw/tzgg/202605/P020260508675725961073.pdf"
+    },
+    {
       "id": "cn-medium-2025-1656",
       "article_count": 98,
       "local_document": "国家/发改能源规〔2025〕1656号-电力中长期市场基本规则.md",

@@ -112,6 +112,17 @@ class LookupTest(unittest.TestCase):
             self.assertEqual(last["results"][0]["attachment_no"], 5)
             self.assertIn("0.8分", last["results"][0]["excerpt"])
 
+    def test_shandong_dotted_articles_include_cap_boundary_and_preserve_pdf_folio(self):
+        cap, cooling, fee, absent = lookup.lookup_many(LIBRARY, None, [
+            ["鲁监能市场规〔2026〕27号第12.2.13条"], ["山东电力市场规则第12.2.14条 冷静期"],
+            ["27号 12.2.31"], ["山东27号第12.2.130条"]], limit=1)
+        item = cap["results"][0]
+        self.assertTrue(item["attachment_url"].endswith("#page=224"))
+        self.assertIn("不含绿电环境价值", item["excerpt"])
+        self.assertTrue(cooling["results"][0]["attachment_url"].endswith("#page=225"))
+        self.assertIn("M_已执行", fee["results"][0]["excerpt"])
+        self.assertFalse(absent["results"])
+
     def test_section_references_skip_contents_and_stop_at_the_next_heading(self):
         queries = [["275号第４．３．１节的原文"], ["275号4.3.1 price_coe"], ["省间电力现货交易规则 第5.3.1节"],
                    ["275号4.3.1 集中竞价出清按照"], ["275号 4.3.10"], ["275号4.2.3.1节 分段曲线"]]

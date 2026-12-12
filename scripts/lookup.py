@@ -151,7 +151,7 @@ def article_blocks(parts, *, items=False, sections=False):
             if label := SECTION_HEADING.match(part.text):
                 block = []
                 groups[label[1]] = block
-            elif CHAPTER.match(part.text):
+            elif CHAPTER.match(part.text) or SECTION_START.match(part.lower):
                 block = None
         elif items and (label := NUMBERED_ITEM.match(part.lower)):
             block = []
@@ -264,9 +264,10 @@ def citation_index(records, official):
 
     for row in records:
         title = fold(row["title"])
-        short = re.sub(r"\[20\d\d年?(?:修订)?版\]$", "", title)
+        short = re.sub(r"\[20\d\d年?(?:\d{1,2}月)?(?:修订)?版\]$", "", title)
         annex = f"附件{row['attachment_no']}" if row.get("attachment_no") else ""
         add(row["id"], (fold(row["id"]), title, short if short != title else "", annex,
+                        short.removesuffix("[试行]") if short.endswith("[试行]") else "",
                         *number_aliases(row.get("number", "")), *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
     registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
