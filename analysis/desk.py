@@ -18,6 +18,7 @@ from trading import (
     province_examples,
     response,
     rolling,
+    supply,
     tianjin,
 )
 from trading.book import Book, plain
@@ -27,6 +28,7 @@ TASKS = {
     "check": ("查缺省曲线、申报、分段报价或储能计划，无需预测价格", preflight.check),
     "plan": ("申报前复核", position.evaluate),
     "roll": ("多日覆盖、已成交及在途委托上下界", rolling.evaluate),
+    "supply": ("省内或国家规划跨区电量的保供签约复核", supply.evaluate),
     "close": ("交割日复盘", lambda book: position.evaluate(book, close=True)),
     "tj-retail": ("天津 2027 售电公司月度电能量损益", tianjin.evaluate),
     "sd-mechanism": ("山东新能源月度机制差价电费", green.shandong),
@@ -40,7 +42,8 @@ TASKS = {
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
-           "response": examples.response, "meter": examples.meter, "roll": examples.rolling}
+           "response": examples.response, "meter": examples.meter, "roll": examples.rolling,
+           "supply": examples.supply}
 
 
 

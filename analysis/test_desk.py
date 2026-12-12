@@ -20,6 +20,29 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_supply_recognized_quantity_not_forecast_coverage(self):
+        data = examples.supply()
+        state = self.run_book(data, "supply", "保供.xlsx")
+        self.assertEqual(state.summary["按确认记录缺口(MWh)"], 4000)
+        self.assertEqual(state.summary["认定量占基数(%)"], 66)
+        self.assertEqual([r[-3] for r in state.sheets["签约认定"][1:]],
+                         ["被新记录替代", "计入", "待认定，不冲减原确认量", "计入", "时点后"])
+        data["参数"].pop()
+        self.assertIsNone(self.run_book(data, "supply").summary["目标量(MWh)"])
+        rows = data["认定清单"]
+        rows.append(rows[1])
+        with self.assertRaisesRegex(ValueError, "两条确认记录"):
+            self.run_book(data, "supply")
+        rows.pop()
+        scope = "国家能源战略和规划跨省跨区"
+        data["参数"] = [(k, v if k != "范围" else scope) for k, v in data["参数"] if k != "省内要求(%)"]
+        data["参数"].append(("纳入规划的跨省跨区电量(kWh)", 60000000))
+        rows[1:] = [(*r[:3], scope, *r[4:]) for r in reversed(rows[1:])]
+        state = self.run_book(data, "supply")
+        self.assertEqual(state.summary["要求(%)"], 100)
+        self.assertEqual(state.summary["认定量(MWh)"], 56000)
+        self.assertIn("合同期限", [r[2] for r in state.alerts])
+
     def test_rollup_is_flat_while_evening_exposure_is_not(self):
         data = examples.shift()
         forecast = self.run_book(data, "plan")
