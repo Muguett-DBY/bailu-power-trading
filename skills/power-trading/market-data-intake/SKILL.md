@@ -11,3 +11,5 @@ description: 配置与验收电力交易数据源，统一跨地区、多市场�
 4. 报告输入版本、覆盖期、行数、缺口、重复、异常时段、单位换算和其它未决口径。批量统计和表格证据按 `price-risk-check` 与 `office-workflow`，进预测时按 `market-forecasting`，进草稿时按 `declaration-checklist`。
 
 已知可用时刻时可用清单工具生成文件 SHA-256 和使用资格。它检查本地文件，公开 URL 在清单里供追溯。
+
+遇到交易中心横排时段、不同起止时标或量纲混用时，在框架根目录按 `analysis/desk.md` 的曲线索引处理。可用 `uv run --project analysis --locked python analysis/desk.py example exports 导出示例.xlsx` 看映射格式。只在副本中引用原表，运行 `check`、`plan` 或 `close`，从版本和定位页复查首点、末点及关键异常点。缺少时标口径时先确认，尤其是 00:00 的归属。

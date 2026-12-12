@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from .book import HUNDRED, ZERO, D, delivery, end_label, period, plain, stamp
+from .intake import assemble
 
 COUNTS = (24, 48, 96)
 
@@ -38,6 +39,8 @@ def snapshots(book, tab, day, asof, report):
 
 
 def curve(book, name, day, asof, count, report):
+    if name in book.curve_sources:
+        return assemble(book, name, day, asof, count, report)
     current = snapshots(book, name, day, asof, report)
     if not current:
         raise ValueError(f"{name} 未提供 {day} 在 {asof} 前可见的完整版本。")

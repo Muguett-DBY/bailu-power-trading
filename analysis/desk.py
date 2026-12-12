@@ -31,7 +31,7 @@ TASKS = {
     "credit": ("售电公司履约凭证覆盖期、结构和补缴提醒", credit.evaluate),
     "revisions": ("追退补、已入账调整及问询草稿", billing.revisions),
 }
-SAMPLES = {"shift": examples.shift, "battery": examples.battery, "tj-retail": province_examples.tianjin,
+SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit}
 

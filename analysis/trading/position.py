@@ -96,6 +96,10 @@ def scenarios(book, cutoff, report, markets, contracts, method, realtime_only, c
     if output:
         report.table("压力情景", ("情景", "起始序号", "结束序号", "固定价少签(MWh)", "固定价多签(MWh)",
                                "电能量费(元)", "相对预计变化(元)", "售电价差损益(元)", "原行"), output)
+        if seller:
+            worst = min(output, key=lambda item: item[7])
+            report.summary.update({"价差损益最低的情景": worst[0], "该情景电能量损益(元)": worst[7],
+                                   "情景中批零倒挂数": sum(item[7] < 0 for item in output)})
         report.notes.append("情景为全日重算。只在指定区间改变电量和价格，固定成交、预计出清量与输入的零售价。未赋概率。")
 
 
@@ -113,6 +117,7 @@ def evaluate(book, close=False):
     summary = report.summary
     for name in ("主体", "角色", "市场", "计量点", "参考点", "交割日", "时段数", "决策时点", "现货结构", "分解方式", "口径来源"):
         summary[name] = cfg[name]
+    summary["时段数"] = count
     if close:
         summary["复盘时点"] = now
     rows = curve(book, "预测", day, cutoff, count, report)
@@ -188,6 +193,13 @@ def evaluate(book, close=False):
                "出清量变动(元)", "计量与预测差(元)", "后续成交与修订(元)", "费用变动(元)", "实际电能量费(元)", "预测行", "实绩行")
         report.table("变动归因", hdr, changes)
         summary.update((hdr[i], sum(v[i] for v in changes)) for i in range(2, 10))
+        if seller:
+            projected = sum(m.income() for m in expected)
+            expected_margin = projected - summary["预计电能量费(元)"]
+            summary.update({"预计零售收入(元)": projected, "预计价差损益(元)": expected_margin,
+                            "零售收入变化(元)": summary["零售收入(元)"] - projected,
+                            "价差损益变化(元)": summary["售电价差损益(元)"] - expected_margin})
+            report.notes.append("价差损益变化等于零售收入变化减批发费用变化。预计与复盘分别使用对应的量价版本。")
         report.notes.append("按决策快照依次替换价格、出清量、实测量和回执，量价交叉项归入后替换的一项。实际指输入实绩，待结算单确认。")
     report.notes.extend([
         "每个账本限一个交割日、主体、计量点及参考点。净合约按卖出减买入。" if generator else

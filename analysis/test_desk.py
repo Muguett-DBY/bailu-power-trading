@@ -30,11 +30,37 @@ class DeskTest(unittest.TestCase):
         actual = self.run_book(data, "close", "复盘.xlsx")
         self.assertEqual(actual.summary["售电价差损益(元)"], -4800)
         self.assertEqual(actual.summary["费用变动(元)"], 12000)
+        self.assertEqual(actual.summary["预计价差损益(元)"], 7200)
+        self.assertEqual(actual.summary["价差损益变化(元)"], -12000)
+        self.assertEqual(actual.summary["情景中批零倒挂数"], 2)
         self.assertEqual(actual.summary["固定价少签(MWh)"], 40)
         self.assertEqual(actual.summary["决策回执未计入单数"], 1)
         self.assertEqual(actual.sheets["敞口区间"][1:],
                          [("多签", "11:00", "13:00", 40, -4000), ("少签", "18:00", "20:00", 40, 28000)])
         self.assertEqual(actual.alerts[0][2], "批零倒挂")
+
+    def test_exported_matrix_and_detail_align_with_explicit_midnight_and_cutoffs(self):
+        data = examples.exports()
+        expected = self.run_book(examples.shift(), "close")
+        report = self.run_book(data, "close", "横表.xlsx")
+        self.assertEqual(report.summary, expected.summary)
+        self.assertEqual(report.sheets["预测定位"][73][2], "用户负荷!R3C76")
+        self.assertEqual(report.sheets["实绩定位"][-1][2], "出清和计量!R97C4")
+        self.assertEqual(self.run_book(data, "close").summary, expected.summary)
+        sheet = data["用户负荷"]
+        old = sheet[0]
+        sheet[0] = (*old[:-1], old[-2])
+        with self.assertRaisesRegex(ValueError, "重复时段"):
+            self.run_book(data, "plan")
+        sheet[0] = old
+        line = data["申报及价格情景"][1]
+        data["申报及价格情景"].append((line[0], "2026-09-15 09:29", *line[2:]))
+        with self.assertRaisesRegex(ValueError, "缺 95 点"):
+            self.run_book(data, "plan")
+        data["申报及价格情景"].pop()
+        data["出清和计量"][-1] = (*data["出清和计量"][-1][:2], "00:15", *data["出清和计量"][-1][3:])
+        with self.assertRaisesRegex(ValueError, "缺 1 点"):
+            self.run_book(data, "close")
 
     def test_preflight_distinguishes_kw_kwh_expired_customers_and_omissions(self):
         data = examples.shift()

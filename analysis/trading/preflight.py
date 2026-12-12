@@ -139,9 +139,11 @@ def check(book):
     day, cutoff, count = delivery(cfg["交割日"]), stamp(cfg["决策时点"]), steps(cfg)
     report = Report("申报前检查，待人工确认")
     report.summary.update({k: cfg[k] for k in ("主体", "角色", "市场", "交割日", "决策时点", "口径来源")})
-    if not {"预测", "报价", "储能"}.intersection(book.names):
+    cfg.choice("角色", ("售电", "批发用户", "发电", "储能"))
+    tables = book.names.union(book.curve_sources)
+    if not {"预测", "报价", "储能"}.intersection(tables):
         raise ValueError("至少需要预测、报价、储能中的一张表。")
-    if "预测" in book.names:
+    if "预测" in tables:
         rows = curve(book, "预测", day, cutoff, count, report)
         customers(book, cfg, day, cutoff, report)
         check_draft(rows, cfg, count, report)
@@ -157,7 +159,7 @@ def check(book):
             report.summary["固定价多签(MWh)"] = sum(max(ZERO, -r[6]) for r in detail)
     if "报价" in book.names:
         offers(book, cfg, day, cutoff, count, report)
-    if "储能" in book.names:
+    if "储能" in tables:
         storage(book, cfg, day, cutoff, count, report)
     report.notes.append("检查仅针对本次输入，不包含提交动作、系统安全校核或交易结果。")
     return report

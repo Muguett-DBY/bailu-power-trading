@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from functools import cached_property
 from hashlib import sha256
 from pathlib import Path
 from unicodedata import normalize
@@ -18,7 +19,11 @@ LABELS = {"兆瓦时": "MWh", "千瓦时": "kWh", "兆瓦": "MW", "千瓦": "kW"
 
 def plain(value):
     if isinstance(value, Decimal):
+        if not value:
+            return "0"
         return format(value, "f").rstrip("0").rstrip(".") if value.as_tuple().exponent < 0 else format(value, "f")
+    if isinstance(value, timedelta) and value == timedelta(days=1):
+        return "24:00"
     if isinstance(value, (date, time)):
         return value.isoformat()
     return "" if value is None else str(value).strip()
@@ -35,7 +40,10 @@ def number(value, loc):
 
 
 def stamp(value):
-    moment = datetime.fromisoformat(plain(value))
+    label = plain(value)
+    if ":" not in label:
+        raise ValueError(f"时点 {label} 需同时填写日期和时分，不能只凭日期推定开市前已知。")
+    moment = datetime.fromisoformat(label[:-1] + "+00:00" if label.endswith("Z") else label)
     if moment.tzinfo:
         moment = moment.astimezone(CHINA).replace(tzinfo=None)
     return moment
@@ -125,6 +133,8 @@ class Book:
             self.workbook.close()
 
     def fingerprint(self, path):
+        if path.name in self.hashes:
+            return
         digest = sha256()
         with path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -177,6 +187,17 @@ class Book:
             table[name] = value
         return Row("参数", table)
 
+    @cached_property
+    def curve_sources(self):
+        sources = {}
+        if "曲线索引" in self.names:
+            for row in self.rows("曲线索引"):
+                target = row.choice("目标表", ("预测", "实绩", "储能"))
+                if target in self.names:
+                    raise ValueError(f"{row.loc} 已有 {target} 明细表，请在明细和索引中仅留一种来源。")
+                sources.setdefault(target, []).append(row)
+        return sources
+
 
 @dataclass
 class Report:
@@ -217,9 +238,11 @@ def end_label(pos, count):
 
 def period(value, count, loc):
     """1-based slot, end label or explicit equal-width time range on the delivery day."""
-    raw = plain(value)
-    if raw.isdecimal() and 1 <= int(raw) <= count:
+    raw = normalize("NFKC", plain(value))
+    if raw.isdecimal() and len(raw) <= 3 and 1 <= int(raw) <= count:
         return int(raw)
+    if value == datetime(1900, 1, 1):  # Excel serial 1 displayed as 24:00 with a time-only format.
+        raw = "24:00"
     step = 1440 // count
     bounds = re.split(r"\s*(?:-|至|~|—)\s*", raw)
     minutes = []

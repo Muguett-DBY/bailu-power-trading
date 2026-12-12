@@ -63,6 +63,41 @@ def shift():
     return {"参数": cfg, "代理": users, "预测": forecast, "回执": receipts, "压力": stress, "实绩": closed}
 
 
+def exports():
+    """The same shift as independent platform exports, with different units, clocks and cutoffs."""
+    data = shift()
+    _, *forecast = data.pop("预测")
+    _, *actual = data.pop("实绩")
+    day, at = forecast[0][:2]
+    later = actual[0][1]
+    index = [("目标表", "目标列", "原表", "表头行", "交割日列", "可用时间列", "筛选列", "筛选值",
+              "时标", "横表首列", "时段列", "数值列")]
+    data["曲线索引"] = index
+    data["用户负荷"] = [
+        ("组合", "用电日", "发布时间", *(end_label(i, 96) for i in range(96))),
+        ("组合B", day, at, *([4000] * 96)),
+        ("组合A", day, at, *(r[3] * 4000 for r in forecast)),
+        ("组合A", day, "2026-09-15 10:00", *([8000] * 96)),
+    ]
+    index.append(("预测", "预测量(kW)", "用户负荷", 1, "用电日", "发布时间", "组合", "组合A", "起点", 4, "", ""))
+    for name, tab, time, rows, keys, labels in (
+            ("预测", "申报及价格情景", at, forecast, range(4, 11),
+             ("申报量", "缺省量", "预计出清量", "日前价", "实时价", "参考价", "零售价")),
+            ("实绩", "出清和计量", later, actual, range(3, 9),
+             ("计量", "日前出清量", "日前价", "实时价", "参考价", "零售价"))):
+        closing = name == "实绩"
+        data[tab] = [("运行日", "收到时间", "点号", *labels)]
+        for i, row in enumerate(rows, 1):
+            point = "00:00" if i == 96 else row[2]
+            data[tab].append((day, time, point if closing else i,
+                              *(D(row[k]) / 1000 if s.endswith("价") else row[k]*1000 for s, k in zip(labels, keys))))
+        for label in labels:
+            unit = "(元/kWh)" if label.endswith("价") else "(kWh)"
+            index.append((name, label + unit, tab, 1, "运行日", "收到时间", "", "",
+                          "零点收尾" if closing else "序号", "", "点号", label))
+    return data
+
+
 def battery():
     cfg = [
         ("参数", "值"), ("主体", "模拟储能站"), ("角色", "储能"), ("市场", "模拟市场"), ("时段数", 24),
