@@ -783,6 +783,95 @@
       "local_document": "冀北、天津、河北南网/001-华北区域新型储能电站并网运行管理实施细则（2026 修订版）.md",
       "article_count": 43,
       "basis": "通知附件5，第四十三条载明自2027年1月1日起施行。按调度管辖和适用主体核对。"
+    },
+    {
+      "issuer": "河北省发展和改革委员会",
+      "number": "冀发改运行〔2025〕1343号",
+      "issued_on": "2025-12-15",
+      "checked_on": "2026-12-12",
+      "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
+      "province": "冀北",
+      "category": "中长期",
+      "id": "jibei-medium-2026",
+      "title": "冀北电网2026年电力中长期交易工作方案",
+      "local_document": "冀北/002-冀北电网2026年电力中长期交易工作方案.md",
+      "basis": "第 2 页为发文落款，第 3 至 28 页为 2026 年度方案。第 28 页载明有调整和过渡安排，按所问交易日另核交易公告。",
+      "archive_ids": [
+        "JIBEI-JBPX-DISC-2025-107"
+      ]
+    },
+    {
+      "issuer": "河北省发展和改革委员会",
+      "number": "冀发改运行〔2025〕1343号",
+      "issued_on": "2025-12-15",
+      "checked_on": "2026-12-12",
+      "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
+      "province": "冀北",
+      "category": "中长期",
+      "id": "jibei-medium-2026-annex-1",
+      "title": "新能源发电项目自愿放弃国家可再生能源补贴说明",
+      "local_document": "冀北/003-新能源发电项目自愿放弃国家可再生能源补贴说明.md",
+      "basis": "方案附件 1 为说明模板，适用条件需对照项目类型、补贴和交易范围。",
+      "attachment_no": 1
+    },
+    {
+      "issuer": "河北省发展和改革委员会",
+      "number": "冀发改运行〔2025〕1343号",
+      "issued_on": "2025-12-15",
+      "checked_on": "2026-12-12",
+      "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
+      "province": "冀北",
+      "category": "中长期",
+      "id": "jibei-medium-2026-annex-2",
+      "title": "冀北地区电力用户和售电公司市场化购售电合同（示范文本-2026年版）",
+      "local_document": "冀北/004-冀北地区电力用户和售电公司市场化购售电合同（示范文本-2026年版）.md",
+      "basis": "方案附件 2 为示范文本。以实际签订的条款、用电单元和选定的结算方式为准。",
+      "attachment_no": 2
+    },
+    {
+      "issuer": "河北省发展和改革委员会",
+      "number": "冀发改运行〔2025〕1343号",
+      "issued_on": "2025-12-15",
+      "checked_on": "2026-12-12",
+      "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
+      "province": "冀北",
+      "category": "中长期",
+      "id": "jibei-medium-2026-annex-3",
+      "title": "冀北电网分布式项目市场化交易代理协议（示范文本-2026版）",
+      "local_document": "冀北/005-冀北电网分布式项目市场化交易代理协议（示范文本-2026版）.md",
+      "basis": "方案附件 3 的封面同时标注“示范文本”和“征求意见稿”，引用前须核实正式文本，不能据此确认具体项目已获代理授权。",
+      "attachment_no": 3,
+      "kind": "征求意见稿"
+    },
+    {
+      "id": "shanxi-tou-2026-15",
+      "title": "山西省发展和改革委员会关于进一步完善工商业用户分时电价政策的通知",
+      "issuer": "山西省发展和改革委员会",
+      "issued_on": "2026-01-31",
+      "province": "山西",
+      "category": "省级政策",
+      "checked_on": "2026-12-12",
+      "source_url": "https://www.tyjcp.gov.cn/u/cms/site49/202604/09151123de4k.pdf",
+      "local_document": "山西/005-山西省发展和改革委员会关于进一步完善工商业用户分时电价政策的通知.md",
+      "basis": "落款 2026 年 1 月 31 日，执行日起见第 4 页。先按第 1 页核实购电方式及适用范围，再核季节、节假日和浮动基数。",
+      "number": "晋发改商品发〔2026〕15号",
+      "effective_on": "2026-05-01"
+    },
+    {
+      "id": "shanxi-mechanism-2026-auction",
+      "title": "山西省发展和改革委员会关于公布2026年新能源机制电价竞价结果的通知",
+      "issuer": "山西省发展和改革委员会",
+      "issued_on": "2026-02-13",
+      "province": "山西",
+      "category": "省级政策",
+      "checked_on": "2026-12-12",
+      "source_url": "https://fgw.shanxi.gov.cn/sxfgwsjb/fggz/wngz/202602/t20260213_10062928.shtml",
+      "local_document": "山西/006-山西省发展和改革委员会关于公布2026年新能源机制电价竞价结果的通知.md",
+      "basis": "通知第二部分按入选时是否已投产区分执行起始时间。单个项目以通知所附结果表及差价协议为准。",
+      "archive_ids": [
+        "SX-SXDRC-TZGG-2026-028"
+      ],
+      "evidence_url": "https://fgw.shanxi.gov.cn/sxfgwsjb/fggz/wngz/202602/P020260213582880015439.xlsx"
     }
   ]
 }

@@ -55,7 +55,8 @@ class Entry(NamedTuple):
         return self.root / self.key if self.source == "official" else self.root / "docs" / f"{self.key}.md"
 
 
-PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)])")
+PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
+PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
 PRINTED_PAGE = re.compile(r"^## (PDF|OFD) 第 (\d+) 页$", re.M)
 SENTENCE_END = ("。", "！", "？", "；")
@@ -94,10 +95,12 @@ def passages(text, first=1):
             continue
         value = value.strip()
         if page_format:
+            if PAGE_FOLIO.match(value):
+                continue
             end = i + 1
             while end < len(lines) and not value.endswith(SENTENCE_END):
                 extra = lines[end].strip()
-                if not extra or extra.startswith("#") or PRINT_HEADING.match(extra):
+                if not extra or extra.startswith("#") or PRINT_HEADING.match(extra) or PAGE_FOLIO.match(extra):
                     break
                 value += extra
                 end += 1
@@ -410,6 +413,7 @@ class Library:
         if sources.intersection(("registry", "ecnote", "official")):
             records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
         self.records = records
+        self.regions = {r["province"] for r in records}
         self.by_path = {r["local_document"]: r for r in records if r.get("local_document")}
         self.archive_refs = {r["id"] for r in records if r.get("archive_ids")}
         self.registered = {key: r["id"] for r in records for key in r.get("archive_ids", ())}
@@ -419,6 +423,7 @@ class Library:
         if "official" in sources:
             rows = coverage.catalogue(knowledge / "documents" / "catalogue.csv")
             self.official = {row["文件"]: row for row in rows}
+            self.regions.update(row["省份或区域"] for row in rows)
         self.printed = lru_cache(maxsize=8)(official_passages)
 
         @lru_cache(maxsize=8)
@@ -446,6 +451,13 @@ class Library:
         terms = query_terms(words)
         if not terms:
             raise ValueError("请给出检索词和正整数 --limit")
+        for i, term in enumerate(terms):
+            # Split a region immediately preceding a short number, never an issuing authority.
+            if term.endswith("号") and (m := re.fullmatch(r"([^\d\[\]]{2,8})(\d{1,6}号)", term)):
+                place = region_name(m[1])
+                if place in self.regions and term not in self.citations:
+                    terms[i:i+1] = [place, m[2]]
+                    break
         numbers = tuple(t for t in terms if NUMBER.fullmatch(t))
         annexes = [t for t in terms if ANNEX.fullmatch(t)]
         cited = {}

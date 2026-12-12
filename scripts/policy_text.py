@@ -43,13 +43,16 @@ def query_terms(words):
     # Strip only boilerplate immediately around a legal citation. Preserve
     # arbitrary qualifiers, names and dates as independent constraints.
     phrase = re.sub(r"(" + ORDINAL + r")(?:怎么规定的?|是怎么规定的|的?原文|的?内容|是什么)?[?？。!！]*\s*$", r"\1", phrase)
-    phrase = re.sub(r"^(?:请问|请帮我查一下|查一下|请查阅|请查|查找|查询)\s*(?=.*" + ORDINAL + r")", "", phrase)
+    phrase = re.sub(r"^(?:请问|请帮我查一下|查一下|请查阅|请查|查找|查询)\s*(?=.*(?:" + ORDINAL + r"|\d号))", "", phrase)
     # Publications with several annexes restart article numbers for each one.
     def annex(match):
         token = match[1]
         number = token if token.isdigit() else str("零一二三四五六七八九十".index(token))
         return " 附件" + number + " "
-    phrase = re.sub(r"附件\s*([1-9]\d{0,2}|[一二三四五六七八九十])(?=\s|第|$)", annex, phrase)
+    phrase = re.sub(r"附件\s*([1-9]\d{0,2}|[一二三四五六七八九十])(?![\d一二三四五六七八九十百])(?:的)?", annex, phrase)
+    if "号" in phrase:
+        phrase = re.sub(r"(?<=\d号)(?!令)\s*的?(?=[\u4e00-\u9fff])", " ", phrase)
+        phrase = re.sub(r"[?？。!！]+$", "", phrase)
     phrase = re.sub(r"(?<=\S)(?=" + ORDINAL + r"(?:\s|$))", " ", phrase)
     words = (fold(word.strip("《》")) for word in phrase.split())
     return list(dict.fromkeys(term for term in words if term))

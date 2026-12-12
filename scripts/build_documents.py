@@ -222,10 +222,10 @@ def place_in(title: str) -> str:
     return ""
 
 
-def layout_pdf(pages):
+def layout_pdf(pages, start=1):
     """Keep physical page numbers, even for covers and scans without text."""
     blocks = []
-    for n, value in enumerate(pages, 1):
+    for n, value in enumerate(pages, start):
         lines = [UNMAPPED.sub("〔图符〕", line.strip()) for line in value.splitlines() if line.strip()]
         text = "\n".join(lines) if lines else SCAN
         blocks.append(f"## PDF 第 {n} 页\n\n{text}")

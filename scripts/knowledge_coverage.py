@@ -190,6 +190,7 @@ def check_official_library(library, errors):
     records = by_key(catalogue(library / "catalogue.csv"), "文件", "官方文库", errors)
     bodies = {path.relative_to(library).as_posix(): path for path in library.rglob("*.md") if path.is_file()}
     compare_keys(records, bodies, "官方文库目录与正文", errors)
+    page_ranges = {}
     for name in sorted(records.keys() & bodies.keys()):
         evidence, _, body = bodies[name].read_text(encoding="utf-8").partition("\n\n")
         source, _, text = body.partition("\n\n")
@@ -211,14 +212,24 @@ def check_official_library(library, errors):
         for fmt in ("PDF", "OFD"):
             expected = record.get(fmt + "页数")
             if expected or f"## {fmt} 第 " in text:
-                pages = re.findall(rf"^## {fmt} 第 (\d+) 页$", text, re.M)
-                if str(len(pages)) != expected or any(int(p) != i for i, p in enumerate(pages, 1)):
+                pages = [int(p) for p in re.findall(rf"^## {fmt} 第 (\d+) 页$", text, re.M)]
+                if not pages or str(len(pages)) != expected or pages != list(range(pages[0], pages[0] + len(pages))):
                     errors.append(f"官方 {fmt} 页码或总页数不符：{name}")
+                else:
+                    # 一份文件可含多个独立检索的附件。各段须在同一原件内首尾相接。
+                    source_key = (fmt, record.get("原件SHA256") or name)
+                    page_ranges.setdefault(source_key, []).append((pages[0], pages[-1], name))
         if record["日期"]:
             try:
                 date.fromisoformat(record["日期"])
             except ValueError:
                 errors.append(f"官方文库日期无效：{name}")
+    for (fmt, _), ranges in page_ranges.items():
+        expected_page = 1
+        for first, last, name in sorted(ranges):
+            if first != expected_page:
+                errors.append(f"官方 {fmt} 分段页码不连续：{name} 从第 {first} 页开始，应为第 {expected_page} 页")
+            expected_page = last + 1
     return records
 
 

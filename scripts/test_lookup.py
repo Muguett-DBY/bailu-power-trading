@@ -15,6 +15,15 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_single_pdf_annexes_keep_source_pages_and_independent_statuses(self):
+        pricing, draft = lookup.lookup_many(LIBRARY, None, [
+            ["冀北1343号附件2联动价差分成比例"], ["请查冀发改运行〔2025〕1343号附件三的代理协议？"]
+        ], sources=["official", "registry"], limit=1)
+        hit = pricing["results"][0]
+        self.assertEqual((hit["attachment_no"], hit["location"]), (2, "PDF 第 45 页"))
+        self.assertTrue(hit["excerpt"].startswith("②双方约定"))
+        self.assertIn("征求意见稿", draft["results"][0]["status"])
+
     def test_ofd_section_links_to_the_original_page_and_includes_its_body(self):
         result = lookup.lookup_many(LIBRARY, None, [["青发改价格〔2024〕179号", "尖峰电价"]],
                                     sources=["official"], limit=1)[0]["results"][0]
