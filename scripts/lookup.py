@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -49,12 +50,32 @@ class Entry(NamedTuple):
         return self.root / self.key if self.source == "official" else self.root / "docs" / f"{self.key}.md"
 
 
-def excerpt(text, terms, aliases=(), *, item=None):
-    # Keep the page and unit of the best line, even when the clause number is only in the heading.
+PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)])")
+PDF_PAGE = re.compile(r"^## PDF 第 (\d+) 页$", re.M)
+SENTENCE_END = ("。", "！", "？", "；")
+
+
+class Passage(NamedTuple):
+    text: str
+    lower: str
+    heading: str
+    page: str
+    unit: str
+    number: int
+    continuation: tuple = ()
+
+
+def passages(text, first=1):
+    """Keep the start line of each passage. A PDF line break can split a word in two."""
     page, unit, heading = "", "", ""
-    best, line, where = None, "", None
-    for number, value in enumerate(text.splitlines(), 1):
-        if value.startswith("## PDF 第 ") and (match := re.match(r"## PDF 第 (\d+) 页$", value)):
+    pdf = False
+    lines = text.splitlines()
+    end = 0
+    for i, value in enumerate(lines):
+        if i < end:
+            continue
+        if value.startswith("## PDF 第 ") and (match := PDF_PAGE.match(value)):
+            pdf = True
             page = match[1]
             continue
         if value.startswith("## [第 ") and (match := re.match(r"## \[第 (\d+) 页\]", value)):
@@ -65,20 +86,54 @@ def excerpt(text, terms, aliases=(), *, item=None):
             continue
         if not value.strip() or value.startswith(("关键词：", "依据：", "# ", "> ")):
             continue
-        lower = fold(value)
+        value = value.strip()
+        if pdf:
+            end = i + 1
+            while end < len(lines) and not value.endswith(SENTENCE_END):
+                extra = lines[end].strip()
+                if not extra or extra.startswith("#") or PRINT_HEADING.match(extra):
+                    break
+                value += extra
+                end += 1
+        yield Passage(value, fold(value), heading, page, unit, i + first)
+
+
+def official_passages(path):
+    text = path.read_text(encoding="utf-8")
+    payload = text.split("\n\n", 2)[-1]
+    offset = text.count("\n", 0, len(text) - len(payload))
+    parts = list(passages(payload, offset + 1))
+    for i, current in enumerate(parts[1:]):
+        before = parts[i]
+        if (current.page and current.page != before.page and not before.text.endswith(SENTENCE_END)
+                and not PRINT_HEADING.match(current.text)):
+            # Keep the next page as a separate hit. A phrase entirely on it must link there.
+            parts[i] = before._replace(text=before.text + current.text, lower=before.lower + current.lower,
+                                       continuation=(len(before.text), len(before.lower), current.page))
+    return parts
+
+
+def excerpt(text, terms, aliases=(), *, item=None):
+    best, line, where = None, "", None
+    for part in (passages(text) if isinstance(text, str) else text):
+        lower, heading = part.lower, part.heading
+        if part.continuation and not any(0 <= lower.find(t) < part.continuation[1] for t in terms):
+            continue
         score = (sum(t in lower or t in heading for t in terms),
                  sum(heading.startswith(t) or (t.startswith("第") and lower.startswith(t)) for t in terms),
                  sum(alias in lower for alias in aliases))
         if best is None or score > best:
-            best, line, where = score, value.strip(), (page, unit, number)
-    if not line:
+            best, line, where = score, part.text, part
+            if score[1] == len(terms) and not heading and not aliases:
+                break
+    if not line or (item is not None and best[0] == 0):
         return ""
-    page, unit, number = where
+    page, unit, number = where.page, where.unit, where.number
     if item is not None and page and unit:
         item["location"] = f"第 {page} 页 · {unit}"
         item["url"] += f"?page={page}#{unit}"
     if item is not None and item.get("source") == "official":
-        item["line"] += number
+        item["line"] = number
         if page:
             item["location"] = f"PDF 第 {page} 页"
     lower = line.lower()
@@ -87,8 +142,11 @@ def excerpt(text, terms, aliases=(), *, item=None):
         compact = fold(line)
         pos = min((i for term in terms if (i := compact.find(term)) >= 0), default=0)
         at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
-    start = max(0, at - 34)
-    return ("…" if start else "") + line[start:start + 140] + ("…" if len(line) > start + 140 else "")
+    width = 160 if page and not unit else 140
+    start = max(0, min(at - 34, len(line) - width))
+    if item is not None and where.continuation and start + width > where.continuation[0]:
+        item["through_page"] = where.continuation[2]
+    return ("…" if start else "") + line[start:start + width] + ("…" if len(line) > start + width else "")
 
 
 def version_status(record, day):
@@ -310,15 +368,12 @@ def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
                 issues.append(f"项目快照缺少 {incomplete} 份正文，已查内置副本。请运行 ecnote_sync.py --update。")
 
 
-def body_text(path, source, item=None):
+def body_text(path, source):
     text = path.read_text(encoding="utf-8")
     if source == "ecnote":
         return coverage.archive_payload(text)
     payload = text.split("\n\n", 2)[-1]
-    if item is not None:
-        item["line"] = text.count("\n", 0, len(text) - len(payload))
-    return payload
-
+    return PDF_PAGE.sub("", payload) if "## PDF 第 " in payload else payload
 
 def documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official):
     """Plan every query against one catalogue and read each candidate body once per pass."""
@@ -487,10 +542,12 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         registered.update({row["local_document"]: row["id"] for row in records if row.get("local_document")})
         documents(knowledge, snapshot, sources, queries, region, full_text, registered, cache, official)
     preferences = date_preferences(records, day)
-    return [finish(q, knowledge, records, limit, day, official, preferences) for q in queries]
+    # Keep only the most recent source pages, and only for this batch.
+    printed = lru_cache(maxsize=8)(official_passages) if len(queries) > 1 else official_passages
+    return [finish(q, knowledge, records, limit, day, official, preferences, printed) for q in queries]
 
 
-def finish(q, knowledge, records, limit, day, official, preferences):
+def finish(q, knowledge, records, limit, day, official, preferences, printed):
     results, terms, issues = q.results, q.terms, q.issues
 
     def rank(row):
@@ -528,7 +585,8 @@ def finish(q, knowledge, records, limit, day, official, preferences):
             item["excerpt"] = excerpt(body, terms, aliases)
         if "_body" in item:
             path, missing = item.pop("_body")
-            item["excerpt"] = excerpt(body_text(path, item["source"], item), missing, item=item)
+            text = printed(path) if item["source"] == "official" else body_text(path, item["source"])
+            item["excerpt"] = excerpt(text, missing, item=item)
             if item["source"] == "official":
                 if "〔图符〕" in item["excerpt"]:
                     item.pop("excerpt")
@@ -570,6 +628,8 @@ def render(data):
             line += " · " + item["number"]
         print(line)
         details = [item[key] for key in ("region", "date", "status", "version_status", "location") if item.get(key)]
+        if item.get("through_page"):
+            details[-1] += "至第 " + item["through_page"] + " 页"
         if item.get("indexing") in ("metadata", "truncated"):
             details.append("仅索引元数据" if item["indexing"] == "metadata" else "正文索引已截断")
         for key, name in (("effective_on", "施行"), ("repealed_on", "废止"), ("original_end_on", "原定届满"),

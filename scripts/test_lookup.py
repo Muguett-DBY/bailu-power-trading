@@ -107,6 +107,25 @@ class LookupTest(unittest.TestCase):
         self.assertEqual(item["location"], "第 2 页 · U0023")
         self.assertTrue(item["url"].endswith("?page=2#U0023"))
 
+    def test_pdf_line_wrap_retains_page_context_and_clause_boundary(self):
+        replies = lookup.lookup_many(LIBRARY, None, [["1741号", "往复交易量"], ["1741号第32条"]],
+                                     sources=["official"], limit=1)
+        for reply in replies:
+            item = reply["results"][0]
+            self.assertEqual(item["location"], "PDF 第 8 页")
+            self.assertIn("往复交易量", item["excerpt"])
+            self.assertNotIn("第三十三条", item["excerpt"])
+            self.assertTrue(item["attachment_url"].endswith("#page=8"))
+            line = (LIBRARY.parent / item["path"]).read_text(encoding="utf-8").splitlines()[item["line"] - 1]
+            self.assertIn(line.strip(), item["excerpt"])
+        spanning, second = lookup.lookup_many(LIBRARY, None, [["1741号", "售电公司下一交易日限额"],
+                                                               ["1741号", "足额缴纳后"]],
+                                              sources=["official"], limit=1)
+        first = spanning["results"][0]
+        self.assertEqual((first["location"], first["through_page"]), ("PDF 第 8 页", "9"))
+        self.assertIn("售电公司下一交易日限额", first["excerpt"])
+        self.assertEqual(second["results"][0]["location"], "PDF 第 9 页")
+
     def test_version_dates_and_snapshot_disagreement(self):
         query = ["发改能源规[2020]889号"]
         response = lookup.lookup(LIBRARY, None, query, day="2026-03-01", limit=1)

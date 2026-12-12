@@ -26,7 +26,7 @@ def revision(documents, official):
     files = sorted(source_versions(documents, official))
     if len(files) != len(documents):
         raise ValueError("政策目录与正文不一致，请先检查知识库。")
-    digest = hashlib.sha256(b"bailu-public-normalized-v5\n")
+    digest = hashlib.sha256(b"bailu-public-normalized-v6\n")
     for record in files:
         digest.update(repr(record).encode())
     return digest.hexdigest().encode() + b"\n"
