@@ -2,7 +2,7 @@
 
 **一年的账单，哪一页和总表对不上？那天用的又是哪一版规则？**
 
-[English](README.en.md) · [使用指南](docs/user-guide.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [更新日志](CHANGELOG.md)
+[English](README.en.md) · [使用指南](docs/user-guide.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [交班核对表](docs/practitioner-workflows.md) · [更新日志](CHANGELOG.md)
 
 Bailu 让你正在用的 Agent 在项目里查规则、复算电费、做交易分析。每笔差额能追到页码和单元格，每项政策结论能回查发布机关。行情来自本地文件和公开只读来源，申报停在待确认的草稿。
 
@@ -81,8 +81,8 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 | 本地内容 | 覆盖 |
 | --- | --- |
-| 电力交易手册 | 47 个文件，895 个主题，主题条目标注文件与条款 |
-| 官方政策文库 | 225 条索引对应 222 份原件。74 份 PDF 和 1 份 OFD 可按原页查找，51 条版本记录注明核验范围 |
+| 电力交易手册 | 47 个文件，900 个主题，主题条目标注文件与条款 |
+| 官方政策文库 | 226 条索引对应 223 份原件。74 份 PDF 和 1 份 OFD 可按原页查找，52 条版本记录注明核验范围 |
 | ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
 | 电价参数 | 34 张电网输配电价表、33 条煤电容量电价 |
 
