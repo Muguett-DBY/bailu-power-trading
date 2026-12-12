@@ -18,30 +18,42 @@ def steps(row):
 
 
 def snapshots(book, tab, day, asof, report):
+    return timeline(book, tab, day, day, asof, report).get(day, {})
+
+
+def timeline(book, tab, first, last, asof, report):
     """Select one whole revision per event or curve, never mix later rows into an earlier view."""
-    chosen = {}
+    days = defaultdict(dict)
     later = 0
     for row in book.rows(tab):
-        if delivery(row["交割日"]) != day:
+        day = delivery(row["交割日"])
+        if not first <= day <= last:
             continue
         published = stamp(row["可用时间"])
         if published > asof:
             later += 1
             continue
         key = plain(row["单号"]) if tab == "回执" else tab
+        chosen = days[day]
         if key not in chosen or published > chosen[key][0]:
             chosen[key] = published, []
         if published == chosen[key][0]:
             chosen[key][1].append(row)
     if later:
         report.notes.append(f"{tab} 表排除 {later} 行在 {asof.isoformat(' ')} 后才可见的记录。")
-    return chosen
+    return days
 
 
 def curve(book, name, day, asof, count, report):
     if name in book.curve_sources:
         return assemble(book, name, day, asof, count, report)
     current = snapshots(book, name, day, asof, report)
+    when, rows = ordered_curve(current, name, day, asof, count)
+    report.summary[f"{name}版本"] = when
+    return rows
+
+
+def ordered_curve(current, name, day, asof, count):
     if not current:
         raise ValueError(f"{name} 未提供 {day} 在 {asof} 前可见的完整版本。")
     when, rows = current[name]
@@ -54,8 +66,7 @@ def curve(book, name, day, asof, count, report):
     gaps = [str(i) for i, row in enumerate(ordered, 1) if row is None]
     if gaps:
         raise ValueError(f"{name} 最新可见版本 {when} 缺 {len(gaps)} 点，序号 {'、'.join(gaps[:10])}。")
-    report.summary[f"{name}版本"] = when
-    return ordered
+    return when, ordered
 
 
 @dataclass
@@ -65,11 +76,14 @@ class Holding:
     value: Decimal = ZERO
     purchases: Decimal = ZERO
     sales: Decimal = ZERO
+    pending_up: Decimal = ZERO
+    pending_down: Decimal = ZERO
 
     def add(self, volume, locked, price, buy):
         self.net += volume
         self.fixed += locked
-        self.value += locked * price
+        if price is not None:
+            self.value += locked * price
         if buy:
             self.purchases += abs(volume)
         else:
@@ -79,8 +93,8 @@ class Holding:
         return self.value - self.fixed * reference
 
 
-def holdings(book, settings, day, asof, count, generator, report, name):
-    deals = snapshots(book, "回执", day, asof, report)
+def deal_positions(deals, settings, count, generator, *, price_required, pending=False):
+    """Unfilled volume affects only the two pending limits. No fictitious price for quantity checks."""
     result = [Holding() for _ in range(count)]
     register = []
     counts = defaultdict(int)
@@ -90,8 +104,8 @@ def holdings(book, settings, day, asof, count, generator, report, name):
             raise ValueError(f"回执 {order} 同一版本状态冲突，请分开部分成交和剩余委托。")
         status = statuses.pop()
         counts[status] += 1
-        if status != "成交":
-            register.append((order, when, status, None, None, None, None, None, None, rows[0].loc))
+        if status != "成交" and not (pending and status == "委托"):
+            register.append((order, when, status, None, None, None, None, None, None, rows[0].loc, None))
             continue
         native = steps(rows[0])
         if count % native or native != count and settings.get("合约分解") != "等功率":
@@ -105,15 +119,32 @@ def holdings(book, settings, day, asof, count, generator, report, name):
             seen.add(pos)
             buy = row.choice("方向", ("买入", "卖出")) == "买入"
             sign = 1 if buy != generator else -1
-            amount = row.energy("成交量", native)
-            price = row.num("成交价(元/MWh)")
-            share = row.num("固定比例(%)", minimum=0, maximum=100) / HUNDRED
+            traded = status == "成交"
+            amount = row.energy("成交量" if traded else "委托量", native)
+            price = row.num("成交价(元/MWh)") if traded and (price_required or row.get("成交价(元/MWh)") is not None) else None
+            share = row.num("固定比例(%)", minimum=0, maximum=100) if traded else None
             signed = amount * sign / multiple
+            locked = signed * share / HUNDRED if traded else None
             for offset in range((pos - 1) * multiple, pos * multiple):
-                result[offset].add(signed, signed * share, price, buy)
-            register.append((order, when, status, row["方向"], native, pos, amount, price, share * HUNDRED, row.loc))
-    report.table(name, ("单号", "可用时间", "状态", "方向", "原时段数", "原序号", "成交量(MWh)",
-                        "成交价(元/MWh)", "固定比例(%)", "原行"), register)
+                if traded:
+                    result[offset].add(signed, locked, price, buy)
+                elif signed >= 0:
+                    result[offset].pending_up += signed
+                else:
+                    result[offset].pending_down -= signed
+            register.append((order, when, status, row["方向"], native, pos, amount if traded else None,
+                             price, share, row.loc, None if traded else amount))
+    return result, register, counts
+
+
+REGISTRY = ("单号", "可用时间", "状态", "方向", "原时段数", "原序号", "成交量(MWh)",
+            "成交价(元/MWh)", "固定比例(%)", "原行", "委托量(MWh)")
+
+
+def holdings(book, settings, day, asof, count, generator, report, name, *, price_required=True):
+    deals = snapshots(book, "回执", day, asof, report)
+    result, register, counts = deal_positions(deals, settings, count, generator, price_required=price_required)
+    report.table(name, REGISTRY, register)
     report.summary[name + "成交单数"] = counts["成交"]
     report.summary[name + "未计入单数"] = len(deals) - counts["成交"]
     if not counts["成交"] and settings.get("确认空仓") != "是":

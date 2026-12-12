@@ -148,7 +148,8 @@ def check(book):
         customers(book, cfg, day, cutoff, report)
         check_draft(rows, cfg, count, report)
         if "回执" in book.names:
-            positions = holdings(book, cfg, day, cutoff, count, cfg["角色"] == "发电", report, "决策回执")
+            positions = holdings(book, cfg, day, cutoff, count, cfg["角色"] == "发电", report, "决策回执",
+                                 price_required=False)
             detail = []
             for i, (row, held) in enumerate(zip(rows, positions), 1):
                 load = row.energy("预测量", count)

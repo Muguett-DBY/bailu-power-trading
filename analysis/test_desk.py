@@ -140,6 +140,25 @@ class DeskTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "累积分配超过"):
             self.run_book(data, "green")
 
+    def test_roll_blends_metered_and_forecast_days_without_later_fills(self):
+        data = examples.rolling()
+        snapshot = self.run_book(data, "roll")
+        self.assertEqual(snapshot.summary["净量覆盖率(%)"], 100)
+        self.assertEqual(snapshot.summary["固定价少签(MWh)"], 48)
+        self.assertEqual(snapshot.summary["固定价多签(MWh)"], 48)
+        self.assertEqual(snapshot.summary["潜在净量下界(MWh)"], 708)
+        self.assertEqual(snapshot.summary["上限余量扣在途(MWh)"], D("-15.6"))
+        self.assertEqual(snapshot.alerts[0][2], "在途触及上限")
+        param = data["参数"].index(("决策时点", "2026-09-02 09:30"))
+        data["参数"][param] = ("决策时点", "2026-09-02 09:31")
+        after = self.run_book(data, "roll", "滚动.xlsx")
+        self.assertEqual(after.summary["在途增仓(MWh)"], 0)
+        self.assertEqual(after.summary["净合约(MWh)"], 750)
+        self.assertEqual(after.alerts[0][2], "当前覆盖上限")
+        data["实绩"].pop()
+        with self.assertRaisesRegex(ValueError, "缺 1 点"):
+            self.run_book(data, "roll")
+
     def test_response_keeps_reverse_points_and_meter_directions_separate(self):
         data = examples.response()
         result = self.run_book(data, "response")

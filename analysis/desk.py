@@ -3,8 +3,7 @@
 import argparse
 import csv
 import json
-import sys
-from decimal import Decimal, DecimalException, localcontext
+from decimal import DecimalException, localcontext
 from pathlib import Path
 from zipfile import BadZipFile
 
@@ -18,13 +17,16 @@ from trading import (
     preflight,
     province_examples,
     response,
+    rolling,
     tianjin,
 )
 from trading.book import Book, plain
+from trading.workbook import excel
 
 TASKS = {
     "check": ("查缺省曲线、申报、分段报价或储能计划，无需预测价格", preflight.check),
     "plan": ("申报前复核", position.evaluate),
+    "roll": ("多日覆盖、已成交及在途委托上下界", rolling.evaluate),
     "close": ("交割日复盘", lambda book: position.evaluate(book, close=True)),
     "tj-retail": ("天津 2027 售电公司月度电能量损益", tianjin.evaluate),
     "sd-mechanism": ("山东新能源月度机制差价电费", green.shandong),
@@ -38,38 +40,9 @@ TASKS = {
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
-           "response": examples.response, "meter": examples.meter}
+           "response": examples.response, "meter": examples.meter, "roll": examples.rolling}
 
 
-def excel(path, tables):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from openpyxl import Workbook
-    from openpyxl.styles import PatternFill
-
-    from office.report import sheet_table
-
-    result = Workbook()
-    result.remove(result.active)
-    result.properties.title = path.stem
-    for name, table in tables.items():
-        sheet = result.create_sheet(name)
-        text = [tuple(plain(v) for v in record) for record in table[1:]]
-        sheet_table(sheet, table[0], text)
-        for row, record in enumerate(table[1:], 2):
-            for col, value in enumerate(record, 1):
-                cell = sheet.cell(row, col)
-                if isinstance(value, (Decimal, int)) and len(Decimal(value).as_tuple().digits) <= 15:
-                    cell.value = value
-                    digits = max(0, -Decimal(value).as_tuple().exponent)
-                    cell.number_format = '#,##0' + ('.' + '0' * digits if digits else '')
-                if name == "待复核" and col == 1:
-                    cell.fill = PatternFill("solid", fgColor="FFE0C5")
-        if name == "待复核":
-            sheet.sheet_properties.tabColor = "E47135"
-        if len(table[0]) > 6:
-            sheet.freeze_panes = "C2"
-    with path.open("xb") as stream:
-        result.save(stream)
 
 
 def save(path, tables):

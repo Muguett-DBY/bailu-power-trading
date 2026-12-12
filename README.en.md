@@ -47,6 +47,8 @@ flowchart LR
 | Register sources and validate market data | `market-data-intake` |
 | Forecast prices, spreads, demand, wind, solar, and available supply | `market-forecasting` and [analysis scripts](analysis/README.md) |
 | Compare exposures and cost scenarios | `position-monitoring` and settlement skills |
+| Check remaining headroom, open orders and daily coverage | `roll` in the [workpaper guide](analysis/desk.md) |
+| Compare bidirectional meter readings or demand response with the operator’s figures | `meter` and `response` in the same guide |
 | Prepare a declaration draft and record decisions | `trading-workflow` and `declaration-checklist` |
 | Reconcile spreadsheets and PDFs, deliver files | `office-workflow` and [office scripts](office/README.md) |
 | Recall preferences and clarify a decision | `project-memory` and `clarify-request` |

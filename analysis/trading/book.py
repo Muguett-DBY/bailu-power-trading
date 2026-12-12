@@ -220,8 +220,18 @@ class Report:
 
     def export(self, hashes):
         summary = self.result(hashes)
-        first = [("项目", "值"), ("任务", self.topic), ("状态", summary["状态"]), *self.summary.items(),
-                 ("问题数", len(self.alerts)), *(("口径", note) for note in self.notes)]
+        first = [("项目", "值"), ("任务", self.topic), ("状态", summary["状态"]), ("问题数", len(self.alerts))]
+        if self.alerts:
+            _, location, key, text = self.alerts[0]
+            first.append(("复核提示", f"{location} · {key}　{text}"))
+        ordered = self.summary.copy()
+        for key in ("主体", "市场", "账期", "交割日", "决策时点", "复盘时点", "价差损益变化(元)",
+                    "预计价差损益(元)", "售电价差损益(元)", "电能量费(元)", "零售收入(元)", "费用变动(元)",
+                    "净合约覆盖率(%)", "最大连续少签", "最大连续多签", "逐组差额绝对值合计(元)", "结算差额(元)"):
+            if key in ordered:
+                first.append((key, ordered.pop(key)))
+        first.extend(ordered.items())
+        first.extend(("口径", note) for note in self.notes)
         output = {"交班摘要": first}
         if self.alerts:
             output["待复核"] = [("级别", "原行", "检查项", "说明"), *self.alerts]
