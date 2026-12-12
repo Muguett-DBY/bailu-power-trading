@@ -28,7 +28,7 @@
 | 比较零售套餐、算售电履约保障或保函缺口 | `retail-package-comparison`，保障试算用 `analysis/guarantee.py` |
 | 整理并验收行情、负荷、风光或气象数据 | `market-data-intake` |
 | 核对代理户、申报或缺省值，查分时持仓、批零倒挂或复盘 | `declaration-checklist`、`position-monitoring` 或 `trading-review`，用 `analysis/desk.md` 的 check、plan、close，月度品种限额用 `quota`，多日持仓用 `roll`，保供签约量用 `supply` |
-| 复核天津零售、山东机制差价、绿电、履约凭证、月结或追退补 | 先查当地生效文件，再按 `analysis/desk.md` 选择专项底稿 |
+| 复核山东或天津零售、山东机制差价、绿电、履约凭证、月结或追退补 | 先查当地生效文件，再按 `analysis/desk.md` 选择专项底稿 |
 | 查关口电量、换表、上下网差额或虚拟电厂响应 | 关口计量走 `bill-review` 的 `meter`，聚合调节走 `trading-review` 的 `response` |
 | 省间报价折到送端，或查华中省间中长期下发曲线 | `declaration-checklist`，分别用 `path`、`interpolate` |
 | 预测及回测，监控已持有头寸和风险 | 预测用 `market-forecasting`，已有持仓用 `position-monitoring` |

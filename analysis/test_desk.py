@@ -20,6 +20,38 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_shandong_hourly_replay_caps_after_penalty_but_before_green(self):
+        data = province_examples.shandong_retail()
+        out = self.run_book(data, "sd-retail")
+        self.assertEqual(out.alerts, [])
+        self.assertEqual(out.summary["月用电量(MWh)"], 780)
+        self.assertEqual(out.summary["触发封顶数"], 1)
+        self.assertEqual(out.summary["本曲线套餐费用最低"], "丙")
+        _, fixed, daily, monthly, reference = out.sheets["月度比价"]
+        # Peak demand is three times higher in the second half. The same hour
+        # has a 600 RMB/MWh arithmetic mean but a 745 load-weighted mean.
+        self.assertEqual(fixed[2:11], (295200, 2700, 297900, 296000, 1900, 296000, 300, 296300, 45))
+        self.assertEqual((daily[2], monthly[2], reference[2]), (288960, 283380, 289740))
+        self.assertEqual(out.sheets["解约金"][1][7:9], (24000, 20000))
+        row = data["方案"][1]
+        data["方案"][1] = (*row[:16], "否", "", *row[18:])
+        conflict = self.run_book(data, "sd-retail")
+        self.assertEqual(conflict.alerts[0][2], "年度封顶选择冲突")
+        self.assertNotIn("本曲线套餐费用最低", conflict.summary)
+        data["小时用电"].pop()
+        with self.assertRaisesRegex(ValueError, "缺 1 个时段"):
+            self.run_book(data, "sd-retail")
+
+    def test_shandong_termination_before_first_settlement_and_unresolved_zero_charge(self):
+        data = province_examples.shandong_retail()
+        data = {k: data[k] for k in ("参数", "解约试算")}
+        data["解约试算"][1:] = [("一", 12, 0, 0, 2, "是", 5000, 20000, "原件!A1"),
+                           ("二", 12, 2, 0, 2, "否", 5000, 20000, "原件!A2")]
+        out = self.run_book(data, "sd-retail")
+        self.assertEqual(out.sheets["解约金"][1][8], 12500)
+        self.assertIsNone(out.sheets["解约金"][2][8])
+        self.assertEqual(out.alerts[0][1], "解约试算!3")
+
     def test_user_bill_separates_mix_from_volume_and_verifies_both_tariff_periods(self):
         data = examples.bill()
         report = self.run_book(data, "bill", "两期.xlsx")

@@ -21,6 +21,7 @@ from trading import (
     quota,
     response,
     rolling,
+    shandong,
     supply,
     tariffs,
     tianjin,
@@ -38,6 +39,7 @@ TASKS = {
     "interpolate": ("华中省间中长期 24 时电力扩展及下发曲线核对", interregional.interpolate),
     "close": ("交割日复盘", lambda book: position.evaluate(book, close=True)),
     "tj-retail": ("天津 2027 售电公司月度电能量损益", tianjin.evaluate),
+    "sd-retail": ("山东零售套餐逐时比价、月度封顶与解约金", shandong.evaluate),
     "sd-mechanism": ("山东新能源月度机制差价电费", green.shandong),
     "green": ("绿电环境价值三取小或天津套餐四取小", green.green),
     "response": ("虚拟电厂分户计量、响应方向和机构认定差额", response.evaluate),
@@ -50,6 +52,7 @@ TASKS = {
 }
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
+           "sd-retail": province_examples.shandong_retail,
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
            "response": examples.response, "meter": examples.meter, "roll": examples.rolling,
            "supply": examples.supply, "sd-credit": province_examples.shandong_credit,
