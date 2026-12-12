@@ -264,6 +264,9 @@ class LookupTest(unittest.TestCase):
         general = lookup.lookup(LIBRARY, None, ["节点电价"], sources=["handbook"])["results"][0]
         self.assertTrue(general["path"].endswith("/glossary.md"))
         self.assertIn("节点边际电价", general["excerpt"])
+        conflict = lookup.lookup(LIBRARY, None, ["山东", "2027年", "补缴时限"], sources=["handbook"])["results"][0]
+        self.assertIn("art_59960_10315175.html", conflict["basis"])
+        self.assertIn("iteminfo.jsp?id=20683", conflict["basis"])
         line = (LIBRARY.parent / general["path"]).read_text(encoding="utf-8").splitlines()[general["line"] - 1]
         self.assertEqual(line, "## " + general["title"])
         local = lookup.lookup(LIBRARY, None, ["中长期", "交易周期"], region="山东省", full_text=True)

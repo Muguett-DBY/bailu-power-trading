@@ -55,7 +55,7 @@ def after(start, days, mode, local):
     return day, trace
 
 
-def deadlines(book, cfg, report, kind):
+def deadlines(book, cfg, report, kind, *, local_term=None):
     mode = cfg.choice("计时口径", ("含当日", "次日起算"))
     trigger = delivery(cfg["触发日"])
     status_date = delivery(cfg["检查日"])
@@ -71,18 +71,32 @@ def deadlines(book, cfg, report, kind):
         days, basis = 1, "发改能源规〔2025〕976号第三十八条"
     else:
         days, basis = 15, "发改能源规〔2025〕976号第五十一条"
-    estimate, log = after(trigger, days, mode, overrides(book))
+    calendar = overrides(book)
+    estimate, log = after(trigger, days, mode, calendar)
     report.summary.update({"事项": kind, "触发日": trigger, "计时口径": mode, "工作日数": days,
                            "按工作日推算": estimate or "缺日历，待核", "通知截止日": direct,
                            "检查日": status_date, "时限依据": basis})
-    report.table("工作日推算", ("日期", "是否工作日", "累计工作日", "依据"), log)
-    if not estimate:
+    header = ("日期", "是否工作日", "累计工作日", "依据")
+    report.table("工作日推算", header, log)
+    dates = [direct, estimate]
+    if local_term:
+        local_days, source = local_term
+        local_date, local_log = after(trigger, local_days, mode, calendar)
+        dates.append(local_date)
+        report.summary.update({"地方文件工作日数": local_days, "地方文件推算": local_date or "缺日历，待核", "地方时限依据": source})
+        report.table("地方工作日推算", header, local_log)
+        log.extend(local_log)
+        if local_days != days:
+            report.alert("复核", "参数", "文件时限不同",
+                         f"国家文件 {days} 个工作日，地方文件 {local_days} 个工作日。请立即向交易机构核实，本表只作提前提醒。")
+    if any(d is None for d in dates[1:]):
         report.alert("待核", "工作日", "日历不完整", "超出内置安排，按当地通知核实，或逐日补充工作日表。")
     if direct and direct != estimate and estimate:
         report.alert("复核", "参数", "时限不一致", "通知与工作日推算不同，立即核实适用通知、时间及办理渠道。")
-    candidate = direct or estimate
+    candidate = min((d for d in dates if d), default=None)
+    report.summary["优先提醒日"] = candidate
     if candidate and status_date >= candidate:
         report.alert("提示", "参数", "核对办理状态", "检查日已到或超过提示日期，请核实是否已办理及回执。")
     report.notes.extend(["日历用于提醒。核对版按收到日、正式依据和账单按发布日、补缴按收到通知日填，另核通知的具体截止时刻。",
                          *dict.fromkeys(SCHEDULES[r[0].year][0] for r in log if r[0].year in SCHEDULES)])
-    return candidate
+    return direct or estimate

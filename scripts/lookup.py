@@ -346,9 +346,9 @@ def handbook(folder, queries, region):
             lead = normal_title + " " + " ".join(aliases)
             item = {"source": "handbook", "title": title, "path": f"knowledge/handbook/{path.name}",
                     "line": line, "_section": (body, aliases)}
-            basis = next((s for s in body.splitlines() if s.startswith("依据：")), "")
+            basis = " ".join(s[3:].strip() for s in body.splitlines() if s.startswith("依据："))
             if basis:
-                item["basis"] = basis[3:163]
+                item["basis"] = basis
             for q in matches:
                 terms = q.terms
                 score = 48 + 22 * sum(t in lead for t in terms) / len(terms)

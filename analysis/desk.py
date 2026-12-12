@@ -43,7 +43,7 @@ SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": exam
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
            "response": examples.response, "meter": examples.meter, "roll": examples.rolling,
-           "supply": examples.supply}
+           "supply": examples.supply, "sd-credit": province_examples.shandong_credit}
 
 
 

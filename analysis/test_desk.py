@@ -20,6 +20,24 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_shandong_collateral_notes_two_windows_and_checks_the_tail(self):
+        data = province_examples.shandong_credit()
+        report = self.run_book(data, "credit")
+        self.assertEqual(report.summary["试算要求(元)"], 2400000)
+        self.assertEqual(report.summary["保障应覆盖至"], date(2028, 12, 31))
+        self.assertEqual(report.summary["首次不足日"], date(2028, 12, 1))
+        self.assertEqual(report.summary["按工作日推算"], date(2027, 2, 2))
+        self.assertEqual(report.summary["地方文件推算"], date(2027, 2, 15))
+        self.assertEqual(report.summary["优先提醒日"], date(2027, 2, 2))
+        self.assertTrue({"文件时限不同", "新增保函比例", "地方保险比例", "凭证期限"} <= {r[2] for r in report.alerts})
+        data["参数"].extend([("通知截止日", "2027-02-01"), ("通知依据", "模拟通知")])
+        data["凭证"][2] = ("保险B", "履约保险", 960000, "2027-01-01", "2028-12-31", "已确认", "存量")
+        data["凭证"][1] = ("保函A", "履约保函", 1440000, "2027-01-01", "2028-12-31", "已确认", "存量")
+        report = self.run_book(data, "credit")
+        self.assertEqual(report.summary["优先提醒日"], date(2027, 2, 1))
+        self.assertNotIn("地方保险比例", [r[2] for r in report.alerts])
+        self.assertEqual(report.summary["最大缺口(元)"], 0)
+
     def test_supply_recognized_quantity_not_forecast_coverage(self):
         data = examples.supply()
         state = self.run_book(data, "supply", "保供.xlsx")
