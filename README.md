@@ -57,7 +57,7 @@ flowchart LR
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.9 → v0.9.0** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.9 → v1.0.0** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 
