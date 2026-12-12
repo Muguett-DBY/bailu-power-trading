@@ -1,0 +1,131 @@
+"""Independent hand calculations at business boundaries. Never talks to an exchange."""
+
+import tempfile
+import unittest
+from datetime import date
+from decimal import Decimal as D
+from pathlib import Path
+
+import desk
+from trading import examples, province_examples
+from trading.book import Book
+
+
+class DeskTest(unittest.TestCase):
+    def run_book(self, data, task, name="批次"):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / name
+        desk.save(path, data)
+        with Book(path) as book:
+            return desk.TASKS[task][1](book)
+
+    def test_rollup_is_flat_while_evening_exposure_is_not(self):
+        data = examples.shift()
+        forecast = self.run_book(data, "plan")
+        self.assertEqual(forecast.summary["售电价差损益(元)"], 7200)
+        self.assertEqual(forecast.summary["固定价多签(MWh)"], 40)
+        self.assertEqual(forecast.summary["净合约覆盖率(%)"], 100)
+        self.assertEqual(forecast.sheets["压力情景"][1][6], 12 * 500)
+        actual = self.run_book(data, "close", "复盘.xlsx")
+        self.assertEqual(actual.summary["售电价差损益(元)"], -4800)
+        self.assertEqual(actual.summary["费用变动(元)"], 12000)
+        self.assertEqual(actual.summary["固定价少签(MWh)"], 40)
+        self.assertEqual(actual.summary["决策回执未计入单数"], 1)
+        self.assertEqual(actual.sheets["敞口区间"][1:],
+                         [("多签", "11:00", "13:00", 40, -4000), ("少签", "18:00", "20:00", 40, 28000)])
+        self.assertEqual(actual.alerts[0][2], "批零倒挂")
+
+    def test_preflight_distinguishes_kw_kwh_expired_customers_and_omissions(self):
+        data = examples.shift()
+        rows = data["预测"]
+        rows[0] = (*rows[0][:3], "预测量(kW)", "申报量(kWh)", *rows[0][5:])
+        for n, row in enumerate(rows[1:], 1):
+            rows[n] = (*row[:3], row[3]*4000, row[4]*1000, *row[5:])
+        self.assertFalse(self.run_book(data, "check").alerts)
+        rows[1] = (*rows[1][:4], 10_000_000, *rows[1][5:])
+        customers = data["代理"]
+        customers[1] = (*customers[1][:3], "2026-01-31", "是")
+        customers.append(("新户", *customers[2][1:4], "否"))
+        report = self.run_book(data, "check")
+        alerts = {a[2] for a in report.alerts}
+        self.assertTrue({"申报量纲", "缺省户号", "申报功率", "相邻变动"} <= alerts)
+        self.assertEqual(len(report.sheets["代理变化"]), 3)
+        rows.pop(92)
+        with self.assertRaisesRegex(ValueError, "缺 1 点，序号 92"):
+            self.run_book(data, "check")
+
+    def test_zero_net_volume_preserves_spread_and_revisions_do_not_leak(self):
+        data = examples.shift()
+        day = data["预测"][1][0]
+        receipts = data["回执"]
+        receipts.extend([
+            ("平仓", day, "2026-09-15 09:00", "成交", "卖出", 24, 1, 40, 400, 100),
+            ("平仓", day, "2026-09-15 09:45", "撤销", "", "", "", "", "", ""),
+        ])
+        plan = self.run_book(data, "plan")
+        self.assertEqual(plan.sheets["持仓"][1][5], 0)
+        self.assertEqual(plan.sheets["电能量"][1][2], -200)
+        actual = self.run_book(data, "close")
+        self.assertEqual(actual.summary["后续成交与修订(元)"], 800)
+        self.assertEqual(actual.summary["费用变动(元)"], 12800)
+        data["预测"].append((day, "2026-09-15 09:31", 1, 99, 99, 99, 99, 0, 0, 0, 0))
+        self.assertEqual(self.run_book(data, "plan").summary, plan.summary)
+
+    def test_bid_segments_and_storage_efficiency(self):
+        data = examples.battery()
+        result = self.run_book(data, "check")
+        self.assertFalse(result.alerts)
+        self.assertEqual(result.summary["能量约束起始下界(MWh)"], 30)
+        data["储能"][12] = (*data["储能"][12][:3], 98, 1)
+        data["报价"][2] = (*data["报价"][2][:4], 32, D("280.01"))
+        faults = {r[2] for r in self.run_book(data, "check").alerts}
+        self.assertTrue({"分段功率", "报价倒序", "限价或步长", "同时充放", "充放电功率", "SOC越界", "期末SOC"} <= faults)
+
+    def test_tianjin_retail_contract_cap_and_wholesale_signs(self):
+        data = province_examples.tianjin()
+        result = self.run_book(data, "tj-retail")
+        income = 400 * 358 * D("1.01") + 650 * 361
+        cost = 350000 + 54 * D("367.2") - 4 * 343
+        self.assertEqual(result.summary["电能量交易损益(元)"], income - cost)
+        self.assertEqual(result.sheets["零售"][1][5:9], (20, 358, D("7.16"), D("2004.80")))
+        data["零售"][1] = (*data["零售"][1][:5], 25, *data["零售"][1][6:])
+        zero = self.run_book(data, "tj-retail").sheets["零售"][1]
+        self.assertEqual(zero[11], 680 * D("3.58"))
+        self.assertIsNone(zero[9])
+
+    def test_mechanism_deductions_and_green_double_allocation(self):
+        data = province_examples.shandong()
+        result = self.run_book(data, "sd-mechanism")
+        self.assertEqual(result.sheets["差价结算"][1][8], 7000)
+        self.assertEqual(result.sheets["差价结算"][2][7:10], (280, 200, 0))
+        self.assertEqual(result.summary["差价电费(元)"], 384300 - 4000)
+        data = province_examples.green()
+        self.assertEqual(self.run_book(data, "green").summary["环境价值核量(MWh)"], 240)
+        data["参数"][3] = ("结算口径", "全国三取小")
+        self.assertEqual(self.run_book(data, "green").summary["环境价值核量(MWh)"], 270)
+        data["绿电"][2] = (*data["绿电"][2][:4], 141, *data["绿电"][2][5:])
+        with self.assertRaisesRegex(ValueError, "累积分配超过"):
+            self.run_book(data, "green")
+
+    def test_net_balances_do_not_hide_mismatched_items(self):
+        monthly = self.run_book(examples.monthly(), "monthly")
+        self.assertEqual(monthly.summary["月结减复算净额(元)"], 0)
+        self.assertEqual(monthly.summary["逐组差额绝对值合计(元)"], 200)
+        data = examples.revisions()
+        result = self.run_book(data, "revisions")
+        self.assertEqual(result.summary["按工作日推算"], date(2026, 10, 10))
+        self.assertEqual(result.sheets["逐笔差异"][1][13:17], (700, 420, 0, 1120))
+        self.assertEqual(result.summary["扣除已调后净额(元)"], 600)
+        self.assertEqual(result.summary["待核逐笔绝对额(元)"], 840)
+        del data["已入账"]
+        self.assertIsNone(self.run_book(data, "revisions").summary["扣除已调后净额(元)"])
+
+    def test_expiring_collateral_is_not_replaced_by_a_pending_guarantee(self):
+        data = examples.credit()
+        status = self.run_book(data, "credit")
+        self.assertEqual(status.summary["最大缺口(元)"], 1000000)
+        self.assertEqual(status.summary["首次不足日"], date(2027, 1, 29))
+        self.assertEqual(status.summary["按工作日推算"], date(2027, 2, 2))
+        data["凭证"][-1] = (*data["凭证"][-1][:-1], "已确认")
+        self.assertFalse(self.run_book(data, "credit").alerts)

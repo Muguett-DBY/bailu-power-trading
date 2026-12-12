@@ -1,0 +1,235 @@
+"""An Excel workbook or a directory of equally named CSV sheets, read on demand."""
+
+import csv
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal, InvalidOperation
+from hashlib import sha256
+from pathlib import Path
+from unicodedata import normalize
+
+D = Decimal
+ZERO = D(0)
+HUNDRED = D(100)
+CHINA = timezone(timedelta(hours=8))
+LABELS = {"兆瓦时": "MWh", "千瓦时": "kWh", "兆瓦": "MW", "千瓦": "kW"}
+
+
+def plain(value):
+    if isinstance(value, Decimal):
+        return format(value, "f").rstrip("0").rstrip(".") if value.as_tuple().exponent < 0 else format(value, "f")
+    if isinstance(value, (date, time)):
+        return value.isoformat()
+    return "" if value is None else str(value).strip()
+
+
+def number(value, loc):
+    try:
+        result = D(plain(value))
+    except InvalidOperation:
+        result = None
+    if result is None or not result.is_finite():
+        raise ValueError(f"{loc} 需要数值，公式请先在副本中重算并粘贴为数值。")
+    return result
+
+
+def stamp(value):
+    moment = datetime.fromisoformat(plain(value))
+    if moment.tzinfo:
+        moment = moment.astimezone(CHINA).replace(tzinfo=None)
+    return moment
+
+
+def delivery(value):
+    if isinstance(value, datetime):
+        return value.date()
+    return value if isinstance(value, date) else date.fromisoformat(plain(value))
+
+
+def title(value):
+    name = "".join(normalize("NFKC", plain(value)).split())
+    for full, unit in LABELS.items():
+        name = name.replace(full, unit)
+    return name
+
+
+def column(header):
+    """Store standard units in the key. MW is an interval mean, never an energy amount."""
+    name = title(header)
+    if name.endswith("(元/kWh)"):
+        return name.replace("(元/kWh)", "(元/MWh)"), D(1000)
+    if name.endswith("(kWh)"):
+        return name.replace("(kWh)", "(MWh)"), D("0.001")
+    if name.endswith("(kW)"):
+        return name.replace("(kW)", "(MW)"), D("0.001")
+    return name, D(1)
+
+
+@dataclass
+class Row:
+    loc: str
+    fields: dict
+
+    def get(self, col, default=None):
+        val = self.fields.get(col)
+        return default if val in ("", None) else val
+
+    def __getitem__(self, col):
+        val = self.get(col)
+        if val is None:
+            raise ValueError(f"{self.loc} 缺少 {col}")
+        return val
+
+    def num(self, col, *, minimum=None, maximum=None):
+        value = number(self[col], f"{self.loc} {col}")
+        if minimum is not None and value < minimum or maximum is not None and value > maximum:
+            raise ValueError(f"{self.loc} {col} 超出范围，原值 {plain(value)}")
+        return value
+
+    def energy(self, name, count):
+        energy, power = name + "(MWh)", name + "(MW)"
+        if self.get(power) is None:
+            return self.num(energy, minimum=0)
+        if self.get(energy) is not None:
+            raise ValueError(f"{self.loc} {name} 同时包含功率和电量，请指定唯一口径。")
+        return self.num(power, minimum=0) * 24 / count
+
+    def choice(self, key, choices):
+        value = plain(self[key])
+        if value not in choices:
+            raise ValueError(f"{self.loc} {key} 应选 {'、'.join(choices)}，收到 {value}")
+        return value
+
+
+class Book:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.hashes = {}
+        self.workbook = None
+        if self.path.is_dir():
+            self.names = {p.stem for p in self.path.glob("*.csv")}
+        else:
+            if self.path.suffix.lower() != ".xlsx":
+                raise ValueError("请传入 .xlsx 或各表同名的 CSV 文件夹。")
+            from openpyxl import load_workbook
+            self.fingerprint(self.path)
+            self.workbook = load_workbook(self.path, read_only=True, data_only=False, keep_links=False)
+            self.names = set(self.workbook.sheetnames)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        if self.workbook:
+            self.workbook.close()
+
+    def fingerprint(self, path):
+        digest = sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        self.hashes[path.name] = digest.hexdigest()
+
+    def lines(self, name):
+        if name not in self.names:
+            raise ValueError(f"缺少表 {name}，可先生成样例查看表头。")
+        if self.workbook:
+            yield from self.workbook[name].iter_rows(values_only=True)
+        else:
+            path = self.path / (name + ".csv")
+            self.fingerprint(path)
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                yield from csv.reader(stream, strict=True)
+
+    def rows(self, name):
+        lines = self.lines(name)
+        headers = list(map(column, next(lines, ())))
+        keys = [key for key, _ in headers]
+        if not keys or "" in keys or len(set(keys)) != len(keys):
+            raise ValueError(f"{name} 存在空列名、重复列名或单位换算后重名。")
+        for index, line in enumerate(lines, 2):
+            if not any(v not in ("", None) for v in line):
+                continue
+            loc = f"{name}!{index}"
+            if len(line) != len(keys):
+                raise ValueError(f"{loc} 长度与表头不符。")
+            data = {}
+            for (key, scale), val in zip(headers, line):
+                if isinstance(val, str):
+                    val = val.strip()
+                    if val.startswith("="):
+                        raise ValueError(f"{loc} {key} 含公式，请先在原表重算，在输入副本中粘贴为数值。")
+                if val not in (None, "") and scale != 1:
+                    val = number(val, f"{loc} {key}") * scale
+                data[key] = val
+            yield Row(loc, data)
+
+    def settings(self):
+        table = {}
+        for item in self.rows("参数"):
+            name, scale = column(item["参数"])
+            if name in table:
+                raise ValueError(f"{item.loc} 参数 {name} 重复。")
+            value = item.get("值")
+            if value is not None and scale != 1:
+                value = number(value, item.loc) * scale
+            table[name] = value
+        return Row("参数", table)
+
+
+@dataclass
+class Report:
+    topic: str
+    summary: dict = field(default_factory=dict)
+    sheets: dict = field(default_factory=dict)
+    notes: list = field(default_factory=list)
+    alerts: list = field(default_factory=list)
+
+    def alert(self, level, loc, rule, detail):
+        self.alerts.append((level, loc, rule, detail))
+
+    def table(self, name, header, records):
+        self.sheets[name] = [tuple(header), *records]
+
+    def result(self, hashes):
+        status = "需复核" if self.alerts else "未发现已检项目异常"
+        return {"任务": self.topic, "状态": status, "结果": self.summary,
+                "问题数": len(self.alerts), "问题示例": self.alerts[:5], "口径": self.notes, "输入SHA256": hashes}
+
+    def export(self, hashes):
+        summary = self.result(hashes)
+        first = [("项目", "值"), ("任务", self.topic), ("状态", summary["状态"]), *self.summary.items(),
+                 ("问题数", len(self.alerts)), *(("口径", note) for note in self.notes)]
+        output = {"交班摘要": first}
+        if self.alerts:
+            output["待复核"] = [("级别", "原行", "检查项", "说明"), *self.alerts]
+        return {**output, **self.sheets, "来源": [("原文件", "SHA256"), *hashes.items()]}
+
+
+CLOCK = re.compile(r"([0-9]{1,2}):([0-9]{2})(?::00)?")
+
+
+def end_label(pos, count):
+    h, m = divmod(1440 * pos // count, 60)
+    return f"{h:02d}:{m:02d}"
+
+
+def period(value, count, loc):
+    """1-based slot, end label or explicit equal-width time range on the delivery day."""
+    raw = plain(value)
+    if raw.isdecimal() and 1 <= int(raw) <= count:
+        return int(raw)
+    step = 1440 // count
+    bounds = re.split(r"\s*(?:-|至|~|—)\s*", raw)
+    minutes = []
+    for part in bounds:
+        match = CLOCK.fullmatch(part)
+        if not match or int(match[2]) >= 60:
+            break
+        minutes.append(int(match[1]) * 60 + int(match[2]))
+    else:
+        right_width = len(minutes) == 1 or len(minutes) == 2 and minutes[1] - minutes[0] == step
+        if right_width and 0 < minutes[-1] <= 1440 and minutes[-1] % step == 0:
+            return minutes[-1] // step
+    raise ValueError(f"{loc} 时段 {raw} 不属于 {count} 点日，使用序号、结束时间（末点 24:00）或起止区间。")

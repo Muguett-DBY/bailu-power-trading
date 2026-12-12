@@ -6,6 +6,8 @@
 
 Bailu gives your agent project rules, reusable skills, Chinese electricity-market policies and reproducible Python tools. It works with local data and public read-only sources, keeps an evidence trail, and prepares declaration drafts for human review.
 
+Try the [trading workpapers](analysis/desk.md) with synthetic data. The sample portfolio bought and used 960 MWh. It was long 40 MWh at midday and short 40 MWh in the evening. Repricing those hours turns an expected 7,200 CNY energy margin into a 4,800 CNY loss, before other charges. The workbook keeps bids, fills, forecasts and subsequent corrections separate.
+
 ## Deploy in one prompt
 
 Open the destination project in your agent and paste the prompt below.

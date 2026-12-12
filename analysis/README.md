@@ -1,5 +1,7 @@
 # 分析层
 
+交易交班、持仓复盘和月结先看[交易底稿](desk.md)。`analysis/desk.py` 接受 Excel 或按表命名的 CSV 目录，提供 8 套模拟输入，支持不带价格的申报检查。
+
 可选 Python 工具提供历史基线预测、滚动回测和交易情景计算。基础部署后按需运行，依赖锁定在 `analysis/uv.lock`，环境在项目的 `analysis/.venv/`。只有绘图时才需要 `uv run --project analysis --locked --extra charts python 绘图脚本.py`。
 
 使用 `--out` 导出时请提供新文件名。目标已存在时脚本会报错并保留该文件。

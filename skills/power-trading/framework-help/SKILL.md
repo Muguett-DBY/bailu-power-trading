@@ -5,6 +5,8 @@ description: 指导使用 Bailu 电力交易框架。用户问能做什么、怎
 
 # 使用 Bailu
 
+想看交易业务示范时，按 `analysis/desk.md` 生成 `shift` 样例，跑 `plan` 与 `close`，交付预计和实绩两套口径。需要练习日清月结时改用 `monthly`。
+
 从项目根目录的 `.bailu-install.json` 读取 `framework`，在该目录打开 `docs/user-guide.md` 的相关部分。首次使用可从框架仓库的 README 开始。先给一句可以发给 Agent 的话，再列资料和结果位置。用户问步骤时，给能在当前项目执行的例子。
 
 用户问当前配置时，用部署记录的 `skillGroups` 和 `skills` 说明组别与实际目录。早期部署缺少 `skillGroups` 时按已有技能判断。

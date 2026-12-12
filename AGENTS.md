@@ -27,6 +27,8 @@
 | 用给定数据算结算、偏差、价费、合约或储能 | 按计算目标选择 `spot-settlement`、`deviation-assessment`、`tou-tariff-bill`、`contract-decomposition`、`storage-arbitrage-estimate` 等 |
 | 比较零售套餐、算售电履约保障或保函缺口 | `retail-package-comparison`，保障试算用 `analysis/guarantee.py` |
 | 整理并验收行情、负荷、风光或气象数据 | `market-data-intake` |
+| 核对代理户、申报或缺省值，查分时持仓、批零倒挂或复盘 | `declaration-checklist`、`position-monitoring` 或 `trading-review`，用 `analysis/desk.md` 的 check、plan、close |
+| 复核天津零售、山东机制差价、绿电、履约凭证、月结或追退补 | 先查当地生效文件，再按 `analysis/desk.md` 选择专项底稿 |
 | 预测及回测，监控已持有头寸和风险 | 预测用 `market-forecasting`，已有持仓用 `position-monitoring` |
 | 查账单收费或跨文件对数，交付办公文件 | 费用复算用 `bill-review`，跨表对账和文件交付用 `office-workflow` |
 | 做申报草稿、维护台账或复盘 | 分别用 `declaration-checklist`、`trading-ledger`、`trading-review`，跨环节用 `trading-workflow` |

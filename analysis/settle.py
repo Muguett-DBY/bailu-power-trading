@@ -24,6 +24,11 @@ def settle(values, method, realtime_only):
     contract, price, reference, *ahead, actual, real = values
     if min(contract, actual) < 0 or (ahead and ahead[0] < 0):
         raise ValueError("用电量、出清量和合约量不能为负")
+    return portfolio(contract, contract * (price - reference), ahead, actual, real, method, realtime_only)
+
+
+def portfolio(contract, difference, ahead, actual, real, method, realtime_only):
+    """Use a signed sum of deal spreads, including round trips with zero net MWh."""
     covered = contract if method == 2 else ZERO
     if realtime_only:
         day_cost = ZERO
@@ -33,7 +38,7 @@ def settle(values, method, realtime_only):
         cleared, spot = ahead
         day_cost = (cleared - covered) * spot
         residual = actual - cleared
-    contract_cost = contract * (price - reference) + covered * spot
+    contract_cost = difference + covered * spot
     real_cost = residual * real
     total = contract_cost + day_cost + real_cost
     comparison = actual * real
