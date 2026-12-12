@@ -4,6 +4,18 @@ import re
 from unicodedata import normalize
 
 
+PLACES = {
+    "beijing": "北京", "tianjin": "天津", "hebei": "河北", "hebeinan": "河北南网", "jibei": "冀北", "shanxi": "山西",
+    "neimenggu": "内蒙古", "mengxi": "蒙西", "mengdong": "蒙东", "liaoning": "辽宁", "jilin": "吉林",
+    "heilongjiang": "黑龙江", "shanghai": "上海", "jiangsu": "江苏", "zhejiang": "浙江", "anhui": "安徽",
+    "fujian": "福建", "jiangxi": "江西", "shandong": "山东", "henan": "河南", "hubei": "湖北", "hunan": "湖南",
+    "guangdong": "广东", "guangxi": "广西", "hainan": "海南", "chongqing": "重庆", "sichuan": "四川",
+    "guizhou": "贵州", "yunnan": "云南", "xizang": "西藏", "shaanxi": "陕西", "gansu": "甘肃", "qinghai": "青海",
+    "ningxia": "宁夏", "xinjiang": "新疆", "nanfang": "南方区域",
+}
+REGIONS = ("华北", "华中", "华东", "东北", "西北", "南方")
+
+
 EQUIVALENTS = tuple(zip("〇〔〕【】()（）［］﹝﹞０１２３４５６７８９％．，：／－", "零" + "[]" * 6 + "0123456789%.,:/-"))
 HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALENTS)) + "]")
 ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")

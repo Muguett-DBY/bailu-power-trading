@@ -331,15 +331,13 @@ def versions(records, terms, region, day, cited):
         yield score, row.get("effective_on", row.get("issued_on", "")), result
 
 
-def handbook(folder, queries, region):
+def sections(folder, region, terms=()):
     """Read and normalize one file at a time, sharing its sections across requests."""
-    if not queries:
-        return
     for path in sorted(folder.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         if region and region not in text:
             continue
-        if len(queries) == 1 and not body_matches(text, queries[0].terms):
+        if terms and not body_matches(text, terms):
             continue
         headings = list(HEADING.finditer(text))
         file_scope = not region or region in text.partition("\n")[0]
@@ -352,32 +350,45 @@ def handbook(folder, queries, region):
             title = heading[1].strip()
             if not file_scope and region not in title and region not in body:
                 continue
-            normal_title = fold(title)
-            section = normal_title + " " + fold(body)
-            matches = [q for q in queries if all(t in section for t in q.terms)
-                       and all(term_offset(section, t) >= 0 for t in q.numbers)]
-            if not matches:
-                continue
-            keywords = body.partition("\n")[0]
-            aliases = [fold(s) for s in keywords[4:].split("、")] if keywords.startswith("关键词：") else []
-            lead = normal_title + " " + " ".join(aliases)
-            item = {"source": "handbook", "title": title, "path": f"knowledge/handbook/{path.name}",
-                    "line": line, "_section": (body, aliases)}
-            basis = " ".join(s[3:].strip() for s in body.splitlines() if s.startswith("依据："))
-            if basis:
-                item["basis"] = basis
-            for q in matches:
-                terms = q.terms
-                score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
-                if all(t in normal_title for t in terms):
-                    score += 15
-                if title and normal_title in terms:
-                    score += 15
-                if path.stem == "glossary" and all(t in aliases for t in terms):
-                    score += 25
-                if not region and path.stem.startswith("province-"):
-                    score -= 8
-                q.results.append((score, "", item.copy()))
+            yield path, line, title, body
+
+
+def topic(path, line, title, body):
+    keywords = body.partition("\n")[0]
+    aliases = [fold(s) for s in keywords[4:].split("、")] if keywords.startswith("关键词：") else []
+    item = {"source": "handbook", "title": title, "path": f"knowledge/handbook/{path.name}",
+            "line": line, "_section": (body, aliases)}
+    basis = " ".join(s[3:].strip() for s in body.splitlines() if s.startswith("依据："))
+    if basis:
+        item["basis"] = basis
+    return item
+
+
+def handbook(folder, queries, region):
+    if not queries:
+        return
+    for path, line, title, body in sections(folder, region, queries[0].terms if len(queries) == 1 else ()):
+        normal_title = fold(title)
+        section = normal_title + " " + fold(body)
+        matches = [q for q in queries if all(t in section for t in q.terms)
+                   and all(term_offset(section, t) >= 0 for t in q.numbers)]
+        if not matches:
+            continue
+        item = topic(path, line, title, body)
+        aliases = item["_section"][1]
+        lead = normal_title + " " + " ".join(aliases)
+        for q in matches:
+            terms = q.terms
+            score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
+            if all(t in normal_title for t in terms):
+                score += 15
+            if title and normal_title in terms:
+                score += 15
+            if path.stem == "glossary" and all(t in aliases for t in terms):
+                score += 25
+            if not region and path.stem.startswith("province-"):
+                score -= 8
+            q.results.append((score, "", item.copy()))
 
 
 def project_documents(project, queries, region, limit):
@@ -684,7 +695,8 @@ def lookup(knowledge, project, query, **options):
     return lookup_many(knowledge, project, [query], **options)[0]
 
 
-def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None):
+def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None,
+                literal=False):
     if limit < 1:
         raise ValueError("请给出检索词和正整数 --limit")
     sources = set(sources or LABELS)
@@ -701,6 +713,23 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         if eligible:
             snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
             documents(library, snapshot, eligible, region, full_text, cache)
+    if not literal and "handbook" in sources:
+        unanswered = [(q, fold(words[0])) for q, words in zip(queries, requests)
+                      if not q.results and not q.cited and len(words) == 1 and
+                      not re.search(r"[\u4e00-\u9fff]\s+[\u4e00-\u9fff]", words[0])]
+        if unanswered:
+            if __package__:
+                from .handbook_questions import suggest
+            else:
+                from handbook_questions import suggest
+            for q, score, args, area, terms in suggest(sections(knowledge / "handbook", region), unanswered, region, limit):
+                item = topic(*args)
+                item.update(match="related", terms=terms)
+                if area:
+                    item["region"] = area
+                if not q.results:
+                    q.issues.append("整句未命中，列出相关手册主题。请回查适用地区、日期和原文。")
+                q.results.append((score, "", item))
     return [finish(q, library, limit) for q in queries]
 
 
@@ -744,7 +773,7 @@ def finish(q, library, limit):
                     item["official_url"] = version["source_url"]
         if "_section" in item:
             body, aliases = item.pop("_section")
-            item["excerpt"] = excerpt(body, terms, aliases)
+            item["excerpt"] = excerpt(body, item.get("terms", terms), aliases)
         if "_body" in item or "_article" in item:
             if "_article" in item:
                 text, missing = item.pop("_article")
@@ -813,7 +842,8 @@ def display_rows(results):
 
 def render(data):
     for item in display_rows(data["results"]):
-        line = f"【{LABELS[item['source']]}】{item['title']}"
+        label = "手册相关主题" if item.get("match") == "related" else LABELS[item["source"]]
+        line = f"【{label}】{item['title']}"
         if item.get("number"):
             line += " · " + item["number"]
         if item.get("attachment_no"):
@@ -867,6 +897,7 @@ def main():
     parser.add_argument("--source", action="append", choices=LABELS, help="只查指定来源，可重复")
     parser.add_argument("--project", type=Path)
     parser.add_argument("--full-text", action="store_true", help="即使已命中也搜索官方及 ECNote 正文")
+    parser.add_argument("--literal", action="store_true", help="整句无命中时不提示手册相关主题")
     parser.add_argument("--cache", action="store_true", help="在项目内复用官方资料和 ECNote 的全文检索缓存")
     parser.add_argument("--limit", type=int, default=5)
     parser.add_argument("--format", choices=("text", "json"), default="text")
@@ -883,7 +914,7 @@ def main():
         requests = [args.query, *args.also]
         replies = lookup_many(FRAMEWORK / "knowledge", project, requests, region=args.region,
                               day=args.date.isoformat() if args.date else "", sources=args.source,
-                              limit=args.limit, full_text=args.full_text, cache=cache)
+                              limit=args.limit, full_text=args.full_text, cache=cache, literal=args.literal)
         if args.format == "json":
             data = ([{"query": " ".join(words), **reply} for words, reply in zip(requests, replies)]
                     if args.also else replies[0])

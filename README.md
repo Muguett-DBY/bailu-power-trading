@@ -104,7 +104,7 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 | 本地内容 | 覆盖 |
 | --- | --- |
-| 电力交易手册 | 48 个文件，917 个主题，主题条目标注文件与条款 |
+| 电力交易手册 | 48 个文件，919 个主题，主题条目标注文件与条款 |
 | 官方政策文库 | 230 条索引对应 227 份原件。78 份 PDF 和 1 份 OFD 可按原页查找，63 条版本记录注明核验范围 |
 | ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
 | 电价参数 | 两个监管周期各 34 张输配电价表，按账期和电网定位到原页。另有 33 条 2024–2025 年煤电容量电价 |
@@ -113,6 +113,7 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 ```sh
 python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py "绿电成交后没发够，绿证怎么结？" --source handbook --limit 2
 python scripts/lookup.py 津工信电力〔2026〕19号附件5第6条 --source official --limit 1
 python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
 python scripts/lookup.py 中长期 交易周期 --region 山东 --full-text --limit 3

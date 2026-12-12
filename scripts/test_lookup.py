@@ -15,6 +15,22 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_related_handbook_topics_keep_place_value_and_citation_constraints(self):
+        questions = [["山东零售合同偏差考核算进封顶吗？"], ["请问什么是需求响应"],
+                     ["浙江2023年的山东零售封顶费"], ["山东2020年的绿电封顶价是多少"],
+                     ["山东", "合同", "某未收录用户"], ["山东零售合同第999条能否解约"],
+                     ["绿电成交后没发够，绿证怎么结？"]]
+        replies = lookup.lookup_many(LIBRARY, None, questions, sources=["handbook"], limit=2)
+        sd = replies[0]["results"][0]
+        self.assertEqual((sd["match"], sd["region"]), ("related", "山东"))
+        self.assertIn("偏差考核费", sd["excerpt"])
+        self.assertIn("定义", replies[1]["results"][0]["title"])
+        self.assertFalse(any(r["results"] for r in replies[2:6]))
+        self.assertIn("1656号", replies[-1]["results"][0]["basis"])
+        self.assertNotIn("region", replies[-1]["results"][0])
+        self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], literal=True)["results"])
+        self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], region="山西")["results"])
+
     def test_single_pdf_annexes_keep_source_pages_and_independent_statuses(self):
         pricing, draft = lookup.lookup_many(LIBRARY, None, [
             ["冀北1343号附件2联动价差分成比例"], ["请查冀发改运行〔2025〕1343号附件三的代理协议？"]

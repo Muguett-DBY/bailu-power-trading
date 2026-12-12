@@ -15,7 +15,10 @@
 
 在框架目录先运行一次检索，再打开相关段落和附件。按文号查条款时尽量同时给出条号。`--date` 用于和已登记的施行、废止和核验日期比对，不会替你推断适用地区。`--source` 可重复指定 `registry`、`official`、`project`、`handbook` 或 `ecnote`。默认同时查询这五类来源。检索词用空格分开，要求同时出现。查不全时加 `--full-text`，或移除可能排除全国性文件的地区筛选。
 
+手册可直接接收中文问题。没找到整句时，只把相关主题列作查找线索，列出手册出处，JSON 标记 `match=related`。查原句可加 `--literal`。多个必选词、指定文号或具体条款不放宽。用户只说「保函快到期了」时先辨别是续开还是额度不足补缴，不能直接答补缴期限。
+
 ```sh
+python scripts/lookup.py "山东零售合同偏差考核算进封顶吗？" --source handbook --limit 2
 python scripts/lookup.py LMP --source handbook --limit 2
 python scripts/lookup.py 山东电力市场规则第12.2.13条 --also 27号第12.2.14条 冷静期 --limit 1
 python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3

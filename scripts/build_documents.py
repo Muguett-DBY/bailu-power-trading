@@ -26,6 +26,7 @@ from pathlib import Path
 
 from office.read_file import word
 from scripts.fetch_cited_sources import ATTACHMENT, Text
+from scripts.policy_text import PLACES, REGIONS
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "docs" / "research" / "sources"
@@ -38,15 +39,6 @@ PAGE = re.compile(r"^## PDF 第 (\d+) 页$", re.M)
 SCAN = "> 此页无可提取文字，请核对 PDF 原页。"
 UNMAPPED = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ue000-\uf8ff\ufffd]+")
 
-PLACES = {
-    "beijing": "北京", "tianjin": "天津", "hebei": "河北", "hebeinan": "河北南网", "jibei": "冀北", "shanxi": "山西",
-    "neimenggu": "内蒙古", "mengxi": "蒙西", "mengdong": "蒙东", "liaoning": "辽宁", "jilin": "吉林",
-    "heilongjiang": "黑龙江", "shanghai": "上海", "jiangsu": "江苏", "zhejiang": "浙江", "anhui": "安徽",
-    "fujian": "福建", "jiangxi": "江西", "shandong": "山东", "henan": "河南", "hubei": "湖北", "hunan": "湖南",
-    "guangdong": "广东", "guangxi": "广西", "hainan": "海南", "chongqing": "重庆", "sichuan": "四川",
-    "guizhou": "贵州", "yunnan": "云南", "xizang": "西藏", "shaanxi": "陕西", "gansu": "甘肃", "qinghai": "青海",
-    "ningxia": "宁夏", "xinjiang": "新疆", "nanfang": "南方区域",
-}
 SITES = {
     "www.nea.gov.cn": "国家", "www.ndrc.gov.cn": "国家", "www.gov.cn": "国家", "www.miit.gov.cn": "国家",
     "hzj.nea.gov.cn": "华中区域", "henb.nea.gov.cn": "华北区域", "hbj.nea.gov.cn": "华北区域", "hdj.nea.gov.cn": "华东区域",
@@ -56,7 +48,6 @@ SITES = {
     "drc.hlj.gov.cn": "黑龙江", "gxt.ln.gov.cn": "辽宁", "fgw.ln.gov.cn": "辽宁", "www.ln.gov.cn": "辽宁",
 }
 PROVINCES = sorted(set(PLACES.values()), key=len, reverse=True)
-REGIONS = ("华北", "华中", "华东", "东北", "西北", "南方")
 ADDRESS = re.compile(r"https?://[^\s\"'()<>（），。；、]+")
 SITE_PREFIX = re.compile(r"^[^ _|-]{2,30}(?:发展和改革委员会|发展和改革委员|能源局|办公室|监管办|人民政府) - ")
 TITLE_END = re.compile(r"\s*(?:[_＿]|\||---|——|—\s*—|<br\s*/?>|\]\s*[-—])\s*.*$")
