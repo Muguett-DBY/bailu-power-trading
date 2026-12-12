@@ -1,7 +1,7 @@
 """Read a bounded window of evidence and retain the original positions."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from io import BytesIO
 from itertools import islice
 import json
@@ -21,6 +21,62 @@ def pdf(path, start, limit, _):
                 for index in range(start, min(len(reader.pages) + 1, start + limit))
             ],
         }
+
+
+@contextmanager
+def ofd_pages(source):
+    """Follow DocRoot and BaseLoc in reading order. Open only requested XML, never extract to disk."""
+    from posixpath import dirname, join, normpath
+    from xml.etree.ElementTree import ParseError
+    from zipfile import BadZipFile, ZipFile
+
+    from defusedxml.ElementTree import parse
+
+    def member(parent, name):
+        path = normpath(join(dirname(parent), name.strip().replace("\\", "/"))).lstrip("/")
+        if not path or path.startswith("../"):
+            raise ValueError("OFD 页面引用无效")
+        return path
+
+    def xml(path):
+        entry = package.getinfo(path)
+        if entry.flag_bits & 1:
+            raise ValueError("OFD 已加密，请提供可读副本")
+        if entry.file_size > 32 << 20:
+            raise ValueError(f"OFD XML 超过单项读取上限：{path}")
+        with package.open(entry) as stream:
+            return parse(stream, forbid_dtd=True).getroot()
+
+    def page(index):
+        result = []
+        for node in xml(pages[index]).iterfind(".//{*}TextObject"):
+            if node.get("Visible") == "false":
+                continue
+            text = "".join(code.text or "" for code in node.iterfind("{*}TextCode"))
+            if text.strip():
+                result.append(text)
+        return "\n".join(result)
+
+    try:
+        with ZipFile(source) as package:
+            pages = []
+            for root in xml("OFD.xml").iterfind("{*}DocBody/{*}DocRoot"):
+                path = member("", root.text or "")
+                pages.extend(member(path, p.attrib["BaseLoc"]) for p in
+                             xml(path).iterfind("{*}Pages/{*}Page"))
+            if not pages:
+                raise ValueError("OFD 无可读取的页面目录")
+            yield len(pages), page
+    except (KeyError, BadZipFile, ParseError) as exc:
+        raise ValueError(f"无法读取 OFD 的页面目录或文字层：{exc}") from exc
+
+
+def ofd(path, start, limit, _):
+    with ofd_pages(path) as (count, read):
+        return {"page_count": count,
+                "pages": [{"page": i + 1, "text": read(i)}
+                          for i in range(start - 1, min(count, start - 1 + limit))],
+                "note": "仅取 OFD 文字层，未校验签章。文字层与版面可不同，数字和条款请对照原页。"}
 
 
 def cells(rows, start):
@@ -203,7 +259,7 @@ def slides(path, start, limit, _):
     return {"slide_count": len(deck.slides), "slides": slides}
 
 
-READERS = {".pdf": pdf, ".xlsx": excel, ".xlsm": excel, ".docx": word, ".pptx": slides}
+READERS = {".pdf": pdf, ".ofd": ofd, ".xlsx": excel, ".xlsm": excel, ".docx": word, ".pptx": slides}
 
 
 def document_fragments(stream, suffix):
@@ -213,6 +269,10 @@ def document_fragments(stream, suffix):
 
         for index, page in enumerate(PdfReader(stream).pages, 1):
             yield f"第 {index} 页", page.extract_text()
+    elif suffix == ".ofd":
+        with ofd_pages(stream) as (count, read):
+            for index in range(count):
+                yield f"第 {index + 1} 页 · OFD 文字层，须核原页", read(index)
     elif suffix == ".xlsx":
         from openpyxl import load_workbook
         from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula

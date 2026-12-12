@@ -33,7 +33,7 @@ HANDBOOK_RESEARCH = ROOT / "docs" / "research" / "handbook"
 LIBRARY = ROOT / "knowledge" / "documents"
 LEAST = 400  # characters a document needs to be worth searching
 FIELDS = ("文件", "标题", "省份或区域", "类型", "日期", "站点", "来源", "字数",
-          "文号", "PDF页数", "原件SHA256", "附件地址", "转录提示", "正文SHA256")
+          "文号", "PDF页数", "原件SHA256", "附件地址", "转录提示", "正文SHA256", "OFD页数")
 PAGE = re.compile(r"^## PDF 第 (\d+) 页$", re.M)
 SCAN = "> 此页无可提取文字，请核对 PDF 原页。"
 UNMAPPED = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ue000-\uf8ff\ufffd]+")
@@ -263,7 +263,8 @@ def safe(name: str) -> str:
 def describe(record, text):
     """Keep the original file digest separate from the searchable transcription."""
     record.update(字数=str(len(text)), 正文SHA256=hashlib.sha256(text.encode()).hexdigest(),
-                  PDF页数=str(len(PAGE.findall(text)) or ""))
+                  PDF页数=str(len(PAGE.findall(text)) or ""),
+                  OFD页数=str(len(re.findall(r"^## OFD 第 \d+ 页$", text, re.M)) or ""))
     return record
 
 

@@ -56,7 +56,8 @@ class Entry(NamedTuple):
 
 
 PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)])")
-PDF_PAGE = re.compile(r"^## PDF 第 (\d+) 页$", re.M)
+SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
+PRINTED_PAGE = re.compile(r"^## (PDF|OFD) 第 (\d+) 页$", re.M)
 SENTENCE_END = ("。", "！", "？", "；")
 
 
@@ -68,20 +69,20 @@ class Passage(NamedTuple):
     unit: str
     number: int
     continuation: tuple = ()
+    page_format: str = ""
 
 
 def passages(text, first=1):
     """Keep the start line of each passage. A PDF line break can split a word in two."""
     page, unit, heading = "", "", ""
-    pdf = False
+    page_format = ""
     lines = text.splitlines()
     end = 0
     for i, value in enumerate(lines):
         if i < end:
             continue
-        if value.startswith("## PDF 第 ") and (match := PDF_PAGE.match(value)):
-            pdf = True
-            page = match[1]
+        if value.startswith("## ") and (match := PRINTED_PAGE.match(value)):
+            page_format, page = match.groups()
             continue
         if value.startswith("## [第 ") and (match := re.match(r"## \[第 (\d+) 页\]", value)):
             page = match[1]
@@ -92,7 +93,7 @@ def passages(text, first=1):
         if not value.strip() or value.startswith(("关键词：", "依据：", "# ", "> ")):
             continue
         value = value.strip()
-        if pdf:
+        if page_format:
             end = i + 1
             while end < len(lines) and not value.endswith(SENTENCE_END):
                 extra = lines[end].strip()
@@ -100,7 +101,7 @@ def passages(text, first=1):
                     break
                 value += extra
                 end += 1
-        yield Passage(value, fold(value), heading, page, unit, i + first)
+        yield Passage(value, fold(value), heading, page, unit, i + first, page_format=page_format)
 
 
 def official_passages(path):
@@ -110,7 +111,11 @@ def official_passages(path):
     parts = list(passages(payload, offset + 1))
     for i, current in enumerate(parts[1:]):
         before = parts[i]
-        if (current.page and current.page != before.page and not before.text.endswith(SENTENCE_END)
+        if (current.page == before.page and SECTION_TITLE.fullmatch(before.text)
+                and not PRINT_HEADING.match(current.text) and not SECTION_TITLE.fullmatch(current.text)):
+            # Preserve the body's own starting line for a hit in the body alone.
+            parts[i] = before._replace(text=before.text + " " + current.text)
+        elif (current.page and current.page != before.page and not before.text.endswith(SENTENCE_END)
                 and not PRINT_HEADING.match(current.text)):
             # Keep the next page as a separate hit. A phrase entirely on it must link there.
             parts[i] = before._replace(text=before.text + current.text, lower=before.lower + current.lower,
@@ -140,7 +145,7 @@ def excerpt(text, terms, aliases=(), *, item=None):
     if item is not None and item.get("source") == "official":
         item["line"] = number
         if page:
-            item["location"] = f"PDF 第 {page} 页"
+            item["location"] = f"{where.page_format} 第 {page} 页"
     lower = line.lower()
     at = min((i for term in terms if (i := lower.find(term)) >= 0), default=-1)
     if at < 0:
@@ -391,7 +396,7 @@ def body_text(path, source):
     if source == "ecnote":
         return coverage.archive_payload(text)
     payload = text.split("\n\n", 2)[-1]
-    return PDF_PAGE.sub("", payload) if "## PDF 第 " in payload else payload
+    return PRINTED_PAGE.sub("", payload) if "## " in payload else payload
 
 
 class Library:

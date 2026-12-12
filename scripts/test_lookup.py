@@ -15,6 +15,13 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_ofd_section_links_to_the_original_page_and_includes_its_body(self):
+        result = lookup.lookup_many(LIBRARY, None, [["青发改价格〔2024〕179号", "尖峰电价"]],
+                                    sources=["official"], limit=1)[0]["results"][0]
+        self.assertEqual(result["location"], "OFD 第 2 页")
+        self.assertIn("一季度和四季度", result["excerpt"])
+        self.assertNotIn("#page=", result["url"])
+
     def test_official_sources_keep_the_correct_attachment_region_and_page(self):
         requests = [["电力辅助服务市场基本规则", "第67条"], ["供电营业规则 第110条"],
                     ["安徽", "市场报价"], ["广东", "储能"], ["黑龙江省电力现货"]]

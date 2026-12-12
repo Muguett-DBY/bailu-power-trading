@@ -53,6 +53,18 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stderr)
         return json.loads(result.stdout)
 
+    def test_suffixless_portal_download_uses_package_type(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+
+        for name, suffix in (("OFD.xml", ".ofd"), ("word/document.xml", ".docx")):
+            stream = BytesIO()
+            with ZipFile(stream, "w") as z:
+                z.writestr(name, "<document/>")
+            self.assertEqual(knowledge.file_format("download", stream.getvalue(), "application/octet-stream"), suffix)
+        with self.assertRaises(ValueError):
+            knowledge.file_format("download", b"PK\x03\x04", "application/octet-stream")
+
     def test_copies_local_policy_and_keeps_separate_revisions(self):
         source = self.project / "电力政策.md"
         original = "第一条，天津有偏差考核。".encode()

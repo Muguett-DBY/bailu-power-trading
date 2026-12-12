@@ -30,7 +30,7 @@ STORE_LABEL = "项目知识库"
 KINDS = ("policy", "knowledge")
 TEXT_FORMATS = {".md", ".txt", ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm"}
 DOCUMENT_FORMATS = {".pdf", ".docx", ".doc", ".wps", ".ofd", ".xlsx", ".pptx"}
-EXTRACTABLE = {".pdf", ".docx", ".xlsx", ".pptx"}
+EXTRACTABLE = {".pdf", ".ofd", ".docx", ".xlsx", ".pptx"}
 SUPPORTED = TEXT_FORMATS | DOCUMENT_FORMATS
 CONTENT_TYPES = {
     "text/html": ".html", "application/xhtml+xml": ".html", "text/plain": ".txt",
@@ -86,6 +86,21 @@ def file_format(filename: str, data: bytes, media_type: str) -> str:
     suffix = Path(filename).suffix.lower()
     if data.startswith(b"%PDF-"):
         return ".pdf"
+    if data.startswith(b"PK\x03\x04") and not suffix and media_type in ("application/octet-stream", ""):
+        # Trading portals sometimes return just /download?fileId=… without a filename.
+        from io import BytesIO
+        from zipfile import BadZipFile, ZipFile
+
+        try:
+            with ZipFile(BytesIO(data)) as package:
+                kinds = {"OFD.xml": ".ofd", "word/document.xml": ".docx",
+                         "xl/workbook.xml": ".xlsx", "ppt/presentation.xml": ".pptx"}
+                names = package.namelist()
+                parts = kinds.keys() & names
+                if len(parts) == 1 and not any(name.lower().endswith("vbaproject.bin") for name in names):
+                    return kinds[parts.pop()]
+        except BadZipFile as exc:
+            raise ValueError("下载内容不是完整的办公文件") from exc
     detected = CONTENT_TYPES.get(media_type)
     if detected and not (detected == ".txt" and suffix in TEXT_FORMATS):
         suffix = detected
@@ -462,7 +477,7 @@ def main() -> int:
     add.add_argument("--kind", choices=KINDS, default="knowledge")
     add.add_argument("--title", default="")
     add.add_argument("--region", default="")
-    add.add_argument("--extract", action="store_true", help="用办公环境提取 PDF、DOCX、XLSX、PPTX 正文和位置")
+    add.add_argument("--extract", action="store_true", help="用办公环境提取 PDF、OFD、DOCX、XLSX、PPTX 正文和位置")
     add.add_argument("--summary", action="store_true", help="批量导入时仅返回计数和错误")
     add.add_argument("--effective-date", type=lambda value: date.fromisoformat(value).isoformat())
     listing = actions.add_parser("list", help="列出项目资料")

@@ -208,10 +208,12 @@ def check_official_library(library, errors):
             parsed = urlsplit(file_url)
             if parsed.scheme not in {"http", "https"} or not parsed.hostname or file_url not in source:
                 errors.append(f"官方附件链接与目录不一致：{name}")
-        if record.get("PDF页数"):
-            pages = re.findall(r"^## PDF 第 (\d+) 页$", text, re.M)
-            if str(len(pages)) != record["PDF页数"] or any(int(p) != i for i, p in enumerate(pages, 1)):
-                errors.append(f"官方 PDF 页码或总页数不符：{name}")
+        for fmt in ("PDF", "OFD"):
+            expected = record.get(fmt + "页数")
+            if expected or f"## {fmt} 第 " in text:
+                pages = re.findall(rf"^## {fmt} 第 (\d+) 页$", text, re.M)
+                if str(len(pages)) != expected or any(int(p) != i for i, p in enumerate(pages, 1)):
+                    errors.append(f"官方 {fmt} 页码或总页数不符：{name}")
         if record["日期"]:
             try:
                 date.fromisoformat(record["日期"])

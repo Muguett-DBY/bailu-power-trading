@@ -74,14 +74,26 @@ class OfficeTest(unittest.TestCase):
             slide = deck.slides.add_slide(deck.slide_layouts[0])
             slide.notes_slide.notes_text_frame.text = "调峰辅助服务"
             deck.save(src / "简报.pptx")
-            self.assertEqual(run("import", "材料", "--summary")["summary"]["imported"], 3)
+            ofd = src / "价格通知.ofd"
+            with ZipFile(ofd, "w") as z:
+                z.writestr("OFD.xml", '<OFD xmlns="urn:ofd"><DocBody><DocRoot>/Doc/Document.xml</DocRoot></DocBody></OFD>')
+                z.writestr("Doc/Document.xml", '<Document><Pages><Page BaseLoc="B.xml"/>'
+                           '<Page BaseLoc="Pages/A.xml"/></Pages></Document>')
+                z.writestr("Doc/Pages/A.xml", '<Page><TextObject><TextCode>谷段</TextCode>'
+                           '<TextCode>浮动比例</TextCode></TextObject></Page>')
+                z.writestr("Doc/B.xml", '<Page><TextObject Visible="false"><TextCode>未公布</TextCode></TextObject></Page>')
+            page = read_file.ofd(ofd, 2, 1, None)
+            self.assertEqual((page["page_count"], page["pages"]), (2, [{"page": 2, "text": "谷段浮动比例"}]))
+            self.assertEqual(run("import", "材料", "--summary")["summary"]["imported"], 4)
             result = run("import", "材料", "--extract", "--summary")
-            self.assertEqual(result["summary"]["indexed"], 3)
+            self.assertEqual(result["summary"]["indexed"], 4)
             self.assertNotIn("entries", result)
-            for query, location in (("零售套餐", "第 6 行"), ("分时电价", "第 2 块"), ("调峰辅助服务", "第 1 张备注")):
+            for query, location in (("零售套餐", "第 6 行"), ("分时电价", "第 2 块"), ("调峰辅助服务", "第 1 张备注"),
+                                    ("谷段浮动比例", "第 2 页")):
                 self.assertIn(location, run("search", query)[0]["location"])
-            self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 3)
-            self.assertEqual(run("verify", "--summary"), {"verified": 3, "issues": []})
+            self.assertEqual(run("search", "未公布"), [])
+            self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 4)
+            self.assertEqual(run("verify", "--summary"), {"verified": 4, "issues": []})
 
     def test_monthly_reconciliation_decimal_units_union_and_formula_evidence(self):
         spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)
