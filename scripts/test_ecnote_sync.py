@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ecnote_sync import (  # noqa: E402
-    Archive, DEEP_PAGE_LIMIT, FIELDS, Fetcher, Report, SyncError, SyncLock,
+    Archive, DEEP_PAGE_LIMIT, FIELDS, Fetcher, RateLimited, Report, SyncError, SyncLock,
     check, document_page, parse_document, parse_listing, read_header, render_document, render_report, select_archive, update,
 )
 from knowledge_coverage import WARNING_LABELS, check_archive  # noqa: E402
@@ -247,6 +247,24 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_review_uses_only_public_index_ids_and_leaves_the_source_unchanged(self):
+        from ecnote_review import review
+
+        original = self.archive.revision()
+        first, second = [entry["id"] for entry in self.rows]
+        output = self.archive.path / "review"
+        site = FakeSite({"/doc/" + first: document_html(row(first, body="新正文"))})
+        client = Fetcher(transport="direct", interval=0, retries=1, opener=site)
+        with self.assertRaises(ValueError):
+            review(self.archive, output, ["unknown"], client, 10)
+        with patch("builtins.print"):
+            result = review(self.archive, output, [first, first, second], client, 10)
+        self.assertEqual((result["completed"], result["remaining"]), (1, [second]))
+        self.assertEqual(site.calls, ["/doc/" + first, "/doc/" + second])
+        self.assertEqual(self.archive.revision(), original)
+        self.assertIn("新正文", (output / "docs" / (first + ".md")).read_text(encoding="utf-8"))
+        self.assertNotIn("新正文", (self.archive.docs / (first + ".md")).read_text(encoding="utf-8"))
+
     def test_portal_metadata_survives_a_status_change_outside_the_search_index(self):
         link = "https://pmos.ah.sgcc.com.cn:20080/file/download?fileId=A-12"
         html = ('<h1>分时电价通知</h1><div class="meta-row"><dt>来源 URL</dt>'
@@ -640,6 +658,17 @@ class LockTests(ArchiveCase):
 
 
 class FetcherTests(unittest.TestCase):
+    def test_access_response_stops_the_whole_queue(self):
+        for code in (401, 403, 451, 503):
+            def unavailable(url, timeout, user_agent):
+                raise urllib.error.HTTPError(url, code, "unavailable", {"Retry-After": "60"}, None)
+
+            fetcher = Fetcher(interval=0, opener=unavailable)
+            for key in ("a", "b"):
+                with self.assertRaisesRegex(RateLimited, f"direct HTTP {code}"):
+                    fetcher.get("/doc/" + key)
+            self.assertEqual(fetcher.requests, 1)
+
     def test_rate_limit_waits_do_not_spend_the_retry_budget(self):
         calls = {"n": 0}
 

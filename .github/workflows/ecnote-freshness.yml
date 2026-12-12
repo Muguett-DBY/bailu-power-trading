@@ -9,6 +9,10 @@ on:
         description: Preview changes without publishing
         type: boolean
         default: false
+      review_ids:
+        description: Optional space-separated IDs for an authorized read-only page review (never publishes)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -18,8 +22,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  review:
+    if: >-
+      github.repository == 'Muguett-DBY/bailu-power-trading' &&
+      github.ref == 'refs/heads/main' && inputs.review_ids != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 305
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: '3.13'
+      - name: Check known documents from the public index
+        env:
+          REVIEW_IDS: ${{ inputs.review_ids }}
+        run: |
+          uv run python scripts/ecnote_review.py --ids "$REVIEW_IDS" --max-seconds 17400 \
+            --output "$RUNNER_TEMP/ecnote-review" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ecnote-review
+          path: ${{ runner.temp }}/ecnote-review/
+          retention-days: 2
+          if-no-files-found: error
+
   refresh:
-    if: github.repository == 'Muguett-DBY/bailu-power-trading' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Muguett-DBY/bailu-power-trading' && github.ref == 'refs/heads/main' && !inputs.review_ids
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

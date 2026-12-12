@@ -159,8 +159,8 @@ class Fetcher:
                 except urllib.error.HTTPError as error:
                     error.close()
                     errors.append("%s HTTP %s" % (transport, error.code))
-                    if error.code in (403, 429):
-                        self.limited = f"ECNote HTTP {error.code}，本轮停止请求，稍后再试"
+                    if error.code in (401, 403, 429, 451) or (error.code == 503 and error.headers.get("Retry-After")):
+                        self.limited = f"ECNote {transport} HTTP {error.code}，本轮停止请求"
                         raise RateLimited(self.limited) from error
                     if error.code == 503:
                         break
