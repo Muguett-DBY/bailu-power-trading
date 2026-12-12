@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--max-seconds", type=int, default=240)
     args = parser.parse_args()
     seed = sync.Archive(sync.FRAMEWORK / "knowledge" / "ecnote")
-    client = sync.Fetcher(transport="direct", interval=30.0, retries=1, pause_file=seed.path / sync.PAUSE_NAME)
+    client = sync.Fetcher(transport="direct", interval=45.0, retries=1, pause_file=seed.path / sync.PAUSE_NAME)
     result = review(seed, args.output, args.ids.split(), client, args.max_seconds, args.checkpoint)
     print(f"归档 {result['completed']}/{result['requested']}，待核 {len(result['remaining'])}。{result['stop']}")
     if result["remaining"]:
