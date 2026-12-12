@@ -112,6 +112,20 @@ class LookupTest(unittest.TestCase):
             self.assertEqual(last["results"][0]["attachment_no"], 5)
             self.assertIn("0.8分", last["results"][0]["excerpt"])
 
+    def test_section_references_skip_contents_and_stop_at_the_next_heading(self):
+        queries = [["275号第４．３．１节的原文"], ["275号4.3.1 price_coe"], ["省间电力现货交易规则 第5.3.1节"],
+                   ["275号4.3.1 集中竞价出清按照"], ["275号 4.3.10"], ["275号4.2.3.1节 分段曲线"]]
+        spot, formula, intraday, outside, missing, steps = lookup.lookup_many(LIBRARY, None, queries)
+        first = spot["results"][0]
+        self.assertTrue(first["attachment_url"].endswith(".pdf#page=23"))
+        self.assertTrue(first["excerpt"].startswith("4.3.1 电力和价格折算方法 "))
+        self.assertNotIn("..", first["excerpt"])
+        self.assertIn("price_coe", formula["results"][0]["excerpt"])
+        self.assertIn("按 4.3.1 节", intraday["results"][0]["excerpt"])
+        self.assertFalse(outside["results"])
+        self.assertFalse(missing["results"])
+        self.assertEqual(steps["results"][0]["article"], "4.2.3.1")
+
     def test_numbered_items_keep_their_own_text_and_original_pdf_page(self):
         queries = [[f"814号第{i}项"] for i in range(1, 18)]
         rows = lookup.lookup_many(LIBRARY, None, queries + [["814号第（十二）项 基线"], ["814号第12项的原文"]], limit=1)

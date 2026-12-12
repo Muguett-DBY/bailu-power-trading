@@ -10,6 +10,8 @@ ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
 ITEM = r"第[零〇一二三四五六七八九十百千0-9]{1,10}项"
 CITATION = "(?:" + ORDINAL + "|" + ITEM + ")"
+SECTION = r"[1-9]\d?(?:\.[1-9]\d?){1,4}"
+SECTION_HEADING = re.compile(r"^(" + SECTION + r")[ \t]+[\u4e00-\u9fff](?!.*\.{3})", re.MULTILINE)
 SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
 # Optional locator from an archive page. Do not accept accounts, arbitrary query
 # strings, private hosts or fragments, and never fetch a link during lookup.
@@ -45,6 +47,11 @@ def fold(value):
 
 def query_terms(words):
     phrase = normalize("NFKC", " ".join(words))
+    if "." in phrase:
+        # Keep decimals in prices and dates intact. Only split attached references.
+        phrase = re.sub(r"(?:(?<=号)的?\s*|第\s*)(" + SECTION + r")(?![\d.])(?:\s*节)?", r" \1 ", phrase)
+        phrase = re.sub(r"(?<![\d.])(" + SECTION + r")\s*节", r" \1 ", phrase)
+        phrase = re.sub(r"(?<![\d.])(" + SECTION + r")\s+(?:的?原文|的?内容|怎么规定的?|是什么)[?？。!！]*\s*$", r"\1", phrase)
     phrase = re.sub(r"第\s*(\d{1,4})\s*条", r"第\1条", phrase)
     phrase = re.sub(r"第\s*\(([零〇一二三四五六七八九十百千0-9]+)\)\s*项", r"第\1项", phrase)
     phrase = re.sub(r"第\s*([1-9][0-9]{0,3})\s*项", lambda m: article(m)[:-1] + "项", phrase)

@@ -953,6 +953,38 @@
       "checked_on": "2026-12-12",
       "source_url": "https://nyj.shandong.gov.cn/art/2026/12/10/art_59960_10315175.html",
       "basis": "山东省能源局公开页面，第二部分第（一）项和第三部分第（二）、（三）项。限山东 2027 年安排，补缴期限与发改能源规〔2026〕1741号第三十三条表述有差异。应另核后续执行文件和机构通知。"
+    },
+    {
+      "id": "cn-interspot-2026-275",
+      "title": "省间电力现货交易规则",
+      "number": "发改办体改〔2026〕275号",
+      "issuer": "国家发展改革委办公厅、国家能源局综合司",
+      "province": "国家",
+      "category": "现货",
+      "issued_on": "2026-04-14",
+      "published_on": "2026-04-24",
+      "section_count": 116,
+      "basis": "复函原则同意国家电网有限公司报送的修订规则。第13章规定自发布之日起施行，涉及执行切换的交易日另核正式发布及当次组织通知。第1.3节限定适用范围。",
+      "checked_on": "2026-12-12",
+      "local_document": "国家/发改办体改〔2026〕275号-省间电力现货交易规则.md",
+      "source_url": "https://www.ndrc.gov.cn/xwdt/tzgg/202604/t20260424_1404879.html",
+      "evidence_url": "https://www.ndrc.gov.cn/xwdt/tzgg/202604/P020260424611784924429.pdf"
+    },
+    {
+      "id": "hz-interlong-2026-26",
+      "title": "华中区域省间电力中长期市场实施细则",
+      "number": "华中监能市场规〔2026〕26号",
+      "issuer": "国家能源局华中监管局",
+      "province": "华中",
+      "category": "中长期",
+      "issued_on": "2026-03-17",
+      "published_on": "2026-04-09",
+      "article_count": 143,
+      "basis": "第一百四十三条规定自发布之日起施行，有效期5年，华中监能市场﹝2024﹞88号同时废止。涉及印发至上网公开之间的交易，先核发布及执行时间。",
+      "checked_on": "2026-12-12",
+      "local_document": "华中/华中监能市场规〔2026〕26号-华中区域省间电力中长期市场实施细则.md",
+      "source_url": "https://hzj.nea.gov.cn/xxgk/zcfg/202604/t20260409_299356.html",
+      "evidence_url": "https://hzj.nea.gov.cn/xxgk/zcfg/202604/P020260409343373677010.pdf"
     }
   ]
 }

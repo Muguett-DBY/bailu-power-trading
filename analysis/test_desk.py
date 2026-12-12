@@ -20,6 +20,41 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_spot_price_scales_each_fee_and_holdback_in_physical_order(self):
+        data = province_examples.path()
+        data["通道"][1:] = reversed(data["通道"][1:])
+        result = self.run_book(data, "path", "模拟省间.xlsx")
+        self.assertEqual(result.summary["受端(MWh)"], 25)
+        self.assertEqual(result.summary["折至送端(MW)"], D("103.071532"))
+        # Recover the upstream price independently by working back from the buyer.
+        expected = ((500 - 10) * D(".99") - 20) * D(".98")
+        self.assertEqual(result.summary["折至送端价(元/MWh)"], expected)
+        self.assertEqual(result.summary["卖方节点价差(元/MWh)"], D("-4.202"))
+        self.assertEqual(result.alerts[0][1], "买方报价!2")
+        inputs = data["通道"][1]
+        data["通道"][1] = (*inputs[:5], "是", *inputs[6:])
+        with self.assertRaisesRegex(ValueError, "已含网损"):
+            self.run_book(data, "path")
+        data["通道"][1] = (*inputs[:3], "甲", *inputs[4:])
+        with self.assertRaisesRegex(ValueError, "首尾相接"):
+            self.run_book(data, "path")
+
+    def test_huazhong_interpolation_respects_time_labels_and_needs_boundary(self):
+        data = province_examples.interpolation()
+        report = self.run_book(data, "interpolate")
+        self.assertEqual(report.summary["已比对点数"], 96)
+        self.assertEqual([r[4] for r in report.sheets["插值复核"][28:33]], [0, 20, 40, 60, 80])
+        self.assertEqual([r[1] for r in report.alerts], ["下发曲线!32"])
+        data["参数"][3] = ("时标", "起点")
+        with self.assertRaisesRegex(ValueError, "时标"):
+            self.run_book(data, "interpolate")
+        del data["下发曲线"]
+        report = self.run_book(data, "interpolate")
+        self.assertEqual([r[4] for r in report.sheets["插值复核"][29:34]], [0, 20, 40, 60, 80])
+        data["整点"].pop()
+        with self.assertRaisesRegex(ValueError, "缺 12-09 00:00"):
+            self.run_book(data, "interpolate")
+
     def test_quota_uses_rolling_base_and_channel_exclusions_before_pending_orders(self):
         data = province_examples.shandong_quota()
         report = self.run_book(data, "quota")

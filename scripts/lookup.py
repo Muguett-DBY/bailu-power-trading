@@ -13,11 +13,11 @@ import sys
 
 if __package__:
     from . import knowledge_coverage as coverage
-    from .policy_text import CITATION, ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
+    from .policy_text import CITATION, ORDINAL, PLAIN_HAN, SECTION, SECTION_HEADING, fold, query_terms, region_name, term_offset
     from .project_paths import deployment_project, user_store
 else:
     import knowledge_coverage as coverage
-    from policy_text import CITATION, ORDINAL, PLAIN_HAN, fold, query_terms, region_name, term_offset
+    from policy_text import CITATION, ORDINAL, PLAIN_HAN, SECTION, SECTION_HEADING, fold, query_terms, region_name, term_offset
     from project_paths import deployment_project, user_store
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
@@ -26,7 +26,10 @@ HEADING = re.compile(r"^## (.+)$", re.M)
 NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
 ANNEX = re.compile(r"附件\d+")
 CLAUSE = re.compile(ORDINAL)
-REFERENCE = re.compile(CITATION)
+LEGAL_REFERENCE = re.compile(CITATION)
+SECTION_NUMBER = re.compile(SECTION)
+REFERENCE = re.compile(CITATION + "|" + SECTION)
+CHAPTER = re.compile(r"^[1-9]\d?[ \t]+[\u4e00-\u9fff]")
 NUMBERED_ITEM = re.compile(r"\[([零一二三四五六七八九十百千]+)\]")
 SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件[:：一二三四五六七八九十0-9]|附录)")
 
@@ -61,6 +64,7 @@ class Entry(NamedTuple):
 PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
 PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
+PRINT_FORMULA = re.compile(r"^(?:[a-zA-ZΔΣ][^。；：，]{0,42}(?: = | ≤ )|其中[：:])")
 PRINTED_PAGE = re.compile(r"^## (PDF|OFD) 第 (\d+) 页$", re.M)
 SENTENCE_END = ("。", "！", "？", "；")
 
@@ -76,7 +80,7 @@ class Passage(NamedTuple):
     page_format: str = ""
 
 
-def passages(text, first=1):
+def passages(text, first=1, sections=False):
     """Keep the start line of each passage. A PDF line break can split a word in two."""
     page, unit, heading = "", "", ""
     page_format = ""
@@ -105,18 +109,24 @@ def passages(text, first=1):
                 extra = lines[end].strip()
                 if not extra or extra.startswith("#") or PRINT_HEADING.match(extra) or PAGE_FOLIO.match(extra):
                     break
-                value += extra
+                if PRINT_FORMULA.match(extra) or " = " in value:
+                    break
+                if sections and (SECTION_HEADING.match(extra) or CHAPTER.match(extra)):
+                    break
+                value += " " + extra if sections and end == i + 1 and SECTION_HEADING.match(value) else extra
                 end += 1
         yield Passage(value, fold(value), heading, page, unit, i + first, page_format=page_format)
 
 
-def official_passages(path):
+def official_passages(path, sections=False):
     text = path.read_text(encoding="utf-8")
     payload = text.split("\n\n", 2)[-1]
     offset = text.count("\n", 0, len(text) - len(payload))
-    parts = list(passages(payload, offset + 1))
+    parts = list(passages(payload, offset + 1, sections))
     for i, current in enumerate(parts[1:]):
         before = parts[i]
+        if sections and (SECTION_HEADING.match(current.text) or CHAPTER.match(current.text)):
+            continue
         if (current.page == before.page and SECTION_TITLE.fullmatch(before.text)
                 and not PRINT_HEADING.match(current.text) and not SECTION_TITLE.fullmatch(current.text)):
             # Preserve the body's own starting line for a hit in the body alone.
@@ -129,7 +139,7 @@ def official_passages(path):
     return parts
 
 
-def article_blocks(parts, *, items=False):
+def article_blocks(parts, *, items=False, sections=False):
     """Index whole articles once, stopping at the next heading even across printed pages."""
     groups = {}
     block = None
@@ -137,7 +147,13 @@ def article_blocks(parts, *, items=False):
         if "条文锚点 #" in part.text:
             block = None
             continue
-        if items and (label := NUMBERED_ITEM.match(part.lower)):
+        if sections:
+            if label := SECTION_HEADING.match(part.text):
+                block = []
+                groups[label[1]] = block
+            elif CHAPTER.match(part.text):
+                block = None
+        elif items and (label := NUMBERED_ITEM.match(part.lower)):
             block = []
             groups.setdefault("第" + label[1] + "项", block)
         elif label := CLAUSE.match(part.lower):
@@ -584,7 +600,7 @@ def documents(library, snapshot, queries, region, full_text, cache):
             searches = [(entry.key, batch) for entry, batch in bodies.items() if batch and entry.source == source]
             if searches:
                 target = cache.with_name("official-search.tsv") if source == "official" else cache
-                indexed[source] = matching_queries(target, entries, searches, lambda path: fold(body_text(path, source)),
+                indexed[source] = matching_queries(target, entries, searches, lambda path, origin=source: fold(body_text(path, origin)),
                                                    official=source == "official")
     scan_bodies(bodies, indexed=indexed)
 
@@ -596,17 +612,18 @@ def scan_bodies(bodies, *, library=None, indexed=None):
             continue
         if targeted:
             articles, rest = None, []
-            items = library.by_path.get(entry.key, {}).get("item_count")
-            heading = REFERENCE if items else CLAUSE
+            version = library.by_path.get(entry.key, {})
+            sections, items = bool(version.get("section_count")), bool(version.get("item_count"))
+            heading = SECTION_NUMBER if sections else LEGAL_REFERENCE if items else CLAUSE
             for q, terms in batch:
                 ordinal = next((t for t in terms if heading.fullmatch(t)), None)
                 if not ordinal:
                     rest.append((q, terms))
                     continue
                 if articles is None:
-                    parts = (library.printed(entry.path) if entry.source == "official"
+                    parts = (library.printed(entry.path, sections) if entry.source == "official"
                              else passages(coverage.archive_payload(library.read_archive(entry.path))))
-                    articles = article_blocks(parts, items=bool(items))
+                    articles = article_blocks(parts, items=items, sections=sections)
                 q.scanned = True
                 block = articles.get(ordinal)
                 filters = [t for t in terms if t != ordinal]
@@ -615,7 +632,7 @@ def scan_bodies(bodies, *, library=None, indexed=None):
                 item = document(*entry)
                 marker = "[" + ordinal[1:-1] + "]" if ordinal.endswith("项") else ordinal
                 item["_article"] = (block, filters) if filters else (article_excerpt(block), [marker])
-                if filters or items:
+                if filters or items or sections:
                     item["article"] = ordinal
                 q.results.append((113 if entry.source == "official" else 95, entry.issued, item))
             batch = rest

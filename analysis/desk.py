@@ -12,6 +12,7 @@ from trading import (
     credit,
     examples,
     green,
+    interregional,
     meter,
     position,
     preflight,
@@ -31,6 +32,8 @@ TASKS = {
     "roll": ("多日覆盖、已成交及在途委托上下界", rolling.evaluate),
     "supply": ("省内或国家规划跨区电量的保供签约复核", supply.evaluate),
     "quota": ("双边、挂牌等交易方式的月度净量上限", quota.evaluate),
+    "path": ("省间现货购电电力、报价逐段折至卖方节点", interregional.transfer),
+    "interpolate": ("华中省间中长期 24 时电力扩展及下发曲线核对", interregional.interpolate),
     "close": ("交割日复盘", lambda book: position.evaluate(book, close=True)),
     "tj-retail": ("天津 2027 售电公司月度电能量损益", tianjin.evaluate),
     "sd-mechanism": ("山东新能源月度机制差价电费", green.shandong),
@@ -46,9 +49,8 @@ SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": exam
            "monthly": examples.monthly, "revisions": examples.revisions, "credit": examples.credit,
            "response": examples.response, "meter": examples.meter, "roll": examples.rolling,
            "supply": examples.supply, "sd-credit": province_examples.shandong_credit,
-           "sd-quota": province_examples.shandong_quota}
-
-
+           "sd-quota": province_examples.shandong_quota, "path": province_examples.path,
+           "interpolate": province_examples.interpolation}
 
 
 def save(path, tables):

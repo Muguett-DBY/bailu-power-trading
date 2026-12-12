@@ -14,11 +14,11 @@ from urllib.parse import urlsplit
 
 if __package__:
     from .make_tariff_data import load_tables, render
-    from .policy_text import ORDINAL, PORTAL_URL, fold
+    from .policy_text import ORDINAL, PORTAL_URL, SECTION_HEADING, fold
     from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 else:
     from make_tariff_data import load_tables, render
-    from policy_text import ORDINAL, PORTAL_URL, fold
+    from policy_text import ORDINAL, PORTAL_URL, SECTION_HEADING, fold
     from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 
 
@@ -289,6 +289,11 @@ def check_registry(path, archive, library, errors, warnings):
             indices = re.findall(r"^[（(]([零〇一二三四五六七八九十百千]+)[）)]", text, re.M)
             if [fold(f"第{s}条") for s in indices] != [fold(f"第{i}条") for i in range(1, count+1)]:
                 errors.append(f"政策版本 {doc_id} 的分项次序或总数不符，应有 {count} 项")
+        elif local and (count := record.get("section_count")):
+            text = (path.parent / "documents" / local).read_text(encoding="utf-8")
+            indices = [tuple(map(int, n.split("."))) for n in SECTION_HEADING.findall(text)]
+            if len(indices) != count or indices != sorted(set(indices)):
+                errors.append(f"政策版本 {doc_id} 的分节次序或总数不符，应有 {count} 节")
         if bool(record.get("review_on")) != bool(record.get("review_note")):
             errors.append(f"政策版本 {doc_id} 应同时提供复核日期与说明")
         for archive_id in record.get("archive_ids", ()):

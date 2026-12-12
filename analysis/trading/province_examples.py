@@ -1,6 +1,36 @@
-"""Fictional monthly ledgers, in the units required by each local profile."""
+"""Fictional ledgers, in the units required by each market."""
+
+from datetime import datetime, timedelta
 
 from .book import D
+
+
+def path():
+    known = "2026-12-07 09:10"
+    return {
+        "参数": [("参数", "值"), ("交易日", "2026-12-08"), ("场次", "日前"),
+               ("核验时点", "2026-12-07 09:20"), ("组织依据", "模拟交易公告")],
+        "通道": [("路径", "顺序", "起点", "终点", "输电价(元/MWh)", "输电价已含网损", "折算网损率(%)", "可用时间", "依据"),
+               ("甲乙丙", 1, "甲", "乙", 20, "否", 2, known, "模拟参数 A"),
+               ("甲乙丙", 2, "乙", "丙", 10, "否", 1, known, "模拟参数 B")],
+        "买方报价": [("路径", "时段", "段号", "分段购电(MW)", "购电价(元/MWh)", "卖方对照价(元/MWh)", "可用时间", "报价依据"),
+                   ("甲乙丙", "18:00-18:15", 1, 100, 500, 460, known, "模拟比价表")],
+    }
+
+
+def interpolation():
+    start = datetime(2026, 12, 8)
+    known = "2026-12-07 17:30"
+    hourly = [(start + timedelta(hours=h), 80 if 8 <= h <= 19 else 0, known) for h in range(25)]
+    issued = [(start + timedelta(minutes=15*q), min(80, max(0, min(q-28, 80-q) * 20)) + (q == 31), known)
+              for q in range(1, 97)]
+    return {
+        "参数": [("参数", "值"), ("交易日", "2026-12-08"), ("主体", "模拟电厂"),
+               ("时标", "终点"), ("核验时点", "2026-12-07 18:00"), ("口径来源", "华中省间双边，模拟成交确认单"),
+               ("核对容差(MW)", D("0.01"))],
+        "整点": [("整点时刻", "成交电力(MW)", "可用时间"), *hourly],
+        "下发曲线": [("时刻", "下发电力(MW)", "可用时间"), *issued],
+    }
 
 
 def tianjin():
