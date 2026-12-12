@@ -424,9 +424,10 @@
   "status": "现行有效",
   "publisher": "京电交市〔2026〕86号",
   "doc_no": "京电交市〔2026〕86号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 5157
+  "clauses": 212,
+  "channel": "direct",
+  "chars": 48879,
+  "pages": 11
  },
  {
   "id": "CN-NDRC-ZCFB-2026-050",
@@ -528,9 +529,10 @@
   "status": "现行有效",
   "publisher": "黔发改价格〔2026〕670号",
   "doc_no": "黔发改价格〔2026〕670号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2234
+  "clauses": 33,
+  "channel": "direct",
+  "chars": 7931,
+  "pages": 2
  },
  {
   "id": "GZ-GZDRC-TZGG-2026-072",
