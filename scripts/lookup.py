@@ -944,6 +944,13 @@ def display_rows(results):
 
 
 def render(data):
+    printed = set()
+
+    def cite(ref, url, label=""):
+        if url and (ref, url) not in printed:
+            print(label + url)
+            printed.add((ref, url))
+
     for item in display_rows(data["results"]):
         label = "手册相关主题" if item.get("match") == "related" else LABELS[item["source"]]
         line = f"【{label}】{item['title']}"
@@ -967,23 +974,22 @@ def render(data):
             print("关联 " + "、".join(item["related"]))
         if item.get("registry_id"):
             print("核验登记 " + item["registry_id"])
-        for key in ("excerpt", "basis", "url"):
+        for key in ("excerpt", "basis"):
             if item.get(key):
                 print(item[key])
-        if item.get("official_url"):
-            print("发布机关 " + item["official_url"])
-        if item.get("attachment_url"):
-            print("原件 " + item["attachment_url"])
-        if item.get("evidence_url"):
-            print("补充依据 " + item["evidence_url"])
+        # Keep distinct page links and annexes, even on the same issuing page.
+        ref = item.get("registry_id") or item.get("id") or item.get("path")
+        cite(ref, item.get("url"))
+        cite(ref, item.get("official_url"), "发布机关 ")
+        cite(ref, item.get("attachment_url"), "原件 ")
+        cite(ref, item.get("evidence_url"), "补充依据 ")
         if item.get("path"):
             print(item["path"] + (f"#{item['line']}" if "line" in item else ""))
         for warning in item.get("warnings", ()):
             print(warning)
         for url in item.get("official_references", ()):
-            print(url)
-        if item.get("source_hint"):
-            print("快照标注的原件入口（未核验） " + item["source_hint"])
+            cite(ref, url)
+        cite(ref, item.get("source_hint"), "快照标注的原件入口（未核验） ")
     if not data["results"]:
         print("未命中。可拆分检索词、改用文号或放宽地区。")
     for issue in data["issues"]:

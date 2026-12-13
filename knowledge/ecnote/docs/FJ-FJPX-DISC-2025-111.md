@@ -8,7 +8,9 @@ status: 现行有效
 publisher: "电力交易机构"
 doc_no: "无"
 clauses: 572
-channel: jina
+channel: direct
+pages: 29
+source_hint: https://pmos.fj.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nc4aba9e7e164401289de3ef57f9263bb
 url: https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111
 ---
 
@@ -16,389 +18,2348 @@ url: https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111
 
 > 福建 · 中长期 · 2025-12-31 · 现行有效 · 电力交易机构
 
-EN**ECNote**电圈小笔记
+## [第 1 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=1)
 
-[首页](https://ecnote.alioc17.cn/)[知识库](https://ecnote.alioc17.cn/list)[知识合集](https://ecnote.alioc17.cn/topics)[资讯](https://ecnote.alioc17.cn/wechat)[指标](https://ecnote.alioc17.cn/dashboard)[登录](https://ecnote.alioc17.cn/login)
-
-[知识库](https://ecnote.alioc17.cn/list) / 中长期 / `FJ-FJPX-DISC-2025-111`
-
-**条文目录**97 章 · 572 条
-
-展开章—条目录（97 章 · 572 条）
-
-正文与附件 _5_[正文#U0001](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0001)[第六章 环境价值部分按当月合同电量（含省间合同电量，#U0268](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0268)[第七章 零售用户绿电交易的环境价值按照零售用户与售#U0269](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0269)[第八章 按照本细则及经营主体分布式电源售电合同约定，#U0270](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0270)[第九章 售电公司的环境价值结算电量为其代理零售用户#U0271](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0271)
-
-第一章 总则 _36_[第一条#U0002](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0002)[第二条#U0003](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0003)[第三条#U0004](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0004)[第四条#U0005](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0005)[第一条#U0094](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0094)[第二条#U0095](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0095)[第三条#U0096](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0096)[第四条#U0097](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0097)[第五条#U0098](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0098)[第一条#U0116](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0116)[第二条#U0117](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0117)[第三条#U0118](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0118)[第四条#U0119](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0119)[第一条#U0179](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0179)[第一条#U0238](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0238)[第二条#U0239](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0239)[第三条#U0240](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0240)[第四条#U0241](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0241)[第五条#U0242](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0242)[第一条#U0281](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0281)[第二条#U0282](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0282)[第三条#U0283](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0283)[第一条#U0401](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0401)[第二条#U0402](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0402)[第三条#U0403](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0403)[第四条#U0404](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0404)[第一条#U0443](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0443)[第二条#U0444](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0444)[第三条#U0445](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0445)[第四条#U0446](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0446)[第五条#U0447](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0447)[第一条#U0515](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0515)[第二条#U0516](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0516)[第三条#U0517](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0517)[第四条#U0518](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0518)[第五条#U0519](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0519)
-
-第二章 市场框架 / 第一节 电力市场模式 _8_[第五条#U0006](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0006)[第六条#U0007](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0007)[第七条#U0008](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0008)[第八条#U0009](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0009)[第九条#U0010](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0010)[第十条#U0011](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0011)[第十一条#U0012](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0012)[第十二条#U0013](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0013)
-
-第二章 市场框架 / 第二节 价格机制 _8_[第十三条#U0014](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0014)[第十四条#U0015](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0015)[第十五条#U0016](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0016)[第十六条#U0017](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0017)[第十七条#U0018](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0018)[第十八条#U0019](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0019)[第十九条#U0020](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0020)[第二十条#U0021](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0021)
-
-第三章 市场成员 _6_[第二十一条#U0022](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0022)[第二十二条#U0023](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0023)[第二十三条#U0024](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0024)[第二十四条#U0025](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0025)[第二十五条#U0026](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0026)[第二十六条#U0027](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0027)
-
-第四章 中长期电能量市场 _8_[第二十七条#U0028](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0028)[第二十八条#U0029](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0029)[第二十九条#U0030](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0030)[第三十条#U0031](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0031)[第三十一条#U0032](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0032)[第三十二条#U0033](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0033)[第三十三条#U0034](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0034)[第三十四条#U0035](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0035)
-
-第五章 现货电能量市场 / 第一节 日前电能量市场 _5_[第三十五条#U0036](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0036)[第三十六条#U0037](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0037)[第三十七条#U0038](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0038)[第三十八条#U0039](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0039)[第三十九条#U0040](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2#U0040)
-
-第五章 现货电能量市场 / 第二节 实时电能量市场 _6_[第四十条#U0041](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0041)[第四十一条#U0042](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0042)[第四十二条#U0043](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0043)[第四十三条#U0044](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0044)[第四十四条#U0045](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0045)[第四十五条#U0046](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0046)
-
-第六章 电力辅助服务市场 _6_[第四十六条#U0047](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0047)[第四十七条#U0048](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0048)[第四十八条#U0049](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0049)[第四十九条#U0050](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0050)[第五十条#U0051](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0051)[第五十一条#U0052](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0052)
-
-第七章 容量成本回收机制 _2_[第五十二条#U0053](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0053)[第五十三条#U0054](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0054)
-
-第八章 电力零售市场 _4_[第五十四条#U0055](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0055)[第五十五条#U0056](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0056)[第五十六条#U0057](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0057)[第五十七条#U0058](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0058)
-
-第九章 市场计量 _7_[第五十八条#U0059](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0059)[第五十九条#U0060](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3#U0060)[第六十条#U0061](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0061)[第六十一条#U0062](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0062)[第六十二条#U0063](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0063)[第六十三条#U0064](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0064)[第六十四条#U0065](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0065)
-
-第十章 市场结算 _8_[第六十五条#U0066](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0066)[第六十六条#U0067](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0067)[第六十七条#U0068](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0068)[第六十八条#U0069](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0069)[第六十九条#U0070](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0070)[第七十条#U0071](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0071)[第七十一条#U0072](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0072)[第七十二条#U0073](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0073)
-
-第十一章 系统安全 _4_[第七十三条#U0074](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0074)[第七十四条#U0075](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0075)[第七十五条#U0076](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0076)[第七十六条#U0077](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0077)
-
-第十二章 风险防控与监管 _3_[第七十七条#U0078](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0078)[第七十八条#U0079](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0079)[第七十九条#U0080](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4#U0080)
-
-第十三章 争议处理 _4_[第八十条#U0081](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0081)[第一百一十二条#U0394](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0394)[第一百一十三条#U0395](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0395)[第一百一十四条#U0396](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0396)
-
-第十四章 信息披露 _5_[第八十一条#U0082](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0082)[第八十二条#U0083](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0083)[第八十三条#U0084](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0084)[第八十四条#U0085](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0085)[第八十五条#U0086](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0086)
-
-第十五章 信用管理 _2_[第八十六条#U0087](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0087)[第八十七条#U0088](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0088)
-
-第十六章 法律责任 _2_[第八十八条#U0089](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0089)[第八十九条#U0090](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0090)
-
-第十七章 附则 _3_[第九十条#U0091](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0091)[第九十一条#U0092](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0092)[第九十二条#U0093](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0093)
-
-第二章 职责分工 _4_[第六条#U0099](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0099)[第七条#U0100](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5#U0100)[第八条#U0101](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0101)[第九条#U0102](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0102)
-
-第三章 规则体系管理 _3_[第十条#U0103](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0103)[第十一条#U0104](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0104)[第十二条#U0105](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0105)
-
-第四章 制（修）订程序 _5_[第十三条#U0106](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0106)[第十四条#U0107](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0107)[第十五条#U0108](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0108)[第十六条#U0109](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0109)[第十七条#U0110](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0110)
-
-第五章 监督管理 _2_[第十八条#U0111](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0111)[第十九条#U0112](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0112)
-
-第六章 附则 _5_[第二十条#U0113](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0113)[第二十一条#U0114](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0114)[第二十二条#U0115](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0115)[第五十八条#U0236](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0236)[第五十九条#U0237](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0237)
-
-第二章 基本条件 _10_[第五条#U0120](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6#U0120)[第六条#U0121](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0121)[第七条#U0122](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0122)[第八条#U0123](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0123)[第九条#U0124](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0124)[第十条#U0125](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0125)[第十一条#U0126](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0126)[第十二条#U0127](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0127)[第十三条#U0128](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0128)[第十四条#U0129](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0129)
-
-第三章 市场注册 _16_[第十五条#U0130](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0130)[第十六条#U0131](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0131)[第十七条#U0132](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0132)[第十八条#U0133](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0133)[第十九条#U0134](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0134)[第二十条#U0135](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0135)[第二十一条#U0136](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0136)[第二十二条#U0137](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0137)[第二十三条#U0138](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0138)[第二十四条#U0139](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0139)[第二十五条#U0140](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7#U0140)[第二十六条#U0141](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0141)[第二十七条#U0142](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0142)[第二十八条#U0143](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0143)[第二十九条#U0144](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0144)[第三十条#U0145](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0145)
-
-第四章 信息变更 _10_[第三十一条#U0146](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0146)[第三十二条#U0147](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0147)[第三十三条#U0148](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0148)[第三十四条#U0149](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0149)[第三十五条#U0150](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0150)[第三十六条#U0151](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0151)[第三十七条#U0152](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0152)[第三十八条#U0153](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0153)[第三十九条#U0154](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0154)[第四十条#U0155](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0155)
-
-第五章 市场注销 _12_[第四十一条#U0156](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0156)[第四十二条#U0157](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0157)[第四十三条#U0158](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0158)[第四十四条#U0159](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0159)[第四十五条#U0160](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8#U0160)[第四十六条#U0161](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0161)[第四十七条#U0162](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0162)[第四十八条#U0163](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0163)[第四十九条#U0164](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0164)[第五十条#U0165](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0165)[第五十一条#U0166](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0166)[第五十二条#U0167](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0167)
-
-第六章 异议处理 _4_[第五十三条#U0168](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0168)[第五十四条#U0169](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0169)[第五十五条#U0170](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0170)[第五十六条#U0171](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0171)
-
-第七章 监督管理 _4_[第五十七条#U0172](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0172)[第五十八条#U0173](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0173)[第五十九条#U0174](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0174)[第六十条#U0175](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0175)
-
-第八章 附则 _3_[第六十一条#U0176](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0176)[第六十二条#U0177](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0177)[第六十三条#U0178](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0178)
-
-第二章 经营主体管理 _6_[第二条#U0180](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9#U0180)[第三条#U0181](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0181)[第四条#U0182](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0182)[第五条#U0183](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0183)[第六条#U0184](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0184)[第七条#U0185](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0185)
-
-第三章 交易组织 / 第一节 通则 _10_[第八条#U0186](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0186)[第九条#U0187](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0187)[第十条#U0188](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0188)[第十一条#U0189](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0189)[第十二条#U0190](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0190)[第十三条#U0191](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0191)[第十四条#U0192](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0192)[第十五条#U0193](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0193)[第十六条#U0194](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0194)[第十七条#U0195](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0195)
-
-第三章 交易组织 / 第二节 价格机制 _5_[第十八条#U0196](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0196)[第十九条#U0197](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0197)[第二十条#U0198](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0198)[第二十一条#U0199](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0199)[第二十二条#U0200](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10#U0200)
-
-第三章 交易组织 / 第三节 双边协商交易的组织 _3_[第二十三条#U0201](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0201)[第二十四条#U0202](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0202)[第二十五条#U0203](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0203)
-
-第三章 交易组织 / 第四节 集中竞价交易的组织 _4_[第二十六条#U0204](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0204)[第二十七条#U0205](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0205)[第二十八条#U0206](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0206)[第二十九条#U0207](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0207)
-
-第三章 交易组织 / 第五节 挂牌交易的组织 _3_[第三十条#U0208](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0208)[第三十一条#U0209](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0209)[第三十二条#U0210](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0210)
-
-第三章 交易组织 / 第六节 滚动撮合交易的组织 _4_[第三十三条#U0211](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0211)[第三十四条#U0212](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0212)[第三十五条#U0213](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0213)[第三十六条#U0214](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0214)
-
-第三章 交易组织 / 第七节 分时段交易的组织 _6_[第三十七条#U0215](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0215)[第三十八条#U0216](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0216)[第三十九条#U0217](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0217)[第四十条#U0218](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0218)[第四十一条#U0219](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0219)[第四十二条#U0220](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11#U0220)
-
-第三章 交易组织 / 第八节 交易电量调整及处理 _3_[第四十三条#U0221](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0221)[第四十四条#U0222](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0222)[第四十五条#U0223](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0223)
-
-第三章 交易组织 / 第九节 交易合同签订和执行 _5_[第四十六条#U0224](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0224)[第四十七条#U0225](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0225)[第四十八条#U0226](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0226)[第四十九条#U0227](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0227)[第五十条#U0228](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0228)
-
-第四章 计量和结算 _3_[第五十一条#U0229](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0229)[第五十二条#U0230](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0230)[第五十三条#U0231](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0231)
-
-第五章 市场监管和风险防控 _4_[第五十四条#U0232](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0232)[第五十五条#U0233](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0233)[第五十六条#U0234](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0234)[第五十七条#U0235](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12#U0235)
-
-第二章 市场成员 _11_[第六条#U0243](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0243)[第七条#U0244](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0244)[第八条#U0245](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0245)[第九条#U0246](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0246)[第十条#U0247](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0247)[第十一条#U0248](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0248)[第十二条#U0249](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0249)[第五条#U0405](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0405)[第六条#U0406](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0406)[第七条#U0407](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0407)[第八条#U0408](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0408)
-
-第三章 市场准入 _3_[第十三条#U0250](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0250)[第十四条#U0251](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0251)[第十五条#U0252](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0252)
-
-第四章 交易组织 _6_[第十六条#U0253](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0253)[第十七条#U0254](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0254)[第十八条#U0255](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0255)[第十九条#U0256](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0256)[第二十条#U0257](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0257)[第二十一条#U0258](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0258)
-
-第五章 价格机制 _2_[第二十二条#U0259](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0259)[第二十三条#U0260](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13#U0260)
-
-第六章 合同签订与执行 _4_[第二十四条#U0261](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0261)[第二十五条#U0262](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0262)[第二十六条#U0263](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0263)[第二十七条#U0264](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0264)
-
-第七章 计量与结算 _3_[第二十八条#U0265](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0265)[第二十九条#U0266](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0266)[第三十条#U0267](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0267)
-
-第十章 以环境价值最终结算电量，作为相关主体通过绿电 _3_[第三十一条#U0272](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0272)[第三十二条#U0273](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0273)[第三十三条#U0274](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0274)
-
-第八章 绿证划转 _1_[第三十四条#U0275](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0275)
-
-第九章 信息披露 _3_[第三十五条#U0276](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0276)[第三十六条#U0277](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0277)[第三十七条#U0278](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0278)
-
-第十章 附则 _2_[第三十八条#U0279](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0279)[第三十九条#U0280](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14#U0280)
-
-第二章 市场成员与参与方式 _6_[第四条#U0284](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0284)[第五条#U0285](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0285)[第六条#U0286](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0286)[第七条#U0287](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0287)[第八条#U0288](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0288)[第九条#U0289](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0289)
-
-第三章 市场构成与价格 _7_[第十条#U0290](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0290)[第十一条#U0291](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0291)[第十二条#U0292](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0292)[第十三条#U0293](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0293)[第十四条#U0294](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0294)[第十五条#U0295](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0295)[第十六条#U0296](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0296)
-
-第四章 市场衔接机制 _4_[第十七条#U0297](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0297)[第十八条#U0298](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0298)[第十九条#U0299](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0299)[第二十条#U0300](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15#U0300)
-
-第五章 日前市场 _24_[第二十一条#U0301](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0301)[第二十二条#U0302](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0302)[第二十三条#U0303](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0303)[第二十四条#U0304](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0304)[第二十五条#U0305](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0305)[第二十六条#U0306](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0306)[第二十七条#U0307](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0307)[第二十八条#U0308](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0308)[第二十九条#U0309](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0309)[第三十条#U0310](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0310)[第三十一条#U0311](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0311)[第三十二条#U0312](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0312)[第三十三条#U0313](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0313)[第三十四条#U0314](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0314)[第三十五条#U0315](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0315)[第三十六条#U0316](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0316)[第三十七条#U0317](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0317)[第三十八条#U0318](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0318)[第三十九条#U0319](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0319)[第四十条#U0320](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16#U0320)[第四十一条#U0321](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0321)[第四十二条#U0322](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0322)[第四十三条#U0323](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0323)[第四十四条#U0324](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0324)
-
-第六章 实时市场 _22_[第四十五条#U0325](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0325)[第四十六条#U0326](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0326)[第四十七条#U0327](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0327)[第四十八条#U0328](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0328)[第四十九条#U0329](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0329)[第五十条#U0330](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0330)[第五十一条#U0331](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0331)[第五十二条#U0332](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0332)[第五十三条#U0333](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0333)[第五十四条#U0334](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0334)[第五十五条#U0335](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0335)[第五十六条#U0336](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0336)[第五十七条#U0337](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0337)[第五十八条#U0338](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0338)[第五十九条#U0339](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0339)[第六十条#U0340](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17#U0340)[第六十一条#U0341](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0341)[第六十二条#U0342](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0342)[第六十三条#U0343](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0343)[第六十四条#U0344](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0344)[第六十五条#U0345](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0345)[第六十六条#U0346](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0346)
-
-第七章 成本补偿费用处理机制 _6_[第六十七条#U0347](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0347)[第六十八条#U0348](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0348)[第六十九条#U0349](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0349)[第七十条#U0350](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0350)[第七十一条#U0351](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0351)[第七十二条#U0352](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0352)
-
-第八章 市场计量 _3_[第七十三条#U0353](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0353)[第七十四条#U0354](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0354)[第七十五条#U0355](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0355)
-
-第九章 市场结算 _13_[第七十六条#U0356](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0356)[第七十七条#U0357](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0357)[第七十八条#U0358](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0358)[第七十九条#U0359](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0359)[第八十条#U0360](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18#U0360)[第八十一条#U0361](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0361)[第八十二条#U0362](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0362)[第八十二条#U0363](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0363)[第八十二条#U0364](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0364)[第八十三条#U0365](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0365)[第八十四条#U0366](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0366)[第八十五条#U0367](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0367)[第八十六条#U0368](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0368)
-
-第十章 信息披露 _4_[第八十七条#U0369](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0369)[第八十八条#U0370](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0370)[第八十九条#U0371](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0371)[第九十条#U0372](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0372)
-
-第十一章 风险防控与市场监管 _8_[第九十一条#U0373](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0373)[第九十二条#U0374](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0374)[第九十三条#U0375](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0375)[第九十四条#U0376](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0376)[第九十五条#U0377](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0377)[第九十六条#U0378](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0378)[第九十七条#U0379](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0379)[第九十八条#U0380](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19#U0380)
-
-第十二章 特殊情况处理机制 _13_[第九十九条#U0381](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0381)[第一百条#U0382](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0382)[第一百〇一条#U0383](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0383)[第一百〇二条#U0384](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0384)[第一百〇三条#U0385](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0385)[第一百〇四条#U0386](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0386)[第一百〇五条#U0387](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0387)[第一百〇六条#U0388](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0388)[第一百〇七条#U0389](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0389)[第一百〇八条#U0390](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0390)[第一百〇九条#U0391](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0391)[第一百一十条#U0392](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0392)[第一百一十一条#U0393](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0393)
-
-第十四章 附则 _4_[第一百一十五条#U0397](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0397)[第一百一十六条#U0398](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0398)[第一百一十七条#U0399](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0399)[第一百一十七条#U0400](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20#U0400)
-
-第三章 市场交易 _18_[第九条#U0409](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0409)[第十条#U0410](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0410)[第十一条#U0411](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0411)[第十二条#U0412](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0412)[第十三条#U0413](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0413)[第十四条#U0414](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0414)[第十五条#U0415](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0415)[第十六条#U0416](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0416)[第十七条#U0417](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0417)[第十八条#U0418](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0418)[第十九条#U0419](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0419)[第二十条#U0420](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21#U0420)[第二十一条#U0421](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0421)[第二十二条#U0422](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0422)[第二十三条#U0423](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0423)[第二十四条#U0424](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0424)[第二十五条#U0425](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0425)[第二十六条#U0426](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0426)
-
-第四章 计量与费用管理 _4_[第二十七条#U0427](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0427)[第二十八条#U0428](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0428)[第二十九条#U0429](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0429)[第三十条#U0430](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0430)
-
-第五章 信息披露 _3_[第三十一条#U0431](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0431)[第三十二条#U0432](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0432)[第三十三条#U0433](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0433)
-
-第六章 市场监管 _6_[第三十四条#U0434](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0434)[第三十五条#U0435](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0435)[第三十六条#U0436](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0436)[第三十七条#U0437](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0437)[第三十八条#U0438](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0438)[第三十九条#U0439](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0439)
-
-第七章 附则 _8_[第四十条#U0440](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22#U0440)[第四十一条#U0441](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0441)[第四十二条#U0442](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0442)[第五十四条#U0568](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0568)[第五十五条#U0569](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0569)[第五十六条#U0570](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0570)[第五十六条#U0571](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0571)[第五十六条#U0572](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0572)
-
-第二章 市场成员及其权利与义务 _7_[第六条#U0448](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0448)[第七条#U0449](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0449)[第八条#U0450](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0450)[第九条#U0451](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0451)[第十条#U0452](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0452)[第十一条#U0453](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0453)[第十二条#U0454](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0454)
-
-第三章 经营主体管理 / 第一节 基本要求 _2_[第十三条#U0455](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0455)[第十四条#U0456](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0456)
-
-第三章 经营主体管理 / 第二节 电力用户参与市场方式 _4_[第十五条#U0457](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0457)[第十六条#U0458](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0458)[第十七条#U0459](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0459)[第十八条#U0460](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23#U0460)
-
-第三章 经营主体管理 / 第三节 分布式电源参与市场方式 _4_[第十九条#U0461](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0461)[第二十条#U0462](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0462)[第二十一条#U0463](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0463)[第二十二条#U0464](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0464)
-
-第四章 零售套餐 _10_[第二十三条#U0465](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0465)[第二十四条#U0466](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0466)[第二十五条#U0467](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0467)[第二十六条#U0468](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0468)[第二十七条#U0469](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0469)[第二十八条#U0470](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0470)[第二十九条#U0471](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0471)[第三十条#U0472](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0472)[第三十一条#U0473](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0473)[第三十二条#U0474](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0474)
-
-第五章 零售交易组织 / 第一节 基本要求 _3_[第三十三条#U0475](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0475)[第三十四条#U0476](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0476)[第三十五条#U0477](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0477)
-
-第五章 零售交易组织 / 第二节 交易组织 _6_[第三十六条#U0478](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0478)[第三十七条#U0479](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0479)[第三十八条#U0480](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24#U0480)[第三十九条#U0481](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0481)[第四十条#U0482](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0482)[第四十一条#U0483](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0483)
-
-第六章 零售合同 _4_[第四十二条#U0484](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0484)[第四十三条#U0485](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0485)[第四十四条#U0486](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0486)[第四十五条#U0487](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0487)
-
-第七章 零售市场结算 _5_[第四十六条#U0488](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0488)[第四十七条#U0489](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0489)[第四十八条#U0490](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0490)[第四十九条#U0491](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0491)[第五十条#U0492](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0492)
-
-第八章 信息披露 _6_[第五十一条#U0493](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0493)[第五十二条#U0494](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0494)[第五十三条#U0495](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0495)[第五十四条#U0496](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0496)[第五十五条#U0497](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0497)[第五十六条#U0498](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0498)
-
-第九章 电力零售交易平台管理 _4_[第五十七条#U0499](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0499)[第五十八条#U0500](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25#U0500)[第五十九条#U0501](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0501)[第六十条#U0502](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0502)
-
-第十章 零售市场运营风险管理 _3_[第六十一条#U0503](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0503)[第六十二条#U0504](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0504)[第六十三条#U0505](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0505)
-
-第十一章 争议和违规处理 _6_[第六十四条#U0506](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0506)[第六十五条#U0507](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0507)[第六十六条#U0508](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0508)[第六十七条#U0509](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0509)[第六十八条#U0510](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0510)[第六十九条#U0511](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0511)
-
-第十二章 附则 _3_[第七十条#U0512](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0512)[第七十一条#U0513](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0513)[第七十二条#U0514](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0514)
-
-第二章 信息披露原则和方式 _9_[第六条#U0520](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26#U0520)[第七条#U0521](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0521)[第八条#U0522](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0522)[第九条#U0523](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0523)[第十条#U0524](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0524)[第十一条#U0525](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0525)[第十二条#U0526](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0526)[第十三条#U0527](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0527)[第十四条#U0528](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0528)
-
-第三章 信息披露内容 _1_[第十五条#U0529](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0529)
-
-第三章 信息披露内容 / 第一节 发电企业 _3_[第十六条#U0530](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0530)[第十七条#U0531](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0531)[第十八条#U0532](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0532)
-
-第三章 信息披露内容 / 第二节 售电公司 _3_[第十九条#U0533](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0533)[第二十条#U0534](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0534)[第二十一条#U0535](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0535)
-
-第三章 信息披露内容 / 第三节 电力用户 _3_[第二十二条#U0536](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0536)[第二十三条#U0537](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0537)[第二十四条#U0538](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0538)
-
-第三章 信息披露内容 / 第四节 新型主体 _4_[第二十五条#U0539](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0539)[第二十六条#U0540](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27#U0540)[第二十七条#U0541](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0541)[第二十八条#U0542](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0542)
-
-第三章 信息披露内容 / 第五节 电网企业 _3_[第二十九条#U0543](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0543)[第三十条#U0544](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0544)[第三十一条#U0545](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0545)
-
-第三章 信息披露内容 / 第六节 电力调度机构 _3_[第三十二条#U0546](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0546)[第三十三条#U0547](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0547)[第三十四条#U0548](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0548)
-
-第三章 信息披露内容 / 第七节 电力交易机构 _3_[第三十五条#U0549](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0549)[第三十六条#U0550](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0550)[第三十七条#U0551](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0551)
-
-第四章 披露信息调整 _5_[第三十八条#U0552](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0552)[第三十九条#U0553](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0553)[第四十条#U0554](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0554)[第四十一条#U0555](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0555)[第四十二条#U0556](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0556)
-
-第五章 信息保密和封存 _6_[第四十三条#U0557](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0557)[第四十四条#U0558](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0558)[第四十五条#U0559](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0559)[第四十六条#U0560](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28#U0560)[第四十七条#U0561](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0561)[第四十八条#U0562](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0562)
-
-第六章 监督管理 _5_[第四十九条#U0563](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0563)[第五十条#U0564](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0564)[第五十一条#U0565](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0565)[第五十二条#U0566](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0566)[第五十三条#U0567](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29#U0567)
-
-# 福建电力市场规则体系年度汇编（2025年）
-
-福建 中长期 2025-12-31 现行有效
-
-发文机关：电力交易机构 文号：无 文本来源：文本层 条文：572 条 / 97 章
-
-检索本文
-
-本文共 572 条
-
-[在全库检索此关键词](https://ecnote.alioc17.cn/search)
-
-规则：空格分隔多个关键词 = **AND**（全部命中才算）；命中词以 **<mark>** 高亮。
-
-## 条文 按章—条切分，可复制链接或点击 # 深链
-
-共 572 条 · 第 1–20 条 · 目录高亮跟随阅读位置
-
-正文 正文与附件 复制链接[#U0001](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0001 "条文锚点 #U0001")
+### [#U0001] 正文 · 正文与附件
 
 采集站点：福建电力交易中心·信息披露/政策规则（pmos.fj.sgcc.com.cn）福建电力市场规则体系年度汇编总目录. 福建电力市场运行基本规则（2025 年修订版）. 福建电力市场规则体系管理办法（试行）. 福建电力市场注册实施细则（试行）. 福建电力市场中长期交易实施细则（2025 年修订版）. 福建省绿色电力交易实施细则（2025 年修订版）. 福建电力市场现货交易实施细则.福建省电力调频服务市场实施细则(2025 年修订版).福建电力市场零售交易实施细则（试行）.福建电力市场信息披露实施细则福建电力市场运行基本规则
 
-复制引用
-
-第一条 第一章 总则 复制链接[#U0002](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0002 "条文锚点 #U0002")
+### [#U0002] 第一条 · 第一章 总则
 
 第一条为规范电力市场秩序，维护市场成员合法权益，确保福建电力安全可靠稳定供应，促进福建电力市场健康发展，根据《国家发展改革委国家能源局关于加快建设全国统一电力市场体系的指导意见》《国家发展改革委国家能源局关于印发<电力现货市场基本规则（试行）>的通知》（发改能源规〔2023〕1217 号）、《电力市场运行基本规则》（中华人民共和国国家发展和改革委员会令 2024 年第号）和有关法律法规规定，结合福建实际，制定本规则。
 
-复制引用
-
-第二条 第一章 总则 复制链接[#U0003](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0003 "条文锚点 #U0003")
+### [#U0003] 第二条 · 第一章 总则
 
 第二条本规则适用于福建电力市场的运营和管理。
 
-复制引用
-
-第三条 第一章 总则 复制链接[#U0004](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0004 "条文锚点 #U0004")
+### [#U0004] 第三条 · 第一章 总则
 
 第三条本规则坚持安全稳定、市场主导，绿色低碳、生态优先，统筹兼顾、公平开放，先易后难、积极稳妥，支撑转型、守正创新的原则。
 
-复制引用
-
-第四条 第一章 总则 复制链接[#U0005](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0005 "条文锚点 #U0005")
+### [#U0005] 第四条 · 第一章 总则
 
 第四条国家能源局福建监管办公室（以下简称福建能源监管办）和福建省发展和改革委员会（以下简称福建省发改委）等单位和部门根据职能依法履行福建电力市场监督管理职责。
 
-复制引用
-
-第五条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0006](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0006 "条文锚点 #U0006")
+### [#U0006] 第五条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第五条电力市场分为电力批发市场和电力零售市场。（一）电力批发市场是指发电企业、批发用户、售电公司、新型经营主体等各类经营主体之间通过市场化方式开展的交易活动的总称；（二）电力零售市场是指售电公司、新型经营主体等与零售用户之间开展的交易活动的总称。
 
-复制引用
-
-第六条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0007](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0007 "条文锚点 #U0007")
+### [#U0007] 第六条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第六条电力批发市场现阶段采用“电能量市场+辅助服务市场”的市场架构，同时鼓励探索适应新型电力系统特点的容量、电力金融衍生品等市场机制创新。电能量市场包括中长期电能量市场和现货电能量市场。
 
-复制引用
-
-第七条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0008](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0008 "条文锚点 #U0008")
+### [#U0008] 第七条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第七条电力零售市场由售电公司、新型经营主体等通过电力批发交易购入电能量等产品，出售给签约的零售用户，与零售用户通过市场交易形成零售合同。
 
-复制引用
-
-第八条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0009](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0009 "条文锚点 #U0009")
+### [#U0009] 第八条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第八条中长期电能量市场是指经营主体通过双边协商、集中竞价、挂牌和滚动撮合等市场化方式，开展多年、年、多月（包括季度）、月、多日（包括旬、周）等不同周期的电能量交易市场。根据市场需要，可逐步缩短交易周期、提高交易频次。
 
-复制引用
-
-第九条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0010](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0010 "条文锚点 #U0010")
+### [#U0010] 第九条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第九条现货电能量市场是指经营主体通过市场化方式，在日前及更短时间内为满足电力供需平衡和安全约束而开展的电能量交割。现货电能量市场包括日前电能量市场和实时电能量
 
-复制引用
-
-第十条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0011](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0011 "条文锚点 #U0011")
+### [#U0011] 第十条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第十条辅助服务市场是指经营主体通过市场化方式提供调频、备用和调峰等有偿电力辅助服务的市场。
 
-复制引用
-
-第十一条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0012](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0012 "条文锚点 #U0012")
+### [#U0012] 第十一条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第十一条容量成本回收机制包括容量补偿机制、容量市场等。容量补偿机制按照统一的容量补偿标准和各发电机组可补偿容量进行核算，实现对发电容量成本的合理补偿。容量市场以市场竞争方式形成容量价格，实现发电容量成本回收，以保障电力系统发电容量充裕度和运行安全。
 
-复制引用
-
-第十二条 第二章 市场框架 / 第一节 电力市场模式 复制链接[#U0013](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0013 "条文锚点 #U0013")
+### [#U0013] 第十二条 · 第二章 市场框架 / 第一节 电力市场模式
 
 第十二条在保障省内电力安全供应和电力市场正常运行的前提下，鼓励各方积极参与跨省跨区交易，实现电力资源在更大范围优化配置。跨省跨区交易结果作为省内电力市场交易的边界条件。
 
-复制引用
-
-第十三条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0014](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0014 "条文锚点 #U0014")
+### [#U0014] 第十三条 · 第二章 市场框架 / 第二节 价格机制
 
 第十三条中长期电能量市场通过双边协商、集中竞价、挂牌和滚动撮合交易等方式形成价格。
 
-复制引用
-
-第十四条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0015](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0015 "条文锚点 #U0015")
+### [#U0015] 第十四条 · 第二章 市场框架 / 第二节 价格机制
 
 第十四条现货电能量市场采用集中竞价、边际出清方式形成交易价格。交易价格应能体现系统阻塞成本，根据市场和电网的发展可采用系统边际电价、分区边际电价和节点边际电价等定价机制。
 
-复制引用
-
-第十五条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0016](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0016 "条文锚点 #U0016")
+### [#U0016] 第十五条 · 第二章 市场框架 / 第二节 价格机制
 
 第十五条辅助服务市场通过市场化方式形成价格。
 
-复制引用
-
-第十六条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0017](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0017 "条文锚点 #U0017")
+### [#U0017] 第十六条 · 第二章 市场框架 / 第二节 价格机制
 
 第十六条容量成本回收机制通过容量补偿、容量市场等方式形成容量价格。
 
-复制引用
-
-第十七条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0018](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0018 "条文锚点 #U0018")
+### [#U0018] 第十七条 · 第二章 市场框架 / 第二节 价格机制
 
 第十七条发电企业市场交易电量按照交易价格执行，交易价格含税，其中燃煤发电企业交易价格包含环保电价。
 
-复制引用
-
-第十八条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0019](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0019 "条文锚点 #U0019")
+### [#U0019] 第十八条 · 第二章 市场框架 / 第二节 价格机制
 
 第十八条工商业用户用电价格由上网电价、上网环节线损费用、输配电价、系统运行费用、政府性基金及附加等组成。其中，电力批发用户的交易价格由市场竞争方式形成，电力零售用户的交易价格按与售电公司签约的零售合同执行。系统运行费用包含辅助服务费用、抽水蓄能容量电费、煤电容量电费等。输配电价、政府性基金及附加按照政府有关规定执行。电网企业代理购电用户用电价格按照政府有关规定执行。
 
-复制引用
-
-第十九条 第二章 市场框架 / 第二节 价格机制 复制链接[#U0020](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111#U0020 "条文锚点 #U0020")
+### [#U0020] 第十九条 · 第二章 市场框架 / 第二节 价格机制
 
 第十九条为避免市场操纵及恶性竞争，福建省电力市场管理委员会可根据市场运营情况，提出市场申报价格、市场出清价格的上限和下限，经福建能源监管办和福建省发改委审定后予以实施。
 
-复制引用
+## [第 2 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2)
 
-共 **572** 条 · 第 **1**/29 页 首页 上一页**1**[2](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2)[3](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3)[下一页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=2)[末页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29)每页 [20](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?)[50](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?size=50)
+### [#U0021] 第二十条 · 第二章 市场框架 / 第二节 价格机制
 
-**相关解读**暂无
+第二十条交易分时电价由市场交易形成，政策性峰谷电价按政府有关规定执行。
 
-暂无相关解读
+### [#U0022] 第二十一条 · 第三章 市场成员
 
-**元数据**
+第二十一条电力市场成员包括经营主体、电力市场运营机构和提供输配电服务的电网企业等。经营主体包括参与电力市场交易的发电企业、售电公司（含独立售电公司和配售电公司）、电力用户（含电力批发用户、电力零售用户和电网企业代理购电工商业用户）和新型经营主体（含新型储能企业、虚拟电厂、智能微电网等）。电力市场运营机构包括电力交易机构和电力调度机构。电网企业是指运营和维护输配电资产的输配电服务企
 
-发文机关 电力交易机构
+### [#U0023] 第二十二条 · 第三章 市场成员
 
-文号 无
+第二十二条电力市场实行注册制度。电力交易机构根据国家有关规定建立市场注册制度，具体负责电力市场注册管理工作。经营主体进入或者退出电力市场应当办理相应的注册手续。
 
-发布日期 2025-12-31
+### [#U0024] 第二十三条 · 第三章 市场成员
 
-效力状态 现行有效
+第二十三条电力市场运营机构按职责负责电力市场交易、电力调度和交易结果执行，以及配套的市场注册、计量结算、信息披露等，维护电力系统的安全稳定运行。
 
-适用地区 福建（省）
+### [#U0025] 第二十四条 · 第三章 市场成员
 
-文本来源 文本层
+第二十四条电网企业应当公平开放输电网、配电网，根据交易结果为经营主体提供安全、优质、经济的输配电服务，根据结算依据向经营主体结算相关费用。严格执行国家规定的输配电价，并接受相关电力监管机构的监督检查。
 
-来源 URL[https://pmos.fj.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nc4aba9e7e164401289de3ef57f9263bb](https://pmos.fj.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nc4aba9e7e164401289de3ef57f9263bb)
+### [#U0026] 第二十五条 · 第三章 市场成员
 
-原件下载[下载原件](https://ecnote.alioc17.cn/download/FJ-FJPX-DISC-2025-111)
+第二十五条经营主体应当按照有关规定履行交易结果，根据交易结果使用输配电网。
 
-2.2 MB
+### [#U0027] 第二十六条 · 第三章 市场成员
 
-同主题
+第二十六条福建省电力市场管理委员会作为独立于电力交易机构的自治性议事协调机制，对电力市场成员实施自律管理。市场成员必须遵守自律公约相关规定，共同维护良好的市场交易环境。
 
-[现货 →](https://ecnote.alioc17.cn/topic/spot)[中长期 →](https://ecnote.alioc17.cn/topic/midlong)[辅助服务 →](https://ecnote.alioc17.cn/topic/aux-service)[绿电绿证 →](https://ecnote.alioc17.cn/topic/green)[信息披露 →](https://ecnote.alioc17.cn/topic/info-disclosure)[准入注册 →](https://ecnote.alioc17.cn/topic/registration)[容量电价 →](https://ecnote.alioc17.cn/topic/capacity)[结算 →](https://ecnote.alioc17.cn/topic/settlement)
+### [#U0028] 第二十七条 · 第四章 中长期电能量市场
 
-**状态依据：**采集自官方公开栏目（福建电力交易中心·信息披露/政策规则（pmos.fj.sgcc.com.cn）），页面未标注废止/替代；按现行有效登记，引用以正文为准。采集日 2026-11-14。  
-内容指纹：`48665a94a51d46be…`
+第二十七条中长期电能量市场主要开展电力直接交易、合同转让交易。（一）电力直接交易是指符合基本条件、已注册生效的经营主体，按照自愿参与、自主协商的原则，通过双边协商、集中交易等市场化方式，开展的购售电交易；（二）合同转让交易是指发电侧之间、用电侧之间开展的合同转让交易，主要包括基数发电权转让交易和市场化合同转让交易。
 
-**引用格式**GB/T 7714
+### [#U0029] 第二十八条 · 第四章 中长期电能量市场
 
-[1] 电力交易机构. 福建电力市场规则体系年度汇编（2025年）[EB/OL]. (2025-12-31)[2026-11-27]. https://pmos.fj.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nc4aba9e7e164401289de3ef57f9263bb.
+第二十八条根据交易标的物执行周期不同，中长期电能量交易包括多年、年、多月（包括季度）、月、多日（包括旬、周）等不同交易周期的电能量交易。
 
-复制 GB/T 7714
+### [#U0030] 第二十九条 · 第四章 中长期电能量市场
 
-**标签**5
+第二十九条中长期电能量交易包括集中交易和双边协商交易等方式。其中，集中交易包括集中竞价、滚动撮合和挂牌交易等形式。（一）集中竞价交易是指设置交易报价提交截止时间，电力交易平台汇总经营主体提交的交易申报信息，按照市场规则进行统一的市场出清，发布市场出清结果；（二）滚动撮合交易是指在规定的交易起止时间内，经营主体可以随时提交购电或者售电信息，电力交易平台按照时间优先、价格优先的原则进行滚动撮合成交；（三）挂牌交易是指经营主体通过电力交易平台，将需求电量或者可供电量的数量、价格等信息对外发布要约，由符合资格要求的另一方提出接受该要约的申请；（四）双边协商交易是指经营主体之间自主协商交易电量、交易价格等，并通过电力交易平台进行申报确认、出清后形成最终交易结果。
 
-福建 中长期 实施细则 电力市场 规则
+### [#U0031] 第三十条 · 第四章 中长期电能量市场
 
-[.](https://ecnote.alioc17.cn/__c/b583970391d5728acd03a6329ebbda53)
+第三十条中长期分时段电能量交易可采用按时段分别组织交易、按曲线组织交易两种模式。按时段分别组织交易，即将全天 24 小时分为若干个时段，以每个时段的电能量作为交易标的组织开展；按曲线组织交易，即经营主体按照协商约定曲线或选择典型曲线等方式组织开展。
+
+### [#U0032] 第三十一条 · 第四章 中长期电能量市场
+
+第三十一条电力交易机构按规定在交易申报前，发布各经营主体的交易电量限额。为维护市场稳定，福建省发改委必要时可对交易限额进行调整。
+
+### [#U0033] 第三十二条 · 第四章 中长期电能量市场
+
+第三十二条电力交易机构按规定发布交易时序，组织开展各类中长期电能量交易。
+
+### [#U0034] 第三十三条 · 第四章 中长期电能量市场
+
+第三十三条电力市场交易主要通过电力交易平台开展，经营主体应遵守电力交易平台运营管理规定。
+
+### [#U0035] 第三十四条 · 第四章 中长期电能量市场
+
+第三十四条中长期合同签订原则上采用电子合同方式，与纸质合同具备同等效力。中长期合同包括但不限于交易主体、交易周期、交易电量（电力）、交易价格等内容。
+
+### [#U0036] 第三十五条 · 第五章 现货电能量市场 / 第一节 日前电能量市场
+
+第三十五条电力调度机构在运行日前组织日前电能量市场，每 15 分钟为一个交易出清时段，每个运行日含有 96 个交易出清时段。
+
+### [#U0037] 第三十六条 · 第五章 现货电能量市场 / 第一节 日前电能量市场
+
+第三十六条电力调度机构在考虑电网运行和物理约束的前提下，满足日前电能量市场负荷需求和备用需求，根据经营主体申报运行日的电能量报价曲线等信息，以社会福利最大化为目标，集中优化计算形成机组开机组合、发电出力曲线以及分时电价。
+
+### [#U0038] 第三十七条 · 第五章 现货电能量市场 / 第一节 日前电能量市场
+
+第三十七条日前电能量市场以社会福利最大化为优化目标，采用安全约束机组组合（SCUC）、安全约束经济调度（SCED）方法，出清得到运行日的机组组合、发电曲线以及电能量价格。出清结果必须使电网、设备运行在规定的安全限额内。视市场发展情况，现货电能量与辅助服务出清方式可采用分开独立出清或联合优化出清。在保障系统安全的前提下，鼓励探索适应新型电力系统特点的市场机制和出清方法。
+
+### [#U0039] 第三十八条 · 第五章 现货电能量市场 / 第一节 日前电能量市场
+
+第三十八条日前电能量市场的发电侧出清结果即为运行日的发电调度计划，含机组开机组合、机组出力计划及电能量
+
+### [#U0040] 第三十九条 · 第五章 现货电能量市场 / 第一节 日前电能量市场
+
+第三十九条运行日之前若发生可能影响电网及设备安全、电力正常供应、清洁能源消纳的电网边界条件变化，电力调度机构可根据最新电网边界条件，基于发电机组的日前报价，采用日前电能量市场的出清算法，对运行日的发电调度计划（包含机组开机组合以及机组出力计划）进行调整，并将调整原因和结果向相关市场成员发布。
+
+## [第 3 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=3)
+
+### [#U0041] 第四十条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十条电力调度机构在运行日组织实时电能量市场交易，每 15 分钟为一个交易出清时段，每个运行日含有 96 个交易出清时段。
+
+### [#U0042] 第四十一条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十一条电力调度机构根据最新的电网运行状态与超短期负荷预测、新能源发电预测等信息，根据经营主体的电能量报价，以社会福利最大化为目标，滚动优化计算形成机组实时发电计划和实时电价。
+
+### [#U0043] 第四十二条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十二条实时电能量市场基于日前电能量市场封存的发电机组申报信息，根据超短期负荷预测、新能源发电预测，日内跨省跨区现货交易结果等边界条件，在日前发电计划的基础上，以社会福利最大化为优化目标，采用安全约束经济调度（SCED）算法进行集中优化计算，出清得到实时电能量市场交易结果。
+
+### [#U0044] 第四十三条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十三条电力调度机构将实时电能量市场每 15 分钟出清的发电计划下发至市场内发电机组，并按照有关程序在电力交易平台发布。
+
+### [#U0045] 第四十四条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十四条在实时电能量市场出清结束至实际运行期间内，若涉及系统和电网安全等情况，电力调度机构可对机组的发电计划出力进行临时调整，以满足系统电力平衡和电网安全。
+
+### [#U0046] 第四十五条 · 第五章 现货电能量市场 / 第二节 实时电能量市场
+
+第四十五条在实时电能量市场运行前，可根据系统电力电量平衡需求，暂时运行实时平衡机制，以解决电网运行过程中出现的负荷预测偏差、水情、风力、光照等突然发生变化以及系统发生异常、事故情况等造成的系统电力电量平衡问题。根据机组的实时平衡调节报价，按照调节成本最小化为目标，滚动形成机组实时发电计划和实时调节价格。
+
+### [#U0047] 第四十六条 · 第六章 电力辅助服务市场
+
+第四十六条经营主体应当按照有关规定提供用以维护电压、频率稳定和电网故障恢复等方面的电力辅助服务。
+
+### [#U0048] 第四十七条 · 第六章 电力辅助服务市场
+
+第四十七条电力调度机构根据经营主体报价、机组调频性能综合指标等信息，形成调频机组调用排序表，并按照系统调频容量需求，调用调频机组并计算调频市场出清价格。
+
+### [#U0049] 第四十八条 · 第六章 电力辅助服务市场
+
+第四十八条调峰辅助服务市场包括深度调峰交易、深度调峰容量交易、启停调峰交易及可调节负荷调峰交易等，以集中竞价等方式开展，并逐步实现与现货市场融合。
+
+### [#U0050] 第四十九条 · 第六章 电力辅助服务市场
+
+第四十九条随着电网和电源结构变化发展，可视需要逐步建立备用、转动惯量、爬坡等各类型电力辅助服务市场。
+
+### [#U0051] 第五十条 · 第六章 电力辅助服务市场
+
+第五十条承诺按照要求提供电力辅助服务的经营主体，在实际运行中，电力调度机构按照有关规定进行考核。
+
+### [#U0052] 第五十一条 · 第六章 电力辅助服务市场
+
+第五十一条辅助服务市场通过市场化竞争形成补偿价格。辅助服务市场有关成本设计应按照“谁提供、谁获利，谁受益、谁承担”的原则，按照国家有关规定在发电侧、用电侧进行合理分享或分摊。
+
+### [#U0053] 第五十二条 · 第七章 容量成本回收机制
+
+第五十二条容量补偿费用按照政府核定的容量补偿标准、可补偿容量，按月补偿给为电力系统提供支撑调节价值的机组。补偿范围参照政府规定的办法执行。
+
+### [#U0054] 第五十三条 · 第七章 容量成本回收机制
+
+第五十三条视市场发展情况与新型电力系统建设需要，逐步推动建立市场化的容量成本回收机制，探索通过容量补偿、容量市场等方式，引导经营主体合理投资，保障电力系统长期容量充裕。
+
+### [#U0055] 第五十四条 · 第八章 电力零售市场
+
+第五十四条电力用户在同一交易周期内仅可选择一家售电公司或新型经营主体确定签约关系。售电公司、新型经营主体等代理零售用户的交易周期按政府有关规定执行。
+
+### [#U0056] 第五十五条 · 第八章 电力零售市场
+
+第五十五条售电公司、新型经营主体应与零售用户签订相关合同，明确各方权利和义务。合同签订可以通过选择确认零售套餐的方式。
+
+### [#U0057] 第五十六条 · 第八章 电力零售市场
+
+第五十六条售电公司或新型经营主体与零售用户签订的零售合同应包括购售双方、交易履约周期、零售套餐参数等内
+
+### [#U0058] 第五十七条 · 第八章 电力零售市场
+
+第五十七条根据市场发展需要，可设计多种零售套餐供售电公司、新型经营主体与零售用户签约时选择。
+
+### [#U0059] 第五十八条 · 第九章 市场计量
+
+第五十八条经营主体应安装符合国家和行业规程规范、经电能计量检测机构检定的计量装置。发电企业计量装置应具备计量每台机组上网电量的条件。
+
+### [#U0060] 第五十九条 · 第九章 市场计量
+
+第五十九条电能计量检测机构对电能计量装置实行定期校核。经营主体可以申请校核电能计量装置，经校核，电能计量装置误差达不到规定精度的，由此发生的费用由该电能计量装置的产权方承担；电能计量装置误差达到规定精度的，由此发生的费用由申请方承担。
+
+## [第 4 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=4)
+
+### [#U0061] 第六十条 · 第九章 市场计量
+
+第六十条参与电能量交易的经营主体，应当明确各自电能计量点。电能计量点原则上应位于经营主体与电网企业的产权分界点，产权分界点不能安装电能计量装置的，双方通过协商确定电能计量点，并考虑相应的变（线）损，将计量电量折算到产权分界点。法定或者约定的计量点计量的电能作为电费结算的依据。经营主体以计量点为分界承担电能损耗和相关责任，国家另有规定的除外。
+
+### [#U0062] 第六十一条 · 第九章 市场计量
+
+第六十一条电力用户、发电企业等经营主体应按照市场要求计量用电量、上网电量、自发自用电量等。
+
+### [#U0063] 第六十二条 · 第九章 市场计量
+
+第六十二条电网企业应当按照电力市场结算要求定期抄录发电企业（机组）和电力用户电能计量装置数据，并将电量数据提交至电力交易机构。
+
+### [#U0064] 第六十三条 · 第九章 市场计量
+
+第六十三条电网企业应当建立并维护电能计量数据库，并按照有关规定向经营主体公布相关的电能计量数据。
+
+### [#U0065] 第六十四条 · 第九章 市场计量
+
+第六十四条对电能计量数据存在疑议时，由具有相应资质的电能计量检测机构确认并出具报告，由电网企业组织相关市场成员协商解决。
+
+### [#U0066] 第六十五条 · 第十章 市场结算
+
+第六十五条电网企业和电力调度机构负责向电力交易机构提供相关数据，电力交易机构负责提供电力市场交易结算依据和服务，电网企业受经营主体委托提供相关结算服务。
+
+### [#U0067] 第六十六条 · 第十章 市场结算
+
+第六十六条发电企业上网电量电费由电网企业支付；电力用户向电网企业缴纳电费，并由电网企业承担电力用户的欠费风险；售电公司按照电力交易机构出具的结算依据与电网企业进行结算。其中，独立售电公司保持电网（配售电）企业向用户收费并开具电费发票的方式不变；配售电公司向其供电的用户收费并开具电费发票。
+
+### [#U0068] 第六十七条 · 第十章 市场结算
+
+第六十七条售电公司市场交易采用履约保障凭证强化合同履约，规避市场违约风险。履约保障凭证按有关规定执行。
+
+### [#U0069] 第六十八条 · 第十章 市场结算
+
+第六十八条电力市场交易可采用“日清月结”或“月清月结”的结算方式。电力交易机构按月出具结算依据。
+
+### [#U0070] 第六十九条 · 第十章 市场结算
+
+第六十九条电力批发市场采用“优先级结算”或“照付不议、偏差结算”的结算模式。
+
+### [#U0071] 第七十条 · 第十章 市场结算
+
+第七十条电力交易机构出具的结算依据包括并不限于：（一）实际结算电量、电价和电费；（二）市场交易合同的电量、电价；（三）偏差电量、电价和电费；（四）辅助服务市场和“两个细则”费用；（五）差错退补费用。
+
+### [#U0072] 第七十一条 · 第十章 市场结算
+
+第七十一条经营主体接收电力交易机构出具的结算依据后，可在规定时间内对结算结果提出异议，由电力交易机构负责协调处理。
+
+### [#U0073] 第七十二条 · 第十章 市场结算
+
+第七十二条辅助服务市场结算按照辅助服务市场和“两个细则”相关规定执行。已通过市场化方式交易的辅助服务品种，不再重复执行“两个细则”相关规定。电力调度机构将辅助服务交易执行结果提交至电力交易机构，并由电力交易机构负责出具结算依据。
+
+### [#U0074] 第七十三条 · 第十一章 系统安全
+
+第七十三条经营主体应当执行有关电网运行管理的规程、规定，服从统一调度，加强设备维护，按照并网协议配备必要的安全设施，提供电力辅助服务，维护电力系统的安全稳定运
+
+### [#U0075] 第七十四条 · 第十一章 系统安全
+
+第七十四条电力调度机构应当严格执行电力调度规则，合理安排系统运行方式，及时预报或者通报影响电力系统安全运行的信息，防止电网事故，保障电网运行安全。负责电力市场交易的安全校核，并公布校核方法、参数。根据电力供需形势、设备运行状况、安全约束条件和系统运行状况，统筹安排电力设备检修计划。电力并网运行管理规定及实施细则由福建能源监管办制定。
+
+### [#U0076] 第七十五条 · 第十一章 系统安全
+
+第七十五条电力市场技术支持系统建设应当符合规定的性能指标要求，具备能量管理、交易管理、电能计量、结算系统、合同管理、报价处理、市场分析与预测、交易信息、监管系统等功能。
+
+### [#U0077] 第七十六条 · 第十一章 系统安全
+
+第七十六条电力市场运营机构负责管理和维护电力市场技术支持系统，保障电力市场运营所需的交易安全、数据安全和网络安全。电力市场技术支持系统建设应当符合规定的性能指标要求，按照国家相关规定规划、设计、管理、实施与维护，并根据电力市场发展的需要及时更新。
+
+### [#U0078] 第七十七条 · 第十二章 风险防控与监管
+
+第七十七条福建省发改委、福建能源监管办依职责开展市场监管，引导市场价格运行在合理区间。电力市场应建立健全电力市场风险防控机制，防范市场风险，保障电力系统安全和市场平稳运行，维护经营主体合法权益和社会公共利益。
+
+### [#U0079] 第七十八条 · 第十二章 风险防控与监管
+
+第七十八条电力市场运营机构在福建省发改委、福建能源监管办指导下，按照“谁运营、谁防范，谁运营、谁监控”的原则，履行市场监控和风险防控职责，对市场依规开展监测，接受电力监管机构监管。市场成员应共同遵守并按规定落实电力市场风险防控职责。
+
+### [#U0080] 第七十九条 · 第十二章 风险防控与监管
+
+第七十九条福建省发改委、福建能源监管办依法确定市场干预启动条件、市场干预内容和市场干预手段，授权电力市场运营机构具体执行。电力市场运营机构应向经营主体披露干预原因及执行情况。市场干预解除后，电力市场运营机构恢复市场正常运行。
+
+## [第 5 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=5)
+
+### [#U0081] 第八十条 · 第十三章 争议处理
+
+第八十条经营主体之间、经营主体与电力市场运营机构之间、经营主体与电网企业之间因参与福建电力市场发生争议时，市场成员可自行协商解决。协商无法达成一致时，可先通过福建省电力市场管理委员会调解，或以书面形式向福建能源监管办、福建省发改委提请调解处理；调解不成的可通过仲裁、司法等途径解决争议。
+
+### [#U0082] 第八十一条 · 第十四章 信息披露
+
+第八十一条信息披露应当遵循“安全、及时、真实、准确、完整、易于使用”的原则。信息披露主体应严格按照要求披露信息，并对其披露信息的真实性、准确性、完整性、及时性负
+
+### [#U0083] 第八十二条 · 第十四章 信息披露
+
+第八十二条信息披露主体包括经营主体、电网企业、电力市场运营机构等。
+
+### [#U0084] 第八十三条 · 第十四章 信息披露
+
+第八十三条电力交易机构总体负责电力市场信息披露的实施，以电力交易平台为基础设立信息披露平台，制定全国统一的信息披露标准数据格式，在保障信息安全的前提下提供数据接口服务。
+
+### [#U0085] 第八十四条 · 第十四章 信息披露
+
+第八十四条信息披露主体按照标准数据格式在信息披露平台披露信息，披露的信息保留或可供查询的时间不少于 2 年。信息披露应以结构化数据为主，非结构化信息采用 PDF 等文件
+
+### [#U0086] 第八十五条 · 第十四章 信息披露
+
+第八十五条福建能源监管办按照国家信息披露相关规则实施监督职责。
+
+### [#U0087] 第八十六条 · 第十五章 信用管理
+
+第八十六条电力市场运营机构协助福建省发改委、福建能源监管办对经营主体进行信用评价和管理。
+
+### [#U0088] 第八十七条 · 第十五章 信用管理
+
+第八十七条福建省发改委、福建能源监管办根据职能负责信用评价的监督管理。
+
+### [#U0089] 第八十八条 · 第十六章 法律责任
+
+第八十八条电力市场运营机构违反本规则规定，有下列情形之一的，按照《电力监管条例》第三十三条的规定处理：（一）不按照本规则及配套规则规定组织交易的；（二）未经电力监管机构审定同意，擅自出台交易细则开展相关电力市场活动的；（三）擅自执行未按法定权限、程序制修订的规则的；（四）其他违反本规则规定且造成社会不良影响的。
+
+### [#U0090] 第八十九条 · 第十六章 法律责任
+
+第八十九条任何单位和个人扰乱电力市场运营机构的秩序且影响电力市场活动正常进行，或者危害电力市场及相关技术支持系统安全的，按照有关规定处理；构成犯罪的，依法追究刑事责任。
+
+### [#U0091] 第九十条 · 第十七章 附则
+
+第九十条福建电力市场中长期交易、现货交易、辅助服务交易等配套规则和实施细则，由电力市场运营机构在本规则基础上开展制（修）订工作，履行向社会公开征求意见不少于日等程序后，经福建省电力市场管理委员会审议通过，报福建能源监管办、福建省发改委审定或批准，由电力市场运营机构印发实施执行。
+
+### [#U0092] 第九十一条 · 第十七章 附则
+
+第九十一条本规则由福建能源监管办会同福建省发改委负责解释。
+
+### [#U0093] 第九十二条 · 第十七章 附则
+
+第九十二条本规则自 2025 年 3 月 1 日起施行，有效期年。2023 年 1 月 17 日发布的《国家能源局福建监管办公室福建省发展和改革委员会关于印发<福建电力市场运营基本规则（试行）>的通知》（闽监能市场规〔2023〕2 号）同时废止。本规则与国家政策文件规定不符的，按国家政策文件规定执行。附录：名词解释. 电力批发市场：发电企业、批发用户、售电公司、新型经营主体等各类经营主体之间通过市场化方式开展的交易活动的总称。. 电力零售市场：售电公司、新型经营主体等与零售用户之间开展的交易活动的总称。. 电能量市场：以电能量为交易标的物的市场。. 中长期电能量市场：符合基本条件的、已注册生效的经营主体，通过双边协商、集中竞价、挂牌和滚动撮合等市场化方式，开展的多年、年、多月（包括季度）、月、多日（包括旬、周）等不同周期的电能量交易市场。. 现货电能量市场：符合基本条件的发电企业、电力用户、售电公司、新型经营主体等经营主体，通过集中竞价等市场化方式在日前及更短时间内为满足电力供需平衡和安全约束而开展的电能量交割。. 日前电能量市场：运行日前进行的决定运行日（D 日）机组组合状态和发电计划的电能量市场。. 实时电能量市场：运行日（D 日）滚动进行的决定运行日（D 日）未来一段时间内机组组合状态和发电计划的电能量市. 辅助服务市场：经营主体通过市场化方式提供调频、备用和调峰等有偿电力辅助服务的市场。. 需求侧响应：电力用户或负荷聚合商根据激励机制或市场化价格信息做出响应，主动改变常规电力消费模式的市场. 容量补偿机制：由政府主管部门通过对容量补偿标准和各发电机组可补偿容量进行核算，实现对发电容量成本的合理补偿。. 容量市场：以市场竞争的方式形成容量价格，实现发电容量成本回收，以保障电力系统发电容量充裕度和运行安全。. 边际电价：在现货电能量交易中，按照报价从低到高的顺序逐一成交电力，使成交的电力满足负荷需求的最后一个电能供应者的报价称为系统的“边际电价”。实际运用中，一般分为系统边际电价、分区边际电价、节点边际电价。. 阻塞成本：在电力系统中，由于线路输送容量的限制，使得原来报价低的机组，不得不减少发电或不能被调度发电，而求助其它报价高的机组发电或多发电，由此导致发电成本的增加量即为阻塞成本。. 独立售电公司：不拥有配网运营权、不承担供电服务的售电公司。. 配售电公司：拥有配网运营权、承担供电服务的售电. 电力批发用户：直接参与批发市场交易的电力用户。. 电力零售用户：参与电力零售市场交易，向售电公司、新型经营主体购电的电力用户。. 电网企业代理购电工商业用户：暂未直接参与市场交易、由电网企业通过市场化方式代理购电的工商业用户。. 新型储能：指除抽水蓄能以外的新型储能技术，包括新型锂离子电池、液流电池、飞轮、压缩空气、氢（氨）储能、热（冷）储能等。. 虚拟电厂：通过先进的信息通信技术、智能计量以及优化控制技术，将分布式电源、分布式储能、可调节负荷等分布式资源进行集成，构成能响应电网需求、参与电力市场运行或接受电网调度的系统。. 市场注册：符合基本条件的经营主体到电力交易机构提交相关信息和支撑性资料进行注册的过程。. 电力直接交易：符合基本条件的发电企业、电力用户、售电公司、新型经营主体等经营主体，按照自愿参与的原则，通过双边协商、集中交易等市场化方式，开展的购售电交易。. 合同转让交易：将合同全部或部分电量转让给合同之外的第三方的交易。. 发电权转让交易：发电企业向其他发电企业转让部分或全部上网合同电量的交易，是合同转让交易的一种。. 双边协商交易：经营主体之间自主协商交易电量、交易价格等，并通过电力交易平台进行申报确认、出清后形成最终交易结果。. 集中竞价交易：设置交易报价提交截止时间，电力交易平台汇总经营主体提交的交易申报信息，按照市场规则进行统一的市场出清，发布市场出清结果。. 挂牌交易：经营主体通过电力交易平台，将需求电量或者可供电量的数量、价格等信息对外发布要约，由符合资格要求的另一方提出接受该要约的申请。. 滚动撮合交易：在规定的交易起止时间内，经营主体可以随时提交购电或者售电信息，电力交易平台按照时间优先、价格优先的原则进行滚动撮合成交。. 电子合同：由电力交易平台根据已发布的交易结果自动生成的，用于约定交易成交各方权利义务以及交易各项条款的电子协议，电子合同具备与纸质合同相同的法律效力。. 交易时段：按照一定规则将交易执行周期从时间维度划分出的区间。. 安全约束：确保电力系统安全稳定运行的约束，包括但不限于短路电流、潮流及系统平衡等约束。. 安全约束机组组合（SCUC）：在满足电力系统安全性约束的条件下，以社会福利最大化等为优化目标，制定多时段的机组开停机计划。. 安全约束经济调度（SCED）：在满足电力系统安全性约束的条件下，以系统总体购电成本最小为优化目标，制定分时段的机组发电出力计划。. 市场出清：电力市场根据市场规则通过竞争定价确定交易电力、电量和电价。. 安全校核：电力调度机构对发电计划、市场出清结果、电网运行操作等内容，从电力系统运行安全角度分析其安全性和电力电量平衡的过程。电力调度机构按照一定规则，对市场出清结果进行安全性、合理性校验的过程。. 电能计量检测机构：经政府计量行政部门认可、电能交易双方确认的电能计量检测机构。. 履约保障凭证：经国务院银行、保险监督管理机构批准设立、颁发金融、保险许可证且具有相应业务资格的商业银行、企业集团财务公司、保险公司，向电网企业或电力交易机构开立的保证该经营主体履行市场化交易及结算义务的书面信用担保凭证。. 两个细则：并网发电厂辅助服务管理实施细则和并网运行管理实施细则。. 退补：由于结算规则调整、抄表和计算差错等原因，对历史月份结算电量、电价调整，增加或减少经营主体结算电. 电力市场技术支持系统：支持电力市场运营的计算机、数据网络与通信设备、各种技术标准和应用软件的有机组合，包括现货及辅助服务市场技术支持系统、电力交易平台等。. 市场干预：当系统出现特定情况时，电力市场运营机构依据市场规则采取一定的措施对电力市场的运行进行的干预。. 市场中止：当系统出现特定情况时，市场运营机构依据市场规则做出电力市场中止交易的指令，在此指令下电力市场停止运作。福建电力市场规则体系管理办法
+
+### [#U0094] 第一条 · 第一章 总则
+
+第一条为进一步规范福建电力市场规则体系的制（修）订工作，建立健全适应全国统一电力市场体系要求的规则体系管理制度，推动电力市场健康可持续发展，根据《关于进一步深化电力体制改革的若干意见》《关于推进电力交易机构独立规范运行的实施意见》《关于加快建设全国统一电力市场体系的指导意见》《全国统一大市场建设指引（试行）》改体改〔2024〕1742 号）及《福建电力市场运行基本规则（年修订版）》（闽监能市场规〔2025〕19 号）等有关规定，结合福建电力市场运行实际，制定本办法。
+
+### [#U0095] 第二条 · 第一章 总则
+
+第二条本办法所称的电力市场规则体系主要包括：电力市场运行基本规则和配套相关规则、细则。
+
+### [#U0096] 第三条 · 第一章 总则
+
+第三条本办法适用于福建电力市场规则体系的制定、修订、实施和监督管理工作。
+
+### [#U0097] 第四条 · 第一章 总则
+
+第四条电力市场规则体系管理应当遵循市场导向、统一协调、协同共治、体系运作的原则，以全国统一电力市场基础规则体系为实施基础，统筹推进各级市场规则衔接与协同。电力市场规则体系制（修）订过程应当坚持公开透明、高效规范，保障电力市场秩序稳定、运营合规。
+
+### [#U0098] 第五条 · 第一章 总则
+
+第五条国家能源局福建监管办公室（以下简称福建能源监、福建省发展和改革委员会（以下简称福建省发改委）根据职能依法履行对福建电力市场规则体系的监督和管理职责，各有关单位和机构按职责分工做好电力市场规则体系制（修）订相关工作。
+
+### [#U0099] 第六条 · 第二章 职责分工
+
+第六条福建能源监管办会同福建省发改委组织电力市场运营机构（包括电力交易机构和电力调度机构，下同）开展电力市场规则体系的研究起草及制（修）订工作，并对配套相关规则、细则履行审定（批准）职责。
+
+### [#U0100] 第七条 · 第二章 职责分工
+
+第七条电力市场运营机构具体开展电力市场配套相关规则、细则的研究起草及制（修）订工作，按职责分工履行相关规则、细则的报批和执行职责。
+
+## [第 6 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=6)
+
+### [#U0101] 第八条 · 第二章 职责分工
+
+第八条电力市场管理委员会根据国家和福建省相关规定，研究讨论并审议电力市场相关规则、细则。
+
+### [#U0102] 第九条 · 第二章 职责分工
+
+第九条电网企业、相关经营主体参与电力市场配套相关规则、细则的研究起草工作。
+
+### [#U0103] 第十条 · 第三章 规则体系管理
+
+第十条电力市场规则体系包括：（一）电力市场运行基本规则，是电力市场统领性、纲要性规则，配套相关规则、细则应在基本规则的框架下研究起草及制（修）订。（二）电力市场配套相关规则、细则，是电力市场运营管理的支撑性规则，包括但不限于市场注册、中长期交易、现货交易、辅助服务交易、零售交易、绿色电力交易、计量和结算、信息披露等方面的规则、细则。
+
+### [#U0104] 第十一条 · 第三章 规则体系管理
+
+第十一条福建能源监管办建立电力市场规则体系统一规划、分层管理、分类实施、动态调整的管理机制，确保规则体系整体运作协调、与市场运行实际相匹配。（一）统一规划。电力市场运营机构根据市场运行实际，组织电力市场管理委员会工作组、经营主体、电网企业等适时开展规则体系完备性、有效性和适配性分析，研究提出规则体系制（修）订建议，经福建能源监管办确定后组织实施制（修）订工作。（二）分层管理。福建能源监管办根据不同层级规则、细则的定位和作用，指导电力市场运营机构做好规则、细则之间的统筹衔接。（三）分类实施。根据市场分类和运营职责，电力交易机构和电力调度机构分别开展相关规则、细则的制（修）订工作。其中：电力交易机构牵头负责市场注册、中长期交易、零售交易、绿色电力交易、计量和结算、信息披露等方面的规则、细则；电力调度机构牵头负责现货交易、辅助服务交易等方面的规则、细则。（四）动态调整。电力市场运营机构应建立电力市场规则体系实施后评估机制，并结合市场建设发展动态，适时优化规则体系的框架和内容。
+
+### [#U0105] 第十二条 · 第三章 规则体系管理
+
+第十二条电力市场运营机构应于电力市场相关规则、细则印发后的 5 个工作日内，通过电力交易平台向社会公众披露。每年 12 月，电力交易机构会同电力调度机构，根据现行基本规则及配套相关规则、细则，形成福建电力市场规则体系年度汇编，并通过电力交易平台向社会公众披露。
+
+### [#U0106] 第十三条 · 第四章 制（修）订程序
+
+第十三条有下列情形之一的，应当制（修）订电力市场运行规则：（一）法律或国家政策发生重大调整的；（二）电力市场运行环境发生重大变化的；（三）电力市场成员提出修订意见和建议，福建能源监管办、福建省发改委认为确有必要的；（四）福建能源监管办、福建省发改委认为必要的其他情
+
+### [#U0107] 第十四条 · 第四章 制（修）订程序
+
+第十四条规则制（修）订按工作类别分为重大调整类和常规优化类。其中：重大调整类主要指相关规则、细则的制定、废止或全面修订等；常规优化类主要指相关规则、细则部分条款的调整优化。
+
+### [#U0108] 第十五条 · 第四章 制（修）订程序
+
+第十五条基本规则制（修）订程序按照国家规范性文件的有关要求执行。
+
+### [#U0109] 第十六条 · 第四章 制（修）订程序
+
+第十六条配套相关规则、细则制（修）订程序包括研究起草、征求意见、审议表决、印发执行：（一）研究起草。电力市场运营机构根据国家政策和市场需求，汇总经营主体制（修）订意见和建议后，组织电力市场管理委员会工作组、经营主体、电网企业及相关机构开展研讨，形成相关规则、细则的征求意见稿。（二）征求意见。相关规则、细则的征求意见稿由电力市场运营机构向社会公开征求意见，其中：重大调整类征求意见周期一般不少于 30 个自然日，常规优化类征求意见周期一般不少于 7 个自然日。（三）审议表决。电力市场运营机构结合征求意见情况，完善规则、细则后形成相关议题，提请电力市场管理委员会审议。电力市场管理委员会根据工作（议事）规则，对议题进行审议表决，审议结果由电力市场运营机构报送福建能源监管办、福建省发改委。（四）印发执行。电力市场运营机构根据电力市场管理委员会意见，进一步完善相关规则、细则，经福建能源监管办、福建省发改委审定（批准）后，由电力市场运营机构印发执行。
+
+### [#U0110] 第十七条 · 第四章 制（修）订程序
+
+第十七条当电力市场运行出现重大风险、运营关键参数紧急调整等情况需及时修订规则、细则时，电力市场运营机构应及时向福建能源监管办、福建省发改委报告。福建能源监管办会同福建省发改委组织电力市场运营机构、电网企业、电力市场管理委员会及相关机构研究决定，形成规则、细则的修订条款或补充条款，经公示后执行。
+
+### [#U0111] 第十八条 · 第五章 监督管理
+
+第十八条福建电力市场规则体系制（修）订工作应严格遵循全流程闭环管理要求，确保程序合规、资料完整、信息公开，切实维护规则体系的规范性与公信力。
+
+### [#U0112] 第十九条 · 第五章 监督管理
+
+第十九条福建能源监管办负责对电力市场规则体系制（修）订的全过程实施监督和管理，确保规则体系制（修）订工作的公开性、公正性和规范性。
+
+### [#U0113] 第二十条 · 第六章 附则
+
+第二十条本办法由福建能源监管办负责解释。
+
+### [#U0114] 第二十一条 · 第六章 附则
+
+第二十一条本办法自 2026 年 1 月 1 日起施行，有效期
+
+### [#U0115] 第二十二条 · 第六章 附则
+
+第二十二条本办法根据国家政策调整、电力市场发展需要，必要时开展修订。福建电力市场注册实施细则福建电力交易中心有限公司
+
+### [#U0116] 第一条 · 第一章 总则
+
+第一条为进一步指导和规范福建电力市场经营主体注册管理工作及相关业务开展，维护电力交易各方的合法权益和社会公众利益，依据《售电公司管理办法》（发改体改规〔2021〕号）、《电力市场注册基本规则》（国能发监管规〔2024〕号）等有关规定，结合福建电力市场实际，制定本细则。
+
+### [#U0117] 第二条 · 第一章 总则
+
+第二条适用范围（一）本细则适用于参与福建电力市场的经营主体市场注册、信息变更、市场注销等管理工作。（二）本细则所称电力市场包含电力中长期、现货、辅助服务市场等。（三）本细则所称的经营主体包括参与电力市场交易的发电企业、售电公司、电力用户和新型经营主体（含新型储能企业、虚拟电厂、分布式电源、智能微电网等）
+
+### [#U0118] 第三条 · 第一章 总则
+
+第三条电力市场注册应遵循以下原则：（一）规范入市。拟参与电力市场交易的经营主体应在电力交易机构办理市场注册，对注册业务信息以及相关支撑性材料的真实性、准确性、完整性负责。（二）公开透明。电力交易机构公平公开受理各类市场注册业务，不得设置不合理和歧视性的条件以限制商品服务、要素资源自由流动，做到服务无差别，信息规范披露，接受公众（三）标准统一。严格落实“全国一张清单”管理模式，不设置具有市场准入性质的负面清单和附加条件。经营主体市场注册业务流程、审验标准、受理期限、公示要求遵循全国统一规范。（四）信息共享。已在福建电力交易平台注册的经营主体注册信息按有关要求与其他电力交易平台实现互联互通，共享注册信息，实现“一地注册、各方共享”。
+
+### [#U0119] 第四条 · 第一章 总则
+
+第四条福建电力交易中心（以下简称“电力交易中心”）负责开展福建电力市场注册服务，建设并运维电力交易平台市场注册业务功能，依法依规披露市场注册业务的相关信息。实现与电力调度机构电力调度自动化系统及电网企业营销、新型电力负荷管理系统的市场注册所需信息交互，提升经营主体市场注册业务便捷性。
+
+### [#U0120] 第五条 · 第二章 基本条件
+
+第五条经营主体应当是财务独立核算、能够独立承担民事责任的企业、经法人单位授权的内部核算主体、个体工商户、执行工商业电价或具有分布式电源的自然人等民事主体，提供有效身份证明证件及相关注册材料，可办理市场注册业务；若存在较严重的不良信用记录或者曾作出虚假承诺等情形的经营主体，在修复后方可办理市场注册业务。
+
+## [第 7 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=7)
+
+### [#U0121] 第六条 · 第二章 基本条件
+
+第六条发电企业基本条件：（一）依法取得发电项目核准或者备案文件，依法取得、按规定时限正在办理或者豁免电力业务许可证（发电类）。（二）已与电网企业签订并网调度协议，接入电力调度自动化系统。（三）具备相应的计量能力或者替代技术手段，满足电力市场计量和结算的要求。（四）并网自备电厂依法取得或者豁免电力业务许可证（发电类），达到能效、环保要求，可作为经营主体直接参与电力市场交易。
+
+### [#U0122] 第七条 · 第二章 基本条件
+
+第七条电力用户基本条件：（一）工商业用户原则上全部直接参与电力市场交易，暂未直接参与市场交易的工商业用户按规定由电网企业代理购电。（二）具备相应的计量能力或者替代技术手段，满足电力市场计量和结算的要求。
+
+### [#U0123] 第八条 · 第二章 基本条件
+
+第八条售电公司基本条件按照《售电公司管理办法》（发改体改规〔2021〕1595 号）规定执行，如有新规的从其规定。
+
+### [#U0124] 第九条 · 第二章 基本条件
+
+第九条新型储能企业基本条件：（一）与电网企业签订并网调度协议，接入电力调度自动化系统。（二）具备电力、电量数据分时计量与传输条件，数据准确性与可靠性满足结算要求。（三）独立新型储能主体参与电能量市场应满足最大充放电功率、最大调节容量及持续充放电时间的基本条件，充电/放电功率不小于 1 万千瓦，且持续时间不小于 1 个小时。（四）配建新型储能与所属经营主体视为一体，具备独立计量、控制等技术条件，接入电力调度自动化系统可被电网监控和调度，具有法人资格时可选择转为独立新型储能项目，作为经营主体直接参与电力市场交易。
+
+### [#U0125] 第十条 · 第二章 基本条件
+
+第十条虚拟电厂（含负荷聚合商）经营主体基本条件：（一）与电网企业签订负荷确认协议或并网调度协议，接入新型电力负荷管理系统或电力调度自动化系统。（二）具备电力、电量数据分时计量与传输条件，数据准确性与可靠性满足结算要求。（三）具备聚合可调节负荷以及分布式电源、新型储能等资源的能力。（四）具备对聚合资源的调节或控制能力，拥有具备信息处理、运行监控、业务管理、计量监管、控制执行等功能的软硬件系统。（五）聚合范围、调节性能等条件应满足福建省虚拟电厂参与市场交易相关要求。
+
+### [#U0126] 第十一条 · 第二章 基本条件
+
+第十一条分布式电源经营主体基本条件：（一）依法取得发电项目核准或者备案文件。（二）与电网企业签订负荷确认协议或并网调度协议，根据电压等级标准接入新型电力负荷管理系统或电力调度自动化（三）具备相应的计量能力或者替代技术手段，满足电力市场计量和结算的要求。
+
+### [#U0127] 第十二条 · 第二章 基本条件
+
+第十二条电动汽车充电设施经营主体基本条件：（一）具备相应的计量能力或者替代技术手段，满足电力市场计量和结算的要求。（二）有放电能力的电动汽车充电设施，与电网企业签订负荷确认协议，接入新型电力负荷管理系统。
+
+### [#U0128] 第十三条 · 第二章 基本条件
+
+第十三条智能微电网经营主体基本条件初期参照电力用户基本条件执行，后期视国家有关规定进行调整。
+
+### [#U0129] 第十四条 · 第二章 基本条件
+
+第十四条当国家政策调整或者交易规则变化导致经营主体类型或进入电力市场基本条件发生变化时，按照最新要求执
+
+### [#U0130] 第十五条 · 第三章 市场注册
+
+第十五条经营主体参与电力市场交易，应当符合基本条件，在电力交易中心办理市场注册。经营主体市场注册前应先通过电力交易平台进行企业账号或个人账号申请，并履行实名认证。企业账号还需完成本企业账号管理员的授权手续，授权方式包括法定代表人人脸识别、短信认证等。
+
+### [#U0131] 第十六条 · 第三章 市场注册
+
+第十六条经营主体市场注册按照申请、承诺、审查、公示、生效的流程办理。经营主体应提交身份认证、联系方式等信息以及相关支撑性材料等，并通过电力交易平台完整阅读并同意入市协议。售电公司市场注册条件和流程按照《售电公司管理办法》规定执行，虚拟电厂（含负荷聚合商）初期参照《售电公司管理办法》执行。
+
+### [#U0132] 第十七条 · 第三章 市场注册
+
+第十七条电力交易中心收到经营主体提交的市场注册申请和注册材料后，在 5 个工作日内进行审查，重点审查材料完整性、一致性，必要时组织对经营主体进行现场核验。对于市场注册材料不符合要求的，应予以一次性告知。
+
+### [#U0133] 第十八条 · 第三章 市场注册
+
+第十八条市场注册审查通过的发电企业、电力用户、新型储能企业、分布式电源、电动汽车充电设施经营主体无需公示，注册手续直接生效。
+
+### [#U0134] 第十九条 · 第三章 市场注册
+
+第十九条电力交易中心将市场注册生效的经营主体纳入经营主体目录，实行动态管理，按照信息披露要求向社会公布并向福建能源监管办及福建省发改委备案。
+
+### [#U0135] 第二十条 · 第三章 市场注册
+
+第二十条具有多重主体身份的经营主体，应当按经营主体类别分别进行注册。
+
+### [#U0136] 第二十一条 · 第三章 市场注册
+
+第二十一条原则上同一经营主体在同一合同周期内仅可与一家售电公司、虚拟电厂（含负荷聚合商）确立服务关系。
+
+### [#U0137] 第二十二条 · 第三章 市场注册
+
+第二十二条当国家政策调整或者交易规则变化导致市场注册信息发生变化时，电力交易中心应按照全国统一的原则组织经营主体重新注册或补充完善注册信息。
+
+### [#U0138] 第二十三条 · 第三章 市场注册
+
+第二十三条新能源发电项目根据属性不同应选择注册不同类型的经营主体，其中集中式新能源项目应选择注册成为发电企业，分布式新能源项目应选择注册成为分布式电源。
+
+### [#U0139] 第二十四条 · 第三章 市场注册
+
+第二十四条发电企业注册要求：发电企业申请注册需提交资料包括但不限于：营业执照、法定代表人信息、银行开户信息、购售电合同、并网调度协议、建设核准文件、电力业务许可证、授权交易员（即授权联系人）信息等。新投产的发电项目应在完成启动试运工作后 3 个月内（风电、光伏发电项目在并网后 6 个月内）取得电力业务许可证并及时上传电力交易平台。符合电力业务许可证豁免条件的发电企业需上传豁免证明材料。发电企业注册时应按照电力业务许可证机组信息分别注册机组。
+
+### [#U0140] 第二十五条 · 第三章 市场注册
+
+第二十五条分布式电源经营主体注册要求：若分布式电源为企事业单位、个体工商户等非自然人民事主体，注册时需要提供的资料包括营业执照或统一社会信用代码证书、法定代表人信息和联系方式、授权交易员（即授权联系人）信息等；若分布式电源为自然人，注册时需要提供的资料包括有效身份证明证件、联系方式等。分布式电源按照统一社会信用代码或有效身份证明证件号从电力交易平台提取其名下已建档立卡的分布式电源项目信息（项目名称、项目编号、发电户编号、装机容量、接入电压等级、发电消纳方式等），并按照项目分别提供与电网企业签订负荷确认协议或并网调度协议进行注册。
+
+## [第 8 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=8)
+
+### [#U0141] 第二十六条 · 第三章 市场注册
+
+第二十六条电力用户注册要求：（一）若电力用户为企事业单位、个体工商户等非自然人民事主体，注册时需要提供的资料包括营业执照或统一社会信用代码证书、法定代表人信息和联系方式、授权交易员（作为本企业账号的管理员和授权联系人）信息等；若电力用户为自然人，注册时需要提供的资料包括有效身份证明证件、联系方（二）电力用户注册时须绑定其实际用电的所有用电户号（不含居民、农业用电），履行承诺手续，实现工商业用电全电量入市。（三）国网经营区内的电力用户在电力交易平台通过统一社会信用代码或有效身份证明证件号从电网企业相关系统提取其名下执行工商业电价的用电户号，经用户自主核实确认后，选择其实际用电的工商业用电户号进行用电单元户号绑定。若用户所选的工商业用电户号已被其他用户绑定，则应自行与当前绑定该户号的入市用户协商一致后，再绑定本企业该户号。若双方就户号绑定事项无法协商一致，由用户根据自身与该入市用户之间的权责关系，自行决定是否强行绑定该户号，因此产生的纠纷由用户自行承担或处理。用户绑定该户号后，绑定关系自本企业参与市场交易的履约月起生效。（四）增量配电网及地方电网经营区内的电力用户，通过电力交易平台自主录入其实际用电的工商业用电户号并提交所在增量配电网或地方电网审核，增量配电网及地方电网应在个工作日内审核，审核通过后完成用电单元户号绑定。
+
+### [#U0142] 第二十七条 · 第三章 市场注册
+
+第二十七条新型储能企业注册要求：（一）新型储能企业注册应提交资料包括但不限于：营业执照、法定代表人信息、银行开户信息、政府核准（备案）文件、并网调度协议、购售电合同或充放电服务合同、授权交易员（即授权联系人）信息等。（二）独立新型储能项目完成注册手续后，可作为经营主体直接参与电力市场交易。（三）配建储能与所属经营主体视为一体，不单独履行注册手续，应在所属经营主体名下增加配建储能项目（单元）（四）配建储能与多个经营主体存在配建关系时，应与所有存在配建关系的经营主体签订协议，明确在唯一的经营主体名下增加配建储能项目（单元）
+
+### [#U0143] 第二十八条 · 第三章 市场注册
+
+第二十八条售电公司、虚拟电厂（含负荷聚合商）经营主体注册要求：（一）售电公司、虚拟电厂（含负荷聚合商）申请注册需提交资料包括但不限于：营业执照、法定代表人信息、银行开户信息、资产证明文件、从业人员信息及证明、经营场所和技术支持系统信息及证明、信用信息（包括信用承诺书等）及证明等材料。拥有配电网运营权的售电公司、虚拟电厂（含负荷聚合商）经营主体还需提供电力业务许可、配电网电压等级、供电范围等信息及证明材料。虚拟电厂（含负荷聚合商）除以上注册材料外，还需提供虚拟电厂系统接入证明、调节能力测试报告等。（二）资产证明文件有效期截止日期距离注册公示期满之日不得超过规定期限。审计报告应列示注册会计师行业统一监管平台的报告编码可供查验。银行流水需覆盖验资报告落款日期且截止时间不得早于电力交易中心收到完整注册材料前 2 个工作日。（三）经营场所租赁合同（协议）以及技术支持系统相关合同（协议）的期限应为 1 年及以上，且电力交易中心收到完整注册材料之日后的剩余期限不低于 6 个月。（四）虚拟电厂（含负荷聚合商）根据聚合资源主体类别可分别聚合为发电类、负荷类聚合单元。虚拟电厂（含负荷聚合商）聚合资源主体应在电力交易平台完成市场注册。（五）虚拟电厂（含负荷聚合商）办理注册时可通过电力交易平台获取电网企业相关系统传递的聚合单元、聚合资源主体以及二者关联关系等信息。
+
+### [#U0144] 第二十九条 · 第三章 市场注册
+
+第二十九条已注册生效的售电公司、虚拟电厂（含负荷聚合商）每年 3 月底前应通过电力交易平台披露其资产、人员、经营场所、技术支持系统等持续满足注册条件的信息和证明材料并进行公示，公示期为 1 个月。未按要求在 3 月底前完成年度持续满足注册条件披露的售电公司、虚拟电厂（含负荷聚合商）视为未持续满足注册条件。
+
+### [#U0145] 第三十条 · 第三章 市场注册
+
+第三十条电力交易中心按月跟踪统计售电公司、虚拟电厂（含负荷聚合商）参与交易情况。（一）对于连续 12 个月未在福建进行实际交易的售电公司、虚拟电厂（含负荷聚合商），电力交易中心按规定程序暂停其电力市场交易资格（含批发和零售市场），售电公司、虚拟电厂（含负荷聚合商）重新参与交易前须满足注册条件并申请再次公示，公示期为 10 个工作日。（二）对于未按要求持续满足注册条件的售电公司、虚拟电厂（含负荷聚合商），电力交易中心按规定程序暂停其电力批发市场交易资格，并限制其新增零售市场交易合同，并限期在个月内完成整改。限期内完成整改的，整改公示通过后恢复交易资格；限期内未完成整改的，电力交易中心按相关规定启动强制退出程序。
+
+### [#U0146] 第三十一条 · 第四章 信息变更
+
+第三十一条经营主体市场注册信息发生变化后，应在 5 个工作日内向首次注册的电力交易中心提出信息变更申请。
+
+### [#U0147] 第三十二条 · 第四章 信息变更
+
+第三十二条经营主体市场注册信息变更按照申请、承诺、审查、公示、生效的流程办理。经营主体应提交变更信息以及相关支撑性材料，若办理信息变更时其他注册信息或支撑性材料已过有效期，需要同步进行更新。经营主体法定代表人、授权交易员等信息发生变更时，应重新进行实名认证和账号授权。售电公司市场注册信息变更条件和流程按照《售电公司管理办法》规定执行，虚拟电厂（含负荷聚合商）初期参照《售电公司管理办法》执行。
+
+### [#U0148] 第三十三条 · 第四章 信息变更
+
+第三十三条信息变更主要包含以下内容：（一）经营主体身份名称变更、法定代表人（或负责人）（二）公司股东、股权结构的重大变化，因公司股权转让导致公司控股股东或者实际控制人发生变化等。（三）电力业务许可证变更、延续等。（四）发电企业机组转让、机组关停退役、机组调度关系调整、机组自备公用性质转换、机组进入及退出商业运营、机组容量调整、分布式电源档案信息变更、其他影响交易组织的关键技术参数变更等。（五）新型储能企业主体储能项目（单元）转让、储能单元容量调整、其他影响交易组织的关键技术参数变更等。（六）售电公司、虚拟电厂（含负荷聚合商）资产总额发生影响年度代理电量规模或调节能力的变化、企业高级或中级职称的专业人员变更、配电网运营资质变化、业务范围变更等。（七）电力用户用电单元新增、过户、更名、分户、并户、销户、改类等。
+
+### [#U0149] 第三十四条 · 第四章 信息变更
+
+第三十四条电力交易中心收到经营主体提交的变更申请和变更材料后，在 5 个工作日内进行审查，重点审查材料完整性、一致性。对于变更材料不符合要求的，应予以一次性告知。
+
+### [#U0150] 第三十五条 · 第四章 信息变更
+
+第三十五条市场注册信息变更审查通过的发电企业、电力用户、新型储能企业、分布式电源、电动汽车充电设施经营主体无需公示，信息变更手续直接生效。
+
+### [#U0151] 第三十六条 · 第四章 信息变更
+
+第三十六条经营主体市场注册信息发生变化未按规定时间进行变更，并造成不良影响或经济损失的，由经营主体承担相应责任。
+
+### [#U0152] 第三十七条 · 第四章 信息变更
+
+第三十七条经营主体在市场注册信息变更期间可正常参与市场交易。
+
+### [#U0153] 第三十八条 · 第四章 信息变更
+
+第三十八条分布式电源信息变更：分布式电源发生档案信息变更，变更信息由电网企业相关系统推送至电力交易中心并同步变更生效。
+
+### [#U0154] 第三十九条 · 第四章 信息变更
+
+第三十九条电力用户信息变更：（一）已入市的电力用户新增工商业用电单元的，原则上应在当月零售市场闭市之日前通过电力交易平台完成用电单元户号新增，新增生效的用电户号于次月起参与电力市场交易结算。电力用户用电单元户号新增业务流程参照本细则中第二十六条（三）、（四）有关规定执行。（二）国网经营区内电力用户办理销户、过户、并户业务导致用电单元失效的或者办理改类、减容等业务导致用电单元不再属于工商业用电性质的，原则上相关变更信息由电网企业推送至电力交易中心并同步变更生效。（三）增量配电网及地方电网经营区内的电力用户发生并户、销户、过户或者用电类别、电压等级等信息发生变化时，电力用户应通过电力交易平台自主录入用电单元变更信息并提交增量配电网及地方电网审核，增量配电网及地方电网应在个工作日内审核，审核通过后变更生效。（四）已入市电力用户因名下用电户号变化造成无有效用电单元的暂不参与结算，电网企业每月底前与电力交易中心核实确认具体名单。
+
+### [#U0155] 第四十条 · 第四章 信息变更
+
+第四十条虚拟电厂（含负荷聚合商）经营主体信息变更：虚拟电厂（含负荷聚合商）发生聚合单元、聚合资源项目以及二者关联关系新增、变更、解除时，由电网企业相关系统推送至电力交易平台并同步变更生效。
+
+### [#U0156] 第四十一条 · 第五章 市场注销
+
+第四十一条经营主体退出电力市场交易，分为申请注销和自动注销。售电公司市场注销条件和流程按照《售电公司管理办法》规定执行，虚拟电厂（含负荷聚合商）初期参照《售电公司管理办法》执行。
+
+### [#U0157] 第四十二条 · 第五章 市场注销
+
+第四十二条经营主体有下列正当理由之一的，可申请注销：（一）经营主体宣告破产，或虽未破产但被地方政府主管部门关停或主动拆除，不再发电或者用电。（二）因国家政策、电力市场规则发生重大调整，导致原有经营主体非自身原因无法继续参加市场的情况。（三）因电网网架调整，导致经营主体的发用电物理属性无法满足所在地区的电力市场进入条件。（四）经营主体所有机组关停退役的。（五）经营主体全部电量不再属于工商业用电性质的。
+
+### [#U0158] 第四十三条 · 第五章 市场注销
+
+第四十三条经营主体申请注销，应当符合正当理由，向首次注册的电力交易中心提出市场注销申请。
+
+### [#U0159] 第四十四条 · 第五章 市场注销
+
+第四十四条经营主体宣告破产，或虽未破产但被地方政府主管部门关停或主动拆除，不再发电或者用电申请市场注销的，需向电力交易中心提交相关证明文件。
+
+### [#U0160] 第四十五条 · 第五章 市场注销
+
+第四十五条国网经营区内电力用户全部电量不再属于工商业用电性质申请市场注销的，其在电网企业相关系统内应无在用的工商业用电性质计量点（以电网企业相关系统向电力交易平台返回电力用户名下无执行工商业电价的用电户号结果为。增量配电网及地方电网经营区内电力用户全部电量不再属于工商业用电性质申请市场注销的，需向电力交易中心提供所属增量配电网或地方电网出具的无工商业用电相关证明。跨电网经营区的电力用户申请市场注销的，其用电单元所在的所有电网区域应均无工商业用电。
+
+## [第 9 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=9)
+
+### [#U0161] 第四十六条 · 第五章 市场注销
+
+第四十六条经营主体申请注销按照申请、声明、审查、公示、生效的流程办理。经营主体应提交注销申请、合同处理完毕声明以及相关支撑材料。
+
+### [#U0162] 第四十七条 · 第五章 市场注销
+
+第四十七条电力交易中心收到经营主体提交的注销申请和注销材料后，在 5 个工作日内进行审查。对于注销材料不符合要求的，应予以一次性告知。
+
+### [#U0163] 第四十八条 · 第五章 市场注销
+
+第四十八条电力交易中心每年开展经营主体持续满足注册条件核验，必要时组织对经营主体进行现场核验，发现符合正当理由退出电力市场交易或工商营业执照注销、吊销且未申请市场注销的，予以自动注销处理，并报福建能源监管办、福建省发改委备案。售电公司持续满足注册条件核验按照《售电公司管理办法》规定执行，虚拟电厂（含负荷聚合商）初期参照《售电公司管理办法》执行。
+
+### [#U0164] 第四十九条 · 第五章 市场注销
+
+第四十九条经营主体自动注销由电力交易中心发起，按照公示、生效的流程办理。售电公司退出电力市场交易条件和流程按照《售电公司管理办法》规定执行，虚拟电厂（含负荷聚合商）初期参照《售电公司管理办法》执行。
+
+### [#U0165] 第五十条 · 第五章 市场注销
+
+第五十条对于即将市场注销的经营主体，其所有已签订但未履行的市场交易合同，原则上通过自主协商等方式在下一个合同履行月之前的 10 个工作日内完成处理。因市场交易合同各方造成的损失由退市的经营主体承担，或自行通过司法程序解
+
+### [#U0166] 第五十一条 · 第五章 市场注销
+
+第五十一条电力交易中心应通过电力交易平台，将经营主体市场注销信息向社会公示，公示期为 10 个工作日，公示期满无异议，在电力交易平台中予以注销，保留其历史信息 5 年。
+
+### [#U0167] 第五十二条 · 第五章 市场注销
+
+第五十二条已市场注销的经营主体再次参与电力市场交易，应在电力交易中心重新办理市场注册。
+
+### [#U0168] 第五十三条 · 第六章 异议处理
+
+第五十三条任何单位或个人对于经营主体电力市场注册存在异议，可通过异议反馈渠道向电力交易中心实名反映，需提供包括但不限于异议内容、个人真实姓名、有效联系方式等信息。异议反馈应提供相关证明材料，不得捏造事实、虚假举
+
+### [#U0169] 第五十四条 · 第六章 异议处理
+
+第五十四条对于公示期间存在异议的经营主体，电力交易中心应根据调查情况分类处理。（一）如因公示材料疏漏缺失、人员等变更而产生异议，经营主体可以补充材料申请再公示。（二）如因材料造假发生异议，经营主体自接到电力交易中心关于异议的告知之日起，5 个工作日内无法做出合理解释，电力交易中心终止其市场注册业务公示，将情况报送福建省发改委和福建能源监管办。（三）如对市场注销存在异议，经营主体可向电力交易中心说明情况，电力交易中心根据调查结果予以驳回或撤销公示。
+
+### [#U0170] 第五十五条 · 第六章 异议处理
+
+第五十五条对于公示生效后仍存在异议的经营主体，电力交易中心应继续开展调查，对于调查后不满足电力市场注册条件或注销条件的经营主体，按照前款要求处理。
+
+### [#U0171] 第五十六条 · 第六章 异议处理
+
+第五十六条电力交易中心应对实名反映人相关身份信息进行保密，不得对外泄露，并及时回复调查处理情况。
+
+### [#U0172] 第五十七条 · 第七章 监督管理
+
+第五十七条福建能源监管办和福建省发改委按职责分工，对经营主体及电力交易中心开展的电力市场注册工作进行监督
+
+### [#U0173] 第五十八条 · 第七章 监督管理
+
+第五十八条对未及时按本细则办理业务的经营主体，电力交易中心应采取提醒、公告等措施并报福建能源监管办和福建省发改委。
+
+### [#U0174] 第五十九条 · 第七章 监督管理
+
+第五十九条对于经营主体存在未按规定办理电力市场注册手续、提供虚假注册资料等严重情形的，福建能源监管办可依照《电力监管条例》第三十一条、《电力市场监管办法》第三十六条有关规定处理。对于电力交易中心存在未按照规定办理电力市场注册等情形的，福建能源监管办可依照《电力监管条例》第三十三条、《电力市场监管办法》第三十八条有关规定处理。对售电公司在注册过程中存在其他违规行为的，福建省发改委可依照《售电公司管理办法》第二十八、二十九、四十二、四十三条有关规定处理。
+
+### [#U0175] 第六十条 · 第七章 监督管理
+
+第六十条经营主体在办理电力市场注册业务过程中存在违法违规和失信行为的，纳入我省电力交易相关信用评价，福建能源监管办和福建省发改委可依法依规采取将其纳入失信管理等措施。
+
+### [#U0176] 第六十一条 · 第八章 附则
+
+第六十一条本细则由福建能源监管办、福建省发改委组织电力交易中心编制，经福建省电力市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0177] 第六十二条 · 第八章 附则
+
+第六十二条现行福建省内电力市场注册相关规定与本细则不符的，以本细则规定为准。因国家及省内政策调整，导致本细则与相关规定不符的以及本细则未尽事宜，按国家及省内最新政策规定执行。
+
+### [#U0178] 第六十三条 · 第八章 附则
+
+第六十三条本细则自发布之日起执行，并根据实际工作需求适时修订。附录名词解释.电力交易平台：本实施细则中特指福建电力交易平台。.市场注册：经营主体进入电力市场参与交易前，通过电力交易平台向电力交易机构申报基本信息并具备参与市场条件的.信息变更：经营主体对市场注册时提供的信息进行变更，或者向市场公布其他变化情况。.市场注销：经营主体退出市场时，按照交易规则，向电力交易机构申报注销申请信息并获准退出市场的过程。.用电单元：指电力用户在电力交易平台注册生效期间，由电力用户实际使用并建立绑定关系的用电户号。福建电力市场中长期交易实施细则福建电力交易中心有限公司
+
+### [#U0179] 第一条 · 第一章 总则
+
+第一条为规范福建电力中长期市场秩序，维护经营主体合法权益，确保福建电力安全可靠稳定供应，促进电力市场健康发展，根据《电力市场运行基本规则》（中华人民共和国国家发展和改革委员会令第 20 号）、《电力中长期交易基本规则》（发改能源规〔2020〕889 号）、《电力现货市场基本规则（试行）》《电力市场计量结算基本规则》（发改能源规〔2025〕976 号）和《福建电力市场运行基本规则》（闽监能市场规〔2025〕19 号）等相关规定，结合福建实际，制订本细则。
+
+### [#U0180] 第二条 · 第二章 经营主体管理
+
+第二条市场化用户注册生效后，可自主选择参与电力零售交易或电力批发交易，但不得同时参加电力批发交易和电力零售交易。其中选择参与电力批发交易的，可通过电力交易平台自主操作，完成批发市场入市风险阅知和进入批发市场真实意愿确认后，转为批发用户。
+
+## [第 10 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=10)
+
+### [#U0181] 第三条 · 第二章 经营主体管理
+
+第三条分布式电源根据国家及福建省相关政策规定，通过直接或者聚合参与市场交易，其中：选择直接参与市场的即进入批发市场。
+
+### [#U0182] 第四条 · 第二章 经营主体管理
+
+第四条分布式电源注册生效后，具备“四可”能力的，可选择直接或聚合参与市场，其中：选择直接参与市场的分布式电源，还应具备调度发电计划、AGC 系统接入等条件，提交具备调试资质的单位出具的场站 AGC 调试报告以及与相应电力调度机构的 AGC 联调测试报告。
+
+### [#U0183] 第五条 · 第二章 经营主体管理
+
+第五条已注册生效并确认进入商业运营的发电企业、独立新型储能主体及已注册生效的分布式电源、批发用户等，可参与当月开展的次月月内交易及后续月份开展的所有交易；已注册生效的售电公司、虚拟电厂运营商等，在已签约零售用户或聚合发用电资源的情况下，可参与当月开展的次月月内交易及后续月份开展的所有交易。
+
+### [#U0184] 第六条 · 第二章 经营主体管理
+
+第六条电力交易平台账号管理。（一）电力交易平台账号注册采用实名制管理，经营主体注册账号并通过实名认证后，方可登录电力交易平台并获取相应权限。（二）经营主体应妥善保管电力交易平台账号、手机号、密码、数字安全证书等信息和介质，仅限账号使用人本人使用，不得转借他人。使用人应积极采取措施防止账号信息失窃、遗失和过期失效，因怠于管理、使用不当造成的损失及法律后果由经营主体自行承担。（三）企业账号的使用方需根据国家相关法律法规、政策文件及本细则的规定，进行账号的注册、登录、使用等操作。企业账号的电力交易平台操作行为均代表经营主体的真实意愿表达，其法律责任由该账号使用方关联的经营主体承担。（四）参与批发交易的经营主体，应当办理数字安全证书或者采取同等安全等级的身份认证手段。参与零售交易的经营主体，应当使用手机短信验证码或者采取同等安全等级的身份认证手段。（五）若发现经营主体有虚假注册、网络攻击、恶意调用电力交易平台接口等不当使用行为，电力交易平台可采取账号封禁、停止账号服务等措施，由此造成的损失由经营主体自行（六）经营主体不得非法访问、非法获取或篡改电力交易平台信息，不得使用接口、外挂程序等进行数据查询、交易申报等高频操作（操作频次超过页面限制频次的，或页面对应暂无限制要求，调用频次超过 30 次/分钟、规律性调用连续 5 分钟超过 10 次/分钟），不得利用电力交易平台从事违反法律法规及电力市场交易规则的行为。发现上述情况后，电力交易机构有权查验事实，视情节严重情况采取暂停或终止交易资格、上报福建省发改委及福建能源监管办等相关措施。
+
+### [#U0185] 第七条 · 第二章 经营主体管理
+
+第七条发电企业、售电公司、虚拟电厂运营商可通过电力交易平台提交电力用户历史用电信息查询授权申请，提出授权查询时段和内容，经电力用户授权同意后方可查询相关信息。
+
+### [#U0186] 第八条 · 第三章 交易组织 / 第一节 通则
+
+第八条电力中长期交易现阶段主要开展电能量交易，包括电力直接交易、合同转让交易等，根据市场发展需要开展输电权、容量等交易。
+
+### [#U0187] 第九条 · 第三章 交易组织 / 第一节 通则
+
+第九条福建省发改委每年牵头会同相关部门编制次年度电力中长期交易方案，包括年度月度交易电量规模、发电企业准入机组容量、用户准入范围等内容。
+
+### [#U0188] 第十条 · 第三章 交易组织 / 第一节 通则
+
+第十条电力交易机构根据年度交易总体方案组织开展各类中长期交易，并提前发布交易公告。对于定期开市和连续开市的交易，交易公告应当提前至少1个工作日发布；对于不定期开市的交易，应当提前至少5个工作日发布。对应的各类中长期交易成交情况按照年度、月度、月内周期定期发布。
+
+### [#U0189] 第十一条 · 第三章 交易组织 / 第一节 通则
+
+第十一条经营主体交易电量限额由福建省发改委确定或授权电力交易机构，在交易开始前发布。其中，各经营主体参与省间交易购电的限额按全省总可购电规模上限控制，总可购电规模上限由电力调度机构根据省内负荷动态测算情况、电网安全稳定运行要求以及跨区跨省输电通道安全约束等因素综合确定后提供。
+
+### [#U0190] 第十二条 · 第三章 交易组织 / 第一节 通则
+
+第十二条各经营主体应按国家有关规定，做好中长期合同签订履约工作，年度及全年中长期合同签约电量应不低于当年年度交易方案规定的要求。
+
+### [#U0191] 第十三条 · 第三章 交易组织 / 第一节 通则
+
+第十三条同一投资主体（含关联企业）所属的售电公司及虚拟电厂运营商负荷类聚合单元每一批次年度交易的申报交易电量限额由当批次对应的交易方案明确。
+
+### [#U0192] 第十四条 · 第三章 交易组织 / 第一节 通则
+
+第十四条同一发电企业按交易单元申报，原则上：省调统调燃煤火电机组按照超超临界、超临界、亚临界三类组合形成交易单元；核电机组按照容量和批复电价相同的原则组合形成交易单元；新能源发电企业按照发电项目（以核准批复文件或者备案文件为准）形成交易单元；其余发电企业的机组以厂站为单位形成交易单元；电力用户、售电公司直接形成独立交易单元；虚拟电厂运营商以聚合单元形成交易单元。其中：发电类聚合单元的聚合范围原则上不超过同一 220 千伏变电站供电区域；负荷类聚合单元的聚合范围不超过本省范围。交易单元原则上在完整年度交易周期内不做调整。
+
+### [#U0193] 第十五条 · 第三章 交易组织 / 第一节 通则
+
+第十五条电网企业通过参与场内集中交易方式（不含撮合交易）代理购电，以报量不报价方式、作为价格接受者参与市场出清。交易默认为购电交易，如需售出已持有合同电量，电网企业需在交易申报前 1 日 17 点前登录平台改为售电交易。电网企业代理购电挂牌交易通过典型曲线方式组织开展，电网企业的申报电量先后按照代理居民、农业用户和工商业用户的典型曲线（由电网企业在交易申报 10 个工作日前公布），折算至各时段电量后开展分时段交易出清。各时段挂牌价格为当月月度集中竞价交易该时段成交价格，若某时段无价格则由交易申报前最近一次集中竞价交易加权均价确定。成交电量按照等比例方式出清，摘牌电量不足部分由当次交易准入机组按剩余限额等比例分摊。组织年度电网企业代理购电挂牌交易时，若未开展年度集中竞价交易，各时段挂牌价格为已成交的年度交易品种该时段加权均价。
+
+### [#U0194] 第十六条 · 第三章 交易组织 / 第一节 通则
+
+第十六条现阶段，虚拟电厂运营商发电类聚合单元参照集中式新能源参与中长期电能量交易，具备条件后可参与绿电交易；负荷类聚合单元按照售电公司有关要求参与中长期电能量交易和绿电交易。
+
+### [#U0195] 第十七条 · 第三章 交易组织 / 第一节 通则
+
+第十七条电力交易机构负责组织开展可再生能源电力相关交易。在中长期电力交易合同审核、电力交易信息公布等环节对承担消纳责任的经营主体给予提醒。各承担消纳责任的经营主体参与电力市场交易时，应当向电力交易机构作出履行可再生能源电力消纳责任的承诺。
+
+### [#U0196] 第十八条 · 第三章 交易组织 / 第二节 价格机制
+
+第十八条中长期电能量交易的交易价格第三方不得干预。交易价格包括脱硫、脱硝、除尘和超低排放电价。新投产发电机组的调试电量按照调试电价政策进行结算。应急备用机组因电网安全运行需要，调用期间电量按照有关规定执行。
+
+### [#U0197] 第十九条 · 第三章 交易组织 / 第二节 价格机制
+
+第十九条双边协商交易价格按照双方合同约定执行。集中交易价格按照相应价格机制形成。其中，集中竞价交易采用边际出清或者高低匹配等价格形成机制；滚动撮合交易可采用时间优先、价格优先的撮合机制形成价格，成交价格由购售双方申报价格共同确定；挂牌交易采用一方挂牌、摘牌成交的价格形成机制。
+
+### [#U0198] 第二十条 · 第三章 交易组织 / 第二节 价格机制
+
+第二十条电力用户容（需）量电价按政府主管部门的有关规定收取，遇有调整则相应调整。
+
+### [#U0199] 第二十一条 · 第三章 交易组织 / 第二节 价格机制
+
+第二十一条现货市场运行期间，批发用户按照市场化交易形成的分时电价执行，不再执行我省分时电价政策。
+
+### [#U0200] 第二十二条 · 第三章 交易组织 / 第二节 价格机制
+
+第二十二条鼓励经营主体签订中长期交易合同时申报用电曲线、反映各时段价格。为避免市场操纵以及恶性竞争，中长期交易可对申报价格或出清价格设置上、下限，价格上、下限原则上由电力市场管理委员会提出建议，报有关部门审定。完善中长期交易限价，逐步实现月度、月内等较短时间尺度中长期交易限价范围与现货市场限价贴近。
+
+## [第 11 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=11)
+
+### [#U0201] 第二十三条 · 第三章 交易组织 / 第三节 双边协商交易的组织
+
+第三节双边协商交易的组织 第二十三条经营主体按市场交易规则在规定时间内双边自由协商，在电力交易平台登记前，签订双边协议（合同），明确交易电量、交易价格及分月电量计划等。
+
+### [#U0202] 第二十四条 · 第三章 交易组织 / 第三节 双边协商交易的组织
+
+第二十四条电力交易机构按交易公告开放电力交易平台，交易双方在规定的时间内通过电力交易平台登记交易电量、交易价格、年度分月电量计划等交易信息。
+
+### [#U0203] 第二十五条 · 第三章 交易组织 / 第三节 双边协商交易的组织
+
+第二十五条电力交易机构在交易登记日结束后的下一个工作日内完成双边协商交易信息的汇总，并在汇总后的 2 个工作日内形成最终交易结果。
+
+### [#U0204] 第二十六条 · 第三章 交易组织 / 第四节 集中竞价交易的组织
+
+第四节集中竞价交易的组织 第二十六条集中竞价交易开始后，发电企业、售电公司、虚拟电厂运营商和电力用户等经营主体通过电力交易平台申报电量、价格。电网企业代理购电通过电力交易平台申报电量。电力交易平台对申报数据进行确认，并以申报截止前最后一次的有效申报作为最终申报。电网企业代理购电如遇相关政策调整，按照最新要求执行。
+
+### [#U0205] 第二十七条 · 第三章 交易组织 / 第四节 集中竞价交易的组织
+
+第二十七条集中竞价交易可采用边际价格统一出清方式或高低匹配撮合出清方式，当前采用边际价格统一出清方式，由系统自动出清结算。（一）边际价格统一出清：根据发电企业、虚拟电厂运营商发电类聚合单元申报曲线与电力用户、售电公司、虚拟电厂运营商负荷类聚合单元等经营主体申报曲线交叉点对应的价格，确定市场边际成交价格。当发电企业与电力用户或售电公司边际成交价格不一致，则按两个价格的算术平均值作为市场成交价格执行。（二）价格高低匹配撮合出清：报价最低的发电企业、虚拟电厂运营商发电类聚合单元与报价最高的电力用户或售电公司、虚拟电厂运营商负荷类聚合单元优先配对，并依次类推。已配对的发电企业与电力用户或售电公司两个报价的算术平均值为此配对成交价格。
+
+### [#U0206] 第二十八条 · 第三章 交易组织 / 第四节 集中竞价交易的组织
+
+第二十八条按照“价格优先原则”或“先价格优先、再时间优先原则”进行出清：（一）价格优先出清：按照“价格优先原则”，对发电企业、虚拟电厂运营商发电类聚合单元按照申报价格由低到高排序，对电力用户、售电公司、虚拟电厂运营商负荷类聚合单元等经营主体按照申报价格由高到低排序。当价格相同的申报电量不能全部成交时，根据申报电量按等比例原则分配成交电量。（二）先价格优先、再时间优先出清：按照“先价格优先、再时间优先原则”，对发电企业、虚拟电厂运营商发电类聚合单元按照申报价格由低到高排序、申报时间由先到后排序，对电力用户、售电公司、虚拟电厂运营商负荷类聚合单元等经营主体按照申报价格由高到低、申报时间由先到后排序。当价格相同且申报时间一致的申报电量不能全部成交时，根据申报电量按等比例原则分配成交电量。
+
+### [#U0207] 第二十九条 · 第三章 交易组织 / 第四节 集中竞价交易的组织
+
+第二十九条电力交易机构在交易出清后的 2 个工作日内，形成最终交易结果。
+
+### [#U0208] 第三十条 · 第三章 交易组织 / 第五节 挂牌交易的组织
+
+第三十条通过挂牌方式开展交易时，有意向发出要约的经营主体应将购买或出售电量的数量、价格等意向交易信息提交给电力交易机构。有意接受该交易要约的经营主体通过电力交易平台申报交易电量。
+
+### [#U0209] 第三十一条 · 第三章 交易组织 / 第五节 挂牌交易的组织
+
+第三十一条申报时间截止后，电力交易机构进行交易出清。交易出清规则可采用时间优先原则或采用等比例分配原则。挂牌交易成交电价均为挂牌价格。
+
+### [#U0210] 第三十二条 · 第三章 交易组织 / 第五节 挂牌交易的组织
+
+第三十二条电力交易机构在交易出清后的 2 个工作日内，形成最终交易结果。
+
+### [#U0211] 第三十三条 · 第三章 交易组织 / 第六节 滚动撮合交易的组织
+
+第六节滚动撮合交易的组织 第三十三条滚动撮合交易开始后，经营主体通过电力交易平台随时申报电量、价格。
+
+### [#U0212] 第三十四条 · 第三章 交易组织 / 第六节 滚动撮合交易的组织
+
+第三十四条交易采用滚动报价、撮合成交的价格形成机制申报方式，由电力交易平台按照“时间优先、价格优先”的原则进行滚动撮合成交，形成预成交结果。滚动撮合交易出清原则为：（一）购方、售方申报交易信息按照“时间优先”原则进入申报队列等待；（二）售方按照价格由低到高、同等价格时间由早到晚的原则排序，购方按照价格由高到低、同等价格时间由早到晚的原则排序；（三）当购方申报电价≥售方申报电价时，按照排序先后顺序成交；当购方申报电价＜售方申报电价时，不成交。
+
+### [#U0213] 第三十五条 · 第三章 交易组织 / 第六节 滚动撮合交易的组织
+
+第三十五条滚动撮合交易每笔成交价格=K×A+（1-K）×B（0≤K≤1），其中：购售双方申报价格中申报时间在前的报价价格为 A，申报时间在后的报价价格为 B，K 值暂定 0.5，后期由福建省发改委商福建能源监管办视实际运行情况予以调整。
+
+### [#U0214] 第三十六条 · 第三章 交易组织 / 第六节 滚动撮合交易的组织
+
+第三十六条电力交易机构在交易出清后的 2 个工作日内，形成最终交易结果。
+
+### [#U0215] 第三十七条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第三十七条现货市场运行期间，分时段交易各时段以小时为单位，全天共分为 24 个时段。多日以上交易形成的各分时段合同电量一律均分到每日，电量保留 3 位小数，尾差电量由最后一日兜底。
+
+### [#U0216] 第三十八条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第三十八条双边协商交易。购售双方在交易合同中可约定每日 24 个时段的交易电量、价格提交电力交易机构，或者按照规定的原则确定曲线分解方式及量价形成机制开展交易。
+
+### [#U0217] 第三十九条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第三十九条集中交易。（一）集中竞价、滚动撮合交易：按照 24 个时段分时段组织开展。每批次交易均分时段申报、出清，分时段交易电量均分到交易周期内每日，不可调整。日滚动撮合交易按照 D-2 日开展 D 日 24 个时段电能量交易（如遇节假日交易相应提前，每日至多开展 3 日交易，如超过 3 日则向前递推），每批次参与交易主体在同一时段仅可选定购电或售电一个交易方向。（二）挂牌交易：按照“典型曲线、一口价”的方式组织开展，典型曲线可参照一条平线、发电侧典型出力曲线或用电侧典型负荷曲线等方式确定。默认交易周期内每日曲线均相同，交易电量均分到交易周期内每日 24 个时段，不可调整。各时段合同电量保留 3 位小数，尾差电量由最后一个时段兜底。
+
+### [#U0218] 第四十条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第四十条合同调整交易。在合同调整交易中，双边协商交易可在保持合同总交易电量不变的前提下，双方协商一致后调整次月及后续月份的分月电量及电价；集中交易在同一时段内不开展分月电量调整。电网企业代理购电如遇相关政策调整，按照最新要求执行。
+
+### [#U0219] 第四十一条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第四十一条合同曲线分解。在现货未执行节点电价前，若发电企业由多台机组组成交易单元参与中长期交易的，需自行分解每台机组的中长期合同曲线，D-1 日开展 D 日中长期合同曲线分解工作（如遇节假日相应提前，每日至多开展 3 日交易，如超过 3 日则向前递推）未开展曲线分解的默认按照机组容量等比例分解的原则执行。
+
+### [#U0220] 第四十二条 · 第三章 交易组织 / 第七节 分时段交易的组织
+
+第四十二条月度、月内分时段交易限额。（一）发电侧各时段售电限额按其每小时最大可发电量扣减厂用电量及已成交合同电量确定，各类型电源厂用电率为：火电和三余 6.1%、储能 3%、核电 6.5%、海上风电 2.1%、陆上风电 2.4%、集中式光伏 1.3%、分布式光伏及其他可再生能源 0%。.新能源发电企业根据机组额定容量扣减机制电量对应容量后的最大上网能力计算每小时最大可发电量。其中光伏最大发电能力的计算时段为每日 6 时至 18 时，其它时段交易限额为.其余发电企业根据机组额定容量及检修计划计算每小时最大可发电量，其中多日交易考虑标的为标的周期覆盖范围内的检修计划。检修计划以电力调度机构在交易申报前一个工作日中午前推送的数据为准。.自备电厂还可根据自身情况于每月 20 日（如遇节假日提前）前填报参与市场容量比例，用于开展的次月月内交易和次月组织的月度交易限额计算。未填报的沿用上一次填报比例，如无历史值则默认为 0。（二）发电侧购方限额不得超过其标的周期省内分时段合同电量。（三）用电侧参与非绿电分时段交易时，其购电总限额原则上与不分时段交易一致。绿电交易用电侧各时段限额为总申报限额均分到 24 时段，具备条件后按照总限额设置。（四）用电侧售方限额不得超过其标的周期省内分时段合同电量。
+
+## [第 12 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=12)
+
+### [#U0221] 第四十三条 · 第三章 交易组织 / 第八节 交易电量调整及处理
+
+第八节交易电量调整及处理 第四十三条合同调整交易。月度以上周期的市场化双边协商交易，经营主体及电网企业代理购电在保持合同总交易电量不变的前提下，可对次月及后续月份交易合同电量进行调整，双边协商交易经双方一致同意后还可申请对交易价格进行调整。电力交易机构对交易双方提出的合同调整申请进行处理。对月度及以内周期的市场化交易，交易电量实行月结月清，不进行调整。
+
+### [#U0222] 第四十四条 · 第三章 交易组织 / 第八节 交易电量调整及处理
+
+第四十四条合同转让交易。发电侧之间、用电侧之间可以开展合同转让交易。如遇经营主体注销，可转让次月及后续月份所有电量。发电企业基数合同转让交易根据需求不定期开市，每月 10 日前电力交易机构收集转让意向并于月底前统一组织开展交易。
+
+### [#U0223] 第四十五条 · 第三章 交易组织 / 第八节 交易电量调整及处理
+
+第四十五条发电侧市场化合同电量转让的受让方应符合市场准入条件，原则上交易应符合节能减排相关要求。
+
+### [#U0224] 第四十六条 · 第三章 交易组织 / 第九节 交易合同签订和执行
+
+第九节交易合同签订和执行 第四十六条电力交易平台应当满足国家电子合同有关规定的技术要求。
+
+### [#U0225] 第四十七条 · 第三章 交易组织 / 第九节 交易合同签订和执行
+
+第四十七条电力批发经营主体之间的所有交易合同均采用电子合同方式签订，不再签署书面合同文本或交易确认单。年度及以上双边协商交易电子合同由“经营主体通过电力交易平台确认交易承诺书和合同示范文本+交易公告+交易结果”三要素构成；挂牌、集中竞价、滚动撮合等其他所有交易电子合同由“经营主体通过电力交易平台确认交易承诺书+交易公告+交易结果”三要素构成。交易承诺书和合同示范文本更新后，经营主体通过电力交易平台进行阅读确认。交易承诺书和合同示范文本一经确认后，即适用于对应交易品种的后续全部交易。
+
+### [#U0226] 第四十八条 · 第三章 交易组织 / 第九节 交易合同签订和执行
+
+第四十八条为简化工作流程，售电公司与零售用户在零售商城服务平台上签约生效后，视为已签署《零售市场供电合，不再签署书面合同。
+
+### [#U0227] 第四十九条 · 第三章 交易组织 / 第九节 交易合同签订和执行
+
+第四十九条经营主体对交易结果如有异议的，应在交易结果发布后的下一个工作日内以书面形式向电力交易机构提出，由电力交易机构会同电力调度机构在下一工作日之内给予解释和协调。
+
+### [#U0228] 第五十条 · 第三章 交易组织 / 第九节 交易合同签订和执行
+
+第五十条现阶段，虚拟电厂运营商的绿电合同电量按照分布式电源发电项目上网电量从大到小顺序分解，形成分布式电源发电项目的绿电合同电量；分布式电源发电项目的绿电合同电量与售电公司关联至零售用户的绿电合同电量按照从大到小依次匹配。后续，分布式电源发电项目的绿电合同电量通过与虚拟电厂运营商签订的绿电聚合类套餐，按相同原则进行匹配，签约电量相同时按等比例分解绿电合同电量。
+
+### [#U0229] 第五十一条 · 第四章 计量和结算
+
+第五十一条现货市场运行期间，经营主体按照我省现货交易实施细则开展结算。
+
+### [#U0230] 第五十二条 · 第四章 计量和结算
+
+第五十二条对于合同转让交易，电网企业分别与出让方和受让方按照转让交易价格结算，不影响出让方原有交易合同的结算，转让交易结算时对出让方合同电量按负值结算，对受让方合同电量按正值结算。
+
+### [#U0231] 第五十三条 · 第四章 计量和结算
+
+第五十三条电力用户各用电单元执行相同的交易电价，市场产生的相关费用按各用电单元结算电量比例分配，各用电单元电量均为零时按各用电单元容量比例分配。
+
+### [#U0232] 第五十四条 · 第五章 市场监管和风险防控
+
+第五章市场监管和风险防控 第五十四条电力交易机构、电力调度机构根据有关规定，履行市场运营、市场监控和风险防控等职责。根据福建能源监管办的监管要求，将相关信息系统接入电力监管信息系统，按照“谁运营、谁防范、谁运营、谁监控”的原则，采取有效风险防控措施，加强对市场运营情况的监控分析，按照有关规定定期向福建能源监管办、福建省发改委提交市场监控分析报告。
+
+### [#U0233] 第五十五条 · 第五章 市场监管和风险防控
+
+第五十五条当出现以下情况时，电力交易机构、电力调度机构可依法依规采取市场干预措施：（一）电力系统内发生重大事故危及电网安全的；（二）发生恶意串通操纵市场的行为，并严重影响交易结（三）市场技术支持系统发生重大故障，导致交易无法正常进行的；（四）因不可抗力电力市场化交易不能正常开展的；（五）福建能源监管办作出暂停市场交易决定的；（六）市场发生其他严重异常情况的。
+
+### [#U0234] 第五十六条 · 第五章 市场监管和风险防控
+
+第五十六条电力交易机构、电力调度机构应当详细记录市场干预期间的有关情况，并向福建能源监管办、福建省发改委提交报告。
+
+### [#U0235] 第五十七条 · 第五章 市场监管和风险防控
+
+第五十七条电力批发交易发生争议时，经营主体可自行协商解决，协商无法达成一致时可提交福建能源监管办、福建省发改委调解解决，也可提交仲裁委员会仲裁或者向人民法院提起诉讼。
+
+### [#U0236] 第五十八条 · 第六章 附则
+
+第五十八条本细则由福建能源监管办、福建省发改委组织电力交易机构制定，经福建省电力市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0237] 第五十九条 · 第六章 附则
+
+第五十九条本细则自印发之日起施行。本细则与国家政策文件规定不符的，按国家政策文件规定执行。附录：名词解释.中长期交易：符合注册基本条件的发电企业、电力用户、售电公司等经营主体，通过双边协商、集中竞价、挂牌和滚动撮合等市场化方式，开展的多年、年、多月（包括季度）、月、多日（包括旬、周）等不同周期的电力批发交易。.电力交易平台：基于电力系统及电力市场理论和电力市场运行规则，应用计算机、网络通信、信息处理技术，支撑市场运营机构开展电力市场交易的各项业务，保障经营主体参与市场权益的技术支持系统。.批发用户：直接参与电力批发市场交易的电力用户。.零售用户：参与电力零售市场交易，向售电公司购电的电力用户。.用电单元：指电力用户在电力交易平台注册生效期间，由电力用户实际使用并建立绑定关系的用电户号。.电力直接交易：符合基本条件的发电企业、电力用户、售电公司等经营主体，按照自愿参与的原则，通过双边协商、集中交易等市场化方式，开展的购售电交易。.合同转让交易：将合同全部或部分电量转让给合同之外的第三方的交易。.双边协商交易：经营主体之间自主协商交易电量、交易价格等，并通过电力交易平台进行申报确认、出清，经安全校核后形成最终交易结果。.集中竞价交易：设置交易报价提交截止时间，电力交易平台汇总经营主体提交的交易申报信息，按照市场规则进行统一的市场出清，发布市场出清结果。.挂牌交易：经营主体通过电力交易平台，将需求电量或者可供电量的数量、价格等信息对外发布要约，由符合资格要求的另一方提出接受该要约的申请。.滚动撮合交易：在规定的交易起止时间内，经营主体可以随时提交购电或者售电信息，电力交易平台按照时间优先、价格优先的原则进行滚动撮合成交。.交易单元：指经营主体参加中长期各交易品种的基本单.报价：经营主体向市场运营机构提交电量、电价申报信.市场出清：电力市场根据市场规则通过竞争定价确定交易电力、电量和电价。.电子合同：由电力交易平台根据已发布的交易结果自动生成的，用于约定交易成交各方权利义务以及交易各项条款的电子协议，电子合同具备与纸质合同相同的法律效力。.合同示范文本：根据不同的交易类型和性质而制定的含有详细标准条款的合同文本。福建省绿色电力交易实施细则福建电力交易中心有限公司
+
+### [#U0238] 第一条 · 第一章 总则
+
+第一条为贯彻落实党中央、国务院关于加快构建新型电力系统、健全绿色低碳发展机制的决策部署，充分发挥市场在资源配置中的决定性作用，推进绿色电力交易工作有序开展，促进新能源高质量发展，按照《电力中长期交易基本规则——绿色电力交易专章》（发改能源〔2024〕1123 号）和《北京电力交易中心有限公司绿色电力交易实施细则》（京电交市〔2024〕号）等文件要求，制定本细则。
+
+### [#U0239] 第二条 · 第一章 总则
+
+第二条本细则所称的绿色电力、绿色电力交易、可再生能源绿色电力证书按以下定义：（三）绿色电力（以下简称“绿电”）是指符合国家有关政策要求的风电（含分散式风电和海上风电）、太阳能发电（含分布式光伏发电和光热发电）、常规水电、生物质发电、地热能发电、海洋能发电等已建档立卡的可再生能源发电项目所产生的全部电量。（四） 绿色电力交易是指以绿电和对应环境价值为标的物的电力交易品种，交易电力的同时提供国家核发的可再生能源绿色电力证书（以下简称“绿证”）。（五）可再生能源绿色电力证书是我国可再生能源电量环境属性的唯一证明，是认定可再生能源电力生产、消费的唯一凭证，1 个绿证单位对应 1000 千瓦时可再生能源电量。
+
+### [#U0240] 第三条 · 第一章 总则
+
+第三条绿电交易应坚持绿色优先、安全可靠、市场导向的原则，充分发挥市场作用，合理反映绿电的电能价值和环境价值，引导全社会形成主动消费绿电的共识与行动。
+
+## [第 13 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=13)
+
+### [#U0241] 第四条 · 第一章 总则
+
+第四条环境价值随绿电交易由发电企业转移至电力用户，环境价值应确保唯一，不得重复计算或出售。纳入可持续发展价格结算机制的电量，不重复获得绿证收益。
+
+### [#U0242] 第五条 · 第一章 总则
+
+第五条本细则适用于福建省内绿电交易和省内经营主体参与省间绿电交易的结算。
+
+### [#U0243] 第六条 · 第二章 市场成员
+
+第六条参与绿电交易的市场成员包括福建省内的发电企业（含分布式发电主体）、电力用户、售电公司、虚拟电厂（含发电类和负荷类）等经营主体以及电网企业、电力交易机构、电力调度机构等。
+
+### [#U0244] 第七条 · 第二章 市场成员
+
+第七条根据省内电力市场建设实际，现阶段参与绿电交易的发电企业以风电（包括陆上风电、海上风电）、光伏发电项目为主，主要包括以下几类：（一）未纳入国家可再生能源补贴范围内的项目。（二）纳入国家可再生能源补贴范围内但补贴到期的项目，包括超过全生命周期合理利用小时数之外的项目，以及自并网之日起满 20 年的项目。（三）纳入国家可再生能源补贴范围内，但主动放弃补贴的项目或参与绿电交易所获高于燃煤基准电价的溢价收益等额冲抵补贴的项目（以下简称“带补贴项目”）。
+
+### [#U0245] 第八条 · 第二章 市场成员
+
+第八条参与绿电交易的电力用户主要为具有绿电消费及认证需求、愿意为环境价值付费的用电企业，主要包括直接参与的批发用户、由售电公司（或负荷类虚拟电厂，下同）代理参与绿电交易的零售用户。
+
+### [#U0246] 第九条 · 第二章 市场成员
+
+第九条电网企业为发电企业提供公平的电网接入、计量、抄表、电费结算等服务；为电力用户提供公平的报装、计量、抄表、电费结算等供电服务；为售电公司、发电类虚拟电厂等经营主体提供电费结算服务；协助发电企业提供分布式可再生能源项目的发电能力。
+
+### [#U0247] 第十条 · 第二章 市场成员
+
+第十条福建电力交易中心负责提供市场注册服务，组织省内绿电交易，出具绿电交易结算依据，协同北京电力交易中心建设和运营电力交易平台，组织开展信息披露，配合北京电力交易中心、国家能源局电力业务资质管理中心完成绿证核发、划转等相关工作。
+
+### [#U0248] 第十一条 · 第二章 市场成员
+
+第十一条电力调度机构负责提供集中式可再生能源项目的发电能力。
+
+### [#U0249] 第十二条 · 第二章 市场成员
+
+第十二条新入市经营主体通过电力交易平台及“e-交易”进行市场注册时同时开立绿电账户，已注册生效的经营主体自动获得绿电账户。绿电账户包括参与绿电交易的合同信息、结算信息以及绿电交易对应的绿证核发等信息。
+
+### [#U0250] 第十三条 · 第三章 市场准入
+
+第十三条参加绿电交易的发电企业应具备可交易绿证核发条件，并按有关要求做好国家绿证核发交易系统的建档立卡工作，取得可再生能源项目代码等项目信息。
+
+### [#U0251] 第十四条 · 第三章 市场准入
+
+第十四条分布式发电项目由发电类虚拟电厂聚合参加绿电交易。稳步推进其他发电类型的可再生能源发电企业参与绿电交易。
+
+### [#U0252] 第十五条 · 第三章 市场准入
+
+第十五条意向参加绿电交易的可再生能源发电项目应按要求向电网企业、福建电力交易中心提供可再生能源项目代码等信息，并对相关信息的真实性、准确性负责。电网企业应在收到发电项目有关信息后的五个工作日内，将项目补贴核实情况及时推送福建电力交易中心。带补贴项目还应及时确认绿电交易对应电量的补贴处理方式，电网企业依据带补贴项目选择的补贴处理方式，做好补贴冲抵、发放等工作。
+
+### [#U0253] 第十六条 · 第四章 交易组织
+
+第十六条现阶段，省内绿电交易以双边协商交易为主，不单独组织集中竞价和滚动撮合交易，适时扩展至挂牌交易；交易周期以年度（多年）、月度为主，适时缩短至月内，鼓励新能源发电企业与电力用户签订多年期购电协议，形成稳定供求关
+
+### [#U0254] 第十七条 · 第四章 交易组织
+
+第十七条绿电双边协商交易中，参与交易的主体自主协商确定交易电量（电力）、价格、环境价值偏差补偿方式等，通过电力交易平台申报、确认，按规则出清形成交易结果，交易价格应分别明确其中的电能量价格与环境价值。双边协商方式达成的年度（多年）绿电交易合同，经购售双方协商一致，通过电力交易平台可调整后续各月的合同分月电量（合同总电量不
+
+### [#U0255] 第十八条 · 第四章 交易组织
+
+第十八条在系统具备追踪溯源绿电合同转让的前提下，适时按月或更短周期开展绿电交易合同转让交易，经营主体转让合同电量时一同转让环境价值，合同出让方与受让方经营主体可自行协商确定转让绿电合同电量的电能量价格，但环境价值、环境价值偏差补偿条款需与原合同保持一致。
+
+### [#U0256] 第十九条 · 第四章 交易组织
+
+第十九条根据省内电力市场发展情况，在条件具备后推动绿电交易分时段组织开展。绿电分时段交易按照全天 24 个时段确定各时段交易电量、电能量价格和环境价值。
+
+### [#U0257] 第二十条 · 第四章 交易组织
+
+第二十条为保障电力市场平稳运行，经营主体应理性报价，交易申报的环境价值参考国内交易平台的绿证交易价格，充分体现可再生能源的环境价值和系统消纳成本的合理水平。
+
+### [#U0258] 第二十一条 · 第四章 交易组织
+
+第二十一条省内绿电交易组织流程（五）发布交易公告。对于年度（多年）的绿电交易，电力交易机构应当提前至少五个工作日发布交易公告；对于月度等周期的绿电交易，应当提前至少一个工作日发布交易公告。（六）交易申报及出清。电力交易机构按照交易规则和交易公告，组织经营主体在规定的时间内通过电力交易平台申报，并依据交易规则进行出清，形成无约束交易结果。（七）安全校核及结果发布。电力交易机构在无约束交易结果提交电力调度机构后的 2-4 个工作日（年度及以上 4 个、月度及多月 3 个，月内 2 个）内根据安全校核结果，通过电力交易平台向经营主体发布最终交易结果。电力调度机构根据电力现货市场交易模式，决定是否对中长期绿电交易开展安全校
+
+### [#U0259] 第二十二条 · 第五章 价格机制
+
+第二十二条参与绿色电力交易的电力用户，其用电价格由绿色电力交易价格、上网环节线损费用、输配电价、系统运行费用、政府性基金及附加等构成。上网环节线损费用按照电能量价格依据有关政策规则执行，输配电价、系统运行费用、政府性基金及附加按照国家及地方有关规定执行。
+
+### [#U0260] 第二十三条 · 第五章 价格机制
+
+第二十三条环境价值不纳入峰谷分时电价机制、以及力调电费等计算。
+
+## [第 14 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=14)
+
+### [#U0261] 第二十四条 · 第六章 合同签订与执行
+
+第二十四条发电企业、售电公司（或批发用户）应在交易申报前就绿证交付时间、环境价值偏差补偿方式等事项提前协商一致。
+
+### [#U0262] 第二十五条 · 第六章 合同签订与执行
+
+第二十五条售电公司应先与意向购买绿电的代理零售用户签订绿电套餐，并就环境价值偏差补偿方式、绿电合同电量等事项协商一致后，再参与批发市场绿电交易。
+
+### [#U0263] 第二十六条 · 第六章 合同签订与执行
+
+第二十六条因绿电结算电量与绿电合同电量偏差导致的环境价值偏差等，按照经营主体之间事先约定的环境价值偏差补偿等方式处理。
+
+### [#U0264] 第二十七条 · 第六章 合同签订与执行
+
+第二十七条售电公司应在福建电力交易中心规定时间内，完成零售用户绿电合同电量的关联；若未与零售用户签订绿电套餐，但向该零售用户关联绿电合同电量，则默认与该零售用户约定的、由用户承担的绿电环境价值为 0 元/兆瓦时。
+
+### [#U0265] 第二十八条 · 第七章 计量与结算
+
+第二十八条福建电力交易中心向经营主体出具绿电交易结算依据，纳入经营主体交易结算单按月发布。电网企业按照福建电力交易中心出具的绿电交易结算依据，在用户电费账单中单列环境价值费用。
+
+### [#U0266] 第二十九条 · 第七章 计量与结算
+
+第二十九条福建电力交易中心出具的经营主体绿电交易结算依据包含以下内容：（五）实际结算电量。（六）绿色电力交易合同电量、电能量价格、电能量费用。（七）电能量偏差结算费用、环境价值偏差补偿费用。（八）环境价值结算数量、价格、结算费用。（九）零售侧（含分布式发电主体，下同）绿色电力交易相关结算依据。
+
+### [#U0267] 第三十条 · 第七章 计量与结算
+
+第三十条绿电交易电能量与环境价值分开结算。
+
+### [#U0268] 第六章 环境价值部分按当月合同电量（含省间合同电量， · 正文与附件
+
+第五章绿电交易合同电能量部分（含省间绿电交易合同电能量部分）按省内市场交易相关规则开展结算。 第六章环境价值部分按当月合同电量（含省间合同电量，下同）、发电企业上网电量（新能源可持续发展价格结算机制在省内实施后，上网电量需扣除机制电量部分）、电力用户用电量三者取小的原则确定（以兆瓦时为单位取整数，尾差滚动到合同期内的次月核算），以环境价值的价格结算。其中，同一电力用户/售电公司与多个发电企业签约，总用电量低于总合同电量的，该电力用户/售电公司对应于各发电企业的用电量按总用电量占总合同电量比重等比例调减；同一发电企业与多个电力用户/售电公司签约的，总上网电量低于总合同电量时，该发电企业对应于各电力用户/售电公司的上网电量按总上网电量占总合同电量比重等比例调减。
+
+### [#U0269] 第七章 零售用户绿电交易的环境价值按照零售用户与售 · 正文与附件
+
+第七章零售用户绿电交易的环境价值按照零售用户与售电公司签订的绿电套餐参数开展结算，零售用户绿电交易的电能量按照零售用户与售电公司签订的常规电能量套餐统一结算。
+
+### [#U0270] 第八章 按照本细则及经营主体分布式电源售电合同约定， · 正文与附件
+
+第八章按照本细则及经营主体分布式电源售电合同约定，对聚合商、分布式发电主体进行结算。聚合商用于结算的电能量上网电量为聚合的分布式发电主体实际上网电量合计值，聚合商用于结算的环境价值电量为各分布式发电主体环境价值最终结算电量的合计值。
+
+### [#U0271] 第九章 售电公司的环境价值结算电量为其代理零售用户 · 正文与附件
+
+第九章售电公司的环境价值结算电量为其代理零售用户环境价值最终结算电量的合计值。发电类虚拟电厂的环境价值结算电量为其聚合分布式发电主体环境价值最终结算电量的合
+
+### [#U0272] 第三十一条 · 第十章 以环境价值最终结算电量，作为相关主体通过绿电
+
+第十章以环境价值最终结算电量，作为相关主体通过绿电交易方式完成的绿电消费量的统计依据。 第三十一条批发市场经营主体环境价值偏差补偿按照合同双方在电力交易平台约定补偿方式进行结算。
+
+### [#U0273] 第三十二条 · 第十章 以环境价值最终结算电量，作为相关主体通过绿电
+
+第三十二条参与绿电交易的发电企业与电力用户的历史发、用电量计量差错退补时，差错电量按照我省电力中长期交易规则进行电能量退补结算，已结算的绿色电力环境价值不做退补结算。
+
+### [#U0274] 第三十三条 · 第十章 以环境价值最终结算电量，作为相关主体通过绿电
+
+第三十三条环境价值费用按各用电单元结算电量等比例分配，各用电单元电量均为零时按用电单元容量等比例分配。
+
+### [#U0275] 第三十四条 · 第八章 绿证划转
+
+第三十四条参与绿色电力交易的对应绿证通过国家绿证核发交易系统，由国家能源局电力业务资质管理中心依据绿色电力交易结算信息做好绿证划转，划转后的绿证相关信息与北京电力交易中心同步。
+
+### [#U0276] 第三十五条 · 第九章 信息披露
+
+第三十五条电力交易机构通过电力交易平台开展绿电交易相关信息披露工作，并为其他市场成员创造良好的信息披露
+
+### [#U0277] 第三十六条 · 第九章 信息披露
+
+第三十六条市场成员应严格按照电力市场信息披露相关规则要求，通过电力交易平台做好信息披露工作，并对其披露信息的真实性、准确性、完整性、及时性负责。
+
+### [#U0278] 第三十七条 · 第九章 信息披露
+
+第三十七条经营主体对披露的信息内容、时限等有异议或者疑问，可向电力交易机构提出，由电力交易机构责成信息披露主体予以解释。
+
+### [#U0279] 第三十八条 · 第十章 附则
+
+第三十八条本细则由福建电力交易中心负责发布、解释和修订，其他未尽事项以省内相关的交易实施细则为准。
+
+### [#U0280] 第三十九条 · 第十章 附则
+
+第三十九条本细则自发布之日起施行，有效期两年。如遇国家政策调整，按照国家有关规定执行。经营主体在本细则实施过程中若有发现问题，请及时反馈福建电力交易中心。福建电力市场现货交易实施细则国网福建电力调度控制中心
+
+## [第 15 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=15)
+
+### [#U0281] 第一条 · 第一章 总则
+
+第一条为规范电力现货市场运营和管理，依法维护经营主体的合法权益，推进统一开放、竞争有序的电力市场体系建设，根据《中共中央国务院关于进一步深化电力体制改革的若干意见》《中共中央国务院关于加快建设全国统一大市场的意见》《关于加快建设全国统一电力市场体系的指导意见》（发改体改〔2022〕118 号）、《国家发展改革委国家能源局关于印发<电力现货市场基本规则（试行）>的通知》（发改能源规〔2023〕号）以及《国家能源局福建监管办公室福建省发展和改革委员会关于印发<福建电力市场运营基本规则（试行）>的通知》（闽监能市场规〔2023〕2 号）和有关法律、法规规定，制定本实施细则。
+
+### [#U0282] 第二条 · 第一章 总则
+
+第二条本实施细则适用于福建双边电力现货市场结算试运行的运营、管理、组织与实施。
+
+### [#U0283] 第三条 · 第一章 总则
+
+第三条国家能源局福建监管办公室（以下简称福建能源监管办）与福建省发展和改革委员会（以下简称福建省发改委）等单位和部门根据职能依法履行福建现货电能量市场监督管理
+
+### [#U0284] 第四条 · 第二章 市场成员与参与方式
+
+第二章市场成员与参与方式 第四条市场成员包括经营主体、电网企业和市场运营机构。经营主体包括各类型发电企业、电力用户（含代理购电用户）、售电公司和新型经营主体；市场运营机构包括国网福建电力调度控制中心（以下简称电力调度机构）和福建电力交易中心有限公司（以下简称电力交易机构）。
+
+### [#U0285] 第五条 · 第二章 市场成员与参与方式
+
+第五条发电侧主体按参与现货电能量市场的竞价方式，分为通过竞价上网方式参与的 A 类发电侧主体和以价格接受者方式参与的 B 类发电侧主体。集中式新能源默认以“报量不报价”方式参与；分散式风电及分布式光伏项目（以下简称分布式新能源）选择 B 类时，默认以“不报量不报价”方式参与，在具备一定条件后，可选择其他方式参与。具体如下：（一）A 类发电侧主体包括以下主体：省调直调的燃煤发电机组及选择以“报量报价”方式参与的新能源场站和虚拟电厂发电类聚合单元。其中，集中式新能源场站需一个场站只能对应一个报价项目，同时具备接收并执行调度机构的有功功率控制指令和发电计划曲线、实际发电曲线上送等常规电源机组涉网性能要求，并可根据市场出清结果，通过 AGC 功能控制发电出力。分布式新能源及虚拟电厂发电类聚合单元需具备接收并执行调度机构的有功功率控制指令和发电计划曲线、实际发电曲线上送等常规电源机组涉网性能要求，并可根据市场出清结果，通过 AGC 功能控制发电出力。（二）B 类发电侧主体包括以下主体：以“报量不报价”的方式参与，充放电功率不小于 1 万千瓦且持续时间不小于 1 小时的独立新型储能电站；若其同时参与调频辅助服务市场，默认自调度曲线为 0MW。以“不报量不报价”的方式参与的抽水蓄能电站。以“不报量不报价”的方式参与的非省调直调的燃煤发电主体（含“三余”选择以“报量不报价”方式参与的集中式新能源场站。选择以“不报量不报价”方式参与或以“报量不报价”方式直接参与的分布式新能源。其中，以“报量不报价”方式参与的分布式新能源，需具备接收并执行调度机构的有功功率控制指令和发电计划曲线、实际发电曲线上送、“可观、可测、可调、可控”等能力。选择以“报量不报价”方式参与的虚拟电厂发电类聚合单元、需求侧可调节资源。其中虚拟电厂发电类聚合单元需具备接收并执行调度机构的有功功率控制指令和发电计划曲线、实际发电曲线上送等能力，其聚合分布式新能源项目需具备“可观、可测、可调、可控”能力。
+
+### [#U0286] 第六条 · 第二章 市场成员与参与方式
+
+第六条除 A、B 类发电侧主体外的其他发电主体，包括核电、水电、LNG、生物质发电，以及处于调试阶段的新建机组等作为市场边界机组（以下简称 C 类发电侧主体）。C 类发电侧主体中长期合同外的偏差电量按照政府核定上网电价（不含补贴）、中长期交易合同均价或者相关文件规定结算。应急备用机组按照国家以及福建省有关规定执行。
+
+### [#U0287] 第七条 · 第二章 市场成员与参与方式
+
+第七条发电侧主体可按相关规则参与跨省、跨区交易。跨省、跨区交易包括但不限于：省间电力中长期交易、省间电力现货交易、华东电网备用辅助服务市场、华东电力调峰辅助服务市场以及华东地区省间双边互济交易等。
+
+### [#U0288] 第八条 · 第二章 市场成员与参与方式
+
+第八条用户侧主体包括批发用户、售电公司、电网企业代理购电、虚拟电厂负荷类聚合单元等。参与现货电能量市场的用户侧主体通过电力中长期电能量市场与发电企业签订中长期合同，以规避现货电能量市场价格波动的风险。参与现货电能量市场的电力用户的计量数据采集系统（计量以及传输），须满足参与现货电能量市场交易、结算的要求。
+
+### [#U0289] 第九条 · 第二章 市场成员与参与方式
+
+第九条用户侧主体以“不报量不报价”方式参与现货电能量市场交易及结算，合同外的偏差电量按照现货市场加权平均价结算。
+
+### [#U0290] 第十条 · 第三章 市场构成与价格
+
+第十条福建现货电能量市场由日前市场和实时市场组成。
+
+### [#U0291] 第十一条 · 第三章 市场构成与价格
+
+第十一条发电侧电能量价格根据现货电能量市场出清结果，由系统边际电价和阻塞成本组成。（一）系统边际电价指现货电能量市场无约束出清过程中，满足全省系统用电负荷预测加上联络线计划交换功率（外送为正、受入为负）时，最后一个中标容量对应的申报价格。（二）当系统发生阻塞时，采用再调度进行有约束出清，通过调增阻塞区内机组出力（约束上）和调减阻塞区外机组出力（约束下）方式消除阻塞。约束上机组调增的电量按照其报价结算，相应的调增费用称为阻塞成本。（三）约束上机组现货上网电价由无约束上网电费与阻塞成本之和，除以出清总电量得出；其他 A、B 类发电侧主体现货上网电价为系统边际电价。
+
+### [#U0292] 第十二条 · 第三章 市场构成与价格
+
+第十二条发电侧主体不参与系统边际定价的情况包括但不（一）机组已达到最大爬坡能力。（二）机组因自身原因出力不得低于某一水平，低于及等于该水平的部分不参与定价。（三）必开机组低于及等于最小出力的部分不参与定价。（四）机组处于调试（试验）阶段。（五）机组正处于从并网到最小技术出力水平，或从最小技术出力水平到解列的过程。（六）机组因自身原因，出力必须维持在某一固定水平。
+
+### [#U0293] 第十三条 · 第三章 市场构成与价格
+
+第十三条应急备用机组并网发电的电量电价按调用时段实时市场系统边际电价开展结算。
+
+### [#U0294] 第十四条 · 第三章 市场构成与价格
+
+第十四条用户侧主体实时市场结算电价按实时市场价格校验后相应时段所有 A、B 类发电侧主体上网电量和实时市场均价计算得出的加权平均价。
+
+### [#U0295] 第十五条 · 第三章 市场构成与价格
+
+第十五条参与现货市场交易的发电机组成本参数（包括启动成本、空载成本、电能量边际成本）、启动费用上下限、空载费用上下限、电能量价格上下限，作为现货市场申报、出清以及结算依据，应按照有关办法履行建议、审议和调整等程序。（一）发电机组成本参数：发电机组成本参数指基于发电机组的发电成本计算的发电成本价格（单值）或发电成本曲线。发电机组成本参数用于计算发电机组成本补偿费用，以及用于市场力检测与缓解等环节，包括启动成本、空载成本和电能量边际成本。启动成本包括冷态/温态/热态启动成本，单位为元/次。空载成本由空载能耗乘以燃料价格得出。电能量边际成本考虑边际能耗成本、燃料价格等测算得出。（二）启动费用上下限：机组启动费用上下限包括冷态/温态/热态启动费用上下限。以各类型燃煤机组冷态/温态/热态启动成本为基准值，基准值乘以启动费用上下限系数作为机组启动费用上下限。（三）空载费用上下限：基于各类型燃煤机组空载成本为基准值，基准值乘以空载费用上下限系数作为机组空载费用上下限。（四）电能量价格上下限：基于发电机组电能量边际成本等因素设置市场力检测价格、电能量价格上下限。市场力检测价格、电能量价格上下限可根据电力供需形势等市场运行情况变化进行动态调整。
+
+### [#U0296] 第十六条 · 第三章 市场构成与价格
+
+第十六条现货电能量市场的报价限值由省内价格主管部门会同有关主管部门、福建能源监管办组织制定。
+
+### [#U0297] 第十七条 · 第四章 市场衔接机制
+
+第十七条全省系统用电负荷与由省间交易形成的联络线计划之和作为现货市场竞价标的。
+
+### [#U0298] 第十八条 · 第四章 市场衔接机制
+
+第十八条参与现货市场的经营主体的省内中长期合同及所有外送合同仅作为结算依据，现货交易采用全电量集中竞价，中长期交易结果及跨省、跨区交易中形成的省间交易结果不作为电力调度机构执行依据。
+
+### [#U0299] 第十九条 · 第四章 市场衔接机制
+
+第十九条现货电能量市场运行期间，对 A 类发电侧主体中的调频机组进行机会成本补偿。
+
+### [#U0300] 第二十条 · 第四章 市场衔接机制
+
+第二十条电网企业代理购电的偏差电量按照现货市场加权平均价结算。
+
+## [第 16 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=16)
+
+### [#U0301] 第二十一条 · 第五章 日前市场
+
+第二十一条日前机组组合指电力调度机构在 D-1 日，根据发电侧主体在 D-1 日对 D 日的交易申报数据和 D 日市场边界条件，采用安全约束机组组合（Security-Constrained Unit Commitment，）模型，优化出清 D 日的机组开机初步组合，在此基础上综合考虑电网安全、新能源出力及联络线送受电等因素，进行机组组合实用化复核，确定 D 日机组组合。日前市场指电力调度机构在 D-1 日，根据经营主体的交易申报数据和 D 日市场边界条件，采用安全约束经济调度（Security-Constrained Economic Dispatch，SCED）模型，优化出清经营主体在运行日（D 日）96 个时段的现货电量和电价。日前市场出清结果不作为结算依据。法定公休日和节假日前，电力调度机构可连续组织多日日前市场交易。
+
+### [#U0302] 第二十二条 · 第五章 日前市场
+
+第二十二条日前市场交易流程如下：（一）D-1 日 -，参与现货电能量市场交易的独立新型储能电站、报量不报价参与的新能源场站、报量不报价参与的虚拟电厂发电类聚合单元等完成 D 日的自调度曲线申报。（二）D-1 日前，电力调度机构发布 D 日的全省用电负荷预测、联络线计划、C 类发电侧主体预排发电计划总曲线等信（三）D-1 日 -，A 类发电侧主体完成 D 日省内现货电能量市场报价。（四）D-1 日前，电力调度机构根据 A 类发电侧主体在 D-1 日对 D 日的电能量报价，采用安全约束机组组合（SCUC）模型出清 D 日的机组开机初步组合，在此基础上经机组组合实用化复核后确定 D 日机组组合。编制 D 日发电预计划，并根据发电预计划和富余发电能力，按照省间现货规则确定并发布相关市场交易限额。（五）D-1 日 -，参与省间现货交易的发电侧主体完成 D 日省间日前现货市场报价。（六）D-1 日前，电力调度机构按照省间现货规则，校验经营主体申报数据合理性并报送上级电力调度机构。（七）D-1 日前，电力调度机构公布未来 7 天电力平衡提示信息。（八）D-1 日前，上级电力调度机构开展 D 日省间现货出清，并发布出清结果。（九）D-1 日前，华东分中心组织包括但不限于 D 日华东电网备用、华东电力调峰辅助服务等交易，并发布出清结果。（十）D-1 日前，电力调度机构根据 A 类发电侧主体在 D-1 日对 D 日的电能量报价以及上级调度机构发布的联络线正式计划，采用安全约束经济调度（SCED）开展 D 日日前市场出清，并根据出清结果编制和发布运行日（D 日）发电计划。上级调度机构未按时下发联络线正式计划时，SCUC、SCED 及信息披露等相关流程相应顺延。
+
+### [#U0303] 第二十三条 · 第五章 日前市场
+
+第二十三条日前市场网络拓扑采用考虑设备停役计划后的全省 220 千伏及以上网络。设备停役计划包括网络检修计划，以及为保障安全必须采取的预防性停役。220 千伏以下电压等级接入的发电侧主体及新型经营主体等采用等值接入的方式处理。
+
+### [#U0304] 第二十四条 · 第五章 日前市场
+
+第二十四条日前市场的负荷预测包括：全省系统发电负荷预测、全省系统用电负荷预测和统调用电母线负荷预测。（一）全省系统发电负荷预测由全省系统用电负荷预测加上联络线计划交换功率（外送为正、受入为负）形成。（二）全省系统用电负荷预测综合考虑因素包括但不限于：历史相似日负荷、工作日类型、气象因素、用户用电需求变化、各地区供电企业负荷预测、节假日或社会重大事件影响、需求侧响应及有序用电等情况。（三）统调用电母线负荷预测主要范围为 220 千伏变电站主变高压侧有功负荷。
+
+### [#U0305] 第二十五条 · 第五章 日前市场
+
+第二十五条 C 类发电侧主体及不报量不报价方式参与的 B 类发电侧主体的发电计划预测由电力调度机构协同发电企业共同完成，作为日前市场竞价的边界条件优先安排。包括：（一）电力调度机构做好不报量不报价参与的分布式新能源及抽水蓄能电站的短期、超短期功率预测。（二）电力调度机构根据来水情况，协调各水电发电侧主体按照水能利用和调峰效率最大化原则，考虑防洪、环保、生活、灌溉、通航、养殖等需求编制水电企业短期、超短期发电计划。（三）电力调度机构根据燃气来气预测，按照燃气高效使用、保障电网安全、促进清洁能源消纳的原则编制 LNG 机组发电计划。（四）电力调度机构在可再生能源充分消纳的基础上，兼顾核电消纳，编制核电发电计划。（五）调试阶段的新建机组出力根据其调试计划编制。
+
+### [#U0306] 第二十六条 · 第五章 日前市场
+
+第二十六条电力调度机构依据《福建省电力系统调度规程》以及上级电力调度机构对系统运行备用留取的要求，综合考虑负荷变化、新能源出力波动、主要故障预想、重要保供电要求、联络线外送潜在需求等情况，制定发电侧运行正备用（包括事故备用和负荷备用）和负备用要求，作为安全约束机组组合（SCUC）的约束条件。特殊保电时期，电力调度机构可根据系统安全运行需要和电力保供应要求，调整各类型备用的约束限值。
+
+### [#U0307] 第二十七条 · 第五章 日前市场
+
+第二十七条电力调度机构基于所掌握的运行日边界条件，提出调管范围内的电网安全约束，作为日前市场优化出清的边界电网安全约束边界条件包括但不限于：线路可用容量、断面可用容量、发电机组（群）必开必停约束、发电机组（群）出力上下限约束等。未做特殊说明时，日前市场按照将断面潮流控制在不超日前信息披露所发布的断面可用容量的 100%进行日前市场出清。（一）线路可用容量和断面可用容量出现以下情况时，电力调度机构可调整线路可用容量、断面可用容量：.因上级调度指令要求或系统安全运行需要，将线路、断面潮流控制在指定值以内。.为保障电网安全运行，断面安全裕度可根据天气情况、保电要求、新能源消纳等情况进行调整。.其他保障电网安全可靠供应，要求将线路、断面潮流控制在指定值以内。（二）发电机组（群）必开约束以下情况，电力调度机构可设置必开机组（群）:.因电压、潮流等系统安全需要，必须开机并网并保持运行状态的机组。.因保供电、保供热、保民生或政府部门要求，需要提高安全裕度而增开或维持运行状态的机组。.经电力调度机构批复，需要开展试验、调试的机组，或在日某些时段固定出力的机组。.其他保障电力安全可靠供应、维持清洁能源消纳需要开机运行的机组。（三）发电机组（群）必停约束以下情况，电力调度机构可设置必停机组（群）:.因保障系统安全运行需要停运的机组。.处于计划检修、临时检修、事故停机或缺煤停机等状态的.不具备并网条件的机组。.不满足环保要求，经电力平衡分析后具备安排停机条件的（四）发电机组（群）出力上下限约束出现以下情况时，电力调度机构可设置发电机组（群）出力上下限约束：.因系统安全约束，需要限制出力上下限的发电机组（群）.因保供电、保供热、保民生或政府要求，需要提高安全裕度将出力控制在上下限值以内的发电机组（群）.根据电网安全运行要求或新能源消纳，需要在运行日某些时段限制出力上下限的发电机组（群）.其他保障电网安全可靠供应需要限制出力上下限的发电机
+
+### [#U0308] 第二十八条 · 第五章 日前市场
+
+第二十八条 A 类发电侧主体中的省调直调燃煤发电机组以“报量报价”方式参与日前现货电能量市场，申报内容及要求如（一）D 日 96 点最小和最大技术出力、典型开机曲线、典型停机曲线、机组升降坡速率、日最大启停次数、机组最早并网时间、机组最早解列时间、启动费用（元/次）、空载费用（元/小时）等，参见附录二、三。.原则上，机组最小技术出力和最大技术出力以并网调度协议约定的数值为准，安控机组最小技术出力按网调规定执行，热电联产机组（含非热电联产的供热机组，下同）按其实际供热情况申报 96 点保证供热的最低出力和供热工况下的最高出力。热电联产机组应报送 D 日热电联产机组编号。.机组升降坡速率不低于并网调度协议约定要求。.机组最早并网时间默认为每天 ，机组最早解列时间默.启动费用：包括热态启动费用、温态启动费用、冷态启动费用，代表发电机组从不同状态启动时所需要的费用，单位为元/次，三者之间的大小关系为：冷态启动费用＞温态启动费用＞热态启动费用。机组申报的启动费用不得超过启动费用上下限范围。.空载费用：空载费用是指发电机维持同步转速、输出电功率为零需要消耗的燃料费用，单位为元/小时。机组申报的空载费用不得超过空载费用上下限范围。（二）运行日（D 日）机组的电能量报价，参见附录四：.电能量报价按容量采用多段式连续报价，总段数暂定不超过 10 段，每段需申报出力起点（MW）、出力终点（MW）以及该区间报价（元/MWh）.第一段出力起点为机组的最小技术出力,最后一段出力终点为机组的最大技术出力；每段报价的出力起始点必须为上一段报价段的出力终点；申报的出力起点和出力终点需为整数值，每段出力区间不小于 10MW；每段报价均包含出力终点值，均不包含出力起点值。最小技术出力及以下、热电联产机组供热最低出力及以下均默认为 0 元/MWh。.申报的价格不得超过现货电能量市场的报价上下限范围，报价-出力曲线必须单调非递减。（三）机组报价需经市场力检测。通过市场力检测的发电机组电能量报价视为有效报价，可直接参与市场出清；未通过市场力检测的发电机组采用市场力缓解措施处理后，方可参与市场出
+
+### [#U0309] 第二十九条 · 第五章 日前市场
+
+第二十九条报量报价方式参与日前现货电能量市场的新能源场站按照项目、虚拟电厂发电类聚合单元按照 220kV 聚合单元进行申报，电能量申报要求如下：（一）电能量报价按容量采用多段式连续报价，总段数暂定不超过 10 段，每段需申报出力起点（MW）、出力终点（MW）以及该区间报价（元/MWh）；发电能力上限曲线。（二）第一段出力起点为 0MW，最后一段出力终点为新能源项目的装机额定容量；每段报价的出力起始点必须为上一段报价段的出力终点；每段报价均包含出力终点值，均不包含出力起点（三）申报的价格不得超过现货电能量市场的报价上下限范围，报价-出力曲线必须单调非递减。（四）机组报价需经市场力检测，具体办法与 A 类燃煤机组市场力检测办法一致，市场力检测价格采用 1000MW 等级煤电机组市场力检测价格。
+
+### [#U0310] 第三十条 · 第五章 日前市场
+
+第三十条报量不报价参与的新能源场站按照项目、报量不报价参与的虚拟电厂发电类聚合单元按照 220kV 聚合单元申报日自调度曲线，在满足电网安全运行条件下优先出清。
+
+### [#U0311] 第三十一条 · 第五章 日前市场
+
+第三十一条独立新型储能电站参加现货电能量市场交易，需申报 D 日自调度曲线，在满足电网安全运行和新能源优先消纳的条件下优先出清。
+
+### [#U0312] 第三十二条 · 第五章 日前市场
+
+第三十二条经营主体需在规定时间内向市场运营机构提交申报信息，迟报、漏报或不报者均默认采用最近一次有效申报信息作为申报信息。
+
+### [#U0313] 第三十三条 · 第五章 日前市场
+
+第三十三条日前市场 A 类发电侧主体中的省调直调燃煤发电特殊机组出清机制如下：（一）必开机组必开机组在必开时段内机组状态为开机，不参与机组组合计算优化，必开机组最小必开出力曲线未做特别说明时，取机组申报的最小技术出力，必开机组最小出力之上的发电能力根据发电机组的电能量报价参与优化出清。（二）热电联产机组申报了运行日供热计划的热电联产机组，在运行日的机组状态为开机，不参与机组组合计算优化。在确保民生供热需求、电网安全稳定、电力平衡情况、调峰调频等基本需要的前提下，热电联产机组在其申报的实际供热情况最低出力和最高出力之间的发电能力，根据机组的电能量报价参与优化出清。（三）调试（试验）机组批复同意运行日调试（试验）计划的发电机组，在调试（试验）时段内的机组状态为开机。在调试时段内，调试（试验）机组应申报其出力计划曲线，经电力调度机构校核确认曲线后，作为固定出力机组运行；或申报出力上下限，根据机组的电能量报价参与市场优化出清。调试日其余时段，调试（试验）机组根据机组的电能量报价参与市场优化出清。（四）处于开停机过程的机组处于开机状态的发电机组，在机组并网后升功率至最小技术出力期间，发电出力为其对应状态下的典型开机曲线，不参与优处于停机状态的发电机组，在机组从最小技术出力降功率至与电网解列期间，发电出力为其典型停机曲线，不参与优化。（五）最小连续开机时间内机组发电机组开机运行后，在其最小连续开机时间内，原则上安排其连续开机运行，最小技术出力之上的发电能力根据发电机组的电能量报价参与优化出清。
+
+### [#U0314] 第三十四条 · 第五章 日前市场
+
+第三十四条应急备用机组开启后由电力调度机构作为必开机组按实际需要编制发电曲线。
+
+### [#U0315] 第三十五条 · 第五章 日前市场
+
+第三十五条已注册生效并进入商业运营且尚未参与中长期市场的新投产燃煤机组，申报容量段按最小技术出力至额定容量平均分为 8 段，申报价格按照 0 元/兆瓦时至相应容量等级的市场力检测价格上限平均分为 8 段，从最小技术出力开始每段容量段对应从 0 价开始的每段报价，作为其参与日前市场的出清依据。
+
+### [#U0316] 第三十六条 · 第五章 日前市场
+
+第三十六条 D-1 日，电力调度机构根据 A 类发电侧主体在-1 日对 D 日的电能量报价，采用安全约束机组组合（SCUC）模型出清得到 D 日的机组初步组合，在此基础上，经机组组合实用化复核后确定 D 日机组组合。安全约束机组组合必须满足系统平衡约束、系统正负备用约束、机组（群）出力上下限约束、线路（断面）潮流约束、必开（必停）机组约束、机组升（降）坡速率约束、机组日最大启停次数、机组最小连续运行时间、机组最小连续停机时间、机组固定出力约束等。安全约束机组组合（SCUC）数学模型详见附录五。
+
+### [#U0317] 第三十七条 · 第五章 日前市场
+
+第三十七条在机组组合出清过程中，出现多台边际机组时，综合考虑机组煤耗、环保等因素，按社会福利最大化及以下原则确定开停机，直至满足需求。（一）报价成本计算公式启动费用  空载费用 T   (Ck  其中： Pbk 、 Pak 、 Ck 分别为机组第 k 个报价段的出力上下界、报价， Pbl 、 Pal 分别为机组第 l 个报价段出力上下界，T 表示选定报价成本计算周期。（二）开机原则已停运机组按启动费用、空载费用、电能量电费计算报价成本，按以下原则安排开机：.按报价成本从小到大顺序安排开机。.在报价成本相同时，按机组装机容量从大到小顺序安排开.在报价成本、机组装机容量都相同的情况下，按机组已停机天数从大到小顺序安排开机。（三）停机原则已运行机组按空载费用、电能量电费计算出报价成本，按以下原则安排停机：.按报价成本从大到小顺序安排停机。.在报价成本相同时，按机组装机容量从小到大顺序安排停.在报价成本、机组装机容量都相同的情况下，按机组已在运天数从大到小顺序安排停机。
+
+### [#U0318] 第三十八条 · 第五章 日前市场
+
+第三十八条 D-1 日，电力调度机构采用安全约束经济调度（SCED）模型开展日前市场出清：（一）日前市场出清指利用发电侧主体 D-1 日对 D 日申报的电能量价格出清 A 类发电侧主体的出力曲线和价格。（二）电力调度机构将全省发电预测曲线，扣减 B 类、C 类发电侧主体运行日预测发电计划曲线，形成运行日 A 类发电侧主体现货电能量市场竞价空间。（三）安全约束经济调度（SCED）必须满足系统平衡约束、机组（群）出力上下限约束、线路（断面）潮流约束、机组升（降）坡速率约束、机组固定出力约束等。安全约束经济调度（SCED）的数学模型详见附录六。
+
+### [#U0319] 第三十九条 · 第五章 日前市场
+
+第三十九条在日前市场出清过程中，出现多台边际机组时，按照每一台边际机组当前报价区间剩余可用出力占所有边际机组当前报价区间剩余可用出力总和的比例，分配中标电量。
+
+### [#U0320] 第四十条 · 第五章 日前市场
+
+第四十条电力调度机构依据规程、规范，制定机组（群）出力上下限约束、线路（断面）潮流约束等安全约束条件。在日前市场出清过程中，电力调度机构可针对安全校核无法满足要求的时段，采取调整运行边界、安全约束条件、实施有序用电以及电力调度机构认为有效的措施，重新出清得到满足安全约束的交易结果。
+
+## [第 17 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=17)
+
+### [#U0321] 第四十一条 · 第五章 日前市场
+
+第四十一条日前市场安全校核包括电力平衡校核、基态潮流校核与静态安全分析。若安全校核无法满足要求，电力调度机构可采取调整运行边界、调整机组组合及约束、组织有序用电以及其他有效手段，并重新出清得到满足安全约束的交易结果。
+
+### [#U0322] 第四十二条 · 第五章 日前市场
+
+第四十二条若电网运行边界条件在运行日之前发生重大变化，并且可能影响电网安全稳定运行、电力正常有序供应和清洁能源消纳时，电力调度机构可根据电网运行的最新边界条件或要求，基于发电机组的日前报价，对运行日的发电调度计划（包含机组开机组合以及机组出力预计划）进行调整或重新出清市场，并将调整后的发电调度预计划下发至各发电企业。电网运行边界条件重大变化情况包括但不限于：（一）因天气原因、实际负荷走势等发生较大变化而需要调整运行日负荷预测。（二）发生机组非计划停运（含出力受限）情况。（三）发电机组检修计划延期或调整。（四）电网输变电设备出现故障、临时检修、检修计划延期或调整。（五）省间联络线计划发生较大变化。（六）新能源出力较预测发生较大变化。（七）政府临时下达的保电或环保要求等。
+
+### [#U0323] 第四十三条 · 第五章 日前市场
+
+第四十三条 D-1 日前，市场运营机构向经营主体发布日的电网运行信息，作为经营主体申报的参考。主要信息包括：（一）全省用电负荷预测 96 点曲线。（二）联络线 96 点送受电计划曲线。（三）C 类发电侧主体 96 点预排发电计划总曲线。（四）系统 96 点竞价空间。（五）必开必停机组名单及总容量。（六）电网设备检修计划。（七）关键输电断面可用容量。
+
+### [#U0324] 第四十四条 · 第五章 日前市场
+
+第四十四条 D-1 日前，电力调度机构根据安全约束经济调度（SCED）结果编制并发布 D 日发电计划。主要信息包括：（一）省调直调、许可发电侧主体，按单机、或全厂、或流域 96 点发电计划曲线。（二）A 类发电侧主体日前市场的 96 点出清电量和电价。（三）日前市场的系统边际电价。
+
+### [#U0325] 第四十五条 · 第六章 实时市场
+
+第四十五条实时市场是电力调度机构根据运行日（D 日）系统最新实际运行边界及经市场力缓解后的发电侧主体在 D-1 日对 D 日电能量报价，采用安全约束经济调度（SCED）模型，优化出清经营主体在运行日（D 日）96 个时段的发电曲线。
+
+### [#U0326] 第四十六条 · 第六章 实时市场
+
+第四十六条电力调度机构在系统实际运行前开展实时市场。
+
+### [#U0327] 第四十七条 · 第六章 实时市场
+
+第四十七条实时市场交易流程如下：（一）运行日（D 日）T-30 时刻前，季调节性能以下的水电厂、报量不报价参与的新能源场站可根据最新预测，滚动更新时刻后的发电计划并报送电力调度机构。（二）运行日（D 日）T-20 时刻前，实时市场考虑最新的电网运行状态、超短期系统负荷预测曲线、最新联络线计划曲线、水电和报量不报价参与的新能源超短期发电计划等信息，按照安全约束经济调度（SCED）模型，形成机组 T 至 T+15 时刻的实时出清结果，并于 T-15 时刻前下发各发电侧主体及推送交易平台。（三）运行日后一日（D+1 日），启动实时市场价格校验，推送机组实时市场出清价格及触发二级价格限值后等比例缩小后的价格。
+
+### [#U0328] 第四十八条 · 第六章 实时市场
+
+第四十八条运行日后一日（D+1 日）电力调度机构开展实时市场价格校验，检查实时市场出清价格的完整性及正确性；如果出清价格计算不完整或不正确，需重新出清计算，得到校正之后的出清结果，并向经营主体披露相关信息。（一）如果实时市场出清的计算程序故障导致出清价格计算不完整或不正确，采用与运行日计算同样的边界条件数据，重新对出清价格计算不完整或不正确的时段进行计算。（二）如果实时市场出清的边界条件数据导致出清价格计算不完整或不正确，采用可用数据源（包括但不限于能量管理系统、调度员日志、原始遥测数据等）的数据完成边界条件数据准备，重新对出清价格计算不完整或不正确的时段进行计算。（三）如果出现其他导致电价计算不正确的情况，则采用可实现的方式修正错误原因，重新对出清价格计算不完整或不正确的时段进行计算。
+
+### [#U0329] 第四十九条 · 第六章 实时市场
+
+第四十九条实时市场网络拓扑采用考虑设备停役计划后的全省 220 千伏及以上网络。设备停役计划包括网络检修计划，以及为保障安全必须采取的预防性停役。220 千伏以下电压等级接入的发电侧主体及新型经营主体等采用等值接入的方式处理。
+
+### [#U0330] 第五十条 · 第六章 实时市场
+
+第五十条实时市场的负荷预测包括：全省系统超短期发电负荷预测、全省系统超短期用电负荷预测和统调超短期用电母线负荷预测。（一）全省系统超短期发电负荷预测由全省系统超短期用电负荷预测加上实时联络线计划交换功率（外送为正、受入为负）（二）全省系统超短期用电负荷预测综合考虑因素包括但不限于：历史相似日负荷、工作日类型、气象因素、用户用电需求变化、各地区供电企业负荷预测、节假日或社会重大事件影响、需求侧响应及有序用电等情况。（三）统调超短期用电母线负荷预测主要范围为 220 千伏变电站主变高压侧有功负荷。
+
+### [#U0331] 第五十一条 · 第六章 实时市场
+
+第五十一条在实时运行中，为确保电网安全稳定运行，可将安全稳定断面的可用容量按照一定比例留出裕度。
+
+### [#U0332] 第五十二条 · 第六章 实时市场
+
+第五十二条当 A 类发电侧主体的物理运行参数与日前市场相比发生较大变化时，发电侧主体需及时向电力调度机构申请修改，并经电力调度机构同意后生效。主要包括以下信息：（一）开机阶段每 15 分钟计划出力曲线（从并网至最小稳定技术出力）（二）停机阶段每 15 分钟计划出力曲线（从当前出力至解（三）最新的预计并网/解列时间。（四）机组出力上/下限变化情况。（五）调试（试验）机组出力变化情况。（六）机组发生故障，需对机组实时发电出力计划进行调整的情况。（七）其他可能影响电力供应以及电网安全运行的物理参数变化情况。
+
+### [#U0333] 第五十三条 · 第六章 实时市场
+
+第五十三条发电机组自开机并网时刻起，电力调度机构可按照经营主体预先报送的典型开机曲线或采用经营主体当日报送的预计出力曲线，滚动修改实时发电计划直至出力上升至最小稳定技术出力；从最小稳定技术出力至正式交付调度前，经营主体应滚动报送实时发电计划。发电机组停机过程中，电力调度机构可按照经营主体预先报送的典型停机曲线或采用经营主体当日报送的预计出力曲线，滚动修改机组发电计划，直至机组出力降为零并与电网解列。
+
+### [#U0334] 第五十四条 · 第六章 实时市场
+
+第五十四条实时市场运行时，发电机组的并网/解列时间原则上与日前市场报送的并网/解列时间保持一致。若需变更并网/解列时间时，分当日并网/解列和次日并网/解列等情况考虑。当日可并网/解列的，根据机组最新申报的预计并网/解列时间，对机组并网/解列时间参数进行修改，经电力调度机构审核同意后，以修改后的参数进行实时市场出清计算。推迟至次日并网/解列的，经电力调度机构审核同意后，可于次日并网/解列，价格按照该机组最近一个有效报价参与实时市场优化出清。次日内仍未并网/解列，按照本实施细则参与日前市场申报。
+
+### [#U0335] 第五十五条 · 第六章 实时市场
+
+第五十五条原则上，实时运行时 A 类发电侧主体出力上下限约束与日前市场一致。因机组自身原因导致出力上下限变化时，发电侧主体应及时向电力调度机构申报机组出力上下限及受限原因，经电力调度机构审核同意后，按照修改之后的出力上下限进行实时市场出清计算。
+
+### [#U0336] 第五十六条 · 第六章 实时市场
+
+第五十六条机组在运行中因自身原因发生非计划停运、非计划降出力情况，发电侧主体应及时更新机组的预计出力曲线并报送电力调度机构。电力调度机构将机组更新后的预计出力曲线纳入实时市场，按照相关规定对发电侧主体进行考核并做好记录。
+
+### [#U0337] 第五十七条 · 第六章 实时市场
+
+第五十七条原则上，发电机组调试及试验计划应按照日前发电计划执行，特殊情况下，电力调度机构可进行调整，包括：因发电机组自身要求、电力电量平衡或电网安全稳定约束要求等
+
+### [#U0338] 第五十八条 · 第六章 实时市场
+
+第五十八条运行日机组发生故障停运，分当日恢复和次日恢复等情况考虑。当日可恢复并网的，经电力调度机构审核同意后，可于当日并网。次日可恢复并网的，经电力调度机构审核同意后，可于次日并网，价格按照该机组最近一个有效报价参与实时市场优化出清。其他情况，按照本实施细则参与日前市场申报。
+
+### [#U0339] 第五十九条 · 第六章 实时市场
+
+第五十九条实时市场 A 类发电侧主体中的省调直调燃煤发电特殊机组出清机制如下：（一）必开机组日前市场中确定为必开的发电机组，在实时市场中的相应时段同样视为必开机组。必开机组最小必开出力曲线未做特别说明时，取机组申报的最小技术出力，必开机组最小出力之上的发电能力根据发电机组的电能量报价参与优化出清。（二）热电联产机组在确保民生供热需求、电网安全稳定、电力平衡情况、调峰调频等基本需要的前提下，热电联产机组在其申报的实际供热情况最低出力和最高出力之间的发电能力，根据机组的电能量报价参与优化出清。日前确定的热电联产机组在日内原则上不允许更换或调整，实时运行中若热电联产机组发生故障或非计划停运而不具备供热条件时，发电侧主体可向电力调度机构申请更换本电厂内的供热机组，并申报 96 点保证供热的最低出力和供热工况下的最高出力，经电力调度机构许可后可进行更换，供热下限至供热上限之间的发电能力正常参与实时市场出清。发生故障（未停运）的热电联产机组视同非供热机组参与实时市场出清，机组出力上下限相应更改。（三）调试（试验）机组批复同意运行日调试（试验）计划的发电机组，在调试（试验）时段内的机组状态为开机。在调试时段内，调试（试验）机组应申报其出力计划曲线，经电力调度机构校核确认曲线后，作为固定出力机组运行；或申报出力上下限，根据机组的电能量报价参与市场优化出清。调试日其余时段，调试（试验）机组根据机组的电能量报价参与市场优化出清。（四）处于开停机过程的机组处于开机过程中的发电机组，在机组并网后升功率至最小稳定技术出力期间，发电出力为其预先报送的典型开机曲线或以机组当前实时出力为起点报送的开机计划出力曲线，不参与优化。机组正式交付调度后，从下一交易时段起，按照其电能量报价参与实时电能量市场优化出清。处于停机过程中的发电机组，在机组从最小技术出力降功率至与电网解列期间，发电出力为其预先报送的典型停机曲线或以机组当前实时出力为起点报送的停机计划出力曲线，不参与优化。（五）最小连续开机时间内机组发电机组开机运行后，在其最小连续开机时间内，原则上安排其连续开机运行，最小技术出力之上的发电能力根据发电机组的电能量报价参与优化出清。
+
+### [#U0340] 第六十条 · 第六章 实时市场
+
+第六十条日前市场中确定为开机的应急备用机组，在实时市场中的同样视为开机机组。在实时市场，应急备用机组原则上按日前计划曲线发电，电力调度机构可按实际需要调整发电曲线。
+
+## [第 18 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=18)
+
+### [#U0341] 第六十一条 · 第六章 实时市场
+
+第六十一条已注册生效并进入商业运营且尚未参与中长期市场的新投产机组，按日前市场出清原则，安排发电计划曲线。
+
+### [#U0342] 第六十二条 · 第六章 实时市场
+
+第六十二条在实时市场出清过程中，出现多台边际机组时，按照每一台边际机组当前报价区间剩余可用出力占所有边际机组当前报价区间剩余可用出力总和的比例，分配中标电量。
+
+### [#U0343] 第六十三条 · 第六章 实时市场
+
+第六十三条机组在实时运行中因发生故障异常需要对机组出力进行调整时，发电侧主体可向电力调度机构提出申请，经电力调度机构同意后进行出力计划调整。故障异常处理时段内机组出力固定为经电力调度机构同意的发电出力值，相应时段内该机组不参与市场定价，作为市场价格接受者。故障异常处理结束后，发电侧主体须及时向电力调度机构申请恢复，电力调度机构同意后解除机组出力固定，从下一交易时段开始，按照机组电能量报价参与实时市场优化出清。
+
+### [#U0344] 第六十四条 · 第六章 实时市场
+
+第六十四条实时市场安全校核包括电力平衡校核、基态潮流校核与静态安全分析。若安全校核无法满足要求，电力调度机构可采取调整运行边界、调整机组组合及约束、组织有序用电以及其他有效手段，并重新出清得到满足安全约束的交易结果。
+
+### [#U0345] 第六十五条 · 第六章 实时市场
+
+第六十五条实时运行调整（一）实时运行调整触发条件当系统发生下列情况之一时，电力调度机构可根据系统运行需要进行调整：.电力系统频率、电压、区域控制偏差（ACE）超过规定范围.电力系统调频容量、备用容量已经或预判无法满足系统安全运行要求时。.电网输送断面或输变电设备潮流发生重载、越限或检修任务开展前需对上述元件潮流进行预控时。.电力系统发生一、二次设备缺陷或电网故障，可能影响电网安全时。.市场技术支持系统及外围自动化通信设备发生缺陷或故障，导致短时间内无法正常出清或结果无法正确下发执行时。.根据政府部门规定或相关要求实施天然气用气量管控、能耗管控、水库水位控制等情形时。.上级电力调度机构要求实施电网实时运行调整时。.电力调度机构为保证电网安全运行认为需要进行调整的其他情形。（二）实时运行调整措施实时运行中，当系统发生异常事件满足实时运行调整触发条件时，电力调度机构应按照安全第一的原则处理，无需考虑经济性。处置结束后，受影响的发电机组以当前的出力点为基准，恢复参与实时市场出清计算。电力调度机构可以采取以下措施调整运行方式：.临时调整机组组合或者调整机组发电计划，包括调试机组终止调试等。.指定发电机组投入或者退出 AGC。.调整电网接线方式。.调整设备停复役计划。.调整省间联络线的受电计划。.采取负荷管理措施。.修改实时备用等市场运行相关参数。.电力调度机构认为有效的其他手段。若发生机组跳闸事故，电力调度机构应立即视电网运行情况调出系统备用、申请应急调度支援等，必要时开展事故拉限电等措施，尽快恢复系统频率，控制联络线输送功率在规定范围内。实时运行过程中市场主体出现违反系统安全和相关规程规定时，电力调度机构应对经营主体行为及时记录。（三）市场运营机构应向经营主体披露实时运行调整情况相关信息。
+
+### [#U0346] 第六十六条 · 第六章 实时市场
+
+第六十六条偏差考核费用（一）偏差考核费用计算并网主体全天各时段日内计划曲线与实际出力曲线之间差值的积分为其偏差电量。煤电、燃气、核电以机组为单位，水电、抽蓄、储能以电厂为单位。单位计费周期内机组或电厂电量偏差率=单位计费周期内火电机组或电厂偏差电量/单位计费周期内机组或电厂实际发电量电量偏差率大于 2%，则按以下公式进行偏差电量考核：机组或电厂偏差电量考核费用=  1 ×机组或电厂偏差电量×当月电网企业代理购电价格。 1 为偏差考核调节系数，可根据国家政策和市场实际运行情况调整。（二）曲线偏差免考核情形.由于流域内上游水电站非计划调整出力、电网需要等原因造成水电站出力偏差可免考核，电力调度机构和电厂等相关单位应做好情况记录备查。.核电、燃气机组因环境温度影响导致曲线偏差，经调度机构同意可免考核。.其余曲线偏差免考核情形按“并网运行管理实施细则”中曲线偏差免考核情形执行。（三）风电场、光伏电站按“并网运行管理实施细则”中风电场、光伏电站风电、光伏功率预测准确率相关条款进行考核。（四）并网主体出力偏差考核费用奖励给同时段提供 AGC 调频服务的机组提供调频服务机组的奖励费用=∑（电厂出力偏差考核费用×提供调频服务机组的调频里程/提供调频服务机组的总调频里
+
+### [#U0347] 第六十七条 · 第七章 成本补偿费用处理机制
+
+第七章成本补偿费用处理机制 第六十七条成本补偿费用包括调频机组机会成本补偿、特殊机组补偿和机组启动补偿费用。其中，机组启动补偿费用是指根据机组冷温热态开机计算其应补偿的费用。
+
+### [#U0348] 第六十八条 · 第七章 成本补偿费用处理机制
+
+第六十八条现货电能量市场运行期间，A 类发电侧主体中的调频机组，对相比其日内计划多发的电量，且运行日当月的月度集中竞价交易加权均价 P月竞均价 （若未开展当月月度集中竞价交易，则采用此前最近一次集中竞价交易加权均价，下同）高于系统边际价时进行调频机会成本补偿，计算方法为该时刻机组多发积分电量与运行日当月的月度集中竞价交易加权均价和系统边际价的正价差的乘积进行补偿；对相比其日内计划少发的电量，且运行日当月的月度集中竞价交易加权均价低于系统边际价时进行机会成本补偿，计算方法为该时刻机组少发积分电量与系统边际价和运行日当月的月度集中竞价交易加权均价的正价差的乘积进行补偿。机组进行调频试验期间，不开展机会成本补偿。调频机会成本补偿费用由除优发电源外已在交易平台注册结算的发电侧主体按当月结算电量比例进行分摊。分摊计算公式如下：各发电侧主体调频机会成本补偿分摊费用＝该发电侧主体月度结算电量/发电侧主体月度结算电量之和×月度调频机会成本补偿费用之和。
+
+### [#U0349] 第六十九条 · 第七章 成本补偿费用处理机制
+
+第六十九条特殊机组补偿费用计算（一）特殊机组补偿费用主要包括运行成本补偿费用以及安控机组补偿费用。（二）运行成本补偿费用因系统运行需要开机的应急备用机组，以及 A 类发电侧主体中的省调直调燃煤发电机组，因系统运行需要在机组组合正式结果发布后按电力调度机构指令临时安排开机机组（补偿时段从并网发电时刻至下一个计划编制日当日 ），或在实时市场因系统运行需要按电力调度机构指令调整出力的机组，以及异动单或福建电网稳定运行规定明确的限出力的机组，若其在市场中的收益无法覆盖其生产运行所产生的成本费用，对其开展运行成本费用补偿。运行成本补偿费用以小时为单位进行计算，该小时内个时段任一时段实际执行调令，该小时内 4 个时段均计入补偿费用计算。.运行成本计算运行日当天，发电机组 i 在 j 小时的运行成本按照下式计算：运行成本 ,i  P成本 ,i   QiA, j.其中，R运行成本,i 表示发电机组 i 在运行日的运行成本，P成本,i 为发电机组 i 的发电平均成本，暂取运行日当月的月度集中竞价交易加权均价， QiA, j.r 为 A 类发电侧主体 i 在 j 小时的实际上网电量。.市场收益计算运行日当天，发电机组 i 在第 j 小时的市场收益按照下式计算：市场收入i  R合同电费i, R实时偏差i,其中， R市场收入i 表示发电机组 i 在运行日的市场收益， R合同电费类发电侧主体 i 在 j 小时的中长期合同电费， R实时偏差为 A 类发电侧主体 i 在 j 小时的实时偏差电费。.运行成本补偿费用计算发电机组每小时的运行成本补偿费用根据该小时发电机组运行成本费用与该小时市场收益的差值进行计算。发电机组运行成本补偿费用按照下式计算：运行成本补偿费用,i  max  R运行成本 ,i , j  R市场收入i , j ,0其中， R运行成本补偿费用,i 表示发电机组 i 在运行日应获得的运行成本补偿费用。（三）安控机组补偿费用安控机组补偿费用是在实时市场因系统运行需要，电力调度机构临时调高安控机组的出力下限，若该时段的现货价格低于运行日当月的月度集中竞价交易加权均价则给予补偿。安控机组补偿费用以小时为单位进行计算，该小时内 4 个时段任一时段实际执行调令，该小时内 4 个时段均计入补偿费用计算。如安控机组被固定出力，仅获得运行成本补偿费用，不予补偿安控机组补偿费用。安控机组补偿费用按照下式计算：安控机组补偿费用,i  max  Q出力下限i , j  Q原出力下限i , j  1  厂用率  P月竞均价  Pi ,Aj.m  ki ,0 min 1, max 1  Qi ,省内中长期及所有省间合同 / QiA.r ,其中， R安控机组补偿费用,i 为安控机组 i 在运行日应获得的安控机组补偿费用； Q出力下限, j 为安控机组 i 在第 j 小时调高后出力下限的积分发电量， Q原出力下限, j 为安控机组 i 在第 j 小时原出力下限的积分发电量；,Aj.m 为安控机组 i 在 j 小时现货实时市场出清电价的算术平均值，若当日触发二级价格限价机制，则用缩小后的价格。 ki 表示安控机组 i 在运行日内的补偿系数，按日计算， Qi ,省内中长期及所有省间合同表示安控机组 i 的省内中长期及所有省间合同电量，QiA.r 为安控机组 i 的实际上网电量。（四）费用分摊特殊机组补偿费用以月度为单位，由已在交易平台注册结算的发电侧主体按照当月结算电量比例分摊。各发电侧主体补偿费用分摊费用＝该发电侧主体月度结算电量/发电侧主体月度结算电量之和×月度特殊机组补偿费用之（五）电力调度机构应披露触发特殊机组补偿费用机组的原因及出力限值变化情况。
+
+### [#U0350] 第七十条 · 第七章 成本补偿费用处理机制
+
+第七十条启动补偿费用计算（一）启动补偿费用计算现阶段，参与启动补偿费用计算的为 A 类发电侧主体，后续视市场发展情况，适时引入其他类型发电侧主体。在运行日内，发电机组实际状态从停机状态变为开机状态，计为一次启动，每次启动均计算相应的启动费用。发电机组在运行日的启动费用根据其在日前市场申报的启动费用进行计算。发电机组的实际并网时间在运行日内时，根据相应的启动费用计算该运行日的启动补偿费用。当停机时间＜热态启动停机时间时，启动费用为发电机组在日前市场中申报的热态启动费用。当热态启动停机时间≤停机时间≤温态启动停机时间时，启动费用为发电机组在日前市场中申报的温态启动费用。当停机时间＞温态启动停机时间时，启动费用为发电机组在日前市场中申报的冷态启动费用。若发电机组在运行日内出现一次以上的启动过程，根据每一次启动的实际停机时间信息计算相应的启动费用。发电机组 i 的启动成本费用按下式计算：启动补偿,i  ki   Ron _ cos t ,i , min 1,max 1  Qi ,省内中长期及所有省间合同 / QiA.r  ,0表示发电机组 i 在运行日内的补偿系数，按日计算，U 表示发电机组 i 在运行日内纳入运行补偿费用计算的总启动次数，需扣除本细则所述的不纳入启动补偿费用计算范围的情形；_ cos t ,i ,u 表示发电机组 i 在运行日内第 u 次启动对应的申报启动费用，Qi ,省内中长期及所有省间合同表示发电机组 i 的省内中长期及所有省间合同电量，QiA.r 为 A 类发电侧主体 i 的实际上网电量；当 QiA.r 为 0 时，补偿系数 ki 直接置 0。（二）不纳入启动补偿费用计算范围的情形下述机组在运行日产生的启动费用不纳入启动补偿费用的计算范围：. 发生跳闸再开机的机组。. 非系统运行原因开机的机组（含热电联产机组）
+
+### [#U0351] 第七十一条 · 第七章 成本补偿费用处理机制
+
+第七十一条启动补偿费用分摊启动补偿费用以月度为单位，由用户侧主体（电网企业代理的工商业用户、批发用户、售电公司、虚拟电厂负荷类聚合单元）及已在交易平台注册结算的发电侧主体按照当月结算电量比例各主体启动补偿费用分摊费用＝该主体月度结算电量/（发电侧主体月度结算电量之和+用户侧主体月度结算电量之和）×月度机组启动补偿费用之和。
+
+### [#U0352] 第七十二条 · 第七章 成本补偿费用处理机制
+
+第七十二条成本补偿费用按日或者按月进行发布，经营主体按照日清分和月结算的规定时间在当月进行核对及反馈意见，逾期视为无异议，后续月份不再开展重算及退补。
+
+### [#U0353] 第七十三条 · 第八章 市场计量
+
+第七十三条经营主体应根据市场运行需要安装符合国家和行业规程规范、直购电厂电能计量器具及设备选用导则的计量装置。计量单机容量 100MW 及以上发电机组上网贸易结算电量的电能计量装置和电网企业之间购销电量的 110kV 及以上电能计量装置应配置型号、准确度等级相同的主副两只电能表。主、副表应当有明确标志，运行中主副表不得随意调换，以主表计量数据作为结算依据，副表计量数据作为参照。电网企业负责本供电营业区内所有用于交易结算（含发电企业上网交易电量）的电能表的计量管理。
+
+### [#U0354] 第七十四条 · 第八章 市场计量
+
+第七十四条按机组参与现货市场交易的发电侧主体的计量装置应具备计量每台机组上网电量的功能。其中：单台主变对应单台发电机组配置时，发电企业应在主变高压侧安装计量装置；单台主变对应多台发电机组配置时，除在主变高压侧安装计量装置外，发电企业还需在各发电机组出口和相应机组的高厂变处安装计量装置。
+
+### [#U0355] 第七十五条 · 第八章 市场计量
+
+第七十五条现货电能量市场的计量依据能量管理系统、计量数据采集系统等自动化系统采集的实时数据。电网企业应按照电力市场结算要求定期将发电企业、电力用户、网间关口电能计量装置记录的电量数据传送给电力交易机构，作为结算依据，出现计量数据缺失时，由计量数据采集系统按照电量数据拟合办法对缺失数据进行拟合并作为结算依据，具体拟合规则详见附录七《电能示值数据拟合规则》
+
+### [#U0356] 第七十六条 · 第九章 市场结算
+
+第七十六条清分时段（一）发电侧主体以每 60 分钟为一个计量、清分时段。对于暂不具备分时计量条件、纳入优发保障性电源、未选择直接参与或聚合参与市场的分布式新能源等发电侧主体，可以月为计量、清分时段。（二）批发用户、售电公司和虚拟电厂负荷类聚合单元以每分钟为一个计量、清分时段。对于暂不具备分时计量条件的批发用户和零售用户，将实抄日电量平均分配至 24 点，作为清分的计量数据。（三）电网企业代理购电暂以月为计量、清分时段，具备条件后以每 60 分钟为一个计量、清分时段。
+
+### [#U0357] 第七十七条 · 第九章 市场结算
+
+第七十七条结算周期（一）电力批发市场对于发电企业、批发用户、售电公司、电网企业代理购电、虚拟电厂等经营主体采用“日清分、月结算”或“月清分、月结算”模式，即按日或按月进行市场化交易结果清分；按月进行市场化交易电费结算，生成月结算依据。（二）电力零售市场（含聚合类零售套餐）以月度为周期开展零售用户、分布式新能源结算，生成月结算依据。
+
+### [#U0358] 第七十八条 · 第九章 市场结算
+
+第七十八条结算电量及电价（一）现货电能量市场涉及的电量量纲为兆瓦时，保留 3 位小数；电价量纲为元/兆瓦时，保留 3 位小数；电费量纲为元，保留 2 位小数。（二）对于 A、B 类发电侧主体的上网电量，可以由全厂上网电量按照主变高压侧上网电量比例分解到机组形成。（三）电力用户各用电单元执行相同的交易电价，偏差考核费、辅助服务费等按各用电单元结算电量比例分配，各用电单元电量均为零时按各用电单元容量比例分配。（四）结算计算中涉及的现货实时市场电价、合同电价若存在相关结算限价政策，均采用限价后电价参与计算。
+
+### [#U0359] 第七十九条 · 第九章 市场结算
+
+第七十九条日清分流程如下：（一）D+1 日前，电力调度机构将 A 类发电侧主体参与跨省跨区日前、日内交易的电量和电价按照每 15 分钟一组数据向电力交易机构和经营主体发布。遇法定公休日和节假日，电力调度机构发布多日的出清结果。（二）D+1 日前，电力调度机构按照每 15 分钟一组数据向电力交易机构和经营主体发布 D 日用于结算的实时市场出清结果，包括：.A 类发电侧主体参与实时市场的原始电价及触发二级价格限值后等比例缩小后的价格。.实时市场的原始系统边际电价及触发二级价格限值后等比例缩小后的价格。（三）D+2 日内，电网企业、配售电公司将 D 日经营主体的用于清分的分时电量数据推送至电力交易机构。（四）D+3 日内，电力交易机构开展 D 日的现货日清分计算，并于 D 日后第 4 日（D+4 日）内发布实时市场清分结果，经营主体若有异议应在日清分数据发布后 1 个工作日内提出，逾期视为无异议。（五）遇特殊情况和节假日，结算相关工作顺延，其中结算单发布遇到周末和节假日时，相关结算单顺延至下一个工作日发
+
+### [#U0360] 第八十条 · 第九章 市场结算
+
+第八十条月结算流程如下：（一）每月初 2 日内，电网企业、配售电公司将批发用户和零售用户的月度结算电量、月度调平电量推送至电力交易机构。（二）每月初 6 日内，电力交易机构完成零售用户月度清分结算，并发布至零售用户。（三）每月初 8 日内，电力交易机构将日清分结果进行月度汇总，形成各批发用户和售电公司的月度结算依据。（四）每月初 10 日内，电力交易机构向电网企业提供批发用户、零售用户、售电公司最终的结算结果，电网企业、配售电公司收到电力交易机构提供的结算结果后按照合同约定和法律法规开展电费结算和收支。（五）每月初 5 个工作日内，发电企业与电网企业完成上网电量和调平电量的抄录计算。（六）每月初 8 个工作日内，电力交易机构将日清分结果进行月度汇总，形成发电企业月度结算依据，并发布至发电企业进行确认。（七）发电企业在月度结算依据发布后，对结算数据进行核对确认，如有异议应在 24 小时内反馈电力交易机构，逾期则视同无异议。（八）每月初 10 个工作日内，电力交易机构向电网企业提供最终的结算依据。电网企业根据电力交易机构提供的结算依据计算最终的结算电费。（九）电网企业根据厂网双方确认的电费账单、发电企业开具的增值税发票，及时足额支付发电企业电费。电费原则上一次性支付，在发电企业向电网企业开具发票后 5 个工作日内，由电网企业将当期电费全额支付给发电企业。电网企业经与发电企业协商一致后，也可分两次支付。第一次支付不低于该期电费的 50%，付清时间不得超过发电企业向电网企业开具发票后 5 个工作日，第二次付清时间不得超过发电企业向电网企业开具发票后 10 个工作日。（十）月结算遇法定公休日和节假日可顺延，顺延最多不超过 2 日。月结期间，日清分流程可根据实际情况适当推迟。
+
+## [第 19 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=19)
+
+### [#U0361] 第八十一条 · 第九章 市场结算
+
+第八十一条电网企业可对批发用户、零售用户开展电费预结算，其中：批发用户先按其中长期交易合约均价及实际用电量进行预结算并收费，若批发用户未参与中长期交易则按照所有批发用户的中长期合约均价进行预结算并收费；零售用户先按所有售电公司的中长期合约均价进行预结算并收费。批发用户、零售用户月度结算依据正式发布后，形成的最终结算结果与预结算结果之间的差额电费随次月电费发行。
+
+### [#U0362] 第八十二条 · 第九章 市场结算
+
+第八十二条电能量电费计算（一）A类发电侧主体电能量电费包括合同电费 R合同电费偏差电费 R实时偏差、月度调平电费 T调平电费电能电费 R合同电费 R实时偏差 T调平电费.合同电费 R合同电费按照 A 类发电侧主体的中长期合同曲线的电量与电价逐笔进行结算的电费。.省内合同  其中：K 为合同笔数，j 为合同曲线时段， QKA.,ci , j 、 PKA,.ic, j 为 A 类发电侧主体 i 在 j 时段第 K 笔中长期合同的电量和电价。其中省间合同包括了通过市场化或者非市场化手段形成的跨省、跨区外送合同，当省间日清分结果具备下发及省内衔接结算的条件时，合同电量按照省间下发的各时段实际执行电量开展结算。.实时偏差电费 R实时偏差类发电侧主体在该时段实际上网电量和合同电量产生的偏差电量按照该时段的该主体的实时市场均价结算的电费。, j.实时偏差  QiA, j,r  QiA, j..实时偏差   QiA, j.实时偏差  Pi ,Aj.其中： Q A.实时偏差, j 为 A 类发电侧主体 i 在 j 时段现货实时市场偏差结算电量， QiA, j.r 为 A 类发电侧主体 i 在 j 时段的实际上网电量，,Aj.m 为 A 类发电侧主体 i 在 j 时段现货实时市场出清电价的算术平（二）B类发电侧主体电能量电费包括省内合同电费 R合同电费实时偏差电费 R实时偏差、月度调平电费 T调平电费电能电费 R合同电费 R实时偏差 T 调平电费.合同电费 R合同电费按照 B 类发电侧主体的中长期合同曲线的电量与电价逐笔进行结算的电费。.合同电费  其中：K 为合同笔数，j 为合同曲线时段， QKB.,ci , j 、 PKB,.ic, j 为 B 类发电侧主体 i 在 j 时段第 K 笔中长期合同的电量和电价（绿电合同按照电能量电价）。.实时偏差电费 R实时偏差类发电侧主体在该时段实际上网电量和合同电量产生的偏差电量按照该时段的该主体的实时市场均价结算的电费。, j.实时偏差  QiB, j, r  QiB, j..实时偏差   QiB, j.实时偏差  Pi ,Bj.其中： Q B .实时偏差, j 为 B 类发电侧主体 i 在 j 时段现货实时市场偏差结算电量， QiB, j.r 为 B 类发电侧主体 i 在 j 时段的实际上网电量，,Bj.m 为 j 时段现货实时市场系统边际电价的算术平均值。（三）C 类发电侧主体电能量电费包括合同电费 R合同电费偏差电费 R实时偏差、月度调平电费 T调平电费电能电费  R合同电费  R 实时偏差  T 调平电费.合同电费 R合同电费按照 C 类发电侧主体的中长期合同曲线的电量与电价逐笔进行结算的电费：.合同电费  其中：K 为合同笔数，j 为合同曲线时段， QKC ,.ic, j 、 PKC,.ic, j 为 C 类发电侧主体 i 在 j 时段第 K 笔中长期合同的电量和电价（绿电合同按照电能量电价）。.实时偏差电费 R实时偏差类发电侧主体在该时段实际上网电量和合同电量产生的偏差电量按照政府核定上网电价（不含补贴）、中长期交易合同均价或者相关文件规定电价结算的电费：.实时偏差   (QiC, j.r  QiC, j.c )  PiC,其中：Qi , j 为 C 类发电侧主体 i 在 j 时段的实际上网电量，Pi ,为 C 类发电侧主体 i 在 j 时段的偏差结算电价。其中参与市场交易的发电主体实际上网电量和合同电量产生的正偏差电量按照政府核定上网电价和当月月度集中竞价 j 时段的成交价格取低值结算，如 j 时段无价格则由最近一次集中竞价交易加权均价确定。负偏差电量按照该结算单元在 j 时段对应的中长期交易合同均价结算。未直接参与市场交易的优发保障性电源的发电企业正、负偏差电量按照政府核定上网电价（不含补贴）结算。应急、调试机组（含已商运暂未参与中长期的机组）按照相关文件规定结算。（四）未选择直接参与或者聚合参与市场的分布式新能源发电项目，月度实际上网电量按照当月发电侧实时市场同类项目的加权平均价格结算，初期为风电和光伏两类。（五）聚合参与的分布式新能源发电项目，根据我省零售交易和新能源入市政策的相关文件，按照聚合类零售套餐、机制电价政策和实际上网电量开展结算。（六）用户侧主体电能量电费包括合同电费 R合同电费、实时偏差电费 R实时偏差、月度调平电费 T调平电费电能电费  R合同电费  R实时偏差  T 调平电费.合同电费 R合同电费按照用户侧主体的中长期合同曲线的电量与电价逐笔进行结算的电费：.合同电费  其中：K 为合同笔数，j 为合同曲线时段， QKF,.ic, j 、 PKF,i.c, j 为用户侧主体 i 在 j 时段第 K 笔中长期合同的电量和电价（绿电合同按照电能量电价）。.实时偏差电费 R实时偏差用户侧主体在该时段的实际用电量和合同电量产生的偏差电量按照该时段的现货实时市场加权平均价结算的电费：.偏差电费   (QiF, j.r  QiF, j.c ) 其中：QiF, j .r 为用户侧主体 i 在 j 时段的实际用电量， Pj 为第时段现货实时市场加权平均价。（七）现货实时市场加权平均价第 j 时段现货实时市场加权平均价为该时段 A 类及直接参与市场的 B 类发电侧主体实际上网电量和实时市场均价计算得出的加权平均价。（八）实时市场同类项目的加权平均价格 P风 、 P光 、 P聚合单元风为该月直接参与市场的风电发电侧主体所有时段的实际上网电量和实时市场均价计算得出的加权平均价。风   (Qi风, j .r Pi ,风j .m )   Qi风光为该月直接参与市场的光伏发电侧主体所有时段的实际上网电量和实时市场均价计算得出的加权平均价。光   (Qi光, j .r Pi ,光j .m )   Qi光聚合单元为该月直接参与市场的发电类聚合单元所有时段的实际上网电量和实时市场均价计算得出的加权平均价。聚合单元   (Qi聚合单元 Pi聚合单元)   Qi聚合单元（九）月度调平电费各类经营主体调平电量包括：分时结算电量累计值与月度结算电量的差额电量、按规则纳入当月调平电量的退补电量等。调平电量按以下方式进行结算。.A、B 类发电侧主体的月度调平电量按照当月现货实时市场加权平均价结算， Pj 中的 j 为当月所有时段。,G调平电费  Ti ,G调平电量 .C 类发电侧主体的月度调平电量按照该发电侧主体政府核定上网电价（不含补贴）或者相关文件规定电价结算。,G调平电费  Ti ,G调平电量  Pi.核定.用户侧主体的月度调平电量按照当月现货实时市场加权平均价结算， Pj 中的 j 为当月所有时段。,F调平电费  Ti ,F调平电量 （十）市场调节类费用市场调节类费用在现货市场初期为：发用两侧中长期超（缺）额回收费用，参与回收的主体包括：发电侧为燃煤发电主体（含“三余”）；用户侧为直接购电的批发用户、售电公司、虚拟电厂负荷类聚合单元、电网企业代理购电（工商业）。
+
+### [#U0363] 第八十二条 · 第九章 市场结算
+
+燃煤发电主体（含“三余”）和用户侧中长期超（缺）额回收以每 60 分钟为一个计算时段开展统计，其中电网企业代理购电（工商业）中长期超（缺）额回收的计算时段与其计量、清分时段保持一致。新能源非机制电量（月度实际上网电量扣减机制电量后的电量）获利回收费用，参与回收的主体包括：直接参与市场的新能源场站和虚拟电厂发电类聚合单元。以月度为一个计算时段开展统计。以上回收费用按月进行汇总返还结算。.燃煤发电主体（含“三余”）中长期缺额回收发电侧主体i在j时段所有合同结算电量除以发电侧主体i在时段实际上网电量为其中长期签约比例，比例下限值为 1 （＜ 1 ≤1）。当中长期签约比例低于 1 时，缺额电量按照发电侧主体i在j时段的实时市场均价与j时段的合同计算均价（按照发电侧主体i在j时段的合同结算均价、参与回收的同类参考主体在j时段的合同结算均价两者取大）的价差进行获利费用回收，价差为负数时不启动回收，回收电费按照负值计入结算依据。当发电侧主体i在j时段的合同电量小于等于 0 时，则取参与回收的同类参考主体在j时段的合同结算均价参与计算。发电侧同类参考主体目前分为省调直调燃煤、非省调直调燃煤（包括三余）两种类型。当 Q.实际上网电量. j  1  Qi合同电量.j 且 Pi实时市场均价.j  Pj合同计算均价时，发电缺额电量.j  Q.实际上网电量. j  1  Qi合同电量发电缺额回收.j  Qi发电缺额电量 Pi实时市场均价.j  Pj合同计算均价 发电缺额回收月度费用   Ri发电缺额回收.用户侧中长期缺额回收用户侧主体i在j时段所有合同结算电量除以用户侧主体i在时段实际用电量（其中电网企业代理购电（工商业）为扣除优发溢出后的用电量）为其中长期签约比例，比例下限值为 2 （＜ 2 ≤1）。当用户侧主体i在j时段中长期签约比例低于 2 时，缺额电量按照j时段的合同计算均价（按照用电侧主体i在j时段的合同结算均价、参与回收的所有批发用户、售电公司、虚拟电厂负荷类聚合单元在j时段的合同结算均价两者取小，其中电网企业代理购电（工商业）按照其自身的合同结算均价）与用户侧主体i在j时段的现货实时市场加权平均价的价差进行获利费用回收，价差为负数时不启动回收，回收电费按照正值计入结算依据。当用户侧主体（不包括电网企业代理购电（工商业））i在时段的合同电量小于等于 0 或者结算均价为 0 时，则取参与回收的所有批发用户、售电公司、虚拟电厂负荷类聚合单元在j时段的合同结算均价参与计算。电网企业代理购电（工商业）在时段的合同电量小于等于 0 或者结算均价为 0 时，则取电网企业代理购电（工商业）月内交易组织前最近一次集中竞价交易在j时段的交易均价参与计算。当 Q.实际用电量. j  2  Qi合约电量.j 且 Pj合同计算均价  Pi实时市场加权均价用电缺额电量.j  Q.实际用电量. j  2  Qi合同电量用电缺额回收.j  Qi用电缺额电量 Pj合同计算均价  Pi实时加权均价用电缺额回收月度费用   Ri用电缺额回收.燃煤发电主体（含“三余”）中长期超额回收发电侧主体i在j时段所有合同结算电量除以发电侧主体i在时段实际上网电量为其中长期签约比例，比例上限值为 3 （＜ 3 ≤2）。当发电侧主体i在j时段中长期签约比例高于 3 时，超额电量按照j时段的合同计算均价（按照发电侧主体i在j时段的合同结算均价、参与回收的同类参考主体在j时段的合同结算均价两者取小）与发电侧主体i在j时段的实时市场均价的价差进行获利费用回收，价差为负数时不启动回收，回收电费按照负值计入结算依据。同类参考主体目前分为省调直调燃煤、非省调直调燃煤（包括三余）两种类型。当发电侧主体i在j时段的实际上网电量为 0 时，则参与计算的超额电量为其在该时段合同电量乘以（2- 3 ）。当 Qi合同电量.j  Qi实际上网电量.j  3 且 Pj合同计算均价  Pi实时市场均价发电超额电量.j  Qi合同电量.j  Qi实际上网电量发电超额回收.j  Qi发电超额电量 Pj合同计算均价  Pi实时市场均价发电超额回收月度费用   Ri发电超额回收.用户侧中长期超额回收用户侧主体 i 在 j 时段所有合同结算电量除以用户侧主体在 j 时段实际用电量（其中电网企业代理购电（工商业）为扣除优发溢出后的用电量）为其中长期签约比例，比例上限值为 （1＜ 4 ≤2）。当用户侧主体 i 在 j 时段中长期签约比例高于 时，超额电量按照用户侧主体 i 在 j 时段的现货实时市场加权平均价与 j 时段的合同计算均价（按照用电侧主体 i 在 j 时段的合同结算均价、参与回收的所有批发用户、售电公司、负荷类虚拟电厂在 j 时段的合同结算均价两者取大，其中电网企业代理购电（工商业）按照其自身的合同结算均价）的价差进行获利费用回收，价差为负数时不启动回收，回收电费按照正值计入结算依据。当用户侧主体 i 在 j 时段的实际用电量为 0 时，则参与计算的超额电量为其在该时段合同电量乘以（2- 4 ）。当 Qi合同电量.j  Q.实际用电量. j  4 且 Pi实时市场加权均价.j  Pj合同计算均价时，用电超额电量.j  Qi合同电量.j  Q.实际用电量用电超额回收.j  Qi用电超额电量 Pi实时市场加权均价.j  Pj合同计算均价 用电超额回收月度费用   Ri用电超额回收.新能源非机制电量获利回收当发电侧主体i月度非机制电量的月度结算均价高于参与回收的同类参考主体的月度合同结算均价时启动回收，回收电量为发电侧主体i月度非机制电量乘以比例 5 ，回收电价为发电侧主体i非机制电量的月度结算均价与参与回收的同类参考主体的月度合同结算均价的价差，回收电费按照负值计入结算依同类参考主体目前为直接参与市场的新能源场站加虚拟电厂发电类聚合单元一个类型，后期视市场发展情况再行细分。非机制电量.月  Qi实际上网电量.月 -Qi机制电量.非机制电量结算均价月  Ri非机制电量结算电费.月 / Qi.非机制电量（Ri结算电费.月  Qi机制电量.月  P风(光、聚合单元)）/ Qi.非机制电量当 Pi.非机制电量结算均价月  P月合同结算均价时，非机制回收电量.月  Qi非机制电量新能源非机制回收.月  Qi非机制回收电量 Pi .非机制电量结算均价月  P月合同计算均价 新能源回收月度费用   Ri新能源非机制回收.发用两侧市场调节类费用的返还发用两侧市场调节类费用在发电侧、用户侧分别计算后以月度为周期进行汇总，按照发用两侧各 50%的比例进行返还，单个主体的返还费用按照该主体的当月结算电量与同侧的参与市场调节类费用主体的当月结算总电量的占比计算，其中直接参与市场的新能源场站和虚拟电厂发电类聚合单元当月结算电量按照非机制电量计算。返还电费在发电侧按照正值计入结算依据，用户侧按照负值计入结算依据。
+
+### [#U0364] 第八十二条 · 第九章 市场结算
+
+当主体i全月中长期签约比例  6 时不参与返还计算，新能源场站和虚拟电厂发电类聚合单元的全月中长期签约比例为该主体全月所有合同结算电量除以该主体月度非机制电量。市场调节月度总费用  R 燃煤缺额回收月度费用  R 用户缺额回收月度费用  R 燃煤超额回收月度费用 R 用户超额回收月度费用  R 新能源回收月度费用发电市场调节费月度返还  R 市场调节月度总费用  50%用户市场调节费月度返还  R 市场调节月度总费用  50%月度结算电量发电市场调节费月度返还  R 发电市场调节费月度返还   100% Qi月度结算电量月度结算电量用户市场调节费月度返还  R 用户市场调节费月度返还   100% Qi月度结算电量 。（八）市场不平衡费用.结构性偏差费用结构性偏差费用为现货运行日中居民农业等非市场化用户电量（含线损电量，下同）与保障性优发电量不匹配等造成的电网购电偏差费用。其中，非市场用户电量小于保障性优发电量时，富余优发电量匹配代理工商业并参与形成代理购电价格，结构性偏差费用为零：非市场化用户电量>保障性优发电量时，结构性偏差  Q非市场用户  Q保障性  Q代理非市场用户采购合约  P现货加权均价  P月度集中竞价 非市场化用户电量<保障性优发电量时，结构性偏差 非市场用户为居民农业等非市场用户电量；保障性为保障性优发电量；代理非市场用户采购合约为电网代理居民农业等非市场用户采购的合约电量；现货加权均价为当月现货实时市场加权平均价；月度集中竞价为当月最近一次集中竞价交易分时段成交价格按照电网代理居民农业购电应用的典型分时电量曲线加权计算的平均价格。结构性偏差费用由参与现货价格结算的市场化机组按其当月现货运行日的省内结算电量比例分摊或分享，其中省内结算电量为现货运行日的总结算电量扣减省间合约成交电量，单个市场主体省间合约成交电量大于实际结算电量时，省内结算电现货运行日省内结算 ,结构性偏差 ,i  R结构性偏差 Q现货运行日省内结算 ,省内结算 ,i  max（0，Q实际结算， i  Q省间合约成交， ）结构性偏差，i 为参与现货价格结算的市场化机组 i 分摊或分享的结构性偏差费用；现货运行日省内结算 ,i /  Q现货运行日省内结算 ,i 为参与现货价格结算的市场化机组 i 在当月现货运行日的省内结算电量比例。.代理工商业结算曲线偏差费用代理工商业结算曲线偏差费用为代理工商业实时偏差电量（含工商业线损采购电量）结算的现货加权均价与发电侧结算的现货实时出清价格的价差所产生的偏差费用：代理工商业结算曲线偏差   Q代理工商业实时偏差, j  P现货加权均价 -  Q代理工商业 , j 实时偏差实时Q 实时偏差代理工商业, j 为当月现货运行日中代理工商业的实时偏差电量累计值； Q 实时偏差代理工商业 , j  Pj实时  为当月现货运行日中代理工商业实时偏差电量按对应时段的现货实时市场加权平均价计算的结算电费累代理工商业结算曲线偏差费用纳入代理购电价格，由代理工商业单独分摊或分享。待我省具备对应计量条件后，对代理工商业结算曲线偏差费用单独计算分摊。.省内市场发用不平衡费用省内市场发用不平衡费用为发用两侧实时偏差电量、月度调平电量及退补电量按不同价格结算的不平衡电费：省内市场发用不平衡  R省内发用实时偏差  R月度调平偏差  R退补电费偏差 - R结构性偏差 - R代理工商业结算曲线偏差省内发用实时偏差为发用两侧省内各时段偏差电量按不同价格结算的偏差电费，在现货运行日与非现货运行日按对应结算规则分开测算并按月累计；月度调平偏差为省内市场发用两侧月度调平电量结算电费的偏差退补电费偏差指省内市场发用两侧月度退补电量结算电费的偏差省内市场发用不平衡费用由市场发电侧（包括除保障性优先发电电源外的市场化机组）、用户侧（包括电网企业代理的工商业用户、批发用户、售电公司、虚拟电厂负荷类聚合单元）按各 50%的比例承担，单个市场主体分摊或分享的费用按照该市场主体当月省内结算电量与同侧市场主体省内结算电量的占比计算，单个市场主体省间合约成交电量大于实际结算电量时，省内结算电量为 0：省内发电结算 ,发电侧省内不平衡 ,i  R省内市场发用不平衡  50% Q省内发电结算 ,省内用户结算 ,用户侧省内不平衡  R省内市场发用不平衡  50 % Q 省内用户结算 ,发电侧省内不平衡，i 为发电侧主体 i 分摊或分享的省内市场发用不平衡费用；用户侧省内不平衡，i 为用户侧主体 i 分摊或分享的省内市场发用不平衡费用；省内发电结算 ,i /  Q省内发电结算 ,i 为发电侧主体 i 当月省内结算电量与同侧市场主体省内结算电量的比例；省内用户结算 ,i /  Q省内用户结算 ,i 为用户侧主体 i 当月省内结算电量与同侧市场主体省内结算电量的比例。其中，代理工商业用户需承担的省内市场发用不平衡费用纳入代理购电历史偏差电费折价，通过代理购电价格向代理工商业用户分摊或分享。.省间市场发用不平衡费用省间市场发用不平衡费用指当月省内发电主体外送电量结算电费总额与省间售电收入的不平衡费用：省间市场发用不平衡  R省间售电收入  R发电外送合约  R全月实时外送省间售电收入为当月结算的外送电量售电收入（不含输电费用）；发电外送合约为省内发电主体当月外送合约结算电费；全月实时外送为当月省间售电结算电量与省内机组省间合约结算电量的差额电量，电网公司按照现货实时市场均价支付结算的购电费。省间市场发用不平衡费用由直接参与外送交易的机组按送电当月跨省外送合约成交电量比例分摊或分享；跨省电费结算依据晚于当月省内市场电费结算依据发布时，上述差额电费顺延至发布月份的下月结算：省间成交 ,省间发用不平衡  R省间发用不平衡  Q省间成交 ,省间发用不平衡，i 为发电主体 i 分摊或分享的省间市场发用不平衡省间成交 , i /  Q省间成交 , i 为发电主体 i 跨省外送合约成交电量比跨区跨省通道外送交易产生的责任偏差和波动偏差费用计为省间售电收入，纳入省间市场发用不平衡费用由外送发电主体分享，相关费用具体参见《北京电力交易中心跨区跨省电力中长期交易实施细则（2024 年修订稿）》。电网公司外购交易产生的责任偏差和波动偏差费用，按照外购电量的供应对象确定分摊方案，即外购电量作为保障居民农业用电来源的，相应偏差费用计入保障居民农业用电新增损益由全体工商业用户分摊；外购电量作为电网代理工商业购电来源的，相应偏差费用计入代理购电偏差费用由代理购电用户分摊。省间应急调度电量电费分配办法依据《福建电网跨省跨区电力应急调度实施细则（暂行）》，暂不纳入省间市场发用不平衡费用。.次月 1 日根据当月市场月度清分结果等计算市场化机组、批发用户、售电公司、虚拟电厂需分摊/分享不平衡费用，纳入当月电费开展预清算，待正式结算后在次月进行偏差清算。
+
+### [#U0365] 第八十三条 · 第九章 市场结算
+
+第八十三条虚拟电厂视参与市场化的注册及交易情况，参照相应经营主体结算模式开展结算。
+
+### [#U0366] 第八十四条 · 第九章 市场结算
+
+第八十四条退补及重算（一）经营主体由于政策变化等原因需要进行电费退补调整的，由电网企业依据以下原则进行电费退补调整。.因电价政策调整、政府有关部门有新政策出台或者因经营主体适用的电价类别发生变化等原因，导致电费需要调整的，由电网企业依照有关电价政策文件开展电费退补。.因市场交易结算规则、交易价格等政策性变化或不可抗力引起的差错,导致电费需要调整的，由电网企业依照有关规定开展市场化电费退补。（二）经营主体由于计量等原因需要进行差错调整，且在每月最后一日的日清分流程结束前发现当月差错事项的，由电力交易机构根据电网企业提供的电量数据，按以下原则出具当月月度结算依据。.发电企业、批发用户、售电公司当月某日分时电量差错之和的绝对值大于该日正确电量累计值 5%，且差错电量能够详细追溯至具体时段的，重新计算涉及时段电能量电费；当月某日分时电量差错之和的绝对值小于等于该日正确电量累计值 5%，或差错电量无法详细追溯至具体时段的，纳入当月调平电量。.零售用户按正确电量数据开展月度清分和结算。（三）经营主体由于计量等原因需进行差错调整，且在每月最后一日日清分依据确认后发现差错事项的，由电力交易机构根据电网企业提供的月度电量数据，按以下原则出具退补结算依据。.A、B 类发电侧主体按差错涉及月份当月现货实时市场加权平均价 Pj 进行退补结算，未选择直接参与或者聚合参与市场的分布式新能源发电项目按照差错涉及月份当月的实时市场同类项目的加权平均价格进行退补结算，若无法追溯差错年月的，按退补当月的同类项目的加权平均价格进行退补结算。聚合参与的分布式新能源按照零售交易相关文件进行退补结算。C 类发电侧主体按该主体政府核定上网电价（不含补贴）或者相关文件规定电价进行退补结算。.批发用户按照差错涉及月份当月现货实时市场加权平均价进行退补结算。.零售用户电量差错，由电网企业与该零售用户、售电公司协商一致，将差错电量并入后续月份调平电量进行结算或重新计算涉及月份结算结果进行退补，原则上只对该用户和售电公司进行退补调整。重新计算时售电公司批发侧按照差错涉及月份当月现货实时市场加权平均价 Pj 进行退补结算。（四）发电企业、售电公司、电力用户的差错电量退补调整追溯期原则上自月度结算依据发布之日起不超过 3 个月，且差错电量退补调整只开展电能量电费退补，其他相关的费用不进行重新清算。超过 3 个月的，相关电量不纳入市场结算范畴，电力用户由电网企业按照差错发生当月的代理购电价格（2021 年 12 月以前按目录销售电价）开展电费结算，不联动影响其他经营主体。（五）参与绿电交易的发电侧主体与电力用户的历史发、用电量计量差错，视为非绿电交易电量进行退补结算。（六）电力用户结算退补仅针对发生差错的用电单元，不影响其他未发生差错的用电单元。（七）代理购电用户按照差错发生当月的代理购电价格（2021 年 12 月以前按目录销售电价）开展电费退补结算。（八）由于用户违约用电、窃电原因需要进行电费退补调整的，按照退补调整当月的代理购电价格执行。
+
+### [#U0367] 第八十五条 · 第九章 市场结算
+
+第八十五条电力市场各项结算项目均需独立记录，分类明确疏导方式。各项结算项目应根据“谁产生、谁负责，谁受益、谁承担”原则事先商定计算原则及分摊（返还）方式，明确各方权利与义务。
+
+### [#U0368] 第八十六条 · 第九章 市场结算
+
+第八十六条违约处理若经营主体未能在付款截止日前完成全额付款，电网企业应及时告知电力交易机构。电网企业可根据电力交易机构出具的结算依据申请使用履约保函、保险，要求开立单位支付款项。电力交易机构向履约保函、保险开立单位出具履约保函、保险原件。电力交易机构向违约经营主体发出履约保函、保险执行告知书，并做好相关信用管理和交易工作。
+
+### [#U0369] 第八十七条 · 第十章 信息披露
+
+第八十七条为维护经营主体合法权益，体现公开、公平、公正原则，参与福建电力市场交易的市场成员应在认真执行《国家能源局关于印发<电力市场信息披露基本规则>的通知》（国能发监管〔2024〕9 号）及福建电力现货市场信息披露相关规定的同时，按照本实施细则要求披露相关信息。
+
+### [#U0370] 第八十八条 · 第十章 信息披露
+
+第八十八条电力调度机构信息披露具体流程：（一）D-1 日前，在电力交易平台提供 D 日全省用电负荷预测 96 点曲线、联络线 96 点送受电计划曲线、C 类发电侧主体 96 点预排发电计划总曲线、系统 96 点竞价空间、必开必停机组名单及总容量、电网设备检修计划、关键输电断面可用容量等。（公开信息）（二）D-1 日前，在电力交易平台提供 D 日 A 类发电侧主体开机机组组合。（特定信息）（三）D-1 日前，在电力交易平台提供具备资格的类发电侧主体参与省间现货市场交易限额。（特定信息）（四）D-1 日前，在电力交易平台提供未来 7 天电力平衡提示信息。（公开信息）（五）D-1 日前，在电力交易平台提供 A 类发电侧主体日前市场的出清信息，包括出清电量和电价（特定信息）类发电侧主体日前发电计划曲线（特定信息）；日前市场的系统边际电价（公开信息）（六）D 日实时市场出清后 30 分钟内，在电力交易平台披露日 A 类发电侧主体实时市场的出清结果（特定信息）；实时市场的系统边际电价（公开信息）（七）D+2 日前，在电力交易平台提供经校验后的类发电侧主体实时市场的出清价格及触发二级价格限值后等比例缩小后的价格（特定信息）；经校验后的实时市场的系统边际电价及触发二级价格限值后等比例缩小后的价格（公开信息）；校验后价格变化原因（公开信息）；实时市场竞价空间（公开信
+
+### [#U0371] 第八十九条 · 第十章 信息披露
+
+第八十九条电力交易机构按照日清分和月结算流程，向相关经营主体披露日清分结果和月结算依据（特定信息）
+
+### [#U0372] 第九十条 · 第十章 信息披露
+
+第九十条涉及以下情形的，不认定为信息泄露：（一）应监察委员会、公安、司法、仲裁、审计机关等相关机构要求透露、使用或者提供相关信息的。（二）应能源监管机构、政府部门履行市场监管职责要求透露、使用或者提供相关信息的。（三）市场信息超过保密期限的。（四）经营主体自行将其特定信息提供给他人的。
+
+### [#U0373] 第九十一条 · 第十一章 风险防控与市场监管
+
+第十一章风险防控与市场监管 第九十一条建立健全电力市场风险防控机制，防范市场风险，保障电力系统安全和市场平稳运行，维护经营主体合法权益和社会公共利益。市场成员应共同遵守并按规定落实电力市场风险防控职责。
+
+### [#U0374] 第九十二条 · 第十一章 风险防控与市场监管
+
+第九十二条电力市场风险类型包括不限于：（一）电力供需风险，指电力供应与需求大幅波动、超出正常预测偏差范围，影响电力系统供需平衡的风险。（二）市场价格异常风险，指部分时段或局部地区市场价格持续偏高或偏低，波动范围或持续时间明显超过正常变化范围的（三）电力系统安全运行风险，指电力系统在运行中承受扰动时，无法承受住扰动引起的暂态过程并过渡到一个可接受的运行工况，或者在新的运行工况下，各种约束条件不能得到满足的（四）市场交易异常风险，包含但不限于经营主体参与市场交易时，违反公平竞争原则，通过使用不正当手段获取不正当利益，损害市场公共利益、扰乱市场秩序等情况。（五）履约风险，指经营主体签订的市场合同，由于经营主体失信、存在争议或不可抗力等原因而不能正常履行，影响市场结算工作正常开展的风险。（六）电力市场技术支持系统风险，指支撑电力市场的各类技术支持系统出现异常或不可用状态，影响市场正常运行的风险。（七）网络安全风险，指因黑客、恶意代码等攻击、干扰和破坏等行为，造成被攻击系统及其中数据的机密性、完整性和可用性被破坏的风险。
+
+### [#U0375] 第九十三条 · 第十一章 风险防控与市场监管
+
+第九十三条为避免具有市场力的机组操纵市场价格，需进行市场力检测及缓解。对比发电机组电能量报价与市场力检测价格，当发电机组电能量报价小于等于市场力检测价格时，该发电机组被认定通过市场力检测；当发电机组电能量报价大于市场力检测价格时，该发电机组被认定不通过市场力检测。对未通过市场力检测的机组，采用市场力缓解措施后参与现货市场
+
+### [#U0376] 第九十四条 · 第十一章 风险防控与市场监管
+
+第九十四条根据我省经济社会承受能力，为激励投资，引导用户侧削峰填谷，提高电力保供能力，防范市场运行风险，可设置二级价格限值。（一）综合考虑边际机组成本、长期平均电价水平等设置二级价格限值上限，并适时调整及发布。（二）经实时市场价格校验后，当运行日 96 个时段的现货实时市场出清加权平均价 P出清均价超过二级价格限值上限时触发二级价格限价机制，等比例缩小 96 个时段的现货实时市场价格。发、用两侧在缩小后的价格基础上开展电能量及各项市场费用结纳入现货实时市场出清加权平均价 P出清均价计算范围的电源为省调直调燃煤机组、集中式新能源、虚拟电厂发电类聚合单元及仅参与现货市场的独立新型储能等，计算公式如下：出清均价  （Qi , j出清电量  Pi , j出清电价）/  Qi , j出清电量其中， M 为纳入 P出清均价计算范围的电源数量。（三）二级价格限值以月为周期进行动态调整，每月的初始二级价格限值取燃煤机组 300MW 容量等级市场力检测价格的 倍，  取 1.05。当 P出清均价累计 N 天超过二级价格限值时，按照当月已发布的燃料价格重新测算二级价格限值，同时二级价格限值的系数  取 1；调整之后，如超过二级价格限值累计再达到天，二级价格限值取燃煤机组 300MW、600MW 和 1000MW 容量等级市场力检测价格平均值、系数  取 1。调整后的二级价格限值，最低不低于当月月度集中竞价交易加权均价。若未开展当月月度集中竞价交易，则采用此前最近一次集中竞价交易加权（四）结合市场运行实际，适时优化完善二级价格限值形成及执行方式。
+
+### [#U0377] 第九十五条 · 第十一章 风险防控与市场监管
+
+第九十五条福建省发改委、福建能源监管办对现货电能量市场进行监管，依法依规按职责实施监管工作。主要内容包括但不限于：（一）经营主体履行电力系统安全义务的情况。（二）经营主体注册情况。（三）经营主体参与交易的情况。（四）经营主体的集中度和行使市场力情况。（五）经营主体的运营情况。（六）执行现货电能量市场交易细则的情况。（七）不正当竞争、串通报价和违规交易行为。（八）市场履约等信用情况。（九）市场信息保密、披露和报送情况。（十）市场相关技术支持系统建设、维护、运营和管理的情（十一）其他法律法规所规定的必要情况。
+
+### [#U0378] 第九十六条 · 第十一章 风险防控与市场监管
+
+第九十六条福建省发改委、福建能源监管办可采取现场或非现场方式对本实施细则实施情况开展检查，依法依规对经营主体和市场运营机构违规行为进行处理，包括但不限于采取约谈、通报、责令改正、暂停交易、注销市场资格和法规规定的处理措
+
+### [#U0379] 第九十七条 · 第十一章 风险防控与市场监管
+
+第九十七条电力调度机构、电力交易机构应按要求将现货电能量市场交易情况信息报告福建省发改委、福建能源监管办。
+
+### [#U0380] 第九十八条 · 第十一章 风险防控与市场监管
+
+第九十八条福建省发改委、福建能源监管办按职责对参与福建电力市场的市场成员进行信用监管。
+
+## [第 20 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=20)
+
+### [#U0381] 第九十九条 · 第十二章 特殊情况处理机制
+
+第十二章特殊情况处理机制 第九十九条保供电时期，为保证电网安全和保供电区域的供电可靠性，根据保供电等级要求，可采取调整电网旋备、调整断面限额、设置临时断面等措施。
+
+### [#U0382] 第一百条 · 第十二章 特殊情况处理机制
+
+第一百条冰灾、山火、洪水、地震等恶劣极端自然灾害时期，为了保障受灾地区的人民生活和重要用户用电，根据灾害影响的范围和程度，可采取开机、停机、调整断面限额，设置临时断面、临时安排输变设备停运、临时中止输变电检修恢复送电等
+
+### [#U0383] 第一百〇一条 · 第十二章 特殊情况处理机制
+
+第一百〇一条当出现如下情况时，福建省发改委、福建能源监管办可对市场进行干预：（一）电力供应严重不足时。（二）电力市场未按照细则运行和管理时。（三）电力市场相关规则不适应电力市场交易需要，必须进行重大修改时。（四）经营主体滥用市场力、串谋及其它违规违约等情况导致市场秩序受到严重扰乱时。（五）因重大保供电活动，为保证电网安全和保供电区域的供电可靠性时。（六）市场价格达到价格限值且触发管控条件时。（七）其他认为需要进行市场干预的情形。
+
+### [#U0384] 第一百〇二条 · 第十二章 特殊情况处理机制
+
+第一百〇二条福建省发改委、福建能源监管办市场干预的主要手段包括但不限于：（一）调整市场限价。（二）暂停或注销经营主体资格。（三）暂停或中止市场交易。（四）中止部分或全部规则的执行。
+
+### [#U0385] 第一百〇三条 · 第十二章 特殊情况处理机制
+
+第一百〇三条现货市场运行过程中出现如下情况时，市场运营机构按照安全第一的原则采取取消市场出清结果、实施发用电计划管理等措施对市场进行干预，并尽快报告福建能源监管办、福建省发改委：（一）电力系统发生故障导致网络拓扑发生重大变化，或当电网整体、局部发生稳定破坏，严重危及电网安全时。（二）因重大自然灾害、突发事件等原因导致电网运行安全风险较大时。（三）电力市场技术支持系统发生重大故障，导致无法按照市场规则进行出清和调度时。（四）其他认为需要进行市场干预的情形。
+
+### [#U0386] 第一百〇四条 · 第十二章 特殊情况处理机制
+
+第一百〇四条当触发市场干预条件，危及电网安全运行时，电力调度机构应按照“安全第一”的原则进行应急处置和安排电网运行方式，必要时可暂停市场运行，并立即报告福建能源监管办、福建省发改委，同时向市场主体发布公告，说明市场暂停开始时间与原因。市场暂停期间，电力调度机构应持续跟踪研判市场运行各项风险。在自然灾害、电网故障等突发性事件结束后、系统安全风险解除、电力恢复有序供应的情况下，电力调度机构应第一时间向福建能源监管办、福建省发改委申请市场恢复，在得到市场恢复许可后向各市场成员发布市场恢复的公告。
+
+### [#U0387] 第一百〇五条 · 第十二章 特殊情况处理机制
+
+第一百〇五条当触发市场干预及暂停条件，且市场中止之外的措施不足以将市场恢复到正常运行状态时，由福建能源监管办、福建省发改委根据职责作出市场中止决定，并委托市场运营机构实施。市场运营机构应立即发布市场中止声明。突发情况时，市场运营机构可按规定进行市场干预，并做好相关记录，事后由福建能源监管办、福建省发改委做出是否中止市场的决定并发布。当异常情况解除、电力市场重启具备条件后，经福建能源监管办、福建省发改委同意后，市场运营机构恢复市场正常运行。市场恢复通知应按要求提前向经营主体发布。
+
+### [#U0388] 第一百〇六条 · 第十二章 特殊情况处理机制
+
+第一百〇六条特殊情况期间，若市场无出清价格，则发电侧主体现货电能量市场价格按照特殊情况处理前最后一个交易日实时市场 96 点出清量价加权平均价格结算。
+
+### [#U0389] 第一百〇七条 · 第十二章 特殊情况处理机制
+
+第一百〇七条市场暂停时间超过当日 24 点时，自动转为市场中止状态。
+
+### [#U0390] 第一百〇八条 · 第十二章 特殊情况处理机制
+
+第一百〇八条日前市场中止时，当日不开展日前市场出清，电力调度机构在当前机组开机组合的基础上，以保障电力有序供应、保障电网安全运行为原则，综合考虑运行日统调负荷预测、新能源预测、外购电计划等边界条件，编制下达运行日的日前发电调度计划。以运行日实际执行的结果以及实时市场价格作为运行日的日前市场出清结果。
+
+### [#U0391] 第一百〇九条 · 第十二章 特殊情况处理机制
+
+第一百〇九条实时市场中止时，相应时段内不开展实时市场出清，电力调度机构在当前机组开机组合的基础上，以保障电力有序供应、保障电网安全运行为原则，基于最新的电网运行状态与超短期负荷预测信息，对发电机组的实时发电计划进行调整。在市场中止期间所对应的结算时段，以最近一个交易日相同时段的实时市场价格作为实时市场价格。
+
+### [#U0392] 第一百一十条 · 第十二章 特殊情况处理机制
+
+第一百一十条福建能源监管办、福建省发改委暂停及中止市场交易，电力市场具备重启条件后，福建能源监管办、福建省发改委授权市场运营机构恢复市场正常运行。市场恢复通知应提前向经营主体发布。
+
+### [#U0393] 第一百一十一条 · 第十二章 特殊情况处理机制
+
+第一百一十一条当发生国家政策调整、供需矛盾突出等外力产生的较大变化，需对现货市场运营产生的相关费用，如调节类费用、市场不平衡费用、成本补偿类费用等相关规则进行调整时，按有关规定履行修改程序，并确定最终处理方式。
+
+### [#U0394] 第一百一十二条 · 第十三章 争议处理
+
+第一百一十二条经营主体之间、经营主体与市场运营机构之间、经营主体与电网企业之间因参与电力现货市场发生争议的，可先通过市场管理委员会调解，也可向福建能源监管办、福建省发改委申请行政调解；调解不成的可通过仲裁、司法等途径解决争议。
+
+### [#U0395] 第一百一十三条 · 第十三章 争议处理
+
+第一百一十三条市场成员应按照以下规定时间提出争议调解申请：（一）对于出清价格、结算依据中的电量或金额有争议的，应在市场运营机构给出查询回复后的 10 个工作日内以书面方式（二）对于结算账单中的电量或金额有争议的，应在电网企业给出结算查询回复后的 10 个工作日内以书面方式提出。（三）对于其他争议，市场成员应在事件发生之日起 2 年内
+
+### [#U0396] 第一百一十四条 · 第十三章 争议处理
+
+第一百一十四条市场成员有义务为福建能源监管办、省有关主管部门提供争议处理所需的数据和材料。承担调解工作的相关人员应遵守保密规定，不得泄露因调解工作知悉的商业秘密。
+
+### [#U0397] 第一百一十五条 · 第十四章 附则
+
+第一百一十五条本实施细则由福建能源监管办、福建省发改委组织市场运营机构在《电力现货市场基本规则（试行）》及《福建电力市场运营基本规则（试行）》框架下制修订，经福建省市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0398] 第一百一十六条 · 第十四章 附则
+
+第一百一十六条本实施细则福建能源监管办、福建省发改委按照各自的职责对细则有关条款进行解释。
+
+### [#U0399] 第一百一十七条 · 第十四章 附则
+
+第一百一十七条本实施细则自发布之日起实施，《福建电力市场现货交易实施细则（结算试行版）同时废止。本实施细则与国家政策文件规定不符的，按国家政策文件规定执行。附录：一、名词解释二、发电侧主体技术参数申报表三、发电侧主体机组启停费用申报表四、发电侧主体现货市场报价表五、安全约束机组组合模型六、安全约束经济调度模型七、电能示值数据拟合规则附录一名词解释.日：本实施细则指自然日。.市场力：指市场成员通过操纵市场价格，使市场价格偏离充分竞争情况下的价格水平的能力。.代理购电用户: 指暂未直接从电力市场购电，由电网企业代理购电的工商业用户。.现货电能量市场竞价空间：指根据市场规则，通过竞价方式进行交易的电量规模。本实施细则中运行日A类发电侧主体现货电能量市场竞价空间，由全省发电预测曲线，扣减B类、类发电侧主体运行日预计发电计划曲线之和形成。.负荷预测：指根据电网运行特性，综合自然条件、经济状况与社会事件等因素，对电力调度机构所辖电网未来特定时刻的负荷需求进行预测的行为。.市场出清：指电力市场根据市场规则通过竞争确定交易电量、电价。.无约束出清：指不考虑网络安全约束影响的情况下，按照交易规则达成买卖各方之间交易的过程。.有约束出清：考虑网络安全约束影响，按照市场规则削减无约束交易中的成交电量或增加在无约束交易中的未成交电量，使交易结果满足约束条件要求的过程。.机组固定出力约束：指因机组供热、安控、试验、启停等情况导致出力受限。.运行备用：指在电力系统运行方式安排及实时调度运行中，为了应对负荷预测误差、设备的意外停运、机组发电故障、可再生能源功率波动等所预留的可随时调用的额外有功容量。其中向上调用的额外有功容量为正备用，向下调用的额外有功容量为负备用。.必开机组、必停机组（群）：指在市场出清时强制设置运行或停运状态的机组或机组群。.运行日：指经营主体根据实时现货电能量市场交易结果进行电能量交割的日期。.最小连续运行时间：指机组开机后，距离下一次停机至少需要连续运行的时间，单位为小时。.最小连续停机时间：指机组停机后，距离下一次开机至少需要连续停运的时间，单位为小时。.市场力检测及缓解：指为管控市场力，由电力市场运营机构对经营主体报价及出清价格进行监测和处置。.市场信息披露：指市场成员按照国家有关规定相互提供相关的数据和信息，以及向社会公众发布必要的数据和信息。.市场暂停：指当电力系统出现特定情况时，市场运营机构依据相关规定暂停电力市场运作流程的行为。.市场中止：当系统出现特定情况时，依据市场规则做出电力市场中止交易的指令，在此指令下电力市场停止运作。附录二发电侧主体技术参数申报表电厂名称 XX 电厂机组编号 XX 机组 XX 机组最大技术出力（MW）最小技术出力(MW)升降坡速率(MW/min)日最大启停次数(次)机组最早并网时间机组最早解列时间典型开机曲线典型停机曲线启动费用（元/次）空载费用（元/小时）说明：本表为发电侧主体现货市场技术参数申报参考依据，实际以申报平台为准。附录三发电侧主体机组启停费用申报表电厂名称 XX 电厂机组编号 XX 机组 XX 机组启动费用（元/次）空载费用（元/小时）说明：本表为发电侧主体机组启停费用申报参考依据，实际以申报平台为准。附录四发电侧主体电能量报价表第一段报价 …… 第 N 段报价机组编号起始结束区间报价起始出力结束出力区间报价出力（MW）出力（MW）（元/MWh） （MW） （MW） （元/MWh）电厂 #1 机组（一）发电机组按容量采用多段式报价，每段需申报出力区间起点（MW）、出力区间终点（MW）以及该区间报价（元/MWh）（二）每段需申报出力区间起点（MW）和出力区间终点需为整数值，每段出力区间不小于 10MW。（三）第一段出力区间起点为机组的最小稳定技术出力,最后一段出力区间终点为机组的额定有功功率，每一个报价段的起始出力点必须为上一个报价段的出力终点。（四）报价曲线必须随出力增加单调非递减。（五）本表为发电侧主体电能量报价格式参考依据，实际以申报平台为准。附录五安全约束机组组合模型一、目标函数机组组合 SCUC 的目标函数如下所示：表示机组的总台数；表示所考虑的总时段数，第一天考虑 96 时段（时段间隔为 15 分钟）；,t 为机组 i 在时段 t 的启动费用；,t 为机组 i 在时段 t 的空载费用；,t 表示机组 i 在时段 t 的出力；,t  Pi,t  为机组 i 在时段 t 的运行费用，是与机组申报的各段出力区间和对应能量价格有关的多段线性函数；为网络潮流约束松弛罚因子；l 、 SLl 分别为线路 l 的正、反向潮流松弛变量； L 为线路s 、 SLs 分别为断面 s 的正、反向潮流松弛变量； S 为断面机组出力表达式：为机组报价总段数，火电最小技术出力以下部分的报价段按照与第一段报价同等处理；,t , m 为机组 i 在时段 t 第 m 个出力区间中的出清电力；、 Pi , m 分别为机组 i 申报的第个出力区间上、下界。机组运行费用表达式：.t , m 为机组 i 在时段 t 第 m 个出力区间对应的电能量价格。二、约束条件现货市场出清 SCUC 的约束条件包括：（一）系统负荷平衡约束,t 表示机组 i 在时段 t 的出力；,t 表示联络线 j 在时段 t 的计划功率（送入为正、输出为负）；为联络线总数；为时段 t 的系统负荷。（二）系统备用约束各个时段机组出力的上调备用总和与下调备用总和需满足实际运行的上调、下调备用要求。1 、 Pi ,t 1 分别表示机组 i 在时段 t 下个时段的最大、最小出 R tU 、  R tD 分别表示时段 t 上调、下调备用要求。（三）机组最小连续开机时间和最小连续停机时间约束,t 为火电机组 i 在时段 t 已开机时间,t 为火电机组 i 在时段 t 已停机时间为火电机组 i 最小连续开机时间为火电机组 i 最小连续停机时间最小连续开机和最小连续停机时间在汇集时需要考虑时段的时段间隔 It 因素。（四）机组（群）出力上下限约束机组（群）的出力应该处于其最大/最小出力范围之内，其约束条件可以描述为：（五）机组爬坡约束机组上爬坡或下爬坡时，均应满足爬坡速率要求。爬坡约束可描述为： Pi U 、  Pi D 分别表示机组 i 的最大上爬坡速率、最大下爬坡爬坡能力在汇集时需要考虑时段 t 的时段间隔 It 因素。（六）线路潮流约束线路潮流约束可以描述为：表示线路 l 的潮流传输极限； i 表示机组 i 所在节点对线路 l 的发电机输出功率转移分布因子； j 表示联络线 j 所在节点对线路 l 的发电机输出功率转移分布因子；表示系统的节点数量； k 表示节点 k 所在节点对线路 l 的发电机输出功率转移分布因子；,t 表示节点 k 在时段 t 的母线负荷值。（七）断面潮流约束考虑关键断面的潮流约束，该约束可以描述为：、 Psmax 分别表示断面 s 的潮流传输极限； i 表示机组 i 所在节点对断面 s 的发电机输出功率转移分布因子； j 表示联络线 j 所在节点对断面 s 的发电机输出功率转移分布因子；表示系统的节点数量；
+
+### [#U0400] 第一百一十七条 · 第十四章 附则
+
+ k 表示节点 k 所在节点对断面 s 的发电机输出功率转移分布因子。（八）机组固定出力机组在特定时段内按照给定的发电计划运行，在此特定时段内该机组不参与竞价出清。,t 为机组 i 在 t 时的有功功率；,t 表示机组 i 在时段 t 的出力设定值。（九）电网运行边界条件约束( Pi t ) 表示机组 i 在时段 t 的各类边界条件的集合，包括省间中长期电能量交易形成的联络线外送电曲线，因安全约束、供热民生或政府要求的必开、必停机组；表示机组 i 在时段 t 的出力满足日前市场各类边界条件附录六安全约束经济调度模型一、目标函数安全约束经济调度 SCED 的目标函数如下所示：表示机组的总台数；表示所考虑的总时段数，每天考虑 96 时段，则 T 为 96；表示机组 i 在时段 t 的出力；为机组 i 在时段 t 的申报报价，是与机组申报的各段出力区间和对应能量价格有关的多段线性函数；、 NS 分别为线路总数和断面总数；为网络潮流约束松弛罚因子；l 、 SLl 分别为线路 l 的正、反向潮流松弛变量；分别为断面 s 的正、反向潮流松弛变量。二、约束条件现货电能量市场出清考虑如下约束条件：（一）系统负荷平衡约束对于每个时段 t ，负荷平衡约束可以描述为：, t 表示联络线 j 在时段 t 的计划功率（送入为正、输出为负）为联络线总数；为时段 t 的系统负荷。（二）系统旋转备用约束各个时段机组出力的上调能力总和与下调能力总和需满足实际运行的上调、下调旋转备用要求。PiU 为机组 i 最大上爬坡速率；Pi D 为机组 i 最大下爬坡速率；1 、 Pi , t 1 分别是机组 i 在时段 t  1 的最大、最小技术出力； SRtU 、  SR 分别为时段 t 上调、下调旋转备用要求。（三）机组（群）出力上下限约束机组（群）的出力应该处于其最大/最小出力范围之内，其约束条件可以描述为：（四）机组爬坡约束机组上爬坡或下爬坡时，均应满足爬坡速率要求。爬坡约束可描述为：（五）线路潮流约束线路潮流约束可以描述为：为线路 l 的潮流传输极限； i 为机组 i 所在节点对线路 l 的发电机输出功率转移分布因 j 为联络线 j 所在节点对线路 l 的发电机输出功率转移分布因子；为系统的节点数量；k 为节点 k 对线路 l 的发电机输出功率转移分布因子；,t 为节点 k 在时段 t 的母线负荷值。（六）断面潮流约束考虑关键断面的潮流约束，该约束可以描述为：、 Psmax 分别为断面 s 的潮流传输极限；-i 为机组 i 所在节点对断面 s 的发电机输出功率转移分布因为联络线 j 所在节点对断面 s 的发电机输出功率转移分布 k 为节点 k 对断面 s 的发电机输出功率转移分布因子。附录七电能示值数据拟合规则一、发电企业及高压电力用户电能示值曲线拟合规则对于福建省内参与电力市场交易的发电企业及高压电力用户，截至 D+1 日计量数据采集系统仍无法采集到其电表数据，或其电表数据存在异常无法使用的，可由计量数据采集系统进行拟合补全，并用于电力市场交易结算，具体拟合规则如下：（一）单点缺失时（非 ），按缺失点前后时间点的算术平均值进行拟合。为缺失点示值；1 为缺失点前一点示值；1 为缺失点后一点示值。（二）相邻缺失点等于 2 个时（不包含 ），取缺失区间前后时间点的示值，按等差的方式进行拟合。为第 N 个相邻缺失点示值;为缺失区间前一点示值； 3 为缺失区间后一点示值。（三）相邻缺失点数大于 2 个（不包含 ），且相似日（即同为工作日、双休日、国家法定小长假或国家法定大长假，下同）有数据时，按以下规则进行拟合：.缺失点在工作日，按最近 1 个工作日同时段的走字比例进行拟合；.缺失点在双休日，取最近 2 个双休日同时段的平均值，按平均值的走字比例进行补全；.若缺失日为国家法定小长假（元旦、五一、清明等）近一次小长假同时段的平均值，按平均值的走字比例进行补全；.若缺失日为国家法定大长假（春节、国庆），取上一年度同类型大长假同时段的平均值，按平均值的走字比例进行补全。（四）相邻缺失点数大于 2 个（不包含 ），且相似日无数据时，取上一日对应时点的走字比例进行拟合；若上一日对应时点无数据的，则取缺失点前后示值差值并按等差的方式进行缺失点拟合。（五）缺失整点数据时，若存在当天日冻结示值数据，则用当天日冻结示值数据补全；若不存在当天日冻结示值数据，则取次日采集到的最近一点的示值数据，按照等差的方式对缺失区间进行拟合；若仍无次日采集到的最近一点示值数据，则缺失点按未发用电拟合。（六）缺失部分点数（含前一日至当日第一个采集成功时点），则缺失点按未发用电拟合。（七）缺失所有点数（一日或连续多日未采集成功的电表）若客户终端状态为停运、停电，则取近 180 天能采到的最新示值或最新结算示值（优先取用最近数据日期为准）按未发用电补全；若客户终端状态为正常在运，则取 180 天内最近采到示值的 7 天示值的平均值确定拟合日客户发用电量（若实际数据采集日不足天则应用所有数据采集日），每个时点用电量均摊，客户自停等原因电量拟合前无法及时获知客户实际现场是否正常用电的情况，按照终端状态正常在运规则拟合，若无法获取近 180 天能采到的最新示值，则按未发用电进行拟合。二、低压电力用户及分布式电源电能示值曲线拟合规则对于福建省内参与电力市场交易的低压电力用户及分布式电源，截至 D+1 日计量数据采集系统仍无法采集到其电表数据，或其电表数据存在异常无法使用的，可由计量数据采集系统进行拟合补全，并用于电力市场交易结算，具体拟合规则如下：（一）单点缺失时（非 ），按缺失点前后时间点的算术平均值进行拟合。为缺失点示值；1 为缺失点前一点示值；1 为缺失点后一点示值。（二）相邻缺失点数大于等于 2 个（不包含 ），则取缺失点前后示值差值并按等差的方式进行缺失点拟合。为第 N 个相邻缺失点示值;为缺失区间前一点示值； 3 为缺失区间后一点示值。（三）缺失整点数据时，若存在当天日冻结示值数据，则用当天日冻结示值数据补全；若不存在当天日冻结示值数据，则缺失点按未发用电拟合。（四）缺失部分点数（含前一日至当日第一个采集成功时点），则缺失点按未发用电拟合。（五）缺失所有点数（一日或连续多日未抄表成功的电表）若客户终端状态为停运、停电，则取近 30 天能采到的最新示值或最新结算示值（优先取用最近数据日期为准）按未发用电补全；若客户终端状态为正常在运，则取 30 天内最近采到示值的 7 天示值的平均值确定拟合日客户发用电量（若实际数据采集日不足天则应用所有数据采集日），每个时点用电量均摊，客户自停等原因电量拟合前无法及时获知客户实际现场是否正常发用电的情况，按照终端状态正常在运规则拟合，若无法获取近 30 天能采到的最新示值，则按未发用电进行拟合。福建省电力调频服务市场实施细则国网福建电力调度控制中心
+
+## [第 21 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=21)
+
+### [#U0401] 第一条 · 第一章 总则
+
+第一条为推动构建新型电力系统，加快推进福建电力调频服务市场建设，发挥市场在资源配置中的决定性作用，促进福建省电力系统安全、稳定、经济运行，激励市场成员提供更为优质的调频服务，实现调频责任在不同经营主体间的公平分摊，制定本
+
+### [#U0402] 第二条 · 第一章 总则
+
+第二条本规则根据《中华人民共和国能源法》《中华人民共和国电力法》《电力监管条例》等国家有关法律、法规和行业标准，遵循《中共中央国务院关于进一步深化电力体制改革的若干意（中发〔2015〕9 号）及其相关配套文件、《电力并网运行管理规定》（国能发监管规〔2021〕60 号）、《电力辅助服务管理办法》（国能发监管规〔2021〕61 号）、《电力市场运行基本规则》（中华人民共和国国家发展和改革委员会 2024 年第 20 号令）、《国家发展改革委国家能源局关于建立健全电力辅助服务市场价格机制的通知》（发改价格〔2024〕196 号）、《电力辅助服务市场基本规则》（发改能源规〔2025〕411 号）等规定，并结合电力调度相关规程和福建电网运行实际制定。
+
+### [#U0403] 第三条 · 第一章 总则
+
+第三条本规则适用于福建省电网开展的电力调频服务市场交易，所有市场成员必须遵守本规则。
+
+### [#U0404] 第四条 · 第一章 总则
+
+第四条国家能源局福建监管办公室（以下简称“福建能源监）根据职能依法履行福建省电力调频服务市场（以下简称“市）的监督管理职责。
+
+### [#U0405] 第五条 · 第二章 市场成员
+
+第五条市场成员包括经营主体、电网企业和市场运营机构等。其中，经营主体包括电力调度机构直调及许可发电企业、售电企业、电力用户（含电网企业代理购电用户）和新型经营主体（含独立新型储能、虚拟电厂、智能微电网、车网互动运营企业等）；电网企业指为电力辅助服务市场建设运营提供必要的网架支撑及关联服务的主体；市场运营机构包括国网福建电力调度控制中心（以下简称“电力调度机构”）和福建电力交易中心有限公司（以下简称“电力交易机构”
+
+### [#U0406] 第六条 · 第二章 市场成员
+
+第六条经营主体权利义务包括：（一）按要求提供基础技术参数以确定调频服务的能力，或提供有资质的单位出具的调频服务能力测试报告；（二）负责电力设备的运行与维护，确保能够根据电网指令提供符合规定的调频服务；（三）按规则参与市场交易，根据电网指令提供调频服务；（四）按规则参与市场结算；（五）及时获取市场交易相关信息；（六）按要求披露市场相关信息；（七）其他法律法规规定的权利和义务。
+
+### [#U0407] 第七条 · 第二章 市场成员
+
+第七条电网企业权利义务包括：（一）保障电网以及输配电设施的安全稳定运行；（二）为经营主体提供公平的输配电服务和电网接入服务；（三）提供报装、计量、抄表、收费等各类供电服务；（四）按要求披露和提供市场相关信息；（五）其他法律法规规定的权利和义务。
+
+### [#U0408] 第八条 · 第二章 市场成员
+
+第八条市场运营机构权利义务包括：（一）电力调度机构主要职责包括：提出满足系统安全运行要求的调频辅助服务需求，采购调频辅助服务；负责调频辅助服务交易组织、市场出清、服务调用、费用计算、提出安全约束、开展安全校核等业务，开展调频辅助服务市场运营监控工作；建设、运行、维护和管理与调频辅助服务市场相关的技术支持系统，拟定相关技术服务标准；向电力交易机构提供市场出清、调用结果；按要求披露和提供市场相关信息；评估市场运行状态，对市场规则提出修改意见；紧急情况下按规定中止市场运行，保障系统安全运行；依法依规开展电力调度工作等;（二）电力交易机构主要职责包括：负责经营主体市场注册、变更和退出等相关服务，负责披露调频辅助服务市场信息，提供结算依据，配合电力调度机构开展交易组织相关工作等；（三）其他法律法规规定的权利和义务。
+
+### [#U0409] 第九条 · 第三章 市场交易
+
+第九条电力调频服务是指经营主体为减少系统频率偏差（或联络线控制偏差），通过调速系统、自动功率控制等所提供的服务。现阶段福建省调频辅助服务指经营主体通过自动发电控制（AGC）装置自动响应区域控制偏差（ACE），按照一定调节速率实时调整出力，以满足电力系统频率和联络线功率控制要求的服
+
+### [#U0410] 第十条 · 第三章 市场交易
+
+第十条各类具备提供调频辅助服务能力的经营主体平等参与调频辅助服务市场。现阶段，提供调频服务的经营主体包括水电机组（含抽水蓄能机组）、燃煤机组、燃气机组、独立新型储能；随着市场发展，逐步纳入其他具备提供调频辅助服务能力的经营主体。
+
+### [#U0411] 第十一条 · 第三章 市场交易
+
+第十一条调频里程是指调频单元响应 AGC 控制指令后结束时的实际出力值与响应指令时的实际出力值之差的绝对值。以分钟为一个计费周期，调频单元在一个计费周期内的调频里程为该时段内调频单元响应 AGC 控制指令的调整量之和。
+
+### [#U0412] 第十二条 · 第三章 市场交易
+
+第十二条调频性能系数 K 是调频单元提供调频服务过程中
+
+### [#U0413] 第十三条 · 第三章 市场交易
+
+第十三条反映其调节速率、调节精度、响应时间三个因素的综合指标。计算方法详见附件。
+
+### [#U0414] 第十四条 · 第三章 市场交易
+
+第十四条调节速率是指调频单元响应设点指令的速率，衡量的是该调频单元实际调节速率与其应该达到的标准速率相比达到的程度。
+
+### [#U0415] 第十五条 · 第三章 市场交易
+
+第十五条调节精度是指调频单元响应稳定以后，实际出力和设点出力之间的差值，衡量的是该调频单元实际调节偏差量与其允许达到的偏差量相比达到的程度。
+
+### [#U0416] 第十六条 · 第三章 市场交易
+
+第十六条响应时间是指 AGC 系统发出指令之后，调频单元出力在原出力点的基础上，可靠地跨出与调节方向一致的调节死区所用的时间，衡量的是调频单元实际响应时间与标准响应时间相比达到的程度。参加调频辅助服务市场报价的调频单元调频性能系数 K 值不得低于最低调频性能要求 K 最低，K 最低暂定为 0.75，并根据市场实际运行情况调整。电力调度机构负责统计并发布调频单元的调频性能系数，若调频单元性能系数 K 持续 8 个中标小时未能达到 K 最低，则 6 个月内禁止参与市场报价。经营主体对调频单元改造后，可向电力调度机构申请测试调频性能系数，测试期间调频单元应连续 8 小时投入调频模式，但不获得调频补偿。
+
+### [#U0417] 第十七条 · 第三章 市场交易
+
+第十七条为合理区分不同类型资源参与系统调频的定位和作用，将 ACE 值按照死区、快速动作区、慢速动作区和紧急动作区进行分区。分区名称主站动作特征死区 [0，20） 不发送调节指令快速动作区 [20，50） 给快速动作区调频单元发送调节指令慢速动作区 [50，200） 给慢速动作区调频单元发送调节指令紧急动作区 ≥200 给所有调频单元发送调节指令
+
+### [#U0418] 第十八条 · 第三章 市场交易
+
+第十八条各调频单元可根据自身的不同性能特点和定位，在满足条件的前提下自愿参与不同分区报价交易。电力调度机构根据系统及市场实际运行情况，适时对各区的区间范围和调频需求容量进行调整，实现市场的最优运行。对于 3～10 秒（不含通信时间）可从 0 兆瓦调节到额定功率的调频单元，可参与快速动作区报价；对于 10 秒以上（不含通信时间）可从 0 兆瓦调节到额定功率的调频单元，仅可参与慢速动作区报价。调频单元可根据实际运行控制能力分成多台虚拟调频单元。
+
+### [#U0419] 第十九条 · 第三章 市场交易
+
+第十九条对于提供调频服务的经营主体，采用基于调频里程的单一制价格机制。里程补偿以调频单元的调频里程作为交易标的，采用日前报价、日内分时段按边际价格出清，实行日清月结。经营主体按调频单元自主申报分时段调频容量及价格，调频单元的调频里程报价以“元/兆瓦”为单位，最小单位“0.1 元/兆瓦”快速动作区调频报价上限设为 C1、慢速动作区调频报价上限设为，C1 和 C2 暂定为 6 元/MW，并根据市场实际运行情况，适时提出限价标准的调整建议，经福建省电力市场管理委员会审议通过后，报福建能源监管办及福建省发改委审定后执行。
+
+### [#U0420] 第二十条 · 第三章 市场交易
+
+第二十条调频单元的调频里程补偿费用为单位计费周期内市场出清价格、调频里程以及调频性能系数的乘积。快速动作区调频里程补偿费用计算公式如下：单位计费周期内调频单元 i 调频里程补偿费用=M1×调频单元 i 在该时段的调频里程×调频单元 i 在该时段的调频性能系数×该时段市场快速动作区出清价格慢速动作区调频里程补偿费用计算公式如下：单位计费周期内调频单元 i 调频里程补偿费用=M2×调频单元 i 在该时段的调频里程×调频单元 i 在该时段的调频性能系数×该时段市场慢速动作区出清价格调频单元在紧急动作区产生的调频里程按对应报价区计算公式进行结算。为快速动作区调节系数，M2 为慢速动作区调节系数，M1、暂取 1，并根据系统和市场实际运行情况进行调整。全网调频里程补偿费用=快速动作区调频里程补偿费用+慢速动作区调频里程补偿费用+紧急动作区调频里程补偿费用
+
+## [第 22 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=22)
+
+### [#U0421] 第二十一条 · 第三章 市场交易
+
+第二十一条电力现货市场未正式运行阶段，调频辅助服务费用原则上不向用户侧疏导；电力现货正式运行阶段，调频辅助服务费用由发电侧和用户侧共同分摊。其中发电侧分摊部分由火电机组、可再生能源发电机组（风电、光伏）、水电机组（含抽水蓄能机组）、核电机组以及独立新型储能电站等按计费周期内各自上网电量比例进行分摊；用户侧分摊部分纳入系统运行费用由全体工商业用户分摊。发电侧分摊比例设为 M3（0≤M3≤1），用户侧分摊比例为（1-M3)，电力现货正式运行阶段 M3 暂取 0.9，比例取值由省级价格主管部门根据市场实际运行情况适时调整确定。发电侧分摊计算公式：各发电侧机组调频补偿分摊费用＝M3×该机组单位计费周期内上网电量/所有参与分摊机组单位计费周期内总上网电量×单位计费周期内全网调频服务费抽水蓄能机组、独立新型储能、虚拟电厂等“发用一体”主体，在结算时段内按上网（下网）电量参与发电侧（用户侧）辅助服务费用分摊或分享。
+
+### [#U0422] 第二十二条 · 第三章 市场交易
+
+第二十二条市场组织流程如下：（一）工作日前，电力调度机构根据次日负荷预测、新能源出力预测以及电网运行状态等因素计算次日调频容量需求，并在交易平台发布；准许参与市场且具备调频能力的调频单元按 7 个时段申报次日调频里程报价，7 个时段为 ～、（二）运行日各区段起始时刻前，系统根据折算价格由低到高排序（折算价格为该时刻调频单元日前调频里程报价除以调频性能系数 K，折算价格仅用于出清排序），形成本时段调频调频单元调用排序表。若两台发电调频单元折算价格相同，则调频性能系数好的调频单元排序优先。每个计费周期内中标调频单元的最高报价为该时段市场边际出清价格。（三）在实时调度过程中，电力调度机构根据电网实际情况滚动修正调频容量需求，并综合考虑水情及水库调度、燃气供应等情况，按照调频单元调用排序表，经过安全校核后调用调频单元，直至满足调频容量需求。当系统需要增加调频需求时，按排序表由低到高调用；当系统需要减少调频需求时，按排序表由高到低退出。（四）电力调度机构可在节假日前集中组织多日调频申报，在节假日期间按需开展调频交易。
+
+### [#U0423] 第二十三条 · 第三章 市场交易
+
+第二十三条电力调度机构根据系统实际情况，按照电力调度机构管辖范围对出清发电单元序列进行安全校核，校核条件包括且不限于：（一）为保障电网安全稳定运行，单个经营主体在同一个时段内中标的调频单元数量不能超过 2 个；（二）出清中标调频总容量满足系统调频需求值；（三）电力系统稳定约束要求；（四）水库调度及水电机组振动区约束要求；（五）清洁能源消纳相关政策执行的安全保障，是否增加或造成弃水风险。
+
+### [#U0424] 第二十四条 · 第三章 市场交易
+
+第二十四条机组未中标、未经调度机构允许擅自投入 AGC 装置的，取消其里程补偿费用和其他所有奖励返还费用；以及因电厂自身原因在调频服务期间擅自退出 AGC 装置的，均收取违约金，违约金=0.1×计费周期内同容量类型机组调频里程平均值×该时段调频出清价格。违约金纳入调频资金池，按照计费周期内在运机组上网电量比例进行分配。
+
+### [#U0425] 第二十五条 · 第三章 市场交易
+
+第二十五条为保证福建电网与电力市场的安全稳定运行，调频市场中标的调频单元按照现货市场规则参与现货市场出清，优先于现货市场调用。调频中标的调频单元在满足启停调峰标准时，可同时获得启停调峰补偿费用。
+
+### [#U0426] 第二十六条 · 第三章 市场交易
+
+第二十六条为保证电网稳定运行，对于可能出现的异常情况相关规定如下：（一）若中标调频总容量不能满足系统调频容量需求，电力调度机构可从调频单元调用排序表中紧急调用后续调频单元和未报价调频单元，直至满足调频容量需求。被紧急调用调频单元的调频里程补偿费用按照同时段市场出清价格结算。调用未报价调频单元，综合各类型电源调频能力，结合电网备用、断面控制等因素，原则上优先选择单机容量大、运行机组数量多的电厂机组。（二）由于电网安全约束对出力有特殊要求的机组，不分摊系统电力调频辅助补偿费用，电力调度机构和电厂等相关单位应做好情况记录备查；（三）机组因为电网安全需求通过 AGC 来调整断面潮流，该机组的调频里程补偿费用按照同时段市场出清价格结算。
+
+### [#U0427] 第二十七条 · 第四章 计量与费用管理
+
+第二十七条调频辅助服务计量的依据为：电力调度指令，能量管理系统（EMS）、发电机组调节系统运行工况在线上传系统、广域测量系统（WAMS）等调度自动化系统采集的实时数据，用电信息采集系统的电力电量数据等。
+
+### [#U0428] 第二十八条 · 第四章 计量与费用管理
+
+第二十八条电力调度机构将调频交易执行结果传递至电力交易机构，并由电力交易机构负责出具结算依据。
+
+### [#U0429] 第二十九条 · 第四章 计量与费用管理
+
+第二十九条调频辅助服务费用按照收支平衡原则实行月度
+
+### [#U0430] 第三十条 · 第四章 计量与费用管理
+
+第三十条调频费用采取电费结算方式。经营主体在当月电费总额基础上加（减）应获得（支付）的调频服务补偿（分摊）费用，按照电费结算关系向电网企业开具增值税发票。
+
+### [#U0431] 第三十一条 · 第五章 信息披露
+
+第三十一条市场成员应当按照有关规定，遵循安全、真实、准确、完整、及时、易于使用的原则，做好信息披露工作。电网企业、市场运营机构应披露信息包括：调频辅助服务需求计算方法、调用原则、需求总量，交易申报、出清信息、费用结算等情况。披露的信息应体现电力调度机构管辖范围内所有经营主体的调频服务补偿和分摊情况，包含且不限于补偿/分摊对象、时段、电力、电量、价格、费用等信息。
+
+### [#U0432] 第三十二条 · 第五章 信息披露
+
+第三十二条电力交易机构负责通过信息披露平台向所有经营主体披露相关考核和补偿结果，制定信息披露标准格式，开放数据接口。
+
+### [#U0433] 第三十三条 · 第五章 信息披露
+
+第三十三条电力调度机构于每月第 3 个工作日前（含第个工作日）将电力辅助服务相关费用推送至电力交易机构。市场经营主体应在 1 个工作日内完成核对、异议反馈（若有）和确认，逾期视为已确认。市场经营主体提出异议的，电力交易机构应在 1 个工作日内会同电力调度机构进行核实，达成一致的，市场经营主体应对修正后的结算依据（核对版）在 1 个工作日内完成核对和确认；因异议处理无法按时达成一致的，纳入下一结算周期进行结算、追退补或清算。
+
+### [#U0434] 第三十四条 · 第六章 市场监管
+
+第三十四条福建能源监管办对福建省电力调频辅助服务市场交易实施监管。主要内容包括且不限于：（一）经营主体履行电力系统安全义务的情况；（二）经营主体参与交易的情况；（三）经营主体的集中度和行使市场力情况；（四）经营主体的运营情况；（五）执行市场运营规则的情况；（六）不正当竞争、串通报价和违规交易行为；（七）市场履约等信用情况；（八）市场信息披露和报送情况；（九）市场相关技术支持系统建设、维护、运营和管理的情（十）其他法律法规规定的情况。
+
+### [#U0435] 第三十五条 · 第六章 市场监管
+
+第三十五条市场运营机构应按要求将电力调频辅助服务交易情况等信息报福建能源监管办备案。
+
+### [#U0436] 第三十六条 · 第六章 市场监管
+
+第三十六条福建能源监管办可采取现场或非现场方式对本规则实施情况开展检查，依法依规对经营主体和运营机构违规行为进行处理。
+
+### [#U0437] 第三十七条 · 第六章 市场监管
+
+第三十七条发生以下情况时，福建能源监管办可对市场进行干预，也可授权市场运营机构进行临时干预：（一）经营主体滥用市场力、串谋及其他违规违约等情况导致市场秩序受到严重扰乱时；（二）市场技术支持系统或交易平台发生故障，导致无法按照市场规则进行出清和调度时；（三）因电力系统发生故障需要调整机组出力，导致市场交易无法正常进行时；（四）因自然灾害、突发事件、节假日等原因造成负荷突变、电网运行方式发生变化，导致市场交易无法正常进行时；（五）其他必要情况。
+
+### [#U0438] 第三十八条 · 第六章 市场监管
+
+第三十八条市场干预的主要手段包括且不限于：（一）调整市场限价；（二）调整市场准入或退出规则；（三）暂停市场交易，处理和解决问题后重新启动。
+
+### [#U0439] 第三十九条 · 第六章 市场监管
+
+第三十九条经营主体对辅助服务交易存在争议时，可向市场运营机构提出申诉意见，市场运营机构在规定期限内完成核实并予以答复。经营主体认为仍有争议的，可通过市场管理委员会调解，也可提交福建能源监管办依法协调；协调不成的可通过仲裁、司法等途径解决争议。
+
+### [#U0440] 第四十条 · 第七章 附则
+
+第四十条本实施细则由福建能源监管办、福建省发改委负责
+
+## [第 23 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=23)
+
+### [#U0441] 第四十一条 · 第七章 附则
+
+第四十一条本实施细则由福建能源监管办组织修订，经市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0442] 第四十二条 · 第七章 附则
+
+第四十二条本实施细则自发布之日起施行。调频性能系数计算方法某机组典型 AGC 设点控制过程详见图 1。机组调频过程可以这样描述：T0 时刻以前，机组稳定运行在出力值 P1 附近，T0 时刻，控制程序对该机组下发功率为 P2 的设点命令，机组开始涨出力，到 T1 时刻可靠跨出 P1 的调节死区，到 T2 时刻第一次进入调节死区范围，然后在 P2 附近小幅振荡，并稳定运行于 P2 附近，直至 T3 时刻，AGC 控制程序对该机组发出新的设点命令，功率值为，机组随后开始降出力的过程，T4 时刻可靠跨出调节死区，至时刻进入 P3 的调节死区，并稳定运行于其附近。图 1 AGC 机组设点控制过程注：Pmin,i 是该机组可调的下限出力，Pmax,i 是其可调的上限出力，是其额定出力。机组每次响应 AGC 控制指令后，从调节速率、调节精度、响应时间三个方面对机组响应 AGC 指令后的动作情况进行衡量评价，三个分项参数及调频性能系数的具体计算方法如下。一、调节速率调节速率是指机组响应设点指令的速率，衡量的是该机组实际调节速率与其应该达到的标准速率相比达到的程度。调节速率可分为上升速率和下降速率。在涨出力阶段，即 T1～T2 区间，结果为正，为上升速率；在降出力阶段，即 T4～T5 区间，结果为负，为下降速率。第 i 台机组第 j 次调节的调节速率考核指标计算公式如下：式中 vi,j 是机组 i 第 j 次调节的调节速率，单位是 MW/分钟；,j 是其结束响应过程时的出力、PSi,j 是其开始动作时的出力，单位是 MW；TEi,j 是结束的时刻、TSi,j 是开始的时刻，单位是分钟。式中是福建省性能最优煤电机组主机的调节速率，单位是/分钟，K1 值的上限为 3。二、调节精度调节精度是指机组响应稳定以后，实际出力和设点出力之间的差值，衡量的是该机组实际调节偏差量与其允许达到的偏差量相比达到的程度。第 i 台机组第 j 次调节精度的考核指标计算过程描述为：在第 i 台机组平稳运行阶段，即 T2～T3 区间，机组出力围绕 P2 轻微波动。在类似这样的时段内，对实际出力与设点指令之差的绝对值进行积分，然后用积分值除以积分时间，即为该时段的调节偏差量，如下式：式中∆Pi,j 为第 i 台机组在第 j 次调节的偏差量、Pi,j(t)为其在该时段内的实际出力、Pi,j 为该时段内的设点指令值，单位是 MW；,j 为该时段终点时刻、TSi,j 为该时段起点时刻，单位是秒。式中 PNi 机组 i 的额定出力、∆Pg 是性能最优煤电机组主机的平均调节偏差、PNg 是性能最优煤电机组主机的额定出力，单位是三、响应时间第 i 台机组第 j 次调节的响应时间是指 EMS 系统发出指令之后，机组出力在原出力点的基础上，可靠地跨出与调节方向一致的调节死区所用的时间，衡量的是 AGC 机组实际响应时间与标准响应时间相比达到的程度。即：式中 ti,j 为机组 i 第 j 次机组的响应时间、tg 是性能最优煤电机组的响应时间，单位是秒。四、调频性能系数调频性能系数是机组提供调频服务过程中调节速率、调节精度、响应时间三项因素的综合体现。每次 AGC 动作时按下式计算 AGC 性能系数。式中 K1 、 K 2 、 K 3i , j 分别为机组 i 第 j 次调节过程中的调节速率、调节精度、响应时间；B1、B2、B3 分别为三个分项参数的权重系数，其中 B1 暂取 1/7，B2、B3 暂取 3/7，后续可根据市场实际运行情况，对权重系数进行合理调整。福建电力市场零售交易实施细则福建电力交易中心有限公司
+
+### [#U0443] 第一条 · 第一章 总则
+
+第一条为建立规范、高效的电力零售市场，规范经营主体零售交易行为，维护零售市场良好秩序，促进市场健康有序发展，依据《中共中央国务院关于进一步深化电力体制改革的若干意见》（中发〔2015〕9 号）及其配套文件、《国家发展改革委国家能源局关于印发〈售电公司管理办法〉的通知》（发《福建电力市场运行基本规则（年修订版）》（闽监能市场规〔2025〕19 号）等文件要求，结合福建电力市场实际，制定本细则。
+
+### [#U0444] 第二条 · 第一章 总则
+
+第二条本细则所称的电力零售交易是指福建省内售电公司与零售用户之间通过电力零售交易平台（包括电力交易平台和“e-交易”App，下同），以签约零售套餐的方式开展的购售电交易。虚拟电厂运营商（含负荷聚合商）与分布式电源、可调节负荷等聚合资源之间的交易活动纳入零售市场管理范畴，结合市场发展适时扩大经营主体范围。
+
+### [#U0445] 第三条 · 第一章 总则
+
+第三条本细则适用于福建电力零售市场的运营管理。
+
+### [#U0446] 第四条 · 第一章 总则
+
+第四条电力零售市场运营管理遵循市场主导、公平开放、创新高效、诚信合规的运营原则。
+
+### [#U0447] 第五条 · 第一章 总则
+
+第五条国家能源局福建监管办公室（以下简称“福建能源监管办”）、福建省发展和改革委员会（以下简称“福建省发改）依据职能依法履行对福建电力零售市场的监督和管理职责。
+
+### [#U0448] 第六条 · 第二章 市场成员及其权利与义务
+
+第二章市场成员及其权利与义务 第六条电力零售市场成员包括经营主体、电力交易机构和提供输配电服务的电网企业。本细则中的经营主体包括零售用户、售电公司（含配售电公司）、新型经营主体（含分布式电源、虚拟电厂运营商等）。
+
+### [#U0449] 第七条 · 第二章 市场成员及其权利与义务
+
+第七条零售用户的权利和义务：（一）按照电力交易机构相关规定提交注册资料，完成市场注册，并根据实际情况及时完成注册信息变更。（二）按照电力市场政策、规则参与电力零售交易，自主选择售电公司和零售套餐，与售电公司确定购售电关系并签订零售合同。（三）在零售合同有效期内，根据市场规则向签约售电公司提供用于开展电力零售交易所需的电力电量需求、典型负荷曲线及其他信息。（四）履行与售电公司签订的零售合同，按相关规定和零售合同承担违约责任。（五）获取、查看结算依据和电费账单，按规定时间核对并确认其准确性和完整性。负责向电网企业提供用于资金收付的银行账户，按规定向电网企业支付款项，完成电费支付。（六）依法依规披露和提供相关市场信息，获得市场交易相关信息。（七）具备负荷调节能力的零售用户，可自主选择资源聚合类经营主体（含虚拟电厂运营商等），由其聚合参与电能量交易在内的多品种交易。（八）法律法规规定的其他权利和义务。
+
+### [#U0450] 第八条 · 第二章 市场成员及其权利与义务
+
+第八条售电公司（含配售电公司）的权利和义务：（一）按照电力交易机构相关规定提交注册资料，完成市场注册，并根据实际情况及时完成注册信息变更。（二）按照电力市场政策、规则参与电力市场交易，足额提交履约保函（保险），及时发布、更新零售套餐，与零售用户确定购售电关系并签订零售合同。（三）在零售合同有效期内，经用户授权后有权获取代理用户的历史分时用电数据、用电需求等信息，并协商做好零售合同的调整和确认工作。（四）履行与代理零售用户签订的零售合同，代理其参与电力批发交易，按相关规定和零售合同承担违约责任。（五）落实相关政策规则要求，向代理零售用户提供电力市场入市政策、交易结算规则、套餐结算说明、市场交易行情等专业售电服务，不得提供虚假或误导性的信息。（六）获取、查看结算依据和电费账单，按规定时间核对并确认其准确性和完整性。负责向电网企业提供用于资金收付的银行账户，按规定向电网企业支付或收取款项，完成电费收（七）拥有配电网运营权的售电公司根据《售电公司管理办法》等规定开展电费结算。（八）依法依规披露和提供相关市场信息，获得市场交易和输配电服务等相关信息，承担代理零售用户信息保密义务。（九）保底售电公司按国家及福建相关政策规定向零售用户提供保底售电服务。（十）法律法规规定的其他权利和义务。
+
+### [#U0451] 第九条 · 第二章 市场成员及其权利与义务
+
+第九条分布式电源的权利和义务：（一）按照电力交易机构相关规定提交注册资料，完成市场注册，并根据实际情况及时完成注册信息变更。（二）按照电力市场政策、规则参与电力市场交易，可自主选择资源聚合类经营主体（含虚拟电厂运营商等），确定聚合关系并签订聚合服务合同。（三）在聚合服务合同有效期内，按照市场规则向签约的资源聚合类经营主体提供用于开展聚合服务所需信息、响应调节指令和控制要求，根据合同获得收益。（四）履行签订的聚合服务合同，按相关规定和聚合服务合同承担违约责任。（五）获取、查看结算依据和电费账单，按规定时间核对并确认其准确性和完整性。负责向电网企业提供用于资金收付的银行账户，按规定向电网企业收取款项，完成电费收取。（六）分布式电源按要求完成项目建档立卡工作，及时提供或核对绿证核发所需信息，并对信息的真实性、准确性负责。（七）依法依规披露和提供相关市场信息，获得市场交易、输配电服务等相关信息。（八）法律法规规定的其他权利和义务。
+
+### [#U0452] 第十条 · 第二章 市场成员及其权利与义务
+
+第十条虚拟电厂运营商的权利和义务：（一）按照电力交易机构相关规定提交注册资料，完成市场注册，并根据实际情况及时完成注册信息变更。（二）按照电力市场政策、规则参与电力市场交易，参照售电公司足额提交履约保函（保险），及时发布、更新聚合类零售套餐，与聚合资源确定聚合关系并签订聚合服务合同。（三）在聚合服务合同有效期内，依据合同获取相关方履行合同的信息及资料，根据电力系统运行需要，协调各聚合资源的运行状态、发用电计划等，提供电能量、辅助服务、需求响应等市场服务。（四）履行签订的聚合服务合同，代理聚合资源参与电力批发交易，按相关规定和聚合服务合同承担违约责任。（五）获取、查看结算依据和电费账单，按规定时间核对并确认其准确性和完整性。负责向电网企业提供用于资金收付的银行账户，按规定向电网企业支付或收取款项，完成电费收（六）依法依规披露和提供相关市场信息，获得市场交易等相关信息，承担代理聚合资源的信息保密义务。（七）按要求配合电力负荷管理中心或电力调度机构开展可调节容量、调节性能、数据交互等功能测试，根据参与交易品种接入新型负荷管理系统或电力调度自动化系统。开展聚合资源实时监测，按要求主动提供调节能力变化情况。（八）承担电网安全保供义务，按规定服从电力调度机构统一调度，不得擅自调整运行参数。（九）法律法规规定的其他权利和义务。
+
+### [#U0453] 第十一条 · 第二章 市场成员及其权利与义务
+
+第十一条电力交易机构的权利和义务：（一）提供零售市场经营主体市场注册、信息变更和退出等相关服务，并及时向电网企业提供经营主体注册、信息变更、入市及退出相关信息。（二）负责电力零售交易平台的建设、运维与管理。（三）负责电力零售交易组织实施，监测分析零售市场运行情况，对经营主体违反交易规则、扰乱市场秩序等违规行为及时向福建能源监管办和福建省发改委报告，并配合进行调查。（四）负责通过电力交易平台向零售市场经营主体及电网企业出具结算依据，提供结算相关服务。（五）收取并管理售电公司、虚拟电厂运营商履约保函（保（六）经福建省发改委授权开展售电公司等经营主体信用评价工作，配合开展市场争议处理，维护市场秩序。（七）负责电力市场信息披露的实施，按照国家信息安全与保密、电力市场信息披露相关政策规则要求，依法发布和披露信息，并承担保密义务。（八）参与制定零售市场交易规则和信用评价管理制度。（九）法律法规规定的其他权利和义务。
+
+### [#U0454] 第十二条 · 第二章 市场成员及其权利与义务
+
+第十二条电网企业的权利和义务：（一）负责零售用户用电信息维护和变更，并及时向电力交易机构反馈用户销户、过户、分户、并户等变更情况。（二）负责零售用户供用电合同管理和分布式电源购售电合同管理。（三）负责向电力交易机构提供支撑市场化交易、结算和市场服务所需的相关数据，保证数据交互的完整性、准确性和及时性。（四）负责零售用户、聚合资源的计量管理，并根据电力交易机构推送的结算依据，开展电费结算，按期向经营主体出具电费账单，提供电费账单查询等服务。（五）负责根据电费账单按时完成电费收付，并向发生付款违约的经营主体催缴欠款。对于逾期仍未全额付款的售电公司、虚拟电厂运营商，向电力交易机构提出履约保函（保险）的使用申请。（六）依法依规披露和提供相关市场信息，获得市场交易等相关信息。（七）组织协调计量和电费结算有关问题，参与协调结算依据有关问题。（八）法律法规规定的其他权利和义务。
+
+### [#U0455] 第十三条 · 第三章 经营主体管理 / 第一节 基本要求
+
+第十三条经营主体参与电力零售交易前，应在电力交易平台完成注册。
+
+### [#U0456] 第十四条 · 第三章 经营主体管理 / 第一节 基本要求
+
+第十四条经营主体的市场注册、信息变更、市场注销、持续性满足注册条件等业务要求，按照福建电力市场注册相关规定执行。
+
+### [#U0457] 第十五条 · 第三章 经营主体管理 / 第二节 电力用户参与市场方式
+
+第二节电力用户参与市场方式 第十五条市场化用户的分类市场化用户（工商业用户）根据其是否直接参与市场交易，分为直接交易用户和电网代理购电用户，其中：直接交易用户根据其直接参与市场交易的方式，分为批发用户和零售用户。
+
+### [#U0458] 第十六条 · 第三章 经营主体管理 / 第二节 电力用户参与市场方式
+
+第十六条市场化用户注册生效后，可自主选择参与电力零售交易或电力批发交易，其中：选择参与电力零售交易的，通过电力零售交易平台与售电公司签约零售套餐建立购售电关系，成为零售用户。
+
+### [#U0459] 第十七条 · 第三章 经营主体管理 / 第二节 电力用户参与市场方式
+
+第十七条市场化用户参与市场交易的方式可按月转换。（一）电网代理购电用户转直接交易用户电网代理购电用户可在每月零售市场交易闭市前，自主选择与售电公司签约零售套餐，从次月起转为零售用户。也可通过电力交易平台自主操作，完成批发市场入市风险阅知和进入批发市场真实意愿确认后，从次月起转为批发用户。（二）批发用户与零售用户相互转换.批发用户转零售用户：每月零售市场交易闭市前，批发用户可自主选择一家售电公司签约零售套餐建立购售电关系，从次月起转为零售用户。零售套餐签约后，批发用户所持有的后续月份中长期交易合同转移至该售电公司，其中：绿电合同转移后电量自动关联至该用户，售电公司与用户结算的绿电环境价值由双方另行签约的绿电环境权益套餐确定。.零售用户转批发用户：每月零售市场交易闭市前，零售用户在确认后续月份不存在未执行的零售合同（零售合同履约到期或已解除）的前提下，通过电力交易平台自主操作，完成批发市场入市风险阅知和进入批发市场真实意愿确认后，从次月起转为批发用户。
+
+### [#U0460] 第十八条 · 第三章 经营主体管理 / 第二节 电力用户参与市场方式
+
+第十八条保底售电服务机制（一）当售电公司存在未在截止期限前缴清结算费用，不符合市场履约风险有关要求，以及自愿或强制退出市场、其购售电合同经自主协商、整体转让未处理完成的情况时，电力交易机构报福建省发改委和福建能源监管办同意后，启动保底售电服务，按照福建省保底售电相关规定执行。（二）已直接参与市场交易的零售用户，应在零售合同履约到期前，及时签订后续时间的零售合同；与售电公司解除零售合同的，也应及时签订新的零售合同。未及时签订零售合同且未转为批发用户的，按照福建省保底售电相关规定执行。
+
+## [第 24 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=24)
+
+### [#U0461] 第十九条 · 第三章 经营主体管理 / 第三节 分布式电源参与市场方式
+
+第三节分布式电源参与市场方式 第十九条分布式电源根据国家及福建省新能源入市相关政策规定，可选择直接参与市场、聚合参与市场、接受市场价格等三种方式，其中：选择聚合参与市场的即进入零售市场。
+
+### [#U0462] 第二十条 · 第三章 经营主体管理 / 第三节 分布式电源参与市场方式
+
+第二十条分布式电源可自主选择一家资源聚合类经营主体（含虚拟电厂运营商等），以聚合方式参与市场。其中：选择虚拟电厂运营商聚合代理的，应在办理注册前按照电力负荷管理中心或电力调度机构相关要求完成虚拟电厂技术支持系统接入，建立聚合关系后，通过电力零售交易平台与该虚拟电厂运营商签约聚合类零售套餐，完成聚合关系确认。分布式电源以发电项目为单位参与交易。
+
+### [#U0463] 第二十一条 · 第三章 经营主体管理 / 第三节 分布式电源参与市场方式
+
+第二十一条选择虚拟电厂运营商聚合代理的分布式电源发电项目，可在每年规定时间内选择次年度拟转换的参与市场方式，包括直接转聚合、聚合转直接参与市场方式。（一）分布式电源发电项目由直接转聚合方式，应按以下原则开展：.电力负荷管理中心确认分布式电源发电项目已被聚合接入虚拟电厂技术支持系统。.虚拟电厂运营商注册信息变更生效，新增匹配对应的分布式电源发电项目关联关系。.分布式电源发电项目确认次年度不存在未执行的批发交易合同。.分布式电源发电项目于每年度零售市场交易闭市前与对应的虚拟电厂运营商聚合单元按要求确定聚合关系，完成直接转聚合方式转换。（二）分布式电源发电项目由聚合转直接方式，应满足福建省新能源入市相关政策要求，并按以下原则开展：.电力负荷管理中心确认分布式电源发电项目已取消接入虚拟电厂技术支持系统。.虚拟电厂运营商注册信息变更生效，原聚合关系次月起自动失效。.分布式电源发电项目于每年度零售市场交易闭市前选择以直接参与方式入市，完成聚合转直接方式转换。
+
+### [#U0464] 第二十二条 · 第三章 经营主体管理 / 第三节 分布式电源参与市场方式
+
+第二十二条已聚合参与交易的分布式电源发电项目，应在聚合服务合同履约到期前，及时签订后续时间的聚合服务合同。未及时与资源聚合类经营主体（含虚拟电厂运营商等）签订新的聚合服务合同且未转为直接参与市场方式的，自无聚合服务合同可履约的月份起按接受市场价格方式参与市场。
+
+### [#U0465] 第二十三条 · 第四章 零售套餐
+
+第二十三条零售套餐是零售市场经营主体约定购售电资费的标准化商品，分为标准化零售套餐和定制化零售套餐。（一）标准化零售套餐指按照规定的套餐模板配置上架、向社会公众公开发布的套餐。（二）定制化零售套餐指在套餐模板基础上，双方可协商约定套餐各项参数，由一方定向推送至对应对象的套餐。虚拟电厂运营商与聚合资源之间签约的聚合类零售套餐纳入零售套餐管理。
+
+### [#U0466] 第二十四条 · 第四章 零售套餐
+
+第二十四条零售套餐制定原则（一）售电公司、虚拟电厂运营商制定套餐时应充分结合自身运营成本、批发市场购电成本、市场交易能力、风险预控能力等因素合理确定套餐价格。（二）售电公司与零售用户、虚拟电厂运营商与聚合资源之间签约的零售套餐交易价格应不包括非电力市场化购售电交易费用（如设备运维费等）。
+
+### [#U0467] 第二十五条 · 第四章 零售套餐
+
+第二十五条零售套餐内容。公开上架的零售套餐包括但不限于套餐类型、执行周期、交易电量约束、电能量交易价格、绿电环境权益价值、是否允许协商变更等关键条款。零售套餐按自然月生效。
+
+### [#U0468] 第二十六条 · 第四章 零售套餐
+
+第二十六条零售套餐类别。零售套餐分为常规电能量套餐、绿电环境权益套餐和保底售电套餐，以及适应新型经营主体参与市场需要的聚合类零售套餐。
+
+### [#U0469] 第二十七条 · 第四章 零售套餐
+
+第二十七条常规电能量套餐现阶段，常规电能量套餐分为“固定价格”、“市场均价+服务费”、“价差分享/分摊”套餐。（一）“固定价格”套餐零售用户与售电公司约定的套餐电价 P 为一口价，不随市场行情浮动。零售用户可根据电力市场运行情况、燃煤发电市场价格走势等相关信息，合理确定签约的套餐电价。对“固定价格”套餐设置封顶价格条款，当套餐电价 P 超过封顶价格时，按照封顶价格结算。封顶价格 P 算法如下： 封顶封顶  P均价 （1 n%）均价为履约月全体售电公司批发市场电能量结算均价（不含月度追退补电量，下同），按福建省现货交易等相关规定计算。% 为封顶系数，由福建省发改委会同福建能源监管办组织电力交易机构提出，经市场管理委员会审议后明确。（二）“市场均价+服务费”套餐零售用户与售电公司在市场均价的基础上，约定售电公司提供电力市场化购售电交易服务的服务费。对“市场均价+服务费”套餐设置封顶价格条款。根据双方是否选择分时段签约，分为不分时段套餐、分时段套餐。.不分时段“市场均价+服务费”套餐零售用户与售电公司在市场均价 P 的基础上，约定服务费均价。套餐电价 P 算法如下：均价为履约月全体售电公司批发市场电能量结算均价，按福建省现货交易等相关规定计算。为不包括为用户提供设备运维、巡检等非电力市场化购售电交易服务的费用， P0  0 。套餐电价 P 超过封顶价格时的结算原则及 P 算法均与“固封顶定价格”套餐相同。.分时段“市场均价+服务费”套餐零售用户与售电公司在 24 个时段市场均价 P t 的基础上， 均价约定每个时段的服务费 P0 。套餐电价 Pt 算法如下：均价t 为时段 t 履约月全体售电公司批发市场电能量分时段结算均价，按福建省现货交易等相关规定计算。原则同上，且 24 个时段均相同。套餐电价 P 超过封顶价格时的结算原则与“固定价格”套餐相同。封顶价格 P封顶价格t 按 24 个时段设置，算法如下：封顶价格t  P均价t （1  n%）均价t 为时段 t 履约月全体售电公司批发市场电能量结算均价，按福建省现货交易等相关规定计算。% 取值原则与“固定价格”套餐相同。（三）“价差分享/分摊”套餐售电公司与零售用户约定的套餐电价在基准价的基础上，对本售电公司购电均价低于或高于基准价的部分，按约定的比例分享或分摊给用户。对“价差分享/分摊”套餐设置封顶价格条款。套餐电价 P 算法如下：（P基准  P购电均价） k %基准为履约月全体售电公司批发市场电能量结算均价 P 。 均价购电均价为履约月本售电公司批发市场电能量结算均价（不含月度追退补电量，下同），按福建省现货交易等相关规则计算。% 为归用户的分享或分摊比例，取值范围为 0  k %  100% ，�取值保留一位小数。套餐电价 P 超过封顶价格时的结算原则及 P 算法均与“固封顶定价格”套餐相同。
+
+### [#U0470] 第二十八条 · 第四章 零售套餐
+
+第二十八条绿电环境权益套餐该套餐适用于购买绿电的零售用户。零售用户通过其签约的售电公司购买绿电，绿电电能量的购买按用户与售电公司签约的常规电能量套餐执行，无需另行约定。在此基础上用户通过与同一售电公司签约该套餐，约定由用户承担的绿电环境权益价值 P绿证 （即所购绿电对应的绿证价格）， P绿证  0 。鼓励售电公司向零售用户充分传导省内批发市场绿电交易环境权益价值， P绿证结算时原则上不超过 P绿证均价 （1 r%）。其中：绿证均价为履约月全体售电公司省内批发市场绿电交易环境权益结算均价。% 为传导系数，由福建省发改委会同福建能源监管办组织电力交易机构提出，经市场管理委员会审议后明确。
+
+### [#U0471] 第二十九条 · 第四章 零售套餐
+
+第二十九条保底售电套餐。零售用户与售电公司根据福建省保底售电相关规定，自动匹配形成保底价格，双方无须另外签约零售合同。
+
+### [#U0472] 第三十条 · 第四章 零售套餐
+
+第三十条聚合类零售套餐（一）虚拟电厂运营商发电类聚合单元.“固定价格”套餐虚拟电厂运营商发电类聚合单元与代理的聚合资源约定的套餐电价 P 为一口价，并按照我省新能源入市相关政策对未纳入机制的电量按套餐结算。（二）虚拟电厂运营商负荷类聚合单元现阶段按照常规电能量套餐、绿电环境权益套餐及保底套餐设置，条件具备时拓展“可调节资源类”套餐。
+
+### [#U0473] 第三十一条 · 第四章 零售套餐
+
+第三十一条零售套餐品种及执行周期。根据交易标的起止时间不同，分为年度、月度（含多月）套餐。（一）年度套餐。交易标的为完整年度电能量，起始时间为次年的 1 月 1 日，终止时间为次年的 12 月 31 日。（二）月度（含多月）套餐。交易标的为一个月或连续多月的电能量，起始时间为次月 1 日，终止时间不超过当年月 31 日，交易履约周期最短为一个自然月。现阶段，为确保虚拟电厂运营商形成相对稳定的聚合调节能力，聚合类零售套餐的执行周期统一为次月 1 日至当年 12 月 31 日。
+
+### [#U0474] 第三十二条 · 第四章 零售套餐
+
+第三十二条零售套餐变更和解除。经营主体如有需求，经双方协商一致，可变更尚未履约月份的零售套餐类别、参数或解除零售合同后签约新的套餐。现阶段，虚拟电厂运营商除被暂停交易或退出市场外，暂不允许其与代理的聚合资源解除聚合服务合同。
+
+### [#U0475] 第三十三条 · 第五章 零售交易组织 / 第一节 基本要求
+
+第三十三条售电公司、虚拟电厂运营商参与电力零售交易前，应参照《售电公司管理办法》足额提交履约保函（保险）
+
+### [#U0476] 第三十四条 · 第五章 零售交易组织 / 第一节 基本要求
+
+第三十四条虚拟电厂运营商可在全省范围内聚合资源，根据聚合资源类别分别聚合为发电类、负荷类聚合单元，以聚合单元为单位参与交易。被聚合的资源主体之间不可开展交易。发电类、负荷类聚合单元的聚合范围按照福建省虚拟电厂相关规定执行。
+
+### [#U0477] 第三十五条 · 第五章 零售交易组织 / 第一节 基本要求
+
+第三十五条每家零售用户、分布式电源发电项目在同一合同有效期内，仅可与一家售电公司或资源聚合类经营主体（含虚拟电厂运营商等）建立购售电关系或聚合关系，且全部工商业用电量或上网电量均通过该售电公司或资源聚合类经营主体（含虚拟电厂运营商等）代理参与市场交易，不得再单独参与电力批发交易。
+
+### [#U0478] 第三十六条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第三十六条零售套餐交易组织时间。经营主体应在电力交易机构规定的时间内完成零售套餐下单，合同签订、变更和解（一）年度套餐交易。每年底前组织开展，交易结束时间不晚于年度批发市场交易开市时间。所有已注册生效、零售合同履约到期或解除的零售用户和聚合资源，以及保底售电用户均可购买年度套餐。（二）月度（含多月）套餐交易。按工作日连续开市，每月工作日 -、- 组织开展，交易组织截止日期为每月 20 日（如遇节假日，截止日期相应提前）。已签约年度套餐且未解约的零售用户和聚合资源，不得再次签约月度（含多月）套餐。（三）零售套餐变更和解除。每月工作日 -、- 组织开展次月起未履约月份的零售套餐变更和解除，交易组织截止日期为每月 20 日（如遇节假日，截止日期相应提前）。
+
+### [#U0479] 第三十七条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第三十七条零售套餐上架。售电公司、虚拟电厂运营商在年度套餐或月度（含多月）套餐交易开市前，应通过电力零售交易平台公开发布上架套餐。其中，每家售电公司须至少发布一款零售套餐，且在零售市场交易开市期间始终保持上架。
+
+### [#U0480] 第三十八条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第三十八条零售套餐交易方式（一）售电公司与零售用户的套餐交易方式分为挂牌交易、双边协商交易两种，零售用户仅可选择其中一种方式。.挂牌交易：指售电公司发布标准化零售套餐，用户自主选择摘牌确认。包括套餐上架、套餐比选、确认套餐等三个环（1）套餐上架。售电公司按照不同的零售套餐类别和参数约束条件，开展套餐配置并挂牌发布。（2）套餐比选。零售用户从各售电公司已发布的零售套餐中选择意向套餐。（3）确认套餐。零售用户确认其选定购买的零售套餐各项参数信息。开展挂牌交易的零售用户初次选定购买售电公司发布的标准化零售套餐，摘牌结果 24 小时后生效。未生效期间允许零售用户取消摘牌一次；如零售用户取消并再次选定购买任意标准化零售套餐，则此次摘牌结果即生效。.双边协商交易：指零售用户与售电公司双方协商达成的定制化交易。双边协商交易包括两种方式：（1）零售用户发起协商交易。零售用户在可协商零售套餐基础上发起协商邀约，售电公司根据协商结果对零售套餐进行调整，并将调整后的零售套餐发送给对应零售用户。零售用户确认购买的零售套餐各项参数信息。（2）售电公司发起协商交易。零售用户与售电公司协商一致后，由售电公司在电力零售交易平台上配置定制化的零售套餐，并将定制后的零售套餐向对应零售用户推送。零售用户确认购买的零售套餐各项参数信息。开展双边协商交易的零售用户一经确认购买售电公司的定制化零售套餐，交易结果立即生效，不可取消。（二）虚拟电厂运营商与聚合资源的套餐交易方式为双边协商交易方式，以聚合单元及其聚合资源为单位，由聚合单元发起聚合类零售套餐签约。交易组织事项参照售电公司与零售用户相关规定执行。
+
+## [第 25 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=25)
+
+### [#U0481] 第三十九条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第三十九条零售套餐下架。除规定上架的零售套餐外，售电公司、虚拟电厂运营商可自主下架已发布的零售套餐。已签约该套餐的零售用户、聚合资源对应的零售合同在有效期内继续执行。
+
+### [#U0482] 第四十条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第四十条同一投资主体（含关联企业）所属的售电公司和虚拟电厂运营商负荷类聚合单元，合计代理零售用户参与全年零售交易电量不超过上年度全省电力市场直接交易电量的 15%，售电公司和虚拟电厂运营商负荷类聚合单元的交易电量计算标准为其代理零售用户签约月之前 12 个月的日均用电量（以交易平台信息披露数据为准）×签约天数。保底售电公司保底售电用户的历史用电量不计入交易电量。
+
+### [#U0483] 第四十一条 · 第五章 零售交易组织 / 第二节 交易组织
+
+第四十一条当售电公司、虚拟电厂运营商被暂停交易后，在暂停交易期间不得参与批发市场交易，也不得与零售用户、聚合资源签约或变更零售套餐；原代理的零售用户、聚合资源可继续由其代理，按原签约套餐结算。暂停交易期间，允许双方协商一致，自次月起解除套餐签约关系。其中，虚拟电厂运营商与聚合资源的解约，应在电力负荷管理中心同步完成接入关系变更且将变更信息推送至电力交易平台，完成推送后自动解除套餐签约关系。
+
+### [#U0484] 第四十二条 · 第六章 零售合同
+
+第四十二条零售合同签订。零售合同统一采用电子合同方式签订，合同签订要素为零售套餐交易结果，由交易双方、交易履约周期、零售套餐参数等构成。经营主体在电力零售交易平台进行零售套餐签约、变更或解除，将自动进行零售合同参数登记。电子合同与纸质合同具备同等效力，电力交易机构不再另行组织签订纸质合同。
+
+### [#U0485] 第四十三条 · 第六章 零售合同
+
+第四十三条零售市场经营主体可根据需要，通过电力零售交易平台下载电子文本以供使用。电子文本由合同参考文本和零售套餐交易结果组成，售电公司和零售用户之间、负荷类聚合单元与其聚合资源之间参照零售合同参考文本开展零售交易，发电类聚合单元与其聚合资源之间参照聚合服务合同参考文本开展零售交易。合同参考文本仅适用于福建省内零售市场交易。
+
+### [#U0486] 第四十四条 · 第六章 零售合同
+
+第四十四条零售合同的变更。在零售合同有效期内，因市场规则调整变更，导致零售合同与法律法规、国家或福建省相关政策要求不符合、不兼容的，经营主体应在电力交易机构规定的时间内完成零售合同信息变更。
+
+### [#U0487] 第四十五条 · 第六章 零售合同
+
+第四十五条零售合同的解除（一）双方协商解除。经营主体如有需要，经双方协商一致，可通过电力零售交易平台解除次月起所有月份（不含履约当月）的零售合同，由零售用户、聚合资源发起，售电公司或虚拟电厂运营商确认。（二）合同约定解除。发生因聚合资源与虚拟电厂技术支持系统的聚合关系失效、任意一方被强制退市等符合双方合同约定的解除事由，造成零售合同无法继续履约的，自动解除次月起所有月份（不含履约当月）的零售合同。零售合同约定解除偿付事宜由双方线下自行协商处理。（三）法定解除。任何一方要求根据法律规定解除零售合同，应当在生效法律文书确认零售合同解除后，由电力交易机构根据生效法律文书的内容解除双方已签订的零售合同。
+
+### [#U0488] 第四十六条 · 第七章 零售市场结算
+
+第四十六条零售市场结算周期。现货市场运行期间，售电公司、虚拟电厂运营商聚合单元在批发市场按照“日清月结”原则开展结算，零售用户、聚合资源主体按照“月清月结”原则开展结算。电力交易机构按日对售电公司、虚拟电厂运营商已执行的成交结果进行清分计算并发布清分结果，按月出具售电公司、虚拟电厂运营商、零售用户、聚合资源主体的结算依
+
+### [#U0489] 第四十七条 · 第七章 零售市场结算
+
+第四十七条售电公司、虚拟电厂运营商应与电网企业在电费结算前签订电费结算协议。电网企业按月根据电力交易机构出具的结算依据，发布电费账单，开具或收取电费发票，进行电费结算和收付。
+
+### [#U0490] 第四十八条 · 第七章 零售市场结算
+
+第四十八条零售市场经营主体结算原则（一）零售用户零售用户市场化结算费用由电力交易机构根据电力零售交易平台上的零售合同结算参数和用户实际用电量计算。（二）聚合资源主体聚合资源主体以项目为单位开展结算，其市场化结算费用由电力交易机构根据电力零售交易平台上的聚合类零售套餐结算参数和扣减机制电量后的实际发电上网电量、用电下网电量计算，对于分布式电源纳入机制的电量按我省新能源入市相关政策结算。不同项目的上网、下网电量应单独计量，不得进行冲抵、不得内部平衡。（三）售电公司、虚拟电厂运营商虚拟电厂运营商市场化交易的收益按照发电类聚合单元、负荷类聚合单元分别计算。售电公司、虚拟电厂运营商负荷类聚合单元的市场化交易的收益=零售市场结算费用-批发市场结算费用；虚拟电厂运营商发电类聚合单元的市场化交易的收益=批发市场结算费用-零售市场结算费用。其中：批发市场结算费用根据中长期、现货和辅助服务交易规则计算；零售市场结算费用为其代理的所有零售用户或聚合资源市场化结算费用的总和。
+
+### [#U0491] 第四十九条 · 第七章 零售市场结算
+
+第四十九条结算流程（一）结算数据准备。电力交易机构应于零售市场闭市后个工作日内向电网企业推送次月参与结算的零售用户、聚合资源项目清单，并明确是否签约分时段零售套餐。电网企业（含配售电公司）应于每月第 1 个自然日内向电力交易机构推送参与零售市场交易的零售用户和聚合资源项目的上月 24 个时段用电量或全月用电量、全月上网电量、月度调平电量等计量数据，以及分布式电源发电项目月度纳入机制的电量，其中：签订分时段套餐的零售用户月度调平电量平均分配至月度 24 个时段分时电量，电量单位为兆瓦时，按照三位小数舍尾，若存在尾差，尾差电量纳入第十二时段电量。（二）结算依据编制。电力交易机构根据有关结算规则对零售市场经营主体开展量价清分、费用计算与校核，编制形成结算依据。（三）结算依据发布。电力交易机构按照《电力市场计量结算基本规则》及省内相关规则的要求出具并发布结算依据。（四）电费结算。电网企业根据电力交易机构出具正式结算依据，编制并出具零售市场经营主体电费账单，完成电费收
+
+### [#U0492] 第五十条 · 第七章 零售市场结算
+
+第五十条追退补和清算（一）因政策或规则调整等原因，需要对已结算的电量、电费重新计算的，依照相应政策或规则开展清算。（二）零售用户、聚合资源项目由于历史发用电量计量差错等原因需要进行电费追退补的，由电网企业与该零售用户、代理售电公司或该聚合资源主体、虚拟电厂运营商协商一致，将差错电量并入后续月份进行结算或重新计算涉及月份结算结果进行追退补。（三）追退补调整追溯期自月度结算依据发布之日起不超过 3 个月，差错电量退补调整只开展电能量电费退补，其他相关费用不进行重新清算，且不联动影响其他经营主体。未超过个月的，由电力交易机构根据电网企业提供的追退补电量数据，按发生当月的零售套餐（含聚合类零售套餐）价格（其中，分时段零售套餐价格取当月套餐的电能量结算加权均价）计算、编制并出具追退补结算依据。超过 3 个月的，零售用户由电网企业按发生当月的代理购电价格开展电费追退补，分布式电源发电项目由电网企业按照发生当月月度发电侧实时市场同类项目加权平均价格开展电费追退补。（四）参与绿电交易的零售用户、聚合资源主体历史发用电量计量差错，视为非绿电交易电量进行追退补结算。（五）零售市场经营主体进入现货市场后，按照现货市场规则开展追退补结算管理。
+
+### [#U0493] 第五十一条 · 第八章 信息披露
+
+第五十一条零售市场信息披露分类。根据《电力市场信息披露基本规则》明确的信息公开范围，零售市场信息分为公众信息、公开信息、特定信息三类。市场成员除按相关规定披露外，还应通过电力交易平台披露本规则要求的零售市场相关信息，并对披露信息的真实性、准确性、完整性、及时性负责。
+
+### [#U0494] 第五十二条 · 第八章 信息披露
+
+第五十二条电力交易机构应披露信息：（一）售电公司相关信息。包括：售电公司注册名称、联系方式、营业场所地址、交易电量额度、信用评价结果及风险预警等信息。（公众信息）（二）市场运营相关信息。全体售电公司批发市场月度结算电量及结算均价（含分时段结算均价），全体零售用户月度结算电量及结算均价（含分时段结算均价）。（公众信息）（三）零售套餐交易及结算信息。包括：月度零售套餐分类签约用户数量、结算电量及结算均价；固定价格和服务费的最低值、均值等。（公开信息）（四）零售用户套餐结算信息。包括：零售用户套餐月度结算电量、价格和费用，绿证结算数量、价格和费用；签约售电公司月度电能量结算均价、中长期合同电量及合同均价等。（特定信息）
+
+### [#U0495] 第五十三条 · 第八章 信息披露
+
+第五十三条电网企业应披露信息：（一）电力用户历史用电数据、用电量等用电信息。（二）聚合资源主体历史分时用电、上网电量信息。
+
+### [#U0496] 第五十四条 · 第八章 信息披露
+
+第五十四条售电公司应披露信息：（一）零售套餐产品信息。（公众信息）（二）零售套餐月度分类电量规模。（公开信息）
+
+### [#U0497] 第五十五条 · 第八章 信息披露
+
+第五十五条虚拟电厂运营商披露信息。初期参照售电公司披露信息要求执行，根据市场发展需要另行明确。
+
+### [#U0498] 第五十六条 · 第八章 信息披露
+
+第五十六条分布式电源披露信息。初期参照发电企业披露信息要求执行，根据市场发展需要另行明确。
+
+### [#U0499] 第五十七条 · 第九章 电力零售交易平台管理
+
+第九章电力零售交易平台管理 第五十七条电力零售交易平台是福建电力零售市场开展电力交易的信息技术支持系统，应具备零售套餐管理、零售交易管理、零售合同管理等业务功能，满足福建省内零售市场交易的服务需求。
+
+### [#U0500] 第五十八条 · 第九章 电力零售交易平台管理
+
+第五十八条电力交易机构应遵循安全性、可靠性、高效性和可扩展性等原则建设符合有关技术标准和行业标准的电力零售交易平台。
+
+## [第 26 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=26)
+
+### [#U0501] 第五十九条 · 第九章 电力零售交易平台管理
+
+第五十九条经营主体应严格遵循国家对于网络安全、数据安全和保密管理等方面的法律法规和行政要求，合法使用电力零售交易平台提供的服务。
+
+### [#U0502] 第六十条 · 第九章 电力零售交易平台管理
+
+第六十条零售用户和聚合资源主体应妥善保管、规范使用电力零售交易平台账号密码、短信验证码、个人身份验证信息(包括但不限于手机号码、身份证号码、个人生物信息等)、电子营业执照等身份认证要素。因自身原因泄露上述信息或自行将账号密码及验证信息提供给他人使用的，造成的经济损失及法律后果由经营主体自行负责。
+
+### [#U0503] 第六十一条 · 第十章 零售市场运营风险管理
+
+第十章零售市场运营风险管理 第六十一条福建省发改委和福建能源监管办根据职责依法对零售市场实施监管，确保交易、结算行为规范有序。电力交易机构根据相关规定，履行市场监控和风险防控等职责，加强对零售市场运营情况的监控分析，及时报告出现的异常情况。
+
+### [#U0504] 第六十二条 · 第十章 零售市场运营风险管理
+
+第六十二条经营主体应严格遵守电力市场规则，依法合规参与零售市场交易，不得操纵市场价格、扰乱市场秩序、损害其他经营主体的合法权益。
+
+### [#U0505] 第六十三条 · 第十章 零售市场运营风险管理
+
+第六十三条电力交易机构按照《福建省售电公司信用评价办法》有关规定，对售电公司在零售市场交易中出现的不正当竞争、提供虚假信息、进行虚假宣传等违规行为，定期开展信用评价。
+
+### [#U0506] 第六十四条 · 第十一章 争议和违规处理
+
+第六十四条经营主体在零售市场交易中发生争议时，应自行友好协商处理；协商无法达成一致时，经营主体可提请电力交易机构或市场管理委员会协调处理；调解不成的可通过仲裁、司法等途径解决争议。
+
+### [#U0507] 第六十五条 · 第十一章 争议和违规处理
+
+第六十五条售电公司、虚拟电厂运营商出现下列违规和扰乱市场秩序行为的，经调查核实后按以下规定处理，对售电公司同时纳入信用评价：（一）以不正当竞争方式（如捏造并散布虚假信息、诋毁竞争对手提供的服务）损害竞争对手商业信誉，对首次违规行为予以暂停零售市场交易资格一周处理。（二）冒用零售用户身份（包括盗用用户账号密码、以不正当理由获取身份授权等）登录电力零售交易平台开展零售交易、签订零售合同的，对首次违规行为予以暂停零售市场交易资格一个月处理。（三）以虚假身份或其他欺骗手段开展市场营销活动，提供或发布虚假信息误导用户签约的，对首次违规行为予以暂停零售市场交易资格一个月处理。（四）未经用户授权将特定信息（如用电曲线、身份信息等）提供给他人或挪作他用的，对首次违规行为予以暂停零售市场交易资格一个月处理。（五）拥有电网企业背景的售电公司、虚拟电厂运营商，利用电网企业自然垄断优势，开展市场营销活动的，对首次违规行为予以暂停零售市场交易资格一个月处理。（六）拥有发电企业背景的售电公司，要确保发电业务与售电业务在人员、财务、信息等方面的独立性，利用“发售一体”关联关系操纵市场价格，进行不正当竞争的，对首次违规行为予以暂停零售市场交易资格一个月处理。（七）其他违反法规政策或市场规则的行为。
+
+### [#U0508] 第六十六条 · 第十一章 争议和违规处理
+
+第六十六条售电公司、虚拟电厂运营商同时出现第六十五条所列的多种行为的，经调查核实后按照“就高”原则予以处
+
+### [#U0509] 第六十七条 · 第十一章 争议和违规处理
+
+第六十七条售电公司、虚拟电厂运营商再次出现第六十五条所列行为的，经调查核实后，视情节轻重予以暂停零售市场交易资格两个月至一年直至强制退出市场处理，对售电公司同时纳入信用评价。
+
+### [#U0510] 第六十八条 · 第十一章 争议和违规处理
+
+第六十八条经营主体书面反映并提供佐证材料的违规行为，经相关单位或部门核实属实的，由电力交易机构依据上述规定予以处理。
+
+### [#U0511] 第六十九条 · 第十一章 争议和违规处理
+
+第六十九条对经营主体违反法律法规的行为，相关部门依法依规进行处理。
+
+### [#U0512] 第七十条 · 第十二章 附则
+
+第七十条本细则由福建能源监管办、福建省发改委组织电力交易机构制定，经福建省电力市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0513] 第七十一条 · 第十二章 附则
+
+第七十一条因国家及省内政策调整，导致本细则与相关规定不符的以及本细则未尽事宜，按国家及省内最新政策规定执
+
+### [#U0514] 第七十二条 · 第十二章 附则
+
+第七十二条本细则适用于我省履约时间为 2026 年 1 月日起的零售市场交易，并根据实际工作需要，适时修订完善。附录名词解释. 电力批发市场：发电企业、批发用户、售电公司、新型经营主体等各类经营主体之间通过市场化方式开展的交易活动的总称。. 电力零售市场：售电公司、新型经营主体等与零售用户之间开展的交易活动的总称。. 电能量市场：以电能量为交易标的物的市场。. 中长期电能量市场：符合基本条件的、已注册生效的经营主体，通过双边协商、集中竞价、挂牌和滚动撮合等市场化方式，开展的多年、年、多月（包括季度）、月、多日（包括旬、周）等不同周期的电能量交易市场。. 现货电能量市场：符合基本条件的发电企业、电力用户、售电公司、新型经营主体等经营主体，通过集中竞价等市场化方式在日前及更短时间内为满足电力供需平衡和安全约束而开展的电能量交割。. 经营主体：包括参与电力市场交易的发电企业、售电公司（含独立售电公司和配售电公司）、电力用户（含电力批发用户、电力零售用户和电网企业代理购电工商业用户）和新型经营主体（含新型储能企业、虚拟电厂、智能微电网等）。. 独立售电公司：不拥有配网运营权、不承担供电服务的售电公司. 配售电公司：拥有配网运营权、承担供电服务的售电. 电力批发用户：直接参与批发市场交易的电力用户。. 电力零售用户：参与电力零售市场交易，向售电公司、新型经营主体购电的电力用户。. 电网企业代理购电工商业用户：暂未直接参与市场交易、由电网企业通过市场化方式代理购电的工商业用户。. 虚拟电厂：通过先进的信息通信技术、智能计量以及优化控制技术，将分布式电源、分布式储能等分布式资源进行集成，构成能响应电网需求、参与电力市场运行或接受电网调度的系统。. 虚拟电厂运营商：将具备可调潜力或发电能力的分布式电源、虚拟机组集中在一起，作为整体参与电力市场或电网运行，并代理有关事宜的机构。. 电力零售交易平台：指电力交易机构运营的用于售电公司和电力用户、虚拟电厂运营商与聚合资源开展零售套餐交易的网站、系统及客户端。. 零售套餐：指售电公司和电力用户、虚拟电厂运营商与聚合资源约定的包括但不限于交易履约周期、交易电价、服务费等要素构成的购售电价格标准商品。福建电力市场信息披露实施细则福建电力交易中心有限公司
+
+### [#U0515] 第一条 · 第一章 总则
+
+第一条为加强和规范福建电力市场信息披露工作，进一步满足市场经营主体信息披露需求，维护市场经营主体合法权益，依据《中共中央国务院关于进一步深化电力体制改革的若干意（中发〔2015〕9 号）及其配套文件、《电力市场信息披露基本规则》（国能发监管〔2024〕9 号）等有关规定，结合福建电力市场实际，制定本细则。
+
+### [#U0516] 第二条 · 第一章 总则
+
+第二条本细则所称信息披露主体包括发电企业、售电公司、电力用户、新型主体（独立储能等）、电网企业和市场运营机构。市场运营机构包括电力交易机构和电力调度机构。
+
+### [#U0517] 第三条 · 第一章 总则
+
+第三条本细则所称信息披露是指信息披露主体提供、发布与电力市场相关信息的行为。
+
+### [#U0518] 第四条 · 第一章 总则
+
+第四条本细则适用于福建省内电力中长期、现货、辅助服务市场等信息披露。
+
+### [#U0519] 第五条 · 第一章 总则
+
+第五条根据电力市场运营情况，若存在无法满足本细则要求的信息披露内容，有关信息披露主体应向国家能源局福建监管办公室（以下简称福建能源监管办）书面报备。
+
+### [#U0520] 第六条 · 第二章 信息披露原则和方式
+
+第二章信息披露原则和方式 第六条信息披露应当遵循安全、真实、准确、完整、及时、易于使用的原则。
+
+## [第 27 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=27)
+
+### [#U0521] 第七条 · 第二章 信息披露原则和方式
+
+第七条信息披露主体应严格按照本规则要求披露信息，并对其披露信息的真实性、准确性、完整性、及时性负责。
+
+### [#U0522] 第八条 · 第二章 信息披露原则和方式
+
+第八条电力交易机构负责电力市场信息披露的实施，以电力交易平台为基础设立信息披露平台，做好信息披露平台登录账号运维管理工作。电力交易机构按照全国统一的信息披露标准数据格式，在保障信息安全的前提下提供数据接口服务。
+
+### [#U0523] 第九条 · 第二章 信息披露原则和方式
+
+第九条信息披露主体按照标准数据格式在信息披露平台披露信息，披露的信息保留或可供查询的时间不少于 2 年。信息披露应以结构化数据为主，非结构化信息采用 PDF 等文件格
+
+### [#U0524] 第十条 · 第二章 信息披露原则和方式
+
+第十条电力市场信息应在信息披露平台上进行披露，在确保信息安全基础上，按信息公开范围要求，可同时通过信息发布会、交易机构官方公众号等渠道发布。
+
+### [#U0525] 第十一条 · 第二章 信息披露原则和方式
+
+第十一条电力市场信息按照年、季、月、周、日等周期开展披露。预测类信息在交易申报开始前披露，运行类信息在运行日次日披露。省内现货市场未运行时，可根据市场运行需要披露周、日信息。现货市场不结算试运行期间暂不披露现货市场相关信息。
+
+### [#U0526] 第十二条 · 第二章 信息披露原则和方式
+
+第十二条信息披露主体若发生信息变更，应当在变更生效后 5 个工作日内披露变更信息。
+
+### [#U0527] 第十三条 · 第二章 信息披露原则和方式
+
+第十三条市场成员对披露的信息内容、时限等有异议或者疑问，可向电力交易机构提出，电力交易机构根据本细则规定要求相关信息披露主体予以解释及配合。
+
+### [#U0528] 第十四条 · 第二章 信息披露原则和方式
+
+第十四条出现以下情况时，市场运营机构可暂缓披露相关信息，并及时向福建能源监管办报备：（一）披露的信息可能对市场造成较大负面影响。（二）披露的信息与实际偏离较大，可能误导经营主体。（三）根据政府有关部门要求。市场运营机构应做好向相关市场主体的解释说明，并在具备条件后及时恢复披露。
+
+### [#U0529] 第十五条 · 第三章 信息披露内容
+
+第十五条按照信息公开范围，电力市场信息分为公众信息、公开信息、特定信息三类。（一）公众信息：是指向社会公众披露的信息。（二）公开信息：是指向有关市场成员披露的信息。（三）特定信息：是指根据电力市场运营需要向特定市场成员披露的信息。
+
+### [#U0530] 第十六条 · 第三章 信息披露内容 / 第一节 发电企业
+
+第十六条发电企业应当披露的公众信息包括：（一）企业全称、企业性质、所属集团、工商注册时间、统一社会信用代码、股权结构、法定代表人、电源类型、装机容量、联系方式等。（二）企业变更情况，包括企业更名或法定代表人变更，企业增减资、合并、分立、解散及申请破产的决定，依法进入破产程序、被责令关闭等重大经营信息。（三）与其他市场经营主体之间的股权关联关系信息。（四）其他政策法规要求向社会公众披露的信息。
+
+### [#U0531] 第十七条 · 第三章 信息披露内容 / 第一节 发电企业
+
+第十七条发电企业应当披露的公开信息包括：（一）电厂机组信息，包括电厂调度名称、所在地市、电力业务许可证（发电类）编号、机组调度管辖关系、投运机组台数、单机容量及类型、投运日期、接入电压等级、单机最大出力、机组出力受限的技术类型（如流化床、高背压供热）蓄机组最大及最小抽水充电能力、静止到满载发电及抽水时间（二）配建储能信息（如有）（三）机组出力受限情况。（四）机组检修及设备改造计划。
+
+### [#U0532] 第十八条 · 第三章 信息披露内容 / 第一节 发电企业
+
+第十八条发电企业应当向特定市场成员披露的特定信息（一）市场交易申报信息、合同信息。（二）核定（设计）最低技术出力，核定（设计）深调极限出力，机组爬坡速率，机组边际能耗曲线，机组最小开停机时间，机组预计并网和解列时间，机组启停出力曲线，机组调试计划曲线，调频、调压、日内允许启停次数，厂用电率，热电联产机组供热信息等机组性能参数。（三）机组实际出力和发电量、上网电量、计量点信息等。（四）发电企业燃料供应情况、燃料采购价格、存储情况、供应风险等。（五）发电企业批发市场月度售电量、售电均价。（六）水电、新能源机组发电出力预测。
+
+### [#U0533] 第十九条 · 第三章 信息披露内容 / 第二节 售电公司
+
+第十九条售电公司应当披露的公众信息包括：（一）企业全称、企业性质、售电公司类型、工商注册时间、注册资本金、统一社会信用代码、股权结构、经营范围、法定代表人、联系方式、营业场所地址、信用承诺书等。（二）企业资产信息，包括资产证明方式、资产证明出具机构、报告文号（编号）、报告日期、资产总额、实收资本总额（三）从业人员信息，包括从业人员数量、职称及社保缴纳人数等。（四）企业变更情况，包括企业更名或法定代表人变更，企业增减资、合并、分立、解散及申请破产的决定，或者依法进入破产程序、被责令关闭等重大经营信息，配电网运营资质变化等。（五）售电公司年报信息，内容包括但不限于企业基本情况、持续满足市场准入条件情况、财务情况、经营状况、业务范围、履约情况、重大事项，信用信息、竞争力等。（六）售电公司零售套餐产品信息。（七）与其他市场经营主体之间的股权关联关系信息。（八）其他政策法规要求向社会公众披露的信息。
+
+### [#U0534] 第二十条 · 第三章 信息披露内容 / 第二节 售电公司
+
+第二十条售电公司应当披露的公开信息包括：（一）履约保函、保险缴纳金额、有效期等信息。（二）拥有配电网运营权的售电公司应当披露电力业务许可证（供电类）编号、配电网电压等级、配电区域、配电价格等信息。（三）财务审计报告（如有）
+
+### [#U0535] 第二十一条 · 第三章 信息披露内容 / 第二节 售电公司
+
+第二十一条售电公司应当向特定市场成员披露的特定信息包括：（一）市场交易申报信息。（二）与代理用户签订的购售电合同信息或者协议信息。（三）与发电企业签订的交易合同信息。（四）售电公司批发侧月度结算电量、结算均价。（五）可参与系统调节的响应能力和响应方式等。
+
+### [#U0536] 第二十二条 · 第三章 信息披露内容 / 第三节 电力用户
+
+第二十二条电力用户应当披露的公众信息包括：（一）企业全称、企业性质、行业分类、用户类别、工商注册时间、统一社会信用代码、法定代表人、联系方式、经营范围、所属行业等。（二）企业变更情况，包括企业更名或法定代表人变更，企业增减资、合并、分立、解散及申请破产的决定，依法进入破产程序、被责令关闭等重大经营信息。（三）与其他市场经营主体之间的股权关联关系信息。（四）其他政策法规要求向社会公众披露的信息。
+
+### [#U0537] 第二十三条 · 第三章 信息披露内容 / 第三节 电力用户
+
+第二十三条电力用户应当披露的公开信息包括：（一）企业用电类别、接入地市、用电电压等级、自备电源（如有）、变压器报装容量以及最大需量等。（二）配建储能信息（如有）
+
+### [#U0538] 第二十四条 · 第三章 信息披露内容 / 第三节 电力用户
+
+第二十四条电力用户应当向特定市场成员披露的特定信息包括：（一）市场交易申报信息。（二）与发电企业、售电公司签订的购售电合同信息或协议信息。（三）企业用电信息，包括用电户号、用电户名、结算户号、用电量及分时用电数据、计量点信息等。（四）可参与系统调节的响应能力和响应方式等。（五）用电需求信息，包括月度、季度、年度的用电需求（六）大型电力用户计划检修信息。
+
+### [#U0539] 第二十五条 · 第三章 信息披露内容 / 第四节 新型主体
+
+第二十五条独立储能应当披露的公众信息包括：（一）企业全称、企业性质、额定容量、工商注册时间、统一社会信用代码、股权结构、经营范围、法定代表人、联系方式等。（二）企业变更情况，包括企业更名或法定代表人变更，企业增减资、合并、分立、解散及申请破产的决定，依法进入破产程序、被责令关闭等重大经营信息。（三）与其他市场经营主体之间的股权关联关系信息。（四）其他政策法规要求向社会公众披露的信息。
+
+### [#U0540] 第二十六条 · 第三章 信息披露内容 / 第四节 新型主体
+
+第二十六条独立储能应当披露的公开信息包括：（六）调度名称、调度管辖关系、投运日期、接入电压等级、机组技术类型（电化学、压缩空气等）、所在地市。（七）满足参与市场交易的相关技术参数，包括额定充（放）电功率、额定充（放）电时间、最大可调节容量、最大充放电功率、最大持续充放电时间等。
+
+## [第 28 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=28)
+
+### [#U0541] 第二十七条 · 第三章 信息披露内容 / 第四节 新型主体
+
+第二十七条独立储能应当向特定市场成员披露的特定信息包括：（一）市场交易申报信息、合同信息。（二）性能参数类信息，包括提供调峰、调频、旋转备用等辅助服务的持续响应时长，最大最小响应能力、最大上下调节功（速）率、充放电爬坡速率等。（三）计量信息，包括户名、发电户号、用电户号、结算户号、计量点信息、充放电电力电量等信息。
+
+### [#U0542] 第二十八条 · 第三章 信息披露内容 / 第四节 新型主体
+
+第二十八条虚拟电厂、负荷聚合商等其他新型主体信息披露要求根据市场发展需要另行明确。
+
+### [#U0543] 第二十九条 · 第三章 信息披露内容 / 第五节 电网企业
+
+第二十九条电网企业应当披露的公众信息包括：（一）企业全称、企业性质、工商注册时间、统一社会信用代码、法定代表人、联系方式、供电区域等。（二）与其他市场经营主体之间的股权关联关系信息。（三）政府定价信息，包括输配电价、政府核定的输配电线损率、各类政府性基金及其他市场相关收费标准等。（四）代理购电信息，包括代理购电电量及构成、代理购电电价及构成、代理购电用户分电压等级电价及构成等。（五）其他政策法规要求向社会公众披露的信息。
+
+### [#U0544] 第三十条 · 第三章 信息披露内容 / 第五节 电网企业
+
+第三十条电网企业应当披露的公开信息包括：（一）电力业务许可证（输电类、供电类）编号。（二）发电机组装机、电量及分类构成（含独立储能）情（三）年度发用电负荷实际情况。（四）全社会用电量及分产业用电量信息。（五）年度电力电量供需平衡预测及实际情况。（六）输变电设备建设、投产情况。（七）市场经营主体电费违约总体情况。（八）不平衡资金构成、分摊和分享情况。（九）需求响应执行情况。（十）代理购电中长期交易申报信息，包括代理购电交易方向和申报电量。
+
+### [#U0545] 第三十一条 · 第三章 信息披露内容 / 第五节 电网企业
+
+第三十一条电网企业应当向特定市场成员披露的特定信息包括：（一）向电力用户披露历史用电数据、用电量等用电信息。（二）经电力用户授权同意后，应允许市场经营主体获取电力用户历史用电数据、用电量等信息。
+
+### [#U0546] 第三十二条 · 第三章 信息披露内容 / 第六节 电力调度机构
+
+第三十二条电力调度机构应当披露的公众信息包括：（一）业务标准规范，包括负荷预测方法和流程、辅助服务需求计算方法、电网安全校核规范。（二）电力现货市场暂停、中止、重新启动等情况。（三）其他政策法规要求向社会公众公开的信息。
+
+### [#U0547] 第三十三条 · 第三章 信息披露内容 / 第六节 电力调度机构
+
+第三十三条电力调度机构应当披露的公开信息包括：（一）电网主要网络通道示意图。（二）约束信息，包括发输变电设备投产、检修、退役计划，关键断面输电通道可用容量，必开必停机组名单及总容量，开停机不满最小约束时间机组名单等。（三）参数信息，包括市场出清模块算法及运行参数、价格限值、约束松弛惩罚因子、节点分配因子及其确定方法、节点及分区划分依据和详细数据等。（四）预测信息，包括系统负荷预测、电力电量供需平衡预测、省间联络线输电曲线预测、发电总出力预测、非市场机组总出力预测、新能源（分电源类型）总出力预测、水电（含抽蓄）出力预测等。（五）辅助服务需求信息，包括各类辅助服务市场需求情况，具备参与辅助服务市场的机组台数及容量、用户及售电公司总体（六）现货、辅助服务市场申报出清信息，包括各时段出清总量及分类电源中标台数和电量、出清电价、输电断面约束及阻塞情况等。（七）运行信息，包括机组状态、实际负荷、系统备用信息，重要通道实际输电情况、实际运行输电断面约束情况、省间联络线潮流、重要线路与变压器平均潮流，发输变电设备检修计划执行情况、重要线路非计划停运情况、发电机组非计划停运情况，非市场机组实际出力曲线，月度电网负荷总体情况等。（八）电力并网运行管理考核和返还明细情况，包括各并网主体分考核种类的考核费用、返还费用、免考核情况等。（九）电力辅助服务考核、补偿、分摊明细情况。（十）发电机组转商情况，包括发电机组、独立储能完成整套设备启动试运行时间。（十一）福建电力现货市场第三方校验报告。（十二）市场调整情况，包括调整时间、调整主体、调整操作、调整原因。（十三）应急调度信息，应急调度启动原因、起止时间、执行结果等。（十四）煤电最大出力及未达标情况认定信息。（十五）市场干预情况原始日志，包括干预时间、干预主体、干预操作、干预原因，涉及《电力安全事故应急处置和调查处理条例》（中华人民共和国国务院令第 599 号）规定电力安全事故等级的事故处理情形除外。
+
+### [#U0548] 第三十四条 · 第三章 信息披露内容 / 第六节 电力调度机构
+
+第三十四条电力调度机构应当向特定市场成员披露的特定信息包括：（一）成交信息，包括市场经营主体各类交易成交量价信息。（二）日前省内机组预计划。
+
+### [#U0549] 第三十五条 · 第三章 信息披露内容 / 第七节 电力交易机构
+
+第三十五条电力交易机构应当披露的公众信息包括：（一）电力交易机构全称、工商注册时间、股权结构、统一社会信用代码、法定代表人、服务电话、办公地址、网站网（二）福建电力市场公开适用的法律法规、政策文件、规则细则类信息，包括交易规则、交易相关收费标准，制定、修订市场规则过程中涉及的解释性文档等。（三）业务标准规范，包括注册流程、争议解决流程、电力市场服务指南、数据通讯格式规范等。（四）信用信息，包括市场经营主体电力交易信用信息（经政府部门同意）、售电公司违约情况等。（五）电力市场运行情况，包括市场注册、交易总体情况。（六）强制或自愿退出且公示生效后的市场经营主体名单。（七）市场结构情况，可采用 HHI、Top-m 等指标。（八）市场暂停、中止、重新启动等情况。（九）其他政策法规要求向社会公众披露的信息。
+
+### [#U0550] 第三十六条 · 第三章 信息披露内容 / 第七节 电力交易机构
+
+第三十六条电力交易机构应当披露的公开信息包括：（一）报告信息，包括信息披露报告等定期报告、经福建能源监管办或福建省发改委认定的违规行为通报、市场干预情（二）交易日历，包括多年、年、月、周、多日、日各类交易安排。（三）交易公告，包括交易品种、经营主体、交易方式、交易申报时间、交易合同执行开始时间及终止时间、交易参数、出清方式、交易约束信息、交易操作说明、其他准备信息等必要信息。（四）中长期交易申报及成交情况，包括参与主体数量、申报电量、成交的主体数量、最终成交总量及分电源类型电量、成交均价及分电源类型均价、中长期交易安全校核结果等。（五）绿电交易申报及成交情况，包括参与主体数量、申报电量、成交的主体数量、最终成交总量、成交均价等。（六）市场结算总体情况，包括结算总量、均价及分类构成情况，绿电交易结算情况，省间交易结算情况，偏差考核情况等。（七）售电公司总体经营情况，包括售电公司总代理电量、户数、批发侧及零售侧结算均价信息，各售电公司履约保障凭证缴纳、执行情况、结合资产总额确定的售电量规模限额。（八）交易总体情况，包括年度、月度、月内、现货交易成交均价及电量。（九）到期未取得电力业务许可证的市场经营主体名单。（十）市场干预情况原始日志，包括干预时间、干预主体、干预操作、干预原因，涉及《电力安全事故应急处置和调查处理条例》（中华人民共和国国务院令第 599 号）规定电力安全事故等级的事故处理情形除外。
+
+### [#U0551] 第三十七条 · 第三章 信息披露内容 / 第七节 电力交易机构
+
+第三十七条电力交易机构应当向特定市场成员披露的特定信息包括：（一）成交信息，包括各类交易成交量价信息。（二）月度交易计划。（三）结算信息，包括各类交易结算量价信息、绿证划转信息、日清分结果信息（现货市场）、月结算依据等。（四）争议解决结果。
+
+### [#U0552] 第三十八条 · 第四章 披露信息调整
+
+第三十八条信息调整是指市场成员扩增或变更本规则规定披露的信息，包括新增披露信息，变更披露内容、披露范围、披露周期等。
+
+### [#U0553] 第三十九条 · 第四章 披露信息调整
+
+第三十九条市场成员可申请扩增或变更信息，申请人应当将申请发送至电力交易机构，内容应包括扩增或变更信息内容、披露范围、披露周期、必要性描述、申请主体名称、联系方式等。
+
+### [#U0554] 第四十条 · 第四章 披露信息调整
+
+第四十条电力交易机构收到扩增或变更信息披露申请后在交易平台发布相关信息，征求市场成员意见。受影响的市场成员在信息发布后 7 个工作日反馈意见，电力交易机构汇总各市场成员的反馈意见并形成初步审核建议，报福建能源监管办审核，审核结果通过信息披露平台公示。
+
+### [#U0555] 第四十一条 · 第四章 披露信息调整
+
+第四十一条申请审核通过后，电力交易机构组织相关信息披露主体开展披露工作。
+
+### [#U0556] 第四十二条 · 第四章 披露信息调整
+
+第四十二条现货市场信息如有变更应及时发布变更说明。
+
+### [#U0557] 第四十三条 · 第五章 信息保密和封存
+
+第四十三条信息披露主体在披露、查阅信息之前应在信息披露平台签订信息披露承诺书。信息披露承诺书中应明确信息安全保密责任与义务等条款。
+
+### [#U0558] 第四十四条 · 第五章 信息保密和封存
+
+第四十四条任何单位和个人不得违规获取或者泄露未经授权披露的信息。市场成员的工作人员未经许可不得公开发表可能影响市场成交结果的言论。市场成员应当建立健全信息保密管理制度，定期开展保密培训，明确保密责任，必要时应当对办公系统、办公场所采取隔离措施。
+
+### [#U0559] 第四十五条 · 第五章 信息保密和封存
+
+第四十五条信息封存是指对关键信息的记录留存。任何有助于还原运行日情况的关键信息应当记录、封存。封存信息包括但不限于：（一）运行日市场出清模型信息。（二）市场申报量价信息。（三）市场边界信息，包括外来（外送）电曲线、检修停运类信息、预测信息、新能源发电曲线、电网约束信息等。（四）市场干预行为，包括修改计划机组出力、修改外来（外送）电出力、修改市场出清参数、修改预设约束条件、调整检修计划、调整既有出清结果等，应当涵盖人工干预时间、干预主体、干预操作、干预原因等。（五）实时运行数据，包括机组状态、实际负荷等。（六）市场结算数据、计量数据。
+
+### [#U0560] 第四十六条 · 第五章 信息保密和封存
+
+第四十六条电力交易机构、电力调度机构应当建立市场干预记录管理机制，明确记录保存方式。任何单位或者个人不得违法违规更改已封存信息。市场干预记录应当报市场管理委员会备案，福建能源监管办可定期对市场干预行为进行监管，保证市场干预行为的公平性。
+
+## [第 29 页](https://ecnote.alioc17.cn/doc/FJ-FJPX-DISC-2025-111?page=29)
+
+### [#U0561] 第四十七条 · 第五章 信息保密和封存
+
+第四十七条封存的信息应当以易于访问的形式存档，存储系统应当满足访问、数据处理和安全方面的要求。
+
+### [#U0562] 第四十八条 · 第五章 信息保密和封存
+
+第四十八条信息的封存期限为 5 年，特殊情形除外。
+
+### [#U0563] 第四十九条 · 第六章 监督管理
+
+第四十九条福建能源监管办对市场成员按照本细则开展的信息披露行为进行监管。
+
+### [#U0564] 第五十条 · 第六章 监督管理
+
+第五十条电力交易机构配合福建能源监管办开展信息披露监管工作，对未按本规则披露信息的信息披露主体，采取提醒信息披露主体、报送福建能源监管办等方式进行管理。
+
+### [#U0565] 第五十一条 · 第六章 监督管理
+
+第五十一条市场成员应按照本规则要求，做好电力市场信息披露工作，不得出现以下行为：（一）信息披露不及时、不准确、不完整的。（二）制造传播虚假信息的。（三）发布误导性信息的。（四）其他违反信息披露有关规定的行为。
+
+### [#U0566] 第五十二条 · 第六章 监督管理
+
+第五十二条对于出现以上行为的市场成员，纳入电力交易信用评价，福建能源监管办可依法依规将其纳入失信管理，采取有关监管措施，并根据《电力监管条例》等有关规定作出行政处罚。
+
+### [#U0567] 第五十三条 · 第六章 监督管理
+
+第五十三条福建能源监管办组织电力交易机构对各市场成员披露信息的及时性、完整性、准确性等情况作出评价，评价结果向所有市场成员公布。
+
+### [#U0568] 第五十四条 · 第七章 附则
+
+第五十四条本细则由福建能源监管办组织编制，经公开征求意见并由福建省电力市场管理委员会审议通过后，报福建能源监管办、福建省发改委审定后执行。
+
+### [#U0569] 第五十五条 · 第七章 附则
+
+第五十五条因国家及省内政策调整，导致本细则与相关规定不符的以及本细则未尽事宜，按国家及省内最新政策规定
+
+### [#U0570] 第五十六条 · 第七章 附则
+
+第五十六条本细则自发布之日起施行。福建电力市场信息披露内容（公众、公开部分）一、发电企业编号信息名称信息内容披露时间或周期披露范围备注股权结构只披企业全称、所属集团、工商注册时间、统一社会信用代码、股注册生效后披露，及基本信息公众露直接股东及权结构、法定代表人、电源类型、装机容量、联系方式等时更新股份占比包括企业更名或法定代表人变更，企业增减资、合并、分立、注册生效后披露，及变更情况解散及申请破产的决定，依法进入破产程序、被责令关闭等重公众时更新大经营信息直接或间接控股其他企业 25%以上的，双方被同一股东控股 50% 注册生效后披露，及关联信息公众以上的时更新包括电厂调度名称、所在地市、电力业务许可证（发电类）编号、机组调度管辖关系、投运机组台数、单机容量及类型、投注册生效后披露，及电厂机组信息公开运日期、接入电压等级、单机最大出力、机组出力受限的技术时更新类型（如流化床、高背压供热）等包括最大发电能力、正常最小发电出力、最大抽水充电能力、注册生效后披露，及抽蓄机组信息正常最小抽水充电能力、静止到满载发电最小时间、静止到满公开时更新载抽水最小时间、机组解列到重新并网最小间隔时间等配建储能信息额定充（放）电功率、最大调节容量、最大充（放）电功率、 注册生效后披露，及（如有） 额定充（放）电时间、最大持续充（放）电时间时更新机组出力受限情及时披露公开机组检修及设备年公开改造计划二、售电公司编号信息名称信息内容披露时间或周期披露范围备注企业全称、企业性质、售电公司类型、工商注册时间、注册资股权结构只披注册生效后披露，基本信息本金、统一社会信用代码、股权结构、经营范围、法定代表人、 公众露直接股东及及时更新联系方式、营业场所地址、信用承诺书等股份占比包括企业更名或法定代表人变更，企业增减资、合并、分立、注册生效后披露，变更情况解散及申请破产的决定，或者依法进入破产程序、被责令关闭公众及时更新等重大经营信息，配电网运营资质变化等注册生效后披露，关联信息直接或间接控股 25%以上的，双方被同一股东控股 50%以上的公众及时更新包括资产证明方式、资产证明出具机构、报告文号（编号）、资产信息年公众报告日期、资产总额、实收资本总额等从业人员信息从业人员数量、职称及社保缴纳人数年公众企业基本情况、持续满足市场准入条件情况、财务情况、经营售电公司年报年公众状况、业务范围、履约情况、重大事项，信用信息、竞争力等零售套餐产品信及时披露公众息（如有）履约保函、保险各省履约保函（保险）缴纳金额、有效期等及时披露公开信息（如有）配电网运营有关电力业务许可证（供电类）编号、配电网电压等级、配电区域、及时披露公开信息（如有） 配电价格等财务审计报告年公开三、电力用户编号信息名称信息内容披露时间或周期披露范围备注企业全称、企业性质、行业分类、用户类别、工商注册时间、注册生效后披露，基本信息统一社会信用代码、法定代表人、联系方式、经营范围、所属公众及时更新行业等包括企业更名或法定代表人变更，企业增减资、合并、分立、注册生效后披露，变更情况解散及申请破产的决定，依法进入破产程序、被责令关闭等重公众及时更新大经营信息注册生效后披露，关联信息直接或间接控股 25%以上的，双方被同一股东控股 50%以上的公众及时更新用电类别、接入地市、自备电源（如有）、变压器报装容量以注册生效后披露，用电信息公开及最大需量等及时更新配建储能信息（如额定充（放）电功率、最大调节容量、最大充（放）电功率、 注册生效后披露，有） 额定充（放）电时间、最大持续充（放）电时间及时更新四、新型主体编号信息名称信息内容披露时间或周期披露范围备注股权结构只披企业全称、企业性质、额定容量、工商注册时间、统一社会信注册生效后披露，基本信息公众露直接股东及用代码、股权结构、经营范围、法定代表人、联系方式等及时更新股份占比包括企业更名或法定代表人变更，企业增减资、合并、分立、注册生效后披露，变更情况解散及申请破产的决定，依法进入破产程序、被责令关闭等重公众及时更新大经营信息注册生效后披露，关联信息直接或间接控股 25%以上的，双方被同一股东控股 50%以上的公众及时更新调度名称、调度管辖关系、投运日期、接入电压等级、机组技注册生效后披露，储能设备信息公开术类型（电化学、压缩空气等）、所在地市及时更新额定充（放）电功率、最大调节容量、最大充（放）电功率、 注册生效后披露，技术参数公开额定充（放）电时间、最大持续充（放）电时间及时更新五、电网企业编号信息名称信息内容披露时间或周期披露范围备注企业全称、企业性质、工商注册时间、统一社会信用代码、 注册生效后披露，及基本信息公众法定代表人、联系方式、供电区域等时更新注册生效后披露，及关联信息直接或间接控股 25%以上的，双方被同一股东控股 50%以上的公众时更新政府印发的电价政策相关文件、输配电价、政府核定的输配收到文件后 5 个工政府定价信息公众电线损率、政府性基金及附加等作日内代理购电量及构成、代理购电价及构成（含上网环节线损折价，系统运行费用折价等）、代理购电用户分电压等级电价及月公众代理购电信息构成代理购电中长期交易申报信息，包括代理购电交易方向和申最迟在参与交易申报电量。
+
+### [#U0571] 第五十六条 · 第七章 附则
+
+报前 1 日披露注册生效后披露，及电力业务许可证电力业务许可证（输电类、供电类）编号公开时更新发电机组装机及各类型电源（含独立储能）的装机容量、投产及退役容量、月公开发电总体情况发电量等全社会以及分产月公开业用电量信息年度供需实际情电网最高负荷、负荷变化和供需情况年公开年度电力电量供次年度供需预测情况（最高负荷、供需形势分析） 年公开需预测输变电设备建 220kV 及以上输变电设备年度建设投产规模年公开设、投产情况 220kV 及以上电源送出工程建设投产计划年公开编号信息名称信息内容披露时间或周期披露范围备注市场经营主体电月公开费违约总体情况需求响应执行情地方政府发布后及况时更新结算情况不平衡资金构成、分摊和分享情况月公开六、电力调度机构序号信息名称信息内容披露时间或周期披露范围备注负荷预测方法和流程及时更新公众业务标准规范辅助服务需求计算方法及时更新公众电网安全校核规范及时更新公众市场暂停、中止、重新启动等情况发生后及时披露公众按照市场管理委员会电力现货市场第三方校验报告公开要求时间电网主要网络通道示意图 500kV 电压等级及以上年公开发输变电设备投产、退役计划年、月公开发输变电设备检修计划年、月、日公开月度分周按峰平省内关键输电断面可用容量（考虑所有已知影谷时段披露，周约束信息年、月、周公开响） 按交易时间单元必开必停机组名单及总容量日公开开停机不满最小约束时间机组名单日公开序号信息名称信息内容披露时间或周期披露范围备注市场出清模块算法及运行参数及时更新公开价格限值及时更新公开约束松弛惩罚因子及时更新公开以每两小时为参数信息单位披露，适用节点分配因子日公开于节点边际电价市场适用于节点边节点分配因子确定方法及时更新公开际电价市场适用于节点边节点及分区划分依据和详细数据及时更新公开际电价市场月（交易申报开始前公开月最大负荷系统负荷预测周、日（交易申报开按交易时间单元始前披露） 披露月（交易申报开始前预测信息公开供需形势分析电力电量供需平衡预测日（交易申报开始前按交易时间单元披露） 披露供需差额日前、日内（交易申按交易时间单元省间联络线输电曲线预测公开报开始前披露） 披露序号信息名称信息内容披露时间或周期披露范围备注按交易时间单元日（交易申报开始前披露，分区边际发电总出力预测公开披露） 电价市场需发布分区预测日（交易申报开始前按交易时间单元非市场机组总出力预测公开披露） 披露周、日（交易申报开分电源类型按交新能源总出力预测公开始前披露） 易时间单元披露周、日（交易申报开按交易时间单元水电（含抽蓄）总出力预测公开始前披露） 披露按交易时间单元各类辅助服务需求总量日公开辅助服务需求信息具备参与辅助服务市场的机组台数及容量、用按交易时间单元日公开户及售电公司个数等披露中长期交易安全校核及原因交易出清后及时披露公开节点边际电价市场应当披露交易时间单元所有节日前、日内平均申报电价，日前、日内各时段点的节点边际电现货市场申报、出清信息出清电量及各类电源电量和台数，日前、日内出清后及时披露公开价以及各节点边平均出清电价际电价的电能量、阻塞等各分量价格序号信息名称信息内容披露时间或周期披露范围备注各类辅助服务市场申报总电量及平均价格，各出清按交易时间辅助服务市场申报、出清信息时段出清电量及各类电源电量和台数、平均中出清后及时披露公开单元披露，其他标价格按日披露运行结束后按交日前、实时市场各时段出清的断面易时间单元披日公开约束及阻塞情况露,适用于节点边际电价市场机组状态日（运行日次日披露） 公开发电总出力日（运行日次日披露） 公开非市场机组总出力日（运行日次日披露） 公开新能源总出力日（运行日次日披露） 公开按交易时间单元运行信息水电（含抽蓄）总出力日（运行日次日披露） 公开实际负荷日（运行日次日披露） 公开系统备用信息日（运行日次日披露） 公开重要通道实际输电情况日（运行日次日披露） 公开序号信息名称信息内容披露时间或周期披露范围备注实际运行输电断面约束情况日（运行日次日披露） 公开省间联络线输电情况日（运行日次日披露） 公开重要线路与变压器平均潮流日（运行日次日披露） 公开月、日（月度信息次发输变电设备投产、退役、检修、改造等计划月披露，日信息运行公开执行情况日次日披露）重要线路实际停运情况日（运行日次日披露） 公开发电机组非停情况日（运行日次日披露） 公开最高最低负荷和电网负荷总体情况月（次月披露） 公开负荷变化情况各并网主体分考核种类考核费用、返还费用、电力并网运行管理考核和返还明细月公开免考核情况等电力辅助服务考核、补偿和分摊明各市场经营主体分辅助服务品种的电量/容量、月公开细补偿费用、考核费用、分摊比例、分摊费用等交易总体情况现货交易成交均价及电量月公开序号信息名称信息内容披露时间或周期披露范围备注发电机组、独立储能完成整套设备启动试运行发电机组转商情况及时更新公开干预时间、干预主体、干预操作、市场干预情况原始日志发生后及时披露公开干预原因市场调整情况调整时间、调整主体、调整操作、调整原因日公开省间联络线输电容量分配结果日公开省间联络线输电容量预留日公开适用于分区边际电价市场平衡市场交易电量、价格日公开再调度费用及明细季公开应急调度信息应急调度启动原因、起止时间、执行结果等发生后及时披露公开煤电最大出力及未达标情况认定信公用煤电机组最大出力及月度汇总、未达标机次月第 3 个工作日前公开息组名单七、电力交易机构序号信息名称信息内容披露时间或周期披露范围备注机构全称、工商注册时间、股权结构、统一社股权结构披露注册生效后披露，及交易机构基本信息会信用代码、法定代表人、服务电话、办公地公众直接股东及股时更新址、网站网址等份占比省内政策文件在收到电力市场公开适用的法律法规、政策文件公众文件后 5 个工作日内可公开的电力市场规则细则类信息，包括交易文件印发后 5 个工作法律法规、政策文件、规则及细则规则，制定、修订市场规则过程中涉及的解释公众性文档等收到文件后 5 个工作交易收费标准公众市场经营主体注册流程及时更新披露公众争议解决流程及时更新披露公众业务标准规范电力市场服务指南及时更新披露公众数据通讯格式规范及时更新披露公众经政府同意的市场经营主体电力交易信用信年公众信用信息售电公司违约情况发生后及时披露公众截至上一年底各类市场经营主体注册情况，上每年 1 月底前上一年电力市场运行情况公众一年度交易结算总量、均价情况度情况序号信息名称信息内容披露时间或周期披露范围备注强制或自愿退出且公示生效后的市场经营主退市市场经营主体名单及时更新公众体名单市场力情况 HHI、Top-m 指标年公众市场暂停、中止、重新启动等情况发生后及时披露公众交易机构牵头市场信息披露报告，包括电网概况、电力供需编制报告，其他市场信息披露报告及预测情况、市场准入、市场交易、市场结算、 季、月公开信息披露主体市场建设、违规情况、市场干预情况等。提供相关信息。
+
+### [#U0572] 第五十六条 · 第七章 附则
+
+经福建能源监管办或者地方政府电力管理部收到文件后 5 个工作违规行为通报及市场干预情况公开门认定的违规行为通报、市场干预情况日内向市场经营主交易机构经审计的收支总体情况每年 5 月 31 日前公开体收费后披露交易日历多年、年、月、周、多日、日各类交易安排年公开包括交易品种、交易主体、交易方式、交易申报时间、交易合同执行开始时间及终止时间、交易公告交易组织前及时披露公开交易参数、出清方式、交易约束信息、交易操作说明、其他准备信息等包括交易参与的主体数量、申报情况、成交的中长期交易申报及成交情况主体数量、成交总量及分电源类型电量、成交交易出清后及时披露公开均价及分电源类型均价等包括参与的主体数量、申报电量、成交的主体绿电交易申报及成交情况交易出清后及时披露公开数量、最终成交总量、成交均价序号信息名称信息内容披露时间或周期披露范围备注月公开结算总体情况及分类构成情况日公开结算情况绿电、绿证交易结算情况月公开偏差考核情况月公开零售侧结算均售电公司代理电量，户数、批发侧、零售侧结价不含输配电售电公司结算总体情况月公开算均价价及基金附加各售电公司履约保障凭证缴纳、执行情况，结售电公司履约保障凭证情况月公开合资产总额确定的售电量规模限额中长期交易分交易总体情况年度、月度、月内、现货交易成交均价及电量月公开电源类型披露到期未取得电力业务许可证的市场及时更新公开经营主体名单市场干预情况原始日志干预时间、干预主体、干预操作、干预原因发生后及时披露公开

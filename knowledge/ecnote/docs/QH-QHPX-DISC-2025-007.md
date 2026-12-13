@@ -9,6 +9,7 @@ publisher: "市场处"
 doc_no: "无"
 clauses: 0
 channel: jina
+pages: 1
 url: https://ecnote.alioc17.cn/doc/QH-QHPX-DISC-2025-007
 ---
 
@@ -16,16 +17,6 @@ url: https://ecnote.alioc17.cn/doc/QH-QHPX-DISC-2025-007
 
 > 青海 · 中长期 · 2025-11-27 · 征求意见 · 市场处
 
-青海 中长期 2025-11-27 征求意见
-
-发文机关：市场处 文号：无 文本来源：文本层
-
-## 条文 按章—条切分，可复制链接或点击 # 深链
-
-暂无条文索引
+## [第 1 页](https://ecnote.alioc17.cn/doc/QH-QHPX-DISC-2025-007?page=1)
 
 青海省能源局关于征求《青海省2026年电力中长期交易方案(征求意见稿)》意见建议的函 发布机关：市场处 文号：无 发布日期：2025-11-27 来源：https://pmos.qh.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n3f2b951a030a4796b8af510ee2fdfbb4 采集时间：2026-11-16T01:25:43+08:00 采集站点：青海电力交易中心·信息披露/政策规则（https://pmos.qh.sgcc.com.cn） [本件原件为扫描件/无文本层，平台保留原件与元数据；正文需 OCR 或人工核读，未伪造正文。]
-
-**相关解读**暂无
-
-暂无相关解读

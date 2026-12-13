@@ -9,6 +9,7 @@ publisher: "财务部"
 doc_no: "无"
 clauses: 0
 channel: jina
+pages: 1
 url: https://ecnote.alioc17.cn/doc/XJ-XJPX-DISC-2026-108
 ---
 
@@ -16,16 +17,6 @@ url: https://ecnote.alioc17.cn/doc/XJ-XJPX-DISC-2026-108
 
 > 新疆 · 绿电绿证 · 2026-04-30 · 现行有效 · 财务部
 
-新疆 绿电绿证 2026-04-30 现行有效
-
-发文机关：财务部 文号：无 文本来源：文本层
-
-## 条文 按章—条切分，可复制链接或点击 # 深链
-
-暂无条文索引
+## [第 1 页](https://ecnote.alioc17.cn/doc/XJ-XJPX-DISC-2026-108?page=1)
 
 自治区发展改革委关于落实新能源就近消纳价格机制有关事宜的通知（新发改能价〔2025〕605号） 发布机关：财务部 文号：无 发布日期：2026-04-30 来源：https://pmos.xj.sgcc.com.cn:20080/px-settlement-infpubmeex/fileService/download?fileId=n1e42f4fef9454cc3a99f936974c093df 采集时间：2026-11-15T03:04:39+08:00 采集站点：新疆电力交易中心·信息披露/政策规则（https://pmos.xj.sgcc.com.cn:20080） [本件原件为扫描件/无文本层，平台保留原件与元数据；正文需 OCR 或人工核读，未伪造正文。]
-
-**相关解读**暂无
-
-暂无相关解读

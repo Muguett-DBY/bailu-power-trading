@@ -9,6 +9,7 @@ publisher: "电力交易机构"
 doc_no: "晋发改规发〔2025〕7号"
 clauses: 0
 channel: jina
+pages: 1
 url: https://ecnote.alioc17.cn/doc/SX-SXPX-DISC-2025-004
 ---
 
@@ -16,16 +17,6 @@ url: https://ecnote.alioc17.cn/doc/SX-SXPX-DISC-2025-004
 
 > 山西 · 中长期 · 2025-12-19 · 现行有效 · 电力交易机构
 
-山西 中长期 2025-12-19 现行有效
-
-发文机关：电力交易机构 文号：晋发改规发〔2025〕7号 文本来源：文本层
-
-## 条文 按章—条切分，可复制链接或点击 # 深链
-
-暂无条文索引
+## [第 1 页](https://ecnote.alioc17.cn/doc/SX-SXPX-DISC-2025-004?page=1)
 
 关于印发《存量新能源项目机制电价实施细则（试行）》的通知（晋发改规发〔2025〕7号） 发布机关：电力交易机构 文号：晋发改规发〔2025〕7号 发布日期：2025-12-19 来源：https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n924f3f8b9f704c009ee6cc6daed49832 采集时间：2026-11-15T22:22:06+08:00 采集站点：山西电力交易中心·信息披露/政策规则（https://pmos.sx.sgcc.com.cn） [本件原件为扫描件/无文本层，平台保留原件与元数据；正文需 OCR 或人工核读，未伪造正文。]
-
-**相关解读**暂无
-
-暂无相关解读
