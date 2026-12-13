@@ -26,6 +26,10 @@ func TestSnapshotQuotability(t *testing.T) {
 		t.Fatal("拟议规则与正式文件的区分有误")
 	}
 	const complete = "## [第 1 页](https://example.org)\n\n### [#U0001] 正文\n\n第一条 数据归档。"
+	const quantified = "单位为元/兆瓦时，电价为 112 元/兆瓦时。交易周期结束后 6 个月，申报量不低于 5%。"
+	if reason := (policySnapshot{}).limitation(quantified, ""); reason != "" {
+		t.Fatal(reason)
+	}
 	const revoked = "原《办法》（发改价格规〔2021〕1455 号）同时废止。"
 	var snap policySnapshot
 	if snap.limitation(revoked, "发改价格规〔2021〕1455号") == "" || snap.limitation(revoked, "发改价格规〔2025〕1490号") != "" {
@@ -50,6 +54,10 @@ func TestSnapshotQuotability(t *testing.T) {
 		{policySnapshot{}, "适用于截至年 12 月 31 日止执行的交易。"},
 		{policySnapshot{Clauses: 20, Channel: "reader"}, strings.Repeat("一条\n\n", 19) + "末条"},
 		{policySnapshot{Clauses: 22}, "[#U0001]第一段\n\n[#U0002]第二段"},
+		{policySnapshot{}, "本月限价为 元/兆瓦时。"},
+		{policySnapshot{}, "交易周期结束后个月。"},
+		{policySnapshot{}, "最低申报量不低于％。"},
+		{policySnapshot{}, "可调节电量应不小于兆瓦时，另有规定除外。"},
 		{policySnapshot{}, "按发改价格〔2026〕号印发。"},
 		{policySnapshot{}, "附件1：价格表 附件2：时段表"},
 	} {

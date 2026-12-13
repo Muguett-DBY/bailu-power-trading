@@ -69,6 +69,10 @@ var (
 	missingTariffHours  = regexp.MustCompile(`(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)`)
 	missingDatePart     = regexp.MustCompile(`[自至]\s*(?:年\s*[0-9０-９]{1,2}\s*月|月\s*[0-9０-９]{1,2}\s*日)`)
 	missingPolicyNumber = regexp.MustCompile(`〔\s*(?:19|20)\d{2}\s*〕\s*号`)
+	missingParameter    = regexp.MustCompile(`(?:每千瓦时|每兆瓦时|标准为|标准调整为|不(?:得)?超过|分别为|费用为|均为|下限为|上限为|限价为|上涨|降低至|降至|调整为|电价为|不高于|不低于)[\s　]*(?:元[/／，。]|万元[，。]|元每)` +
+		`|(?:不(?:得)?低于|不高于|不超过|分别为|降至|降低|增长|占比为|上浮|下浮|上限为|下限为|均为|大于|小于)[\s　]*[%％]` +
+		`|(?:结束|完成|到期|签订|出具|到达|收到|通知|生效)后[\s　]*(?:个(?:工作日|月|小时|自然日)|天内|日内)` +
+		`|(?:不(?:得)?低于|不高于|不超过|上限为|下限为|等于|大于|小于)[\s　]*(?:万?千瓦时?|兆瓦时?|[kKM]Wh?)(?:/|，|。|以上|以下)`)
 	snapshotAttachments = regexp.MustCompile(`附件\s*\d+`)
 	snapshotHeaders     = regexp.MustCompile(`(?m)^##(?: \[第 \d+ 页\]|# \[#U\d+\]).*$`)
 	snapshotSource      = regexp.MustCompile(`(?i)来源[：:]\s*(` + snapshotPortalPattern + `)\s+采集时间[：:]`)
@@ -190,6 +194,8 @@ func (s policySnapshot) limitation(body, number string) string {
 		return "快照中有日期缺少年份或月份，请核对原件"
 	case s.Quality == "低质文本":
 		return "快照标记为低质文本"
+	case missingParameter.MatchString(body):
+		return "快照中的价格、比例、期限或电量参数疑似缺数，请核对原件"
 	case missingPolicyNumber.MatchString(body):
 		return "快照正文存在残缺文号"
 	default:

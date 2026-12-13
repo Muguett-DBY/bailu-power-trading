@@ -28,6 +28,18 @@ ARCHIVE_URL = "https://ecnote.alioc17.cn/doc/"
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
 MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
 MISSING_DATE_PART = re.compile(r"[自至]\s*(?:年\s*[0-9０-９]{1,2}\s*月|月\s*[0-9０-９]{1,2}\s*日)")
+MISSING_PARAMETER = re.compile(
+    r"[于为至涨过浮长低后时]\s*(?:(?P<price>元[/／，。]|万元[，。]|元每)|(?P<rate>[%％])"
+    r"|(?P<term>个(?:工作日|月|小时|自然日)|天内|日内)|(?P<power>(?:万?千瓦时?|兆瓦时?|[kKM]Wh?)(?:/|，|。|以上|以下)))"
+)
+PARAMETER_LEADS = {
+    "price": ("每千瓦时", "每兆瓦时", "标准为", "标准调整为", "不超过", "不得超过", "分别为", "费用为", "均为",
+              "下限为", "上限为", "限价为", "上涨", "降低至", "降至", "调整为", "电价为", "不高于", "不低于"),
+    "rate": ("不低于", "不得低于", "不高于", "不超过", "分别为", "降至", "降低", "增长", "占比为", "上浮",
+             "下浮", "上限为", "下限为", "均为", "大于", "小于"),
+    "term": ("结束后", "完成后", "到期后", "签订后", "出具后", "到达后", "收到后", "通知后", "生效后"),
+    "power": ("不低于", "不得低于", "不高于", "不超过", "上限为", "下限为", "等于", "大于", "小于"),
+}
 MISSING_DOCUMENT_NUMBER = re.compile(r"〔\s*(?:19|20)\d{2}\s*〕\s*号")
 SNAPSHOT_SOURCE = re.compile(r"来源[：:]\s*(" + PORTAL_URL.pattern + r")\s+采集时间[：:]", PORTAL_URL.flags)
 WARNING_LABELS = {
@@ -41,6 +53,7 @@ WARNING_LABELS = {
     "ecnote_title_clipped": "收录标题被截短，全称待核",
     "ecnote_consultation": "标题或收录状态显示为征求意见材料，草案不能作为生效依据",
     "ecnote_missing_number": "文号缺少序号，须核对原件或确认是否为空白模板",
+    "ecnote_missing_parameter": "快照中的价格、比例、期限或电量参数疑似缺数，请核对原件",
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
     "ecnote_version_review": "快照标注现行有效，核验时新版尚未施行或旧版已到复核期，请查发布机关原件",
     "ecnote_incomplete": "旧快照的条文单元或正文长度与索引不符，需补页",
@@ -127,6 +140,11 @@ def transcription_warnings(header, text):
             yield "ecnote_edition_conflict"
     if title.endswith(("...", "…")):
         yield "ecnote_title_clipped"
+    # Check only immediately adjacent units. “单位为元/兆瓦时” is a label, not a lost price.
+    for match in MISSING_PARAMETER.finditer(text):
+        if text.endswith(PARAMETER_LEADS[match.lastgroup], 0, match.start() + 1):
+            yield "ecnote_missing_parameter"
+            break
 
 
 def original_only(text):
@@ -417,7 +435,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
         warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
         "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number", "ecnote_title_clipped",
-        "ecnote_consultation", "ecnote_edition_conflict"}.intersection(warnings):
+        "ecnote_consultation", "ecnote_edition_conflict", "ecnote_missing_parameter"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"

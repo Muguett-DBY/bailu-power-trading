@@ -554,10 +554,20 @@ class UpdateTests(ArchiveCase):
             self.assertEqual(listing["publisher"], origin["发布页标注机关"])
             doc = parse_document(document_html(item), item["id"])
             self.assertEqual((doc.fields["title"], doc.fields["doc_no"]), (origin["原题"], origin["发文字号"]))
+            item["title"] = "（省发改〔2026〕8号）"
+            origin["原题"] += item["title"]
+            self.assertEqual(parse_listing(listing_html([item])).rows[0]["title"], origin["原题"])
+            item["title"] = "（省发改〔2026〕88号）"
+            self.assertEqual(parse_listing(listing_html([item])).rows[0]["title"], item["title"])
             item["title"] = "关于公布分时价格的公告"
             self.assertEqual(parse_listing(listing_html([item])).rows[0]["title"], item["title"])
             item.update(date="2027-01-01", title=origin["原题"])
             self.assertEqual(parse_document(document_html(item), item["id"]).fields["publisher"], "转载单位")
+
+    def test_capital_market_alias_survives_a_detail_refresh(self):
+        item = row("WX-SB-NOTICE", province="首都", title="北京地区交易日历", body="交易时序")
+        self.assertEqual(parse_listing(listing_html([item])).rows[0]["province"], "北京")
+        self.assertEqual(parse_document(document_html(item), item["id"]).fields["province"], "北京")
 
     def test_title_reference_is_not_the_local_implementing_notice_number(self):
         item = row("SD-NOTICE", title="关于贯彻发改价格〔2025〕1192号文件的通知", body="当地实施办法")

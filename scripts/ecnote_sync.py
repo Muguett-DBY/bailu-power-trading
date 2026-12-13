@@ -67,6 +67,7 @@ PROVINCE_BY_PREFIX = {
     "SX": "山西", "TJ": "天津", "XJ": "新疆", "XZ": "西藏", "YN": "云南", "ZJ": "浙江",
     "CN": "国家", "JIBEI": "冀北", "MD": "蒙东", "HI": "海南", "NMG": "内蒙古",
 }
+PROVINCE_ALIASES = {"首都": "北京"}
 CATEGORIES = ("省级政策", "国家政策", "现货", "中长期", "辅助服务", "绿电绿证", "偏差考核", "结算", "结算与考核",
               "市场准入", "年度交易公告", "信息披露", "其他")
 UNCATEGORISED = "未分类"
@@ -361,7 +362,7 @@ def parse_listing(html: str) -> Listing:
         rows.append({
             "id": link.group(1),
             "title": clean_text(link.group(2)),
-            "province": values[0] if values else "",
+            "province": PROVINCE_ALIASES.get(values[0], values[0]) if values else "",
             "category": values[1] if len(values) > 1 else "",
             "date": published,
             "status": status,
@@ -421,7 +422,8 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
         body = document_body(html)
     if not body:
         return None
-    provinces = [value for value in kv_values if value in PROVINCE_BY_PREFIX.values()]
+    provinces = [PROVINCE_ALIASES.get(value, value) for value in kv_values
+                 if value in PROVINCE_ALIASES or value in PROVINCE_BY_PREFIX.values()]
     categories = [value for value in kv_values if value in CATEGORIES or value == UNCATEGORISED]
     published = next((value for value in kv_values if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)), "")
     status = next((value for value in kv_values if value in STATUSES), "")
@@ -910,7 +912,9 @@ def abbreviated(label: str, title: str) -> bool:
     """A listing may omit the issuing authorities from an otherwise complete heading."""
     if not title:
         return False
-    return label.endswith(("...", "…")) or (label.startswith("关于") and fold(title).endswith(fold(label)))
+    return (label.endswith(("...", "…"))
+            or (label.startswith("关于") and fold(title).endswith(fold(label)))
+            or (bool(NOTICE_NUMBER.fullmatch(label)) and fold(label) in fold(title)))
 
 
 def metadata_changes(current: dict, incoming: dict) -> dict:

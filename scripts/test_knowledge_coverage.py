@@ -48,7 +48,10 @@ class KnowledgeCoverageTests(unittest.TestCase):
             self.assertTrue(any("页码" in issue for issue in errors))
 
     def test_page_headings_cannot_hide_attachment_only_documents(self):
-        from knowledge_coverage import original_only
+        from knowledge_coverage import original_only, transcription_warnings
+
+        quantified = "单位为元/兆瓦时，电价为 112 元/兆瓦时。交易周期结束后 6 个月，申报量不低于 5%。"
+        self.assertEqual(list(transcription_warnings({}, quantified)), [])
 
         self.assertTrue(original_only("---\n---\n## [第 1 页](url)\n\n### [#U0001] 正文\n\n扫一扫在手机打开当前页面相关稿件："))
 
@@ -91,6 +94,10 @@ class KnowledgeCoverageTests(unittest.TestCase):
                 ("old", "现行有效", "第一条 政策条款。", "ecnote_status_conflicts", False),
                 ("missing", "", "第一条 政策条款。", "ecnote_missing_status", False),
                 ("unnumbered", "现行有效", "所据文件为发改能源〔2024〕号。", "ecnote_missing_number", True),
+                ("price", "现行有效", "本月限价为 元/兆瓦时。", "ecnote_missing_parameter", True),
+                ("term", "现行有效", "交割周期结束后个月。", "ecnote_missing_parameter", True),
+                ("rate", "现行有效", "申报量不低于％。", "ecnote_missing_parameter", True),
+                ("power", "现行有效", "调节能力不小于兆瓦。", "ecnote_missing_parameter", True),
                 ("clipped", "现行有效", "第一条 具体内容。", "ecnote_title_clipped", True),
                 ("draft", "现行有效", "第一条 具体内容。", "ecnote_consultation", True),
                 ("consult", "征求意见", "第一条 具体内容。", "ecnote_consultation", True),
