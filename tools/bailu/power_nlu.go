@@ -939,7 +939,17 @@ func tierName(before string) string {
 // tariff before it.
 func mergeQuantities(fresh, earlier quantities, adds bool) quantities {
 	fresh.basicScope = earlier.basicScope
+	// A correction may change the efficiency convention. Do not recombine the
+	// previous round trip with a new pair, or the old pair with a new round trip.
+	roundTrip := len(fresh.trade) > 0 && fresh.field("efficiency").set
+	charge := len(fresh.trade) > 0 && fresh.field("charge_eff").set
+	discharge := len(fresh.trade) > 0 && fresh.field("discharge_eff").set
+	newPair := charge && (discharge || earlier.field("discharge_eff").set) || discharge && earlier.field("charge_eff").set
+	replacePair := roundTrip && earlier.field("charge_eff").set && earlier.field("discharge_eff").set
 	for _, field := range everyField {
+		if newPair && field.name == "efficiency" || replacePair && (field.name == "charge_eff" || field.name == "discharge_eff") {
+			continue
+		}
 		if target, source := fresh.field(field.name), earlier.field(field.name); !target.set {
 			*target = *source
 		}

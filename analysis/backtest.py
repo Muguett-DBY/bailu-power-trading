@@ -112,7 +112,7 @@ def storage_days(prices: np.ndarray, hours: float, power: float, capacity: float
                 continue
             discharged = float(-flow[flow < 0].sum())
             results.append({"value": float(value), "charged": float(flow[flow > 0].sum()),
-                            "discharged": discharged, "cycles": discharged / capacity})
+                            "discharged": discharged, "cycles": discharged / (capacity * eta)})
     return results
 
 
@@ -132,8 +132,10 @@ def main() -> None:
     parser.add_argument("--ratio-max", type=float, default=1.0, help="日前申报比例最多扫到多少（默认 1.0，即最多报到用电量）")
     parser.add_argument("--summary", action="store_true", help="省略逐档申报表，完整结果仍可写入 --out")
     parser.add_argument("--power", type=float, help="储能功率（兆瓦）")
-    parser.add_argument("--capacity", type=float, help="储能容量（兆瓦时）")
-    parser.add_argument("--efficiency", type=float, default=100.0, help="单程效率，百分数（默认 100）")
+    parser.add_argument("--capacity", type=float, help="可用 SOC 区间的电池侧能量（兆瓦时）")
+    loss = parser.add_mutually_exclusive_group()
+    loss.add_argument("--efficiency", type=float, help="充、放电各自的单程效率，百分数（默认 100）")
+    loss.add_argument("--roundtrip-efficiency", type=float, help="往返效率，百分数（按对称单程效率折算）")
     parser.add_argument("--soc-levels", type=int, default=40, help="储能 SOC 分档数，使用偶数以便从半满开始")
     parser.add_argument("--time-label", choices=("auto", "start", "end"), default="auto",
                         help="整点时间戳代表区间起点或终点，默认识别 24:00 为终点")
@@ -147,7 +149,13 @@ def main() -> None:
         parser.error("日用电量须为正数，其他结算参数须为有限非负数。")
     if options.periods_per_day is not None and (options.periods_per_day < 1 or 1440 % options.periods_per_day):
         parser.error("--periods-per-day 须为 1440 的正因数。")
-    if options.power is not None or options.capacity is not None:
+    if any(x is not None for x in (options.power, options.capacity, options.efficiency, options.roundtrip_efficiency)):
+        if options.roundtrip_efficiency is not None:
+            if not 0 < options.roundtrip_efficiency <= 100:
+                parser.error("往返效率须大于 0 且不超过 100。")
+            options.efficiency = math.sqrt(options.roundtrip_efficiency * 100)
+        elif options.efficiency is None:
+            options.efficiency = 100.0
         if options.soc_levels < 2 or options.soc_levels % 2:
             parser.error("--soc-levels 需要正偶数。")
         if not (options.power and options.capacity and np.isfinite((options.power, options.capacity)).all()
@@ -240,8 +248,10 @@ def main() -> None:
         if results:
             value = np.mean([one["value"] for one in results])
             cycles = np.mean([one["cycles"] for one in results])
-            print(f"\n**储能历史情景**（{options.power:g} 兆瓦、{options.capacity:g} 兆瓦时、单程效率 {options.efficiency:g}%，"
-                  f"以历史日前价和 {levels} 档 SOC 回算，每天从半满回到半满）。日均 {value:.2f} 元，约 {cycles:.2f} 个循环。")
+            print(f"\n**储能历史情景**（{options.power:g} 兆瓦、电池侧可用容量 {options.capacity:g} 兆瓦时，"
+                  f"充放电单程效率各 {options.efficiency:g}%，往返效率 {options.efficiency**2 / 100:g}%，"
+                  f"以历史日前价和 {levels} 档 SOC 回算，每天从半满回到半满）。日均 {value:.2f} 元，"
+                  f"按电池侧放电量折算约 {cycles:.2f} 个完整循环。")
     print("\n说明：这些是对过去的计算，不是建议；允许偏差和考核标准以所在省份现行规则为准；日前申报的上限、曲线约束等未计入。")
 
 

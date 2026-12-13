@@ -389,6 +389,8 @@ class BacktestTest(unittest.TestCase):
         self.assertAlmostEqual(bound["cycles"], 1.0, places=2)
         lossy = backtest.storage_bound(prices, 1.0, 100.0, 400.0, 50.0)
         self.assertTrue(0 < lossy["value"] < 360000.0)
+        self.assertAlmostEqual(lossy["discharged"], lossy["charged"] * .25)
+        self.assertAlmostEqual(lossy["cycles"], lossy["charged"] * .5 / 400)
         weak = backtest.storage_bound(prices, 1.0, 10.0, 400.0, 100.0)
         # Ten megawatts move but 80 MWh in the eight cheap hours, and as much out in the dear ones.
         self.assertAlmostEqual(weak["value"], 80 * (1000 - 100), places=0)
@@ -437,6 +439,11 @@ class BacktestTest(unittest.TestCase):
                 self.assertIn("使用 2 个完整交割日", out.getvalue())
                 self.assertIn("排除 1 个价格不完整的交割日", out.getvalue())
                 self.assertIn(message, out.getvalue())
+            roundtrip = io.StringIO()
+            with patch.object(sys, "argv", args[:-2] + ["--roundtrip-efficiency", "81", "--soc-levels", "120"]), contextlib.redirect_stdout(roundtrip):
+                backtest.main()
+            self.assertEqual(roundtrip.getvalue(), out.getvalue())
+            self.assertIn("往返效率 81%", roundtrip.getvalue())
 
     def test_weighted_daily_prices_match_interval_costs(self):
         with tempfile.TemporaryDirectory() as folder:

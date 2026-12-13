@@ -597,6 +597,45 @@ func TestStorageIsReadFromTheUsersWords(t *testing.T) {
 	}
 }
 
+func TestStorageMeterBoundary(t *testing.T) {
+	const run = "储能功率 500 千瓦，年运行 330 天，每天 1 次，充电价 0.30 元，放电价 0.95 元，"
+	tools := tradeTools(t)
+	for _, c := range []struct{ message, part string }{
+		{"容量 810 千瓦时，单程效率 90%", "每次充电量 | 1000 千瓦时"},
+		{"容量810千瓦时，充电效率90%放电效率90%", "每次充电量 | 1000 千瓦时"},
+		{"容量810千瓦时，充放电效率均为90%", "每次充电量 | 1000 千瓦时"},
+		{"容量810千瓦时，充放电效率81%", "每次充电量 | 1000 千瓦时"},
+		{"容量 810 千瓦时，往返效率 81%", "每次充电量 | 1000 千瓦时"},
+		{"直流侧容量 1000 千瓦时，充电效率 95%，放电效率 94%，放电深度 90%", "每次放电量 | 846 千瓦时"},
+		{"直流侧容量 1000 千瓦时，充电效率 95%，放电效率 94%，放电深度 90%", "每次充电量 | 947.37 千瓦时"},
+		{"单次净放电量 846 千瓦时，往返效率 89.3%，放电深度 90%", "每次放电量 | 846 千瓦时"},
+		{"容量 1000 千瓦时，充电效率 95%", "还缺：放电效率或往返效率"},
+		{"容量 1000 千瓦时，往返效率 81%，放电深度 0%", "放电深度应大于 0"},
+		{"容量 0 千瓦时，往返效率 81%，总投资 90 万元", "储能容量应大于 0"},
+	} {
+		answer := use(t, tools, &chatMemory{}, "calculate", calculate("storage_arbitrage"), run+c.message)
+		if !strings.Contains(answer, c.part) {
+			t.Errorf("%s: expected %q, got %s", c.message, c.part, answer)
+		}
+	}
+	memory := &chatMemory{}
+	use(t, tools, memory, "calculate", calculate("storage_arbitrage"), run+"直流侧容量 1000 千瓦时，充电效率 95%")
+	answer := use(t, tools, memory, "calculate", calculate("storage_arbitrage"), "放电效率 94%")
+	if !strings.Contains(answer, "每次放电量 | 940 千瓦时") || !strings.Contains(answer, "往返效率 89.30%") {
+		t.Fatalf("second turn changed meter basis: %s", answer)
+	}
+	memory = &chatMemory{}
+	use(t, tools, memory, "calculate", calculate("storage_arbitrage"), run+"容量 810 千瓦时，往返效率 85%")
+	answer = use(t, tools, memory, "calculate", calculate("storage_arbitrage"), "改成单程效率 90%")
+	if !strings.Contains(answer, "每次充电量 | 1000 千瓦时") {
+		t.Fatalf("correcting to one-way: %s", answer)
+	}
+	answer = use(t, tools, memory, "calculate", calculate("storage_arbitrage"), "改成往返效率 90%")
+	if !strings.Contains(answer, "每次充电量 | 900 千瓦时") {
+		t.Fatalf("correcting to round-trip: %s", answer)
+	}
+}
+
 func TestStorageAsksForWhatIsMissingAndTurnsListsAway(t *testing.T) {
 	tools, memory := tradeTools(t), &chatMemory{}
 	asked := use(t, tools, memory, "calculate", calculate("storage_arbitrage"), "储能收益：功率 500 千瓦，容量 1000 千瓦时")

@@ -301,6 +301,7 @@ func (f *powerFlow) guarantee(m *chatMemory, q quantities) (string, error) {
 func (f *powerFlow) storage(m *chatMemory, q quantities, message string) (string, error) {
 	get := func(name string) optional { return *q.field(name) }
 	power, battery, efficiency, dod := get("power"), get("battery"), get("efficiency"), get("dod")
+	chargeEff, dischargeEff := get("charge_eff"), get("discharge_eff")
 	days, cycles := get("days"), get("cycles")
 	chargePrice, dischargePrice := get("charge_price"), get("discharge_price")
 	unit, life, total := get("unit_investment"), get("cycle_life"), get("total_investment")
@@ -310,24 +311,84 @@ func (f *powerFlow) storage(m *chatMemory, q quantities, message string) (string
 
 	curve := len(q.load) > 0 || before.set || after.set
 	arbitrage := !curve || efficiency.set || days.set || cycles.set || chargePrice.set || dischargePrice.set
-	var missing []string
+	minPeak := len(q.load) > 0 && len(q.discharge) == 0 && q.minPeak
+	var missing, notes []string
+	if battery.set && !battery.value.IsPositive() {
+		return refuse(m, intentStorage, q, "储能容量应大于 0"), nil
+	}
+	if dod.set && (!dod.value.IsPositive() || dod.value.GreaterThan(one)) {
+		return refuse(m, intentStorage, q, "放电深度应大于 0 且不超过 100%"), nil
+	}
+	if !dod.set {
+		dod.value = one
+	}
+	for _, eta := range []optional{chargeEff, dischargeEff} {
+		if eta.set && (!eta.value.IsPositive() || eta.value.GreaterThan(one)) {
+			return refuse(m, intentStorage, q, "单程效率应大于 0 且不超过 100%"), nil
+		}
+	}
+	if chargeEff.set && dischargeEff.set {
+		product := chargeEff.value.Mul(dischargeEff.value)
+		if efficiency.set && !efficiency.value.Equal(product) {
+			return refuse(m, intentStorage, q, "两程效率相乘为 "+formatRate(product)+"，请核对往返效率 "+efficiency.text), nil
+		}
+		efficiency = optional{set: true, value: product}
+		notes = append(notes, "充电效率 "+chargeEff.text+" × 放电效率 "+dischargeEff.text+" = 往返效率 "+formatRate(product))
+	}
+	// Keep equipment cost on nameplate kWh. Only the fraction delivered changes.
+	if arbitrage || minPeak {
+		switch q.batteryBasis {
+		case "dc":
+			if !dischargeEff.set {
+				missing = append(missing, "放电效率（把直流容量换算到交流侧）")
+			} else {
+				dod.value = dod.value.Mul(dischargeEff.value)
+				notes = append(notes, "交流侧放电量按直流容量乘放电深度、再乘放电效率计算")
+			}
+		case "net":
+			dod.value = one
+			notes = append(notes, "采用交流侧单次净放电量，不重复扣放电深度和损耗")
+		default:
+			notes = append(notes, "容量按交流侧满深度可放电量计，再乘放电深度")
+		}
+	}
 	if arbitrage {
-		for _, need := range []struct{ name, label string }{
-			{"power", "额定功率（千瓦）"}, {"battery", "储能容量（千瓦时）"}, {"efficiency", "往返效率"}, {"days", "年运行天数"},
-			{"cycles", "每日循环次数"}, {"charge_price", "充电价（元/千瓦时）"}, {"discharge_price", "放电价（元/千瓦时）"},
-		} {
-			if !get(need.name).set {
-				missing = append(missing, need.label)
+		if q.batteryBasis == "net" && (unit.set || life.set) {
+			unit = optional{}
+			if !total.set {
+				missing = append(missing, "总投资（单次净放电量不能直接乘额定容量单价）")
 			}
 		}
+		require := func(v optional, label string) {
+			if !v.set {
+				missing = append(missing, label)
+			}
+		}
+		require(power, "额定功率（千瓦）")
+		require(battery, "储能容量（千瓦时）")
+		switch {
+		case dischargeEff.set || q.batteryBasis == "dc":
+			require(first(chargeEff, efficiency), "充电效率或往返效率")
+		case chargeEff.set:
+			require(efficiency, "放电效率或往返效率")
+		default:
+			require(efficiency, "往返效率")
+		}
+		require(days, "年运行天数")
+		require(cycles, "每日循环次数")
+		require(chargePrice, "充电价（元/千瓦时）")
+		require(dischargePrice, "放电价（元/千瓦时）")
 		if unit.set && !life.set {
 			missing = append(missing, "循环寿命（次），与单位投资一起给")
 		}
-		if life.set && !unit.set && !total.set {
+		if life.set && !unit.set && !total.set && q.batteryBasis != "net" {
 			missing = append(missing, "单位投资（元/千瓦时），或总投资，与循环寿命一起给")
 		}
 	}
 	if curve {
+		if minPeak && !battery.set {
+			missing = append(missing, "储能容量（千瓦时）")
+		}
 		for _, need := range []struct{ name, label string }{
 			{"power", "额定功率（千瓦）"}, {"capacity", "受电变压器容量（千伏安）"}, {"demand_price", "需量电价（元/千瓦·月）"},
 		} {
@@ -341,11 +402,15 @@ func (f *powerFlow) storage(m *chatMemory, q quantities, message string) (string
 		return askFor(intentStorage, missing...) + vagueNote(q), nil
 	}
 
-	var notes []string
 	// A total investment is spread over the capacity; a share of it is the year's upkeep.
-	if !unit.set && total.set {
-		unit = optional{value: total.value.Div(battery.value), text: formatPrice(total.value.Div(battery.value)) + " 元/千瓦时", set: true}
-		notes = append(notes, "单位投资按总投资 "+total.text+" ÷ 储能容量计")
+	if arbitrage && !unit.set && total.set {
+		perKwh := total.value.Div(battery.value)
+		unit = optional{value: perKwh, text: formatPrice(perKwh) + " 元/千瓦时", set: true}
+		if q.batteryBasis == "net" {
+			notes = append(notes, "按总投资 "+total.text+" 和单次净放电量分摊投资")
+		} else {
+			notes = append(notes, "单位投资按总投资 "+total.text+" ÷ 储能容量计")
+		}
 	}
 	if !oem.set && oemShare.set {
 		cost := oemShare.value.Mul(unit.value).Mul(battery.value)
@@ -364,12 +429,8 @@ func (f *powerFlow) storage(m *chatMemory, q quantities, message string) (string
 		demand = &billed
 	case len(q.load) > 0:
 		// Asked how low the peak could go, the battery is laid over the hours given, and the charging of the night added back.
-		if containsAny(message, "最低", "压到") && len(q.discharge) == 0 {
-			depth := dod.value
-			if depth.IsZero() {
-				depth = one
-			}
-			level, peak := lowestPeak(q.load, power.value, battery.value.Mul(depth)), decimal.Zero
+		if minPeak {
+			level, peak := lowestPeak(q.load, power.value, battery.value.Mul(dod.value)), decimal.Zero
 			for _, load := range q.load {
 				peak = decimal.Max(peak, load)
 			}

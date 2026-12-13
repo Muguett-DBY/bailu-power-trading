@@ -47,6 +47,9 @@ var tradeFields = []quantityField{
 	{"power", "额定功率", kindPower},
 	{"battery", "储能容量", kindEnergy},
 	{"efficiency", "效率", kindRate},
+	{"charge_eff", "充电效率", kindRate},
+	{"discharge_eff", "放电效率", kindRate},
+	{"one_way_eff", "单程效率", kindRate},
 	{"dod", "放电深度", kindRate},
 	{"cycle_life", "循环寿命", kindCount},
 	{"cycles", "每日循环次数", kindCount},
@@ -110,6 +113,8 @@ var tradeFields = []quantityField{
 // cannot hold.
 type structures struct {
 	retailRule          string
+	batteryBasis        string // ac rated, dc nameplate, or net (already delivered)
+	minPeak             bool
 	twoWay, regularOnly bool
 	// lines are the incoming lines of a two-part tariff customer, each as a message states it.
 	lines []lineQuantity
@@ -249,7 +254,11 @@ var tradeRoles = map[string][]roleWord{
 		{[]string{"总投资", "投资总额", "投入"}, "total_investment", ""},
 		{[]string{"单位投资", "单位造价", "造价", "投资"}, "unit_investment", ""},
 		{[]string{"循环寿命", "寿命"}, "cycle_life", ""},
-		{[]string{"放电深度", "深度"}, "dod", ""},
+		{[]string{"放电深度", "深度", "DOD", "DoD", "dod"}, "dod", ""},
+		{[]string{"单程效率", "单向效率", "充放电效率各", "充放电效率均"}, "one_way_eff", ""},
+		{[]string{"往返效率", "充放电效率", "循环效率"}, "efficiency", ""},
+		{[]string{"充电效率"}, "charge_eff", ""},
+		{[]string{"放电效率"}, "discharge_eff", ""},
 		{[]string{"效率"}, "efficiency", ""},
 		{[]string{"充电价", "充电电价", "谷段", "谷电", "谷价"}, "charge_price", ""},
 		{[]string{"放电价", "放电电价", "峰段", "峰电", "峰价"}, "discharge_price", ""},
@@ -260,7 +269,7 @@ var tradeRoles = map[string][]roleWord{
 		{[]string{"需量电价", "千瓦"}, "demand_price", ""},
 		{[]string{"变压器"}, "capacity", ""},
 		{[]string{"功率", "额定"}, "power", ""},
-		{[]string{"容量", "千瓦时", "储能"}, "battery", ""},
+		{[]string{"容量", "千瓦时", "储能", "净放电量", "可放电量"}, "battery", ""},
 		{[]string{"循环次数", "每天"}, "cycles", ""},
 		{[]string{"年", "运行", "可用", "每年"}, "days", "天"},
 		{nil, "days", "天"},
@@ -617,6 +626,22 @@ func readSeries(message string, numbers []stated, q *quantities) {
 // are named, and what it takes from the words alone.
 func readTrade(message, intent string, numbers []stated, q *quantities) {
 	switch intent {
+	case intentStorage:
+		q.minPeak = containsAny(message, "最低", "压到")
+		if q.field("battery").set {
+			switch {
+			case containsAny(message, "净放电量", "单次可放电量", "可用放电量"):
+				q.batteryBasis = "net"
+			case containsAny(message, "直流侧容量", "直流额定容量", "直流侧额定容量", "直流容量", "电芯容量", "电池侧容量"):
+				q.batteryBasis = "dc"
+			default:
+				q.batteryBasis = "ac"
+			}
+		}
+		if rate := *q.field("one_way_eff"); rate.set {
+			*q.field("charge_eff"), *q.field("discharge_eff") = rate, rate
+			*q.field("one_way_eff") = optional{}
+		}
 	case intentBasic:
 		q.lines = readLines(message)
 		monthDays(message, q)
@@ -769,6 +794,12 @@ func shareSides(base, live *sideQuantity) (given []string) {
 
 // mergeTrade completes the lists of a message with those of the messages before.
 func mergeTrade(fresh *quantities, earlier quantities) {
+	if len(fresh.load) == 0 && earlier.minPeak {
+		fresh.minPeak = true
+	}
+	if fresh.batteryBasis == "" {
+		fresh.batteryBasis = earlier.batteryBasis
+	}
 	if fresh.retailRule == "" {
 		fresh.retailRule = earlier.retailRule
 	}
