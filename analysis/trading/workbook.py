@@ -41,6 +41,9 @@ def excel(path, tables):
         if len(table) > 1048576:
             raise ValueError(f"{name} 超出 Excel 行数，请按月份拆分。")
         sizes = [14] * len(table[0])
+        if name == "差异分布":
+            widths[name] = [19] + [5] * 24
+            continue
         for row in table:
             for i, value in enumerate(row):
                 sizes[i] = max(sizes[i], cell_width(value))
@@ -51,14 +54,23 @@ def excel(path, tables):
             sh = wb.add_worksheet(name)
             sizes = widths[name]
             sh.hide_gridlines(2)
-            sh.freeze_panes(1, 2 if len(sizes) > 6 else 0)
-            sh.autofilter(0, 0, len(table)-1, len(sizes)-1)
+            grid = name == "差异分布"
+            if grid:
+                sh.freeze_panes(1, 1)
+                sh.fit_to_pages(1, 1)
+                fills = {mark: wb.add_format({"font_name": FONT, "font_size": 10, "bold": True,
+                                              "align": "center", "valign": "vcenter",
+                                              "font_color": "FFFFFF", "bg_color": color})
+                         for mark, color in (("多", "087067"), ("少", "AF4019"), ("双", "58439B"))}
+            else:
+                sh.freeze_panes(1, 2 if len(sizes) > 6 else 0)
+                sh.autofilter(0, 0, len(table)-1, len(sizes)-1)
+                sh.fit_to_pages(1, 0)
             if name == "待复核":
                 sh.set_tab_color("E47135")
             if len(sizes) > 5:
                 sh.set_landscape()
             sh.set_paper(9)
-            sh.fit_to_pages(1, 0)
             sh.repeat_rows(0)
             sh.set_margins(.3, .3, .5, .5)
             sh.set_footer("&R&A     /     &P")
@@ -73,9 +85,12 @@ def excel(path, tables):
                             sh.write_number(n, i, value, style(n, i, -parts.exponent))
                             continue
                     label = plain(value)
+                    if grid and n and i and label:
+                        sh.write_string(n, i, label, fills[label])
+                        continue
                     if label:
                         sh.write_string(n, i, label, style(n, i, None))
-                        if 2 * len(label) > sizes[i] - 3 or "\n" in label:
+                        if not grid and (2 * len(label) > sizes[i] - 3 or "\n" in label):
                             lines = max(lines, sum(max(1, ceil(width(segment)/(sizes[i]-3))) for segment in label.split("\n")))
                     else:
                         sh.write_blank(n, i, None, style(n, i, None))

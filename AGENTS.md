@@ -31,6 +31,7 @@
 | 复核山东或天津零售、山东机制差价、绿电、履约凭证、月结或追退补 | 先查当地生效文件，再按 `analysis/desk.md` 选择专项底稿 |
 | 查关口电量、换表、上下网差额或虚拟电厂响应 | 关口计量走 `bill-review` 的 `meter`，聚合调节走 `trading-review` 的 `response` |
 | 省间报价折到送端，或查华中省间中长期下发曲线 | `declaration-checklist`，分别用 `path`、`interpolate` |
+| 合同分月后拆到日和时段，核对交易中心下发电量 | `contract-decomposition`，按成交单选 `profile` 的月分时电量或月总量 |
 | 预测及回测，监控已持有头寸和风险 | 预测用 `market-forecasting`，已有持仓用 `position-monitoring` |
 | 查账单收费或跨文件对数，交付办公文件 | 两期电费变动、费用复算用 `bill-review` 的 `bill`、`tariff`，跨表对账和文件交付用 `office-workflow` |
 | 做申报草稿、维护台账或复盘 | 分别用 `declaration-checklist`、`trading-ledger`、`trading-review`，跨环节用 `trading-workflow` |

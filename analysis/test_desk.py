@@ -20,6 +20,38 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book)
 
+    def test_contract_curve_preserves_monthly_slots_and_locates_a_zero_net_swap(self):
+        data = examples.profile()
+        out = self.run_book(data, "profile")
+        self.assertEqual(out.summary["月净差(MWh)"], 0)
+        self.assertEqual(out.summary["逐点绝对差(MWh)"], 4)
+        self.assertEqual((out.sheets["差异分布"][16][12], out.sheets["差异分布"][16][19]), ("多", "少"))
+        self.assertEqual([r[1:] for r in out.sheets["差异点"][1:]], [
+            ("12:00", 40, 42, 2, "下发曲线!373"), ("19:00", 40, 38, -2, "下发曲线!380")])
+        data["下发曲线"].pop()
+        with self.assertRaisesRegex(ValueError, "24:00"):
+            self.run_book(data, "profile")
+        del data["下发曲线"]
+        data["局部修正"] = [("交割日", "时段", "系数", "依据"), ("2026-11-01", 1, 0, "检修")]
+        out = self.run_book(data, "profile")
+        self.assertTrue(all(r[1] == 1200 for r in out.sheets["逐时段"][1:]))
+        self.assertEqual(out.sheets["分解明细"][1][2], 0)
+        self.assertEqual(out.sheets["分解明细"][2][2], 40)
+
+    def test_month_total_keeps_day_targets_and_zero_weight_slots(self):
+        data = examples.weighted_month()
+        out = self.run_book(data, "profile", "月度.xlsx")
+        rows = out.sheets["分解明细"][1:]
+        self.assertEqual(len(rows), 28 * 48)
+        self.assertEqual(sum(r[2] for r in rows), D("12000.01"))
+        self.assertEqual(out.sheets["逐日"][3][1], 0)
+        self.assertEqual(rows[3*48+12][2], 0)
+        self.assertEqual(out.sheets["逐日"][4][1], out.sheets["逐日"][5][1])
+        self.assertTrue(all(r[2] % D(".01") == 0 for r in rows))
+        data["日历"].pop()
+        with self.assertRaisesRegex(ValueError, "2026-02-28"):
+            self.run_book(data, "profile")
+
     def test_shandong_hourly_replay_caps_after_penalty_but_before_green(self):
         data = province_examples.shandong_retail()
         out = self.run_book(data, "sd-retail")
