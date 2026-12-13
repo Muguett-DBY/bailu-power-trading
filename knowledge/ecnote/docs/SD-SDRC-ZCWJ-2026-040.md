@@ -5,8 +5,8 @@ province: 山东
 category: 省级政策
 date: 2026-10-27
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "省发展改革委"
+doc_no: "鲁发改价格〔2026〕798号"
 clauses: 5
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-040
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-040
 
 # 山东省发展和改革委员会关于小清河航道通行费和船舶过闸费收费标准的通知
 
-> 山东 · 省级政策 · 2026-10-27 · 现行有效
+> 山东 · 省级政策 · 2026-10-27 · 现行有效 · 省发展改革委
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）山东省发展和改革委员会关于小清河航道通行费和船舶过闸费收费标准的通知省交通运输厅：贵厅《关于申请延长小清河航道通行费和船舶过闸费收费标准有效期限的函》（鲁交财函〔2026〕8号）收悉。经研究，现将小清河航道通行费和船舶过闸费收费标准明确如下。
 

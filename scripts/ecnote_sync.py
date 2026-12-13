@@ -29,6 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from functools import cache
 from http.client import HTTPException
 from pathlib import Path
 
@@ -303,6 +304,27 @@ def _balanced_div(html: str, marker: str) -> str:
     return html[open_end:]
 
 
+@cache
+def issuer_pages():
+    """An issuing authority can differ from the site that republished its notice."""
+    with (FRAMEWORK / "knowledge/ecnote/issuer-pages.csv").open(encoding="utf-8", newline="") as source:
+        return {row["收录编号"]: row for row in csv.DictReader(source)}
+
+
+def apply_issuer_page(row):
+    ref = issuer_pages().get(row["id"])
+    if not ref or row.get("date") != ref["发布日期"]:
+        return
+    title = row["title"]
+    known = ref["原题"]
+    if fold(title) != fold(known) and not (
+            abbreviated(title, known) and fold(title.rstrip(".…")) in fold(known)):
+        return
+    row.update(title=known, publisher=ref["发布页标注机关"])
+    if "doc_no" in row:
+        row["doc_no"] = ref["发文字号"]
+
+
 def parse_listing(html: str) -> Listing:
     total = re.search(r'data-total="(\d+)"', html)
     pages = re.search(r'data-pages="(\d+)"', html)
@@ -330,6 +352,7 @@ def parse_listing(html: str) -> Listing:
             "publisher": publisher,
             **({"listed_clauses": int(badge[1])} if badge else {}),
         })
+        apply_issuer_page(rows[-1])
     return Listing(int(total.group(1)) if total else None,
                    int(pages.group(1)) if pages else None, rows)
 
@@ -399,6 +422,10 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
         "doc_no": clean_text(metadata.get("文号", "")),
         "clauses": clause_count,
     }
+    # A local implementation notice can quote another authority's number in its title.
+    if fields["doc_no"].startswith("关于") and fields["doc_no"] in fields["title"]:
+        fields["doc_no"] = ""
+    apply_issuer_page(fields)
     if any("低质文本" in value for value in kv_values):
         fields["quality"] = "低质文本"
     elif "OCR 文本，可能有误" in html:
@@ -1087,8 +1114,10 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             if (abbreviated(fields["title"], old["title"]) and not old["title"].endswith(("...", "…"))
                     and fold(fields["title"].rstrip(".…")) in fold(old["title"])):
                 fields["title"] = old["title"]
-            if fields["title"] == old["title"] and fields.get("doc_no") in ("", "无") and old.get("doc_no"):
-                fields["doc_no"] = old["doc_no"]
+            if fields["title"] == old["title"]:
+                for name in ("doc_no", "publisher"):
+                    if fields.get(name) in ("", "无") and old.get(name):
+                        fields[name] = old[name]
             if old.get("quality") == "扫描转录":
                 fields.setdefault("quality", old["quality"])
         fields["channel"] = fetcher.used

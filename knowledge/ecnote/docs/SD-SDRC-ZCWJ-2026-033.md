@@ -5,8 +5,8 @@ province: 山东
 category: 中长期
 date: 2026-09-18
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "省发展改革委"
+doc_no: "鲁发改服务〔2026〕705号"
 clauses: 10
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-033
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-033
 
 # 关于组织开展2026年度省服务业发展引导资金支持网络平台品牌提升申报工作的通知
 
-> 山东 · 中长期 · 2026-09-18 · 现行有效
+> 山东 · 中长期 · 2026-09-18 · 现行有效 · 省发展改革委
 
 度省服务业发展引导资金支持网络平台品牌提升资金申请报告平台名称： 申报单位： （盖章）二〇二六年九月网络平台品牌提升资金申请报告编写提纲
 

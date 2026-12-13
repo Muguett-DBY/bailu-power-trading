@@ -6,7 +6,7 @@ category: 中长期
 date: 2026-11-06
 status: 现行有效
 publisher: "山东省发展和改革委员会"
-doc_no: "无"
+doc_no: "鲁发改高技〔2026〕834号"
 clauses: 1
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-044

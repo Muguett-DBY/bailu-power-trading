@@ -5,8 +5,8 @@ province: 山东
 category: 省级政策
 date: 2026-09-10
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "省发展改革委 省财政厅"
+doc_no: "鲁发改价格〔2026〕686号"
 clauses: 5
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-030
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-030
 
 # 山东省发展和改革委员会 山东省财政厅关于医疗事故鉴定收费标准的通知
 
-> 山东 · 省级政策 · 2026-09-10 · 现行有效
+> 山东 · 省级政策 · 2026-09-10 · 现行有效 · 省发展改革委 省财政厅
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）山东省发展和改革委员会山东省财政厅关于医疗事故鉴定收费标准的通知省卫生健康委：你委《关于申请继续执行医疗事故技术鉴定收费标准的函》（鲁卫财函〔2026〕40号）收悉。经研究，现将有关事项通知如下。
 

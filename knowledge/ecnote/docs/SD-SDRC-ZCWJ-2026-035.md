@@ -5,8 +5,8 @@ province: 山东
 category: 省级政策
 date: 2026-09-21
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "山东省发展和改革委员会 山东省能源局"
+doc_no: "鲁发改价格函〔2026〕73号"
 clauses: 6
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-035
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-035
 
 # 关于新能源机制电价竞价有关事项的函
 
-> 山东 · 省级政策 · 2026-09-21 · 现行有效
+> 山东 · 省级政策 · 2026-09-21 · 现行有效 · 山东省发展和改革委员会 山东省能源局
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）关于新能源机制电价竞价有关事项的函鲁发改价格函〔2026〕73号国网山东省电力公司：为稳妥有序推动新能源上网电价市场化改革，明确分批并网、容量变更等新能源项目处理原则，规范竞价履约保函执行，现就有关事项函告如下：
 

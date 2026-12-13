@@ -5,8 +5,8 @@ province: 山东
 category: 省级政策
 date: 2026-08-31
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "山东省发展和改革委员会 山东省能源局"
+doc_no: "鲁发改能源〔2026〕632号"
 clauses: 9
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-023
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-023
 
 # 关于加快推动新能源场站配建储能高质量发展的通知
 
-> 山东 · 省级政策 · 2026-08-31 · 现行有效
+> 山东 · 省级政策 · 2026-08-31 · 现行有效 · 山东省发展和改革委员会 山东省能源局
 
 新能源场站配建储能项目申报书（编制大纲）
 

@@ -5,8 +5,8 @@ province: 山东
 category: 中长期
 date: 2026-07-23
 status: 现行有效
-publisher: ""
-doc_no: "无"
+publisher: "省发展改革委 省财政厅"
+doc_no: "鲁发改价格〔2026〕538号"
 clauses: 20
 channel: reader
 url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-011
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SD-SDRC-ZCWJ-2026-011
 
 # 山东省发展和改革委员会 山东省财政厅关于特种设备检验检测收费标准的通知
 
-> 山东 · 中长期 · 2026-07-23 · 现行有效
+> 山东 · 中长期 · 2026-07-23 · 现行有效 · 省发展改革委 省财政厅
 
 采集站点：山东省发展和改革委员会·政策文件（http://fgw.shandong.gov.cn/col/col306787/index.html）山东省发展和改革委员会山东省财政厅关于特种设备检验检测收费标准的通知省市场监管局：你单位关于明确特种设备检验检测收费标准的申请收悉。为加强特种设备安全监管，保障特种设备稳定运行，现将特种设备检验检测收费标准等有关事项通知如下。
 

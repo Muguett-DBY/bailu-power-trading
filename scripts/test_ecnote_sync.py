@@ -518,7 +518,7 @@ class UpdateTests(ArchiveCase):
         record.update(title="省能源局 关于调整发电容量的通知", doc_no="能源〔2026〕1号", quality="扫描转录")
         self.archive.write_document(record, "第一条 旧版")
         self.archive.write(self.rows)
-        short = {**record, "title": "关于调整发电容量..."}
+        short = {**record, "title": "关于调整发电容量...", "publisher": ""}
         listing = listing_html([short, self.rows[1]]).replace("</span></div>", "</span><span>条文：1 条</span></div>", 1)
         key = record["id"]
         card = f'<h1>{short["title"]}</h1><article class="unit-card" id="U0001" data-unit="{key}#U0001"><div class="u-text">已补齐</div></article>'
@@ -526,7 +526,7 @@ class UpdateTests(ArchiveCase):
         self.assertEqual(update(self.archive, self.fetcher(site)).updated, [key])
         header, body = read_header((self.archive.docs / f"{key}.md").read_text(encoding="utf-8"))
         self.assertIn("已补齐", body)
-        for name in ("title", "doc_no", "quality"):
+        for name in ("title", "doc_no", "quality", "publisher"):
             self.assertEqual(header[name], record[name])
         short["title"] = "关于调整发电容量的通知"
         site.pages["/list?size=50&page=1"] = listing_html([short, self.rows[1]])
@@ -535,6 +535,27 @@ class UpdateTests(ArchiveCase):
         site.pages["/list?size=50&page=1"] = listing_html([short, self.rows[1]])
         self.assertEqual(update(self.archive, self.fetcher(site)).updated, [key])
         self.assertEqual(self.archive_errors(), [])
+
+    def test_issuer_page_updates_an_exact_edition_only(self):
+        item = row("GX-MARKET", title="关于调整分时价格...", date="2026-07-30", body="试行", publisher="转载单位")
+        origin = {"原题": "省发展改革委关于调整分时价格的通知", "发文字号": "省发改〔2026〕8号",
+                  "发布页标注机关": "省发展改革委", "发布日期": item["date"]}
+        with patch("ecnote_sync.issuer_pages", return_value={item["id"]: origin}):
+            listing = parse_listing(listing_html([item])).rows[0]
+            self.assertEqual(listing["publisher"], origin["发布页标注机关"])
+            doc = parse_document(document_html(item), item["id"])
+            self.assertEqual((doc.fields["title"], doc.fields["doc_no"]), (origin["原题"], origin["发文字号"]))
+            item["title"] = "关于公布分时价格的公告"
+            self.assertEqual(parse_listing(listing_html([item])).rows[0]["title"], item["title"])
+            item.update(date="2027-01-01", title=origin["原题"])
+            self.assertEqual(parse_document(document_html(item), item["id"]).fields["publisher"], "转载单位")
+
+    def test_title_reference_is_not_the_local_implementing_notice_number(self):
+        item = row("SD-NOTICE", title="关于贯彻发改价格〔2025〕1192号文件的通知", body="当地实施办法")
+        page = document_html(item).replace("<dd>无</dd>", "<dd>关于贯彻发改价格〔2025〕1192号</dd>")
+        self.assertFalse(parse_document(page, item["id"]).fields["doc_no"])
+        page = page.replace("<dd>关于贯彻发改价格〔2025〕1192号</dd>", "<dd>鲁发改价格〔2026〕554号</dd>")
+        self.assertEqual(parse_document(page, item["id"]).fields["doc_no"], "鲁发改价格〔2026〕554号")
 
     def test_update_refreshes_metadata_of_a_recent_document(self):
         changed = row("SD-SDPX-DISC-2026-001", status="已废止", title="文件 SD-SDPX-DISC-2026-001（废止）")

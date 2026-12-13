@@ -153,6 +153,17 @@ def check_archive(archive, errors, warnings, shadowed=()):
     bodies = dict.fromkeys(archive_ids(archive))
     compare_keys(csv_rows, json_rows, "ECNote CSV 与 JSON", errors)
     compare_keys(csv_rows, bodies, "ECNote 索引与正文", errors)
+    sources = archive / "issuer-pages.csv"
+    if sources.is_file():
+        for key, page in by_key(catalogue(sources), "收录编号", "发布页", errors).items():
+            link = urlsplit(page["发布页"])
+            if key not in csv_rows or link.scheme not in {"http", "https"} or not (link.hostname or "").endswith(".gov.cn"):
+                errors.append(f"发布页没有对应的收录记录或政府网站地址：{key}")
+                continue
+            row = csv_rows[key]
+            if (row["date"], row["title"]) == (page["发布日期"], page["原题"]) and (
+                    row["doc_no"], row["publisher"]) != (page["发文字号"], page["发布页标注机关"]):
+                errors.append(f"文号、发文机关与同版发布页不符：{key}")
     for key in shadowed:
         csv_rows.pop(key, None)
     for doc_id in sorted(csv_rows.keys() & json_rows.keys()):
