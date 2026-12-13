@@ -69,6 +69,17 @@ class LookupTest(unittest.TestCase):
         other = lookup.lookup(LIBRARY, None, ["广西售电公司的保险能占多少"], day="2026-12-31", sources=["handbook"])
         self.assertFalse(any("广西 2027 年" in row["title"] for row in other["results"]))
 
+    def test_start_year_and_bid_window_are_separate(self):
+        words = ["贵州", "绿证", "机制电量"]
+        for day, expected in (("2026-12-31", False), ("2027-01-01", True), ("2028-01-01", True)):
+            rows = lookup.lookup(LIBRARY, None, words, day=day, sources=["handbook"])["results"]
+            self.assertEqual(any(row["title"].startswith("贵州2027年起") for row in rows), expected)
+        quotes, bill = lookup.lookup_many(LIBRARY, None, [
+            ["贵州670号附件一何时施行"], ["贵州670号附件二何时施行"]], day="2026-12-14")
+        self.assertEqual(quotes["results"][0]["effective_on"], "2026-11-30")
+        self.assertEqual(bill["results"][0]["status"], "尚未施行")
+        self.assertFalse(quotes["scanned_bodies"] or bill["scanned_bodies"])
+
     def test_single_pdf_annexes_keep_source_pages_and_independent_statuses(self):
         pricing, draft = lookup.lookup_many(LIBRARY, None, [
             ["冀北1343号附件2联动价差分成比例"], ["请查冀发改运行〔2025〕1343号附件三的代理协议？"]

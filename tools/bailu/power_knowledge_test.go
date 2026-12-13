@@ -162,6 +162,19 @@ func TestHandbookTradingYearIsNotTheCreditReviewYear(t *testing.T) {
 	}
 }
 
+func TestHandbookRuleStartYearIsNotAnAnnualExpiry(t *testing.T) {
+	book := loadHandbook(t)
+	for year, want := range map[string]bool{"2026": false, "2027": true, "2028": true} {
+		matches := book.search("贵州"+year+"年机制电量和绿证结算", 8, relevance)
+		got := slices.ContainsFunc(matches, func(s knowledgeSection) bool {
+			return strings.HasPrefix(s.Title, "贵州2027年起")
+		})
+		if got != want {
+			t.Errorf("%s got %v, want eligible %t", year, titles(matches), want)
+		}
+	}
+}
+
 func TestLoadKnowledgeNeedsFiles(t *testing.T) {
 	if _, err := loadKnowledge(os.DirFS(t.TempDir()), "."); err == nil {
 		t.Error("an empty directory is not a handbook")

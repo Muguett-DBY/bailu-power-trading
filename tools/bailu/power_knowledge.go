@@ -383,7 +383,7 @@ func loadKnowledge(fsys fs.FS, dir string) (*knowledgeBase, error) {
 }
 
 // An annual topic can cite prior-year data, e.g. the credit rating used for collateral.
-var annualMarket = regexp.MustCompile(`^[\p{Han}]{2,4}\s*(20\d{2})\s*年(?:[^版起0-9]|$)`)
+var annualMarket = regexp.MustCompile(`^[\p{Han}]{2,4}\s*(20\d{2})\s*年(起|[^版起0-9]|$)`)
 var askedMarketYear = regexp.MustCompile(`(?:^|[^0-9])(20\d{2})\s*年`)
 
 func (b *knowledgeBase) search(query string, limit int, share float64) []knowledgeSection {
@@ -397,7 +397,9 @@ func (b *knowledgeBase) search(query string, limit int, share float64) []knowled
 		section := b.sections[i]
 		if len(years) > 0 {
 			date := annualMarket.FindStringSubmatch(section.Title)
-			if date != nil && !slices.ContainsFunc(years, func(y []string) bool { return y[1] == date[1] }) {
+			if date != nil && !slices.ContainsFunc(years, func(y []string) bool {
+				return y[1] == date[1] || date[2] == "起" && y[1] > date[1]
+			}) {
 				continue
 			}
 		}

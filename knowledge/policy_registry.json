@@ -1561,6 +1561,107 @@
       ],
       "article_count": 29,
       "basis": "按主通知施行日执行，第二十九条限定 2027 年。"
+    },
+    {
+      "id": "gz-mechanism-2026-670",
+      "title": "贵州省发展和改革委员会 贵州省能源局关于印发《贵州省增量新能源项目可持续发展机制竞价实施细则》《贵州省新能源可持续发展价格结算机制实施细则》的通知",
+      "province": "贵州",
+      "category": "新能源",
+      "number": "黔发改价格〔2026〕670号",
+      "issuer": "贵州省发展和改革委员会、贵州省能源局",
+      "issued_on": "2026-11-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/t20261130_91155558.html",
+      "local_document": "贵州/黔发改价格〔2026〕670号-机制竞价与差价结算印发通知.md",
+      "published_on": "2026-11-30",
+      "archive_ids": [
+        "GZ-GZDRC-TZGG-2026-074"
+      ],
+      "related": [
+        "gz-mechanism-2025-663"
+      ],
+      "basis": "两份附件的施行日不同。竞价细则自印发之日起生效，结算细则自 2027 年 1 月 1 日起生效。通知载明新细则生效后原试行细则废止。"
+    },
+    {
+      "id": "gz-bid-2026-670",
+      "title": "贵州省增量新能源项目可持续发展机制竞价实施细则",
+      "province": "贵州",
+      "category": "新能源",
+      "number": "黔发改价格〔2026〕670号",
+      "issuer": "贵州省发展和改革委员会、贵州省能源局",
+      "issued_on": "2026-11-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/t20261130_91155558.html",
+      "local_document": "贵州/黔发改价格〔2026〕670号-贵州省增量新能源项目可持续发展机制竞价实施细则.md",
+      "published_on": "2026-11-30",
+      "attachment_no": 1,
+      "evidence_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/P020261130742864749401.pdf",
+      "article_count": 32,
+      "effective_on": "2026-11-30",
+      "related": [
+        "gz-mechanism-2025-663"
+      ],
+      "basis": "第三十一条规定自印发之日起生效。年度参数另见当年竞价通知，2027 年见黔发改价格〔2026〕673号。"
+    },
+    {
+      "id": "gz-settle-2026-670",
+      "title": "贵州省新能源可持续发展价格结算机制实施细则",
+      "province": "贵州",
+      "category": "新能源",
+      "number": "黔发改价格〔2026〕670号",
+      "issuer": "贵州省发展和改革委员会、贵州省能源局",
+      "issued_on": "2026-11-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/t20261130_91155558.html",
+      "local_document": "贵州/黔发改价格〔2026〕670号-贵州省新能源可持续发展价格结算机制实施细则.md",
+      "published_on": "2026-11-30",
+      "attachment_no": 2,
+      "evidence_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/P020261130742864804306.pdf",
+      "article_count": 26,
+      "effective_on": "2027-01-01",
+      "related": [
+        "gz-mechanism-2025-663"
+      ],
+      "basis": "第二十六条规定自 2027 年 1 月 1 日起生效。机制电量上限、市场均价、绿证结算与差价协议见第十七至二十四条及所附协议。"
+    },
+    {
+      "province": "贵州",
+      "issuer": "贵州省发展和改革委员会、贵州省能源局",
+      "id": "gz-mechanism-2025-663",
+      "title": "关于印发《贵州省增量新能源项目可持续发展机制竞价实施细则（试行）》《贵州省新能源可持续发展价格结算机制实施细则（试行）》的通知",
+      "category": "新能源",
+      "number": "黔发改价格〔2025〕663号",
+      "source_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202611/t20261130_91155558.html",
+      "checked_on": "2026-12-14",
+      "related": [
+        "gz-mechanism-2026-670"
+      ],
+      "review_on": "2026-11-30",
+      "review_note": "已公布替代文件，竞价与结算施行日不同，按事项复核。",
+      "source_note": "此处链接指向替代通知，旧文件未收录正文。",
+      "basis": "黔发改价格〔2026〕670号明示新细则生效后原试行细则废止。新竞价细则于 2026 年 11 月 30 日生效，新结算细则于 2027 年 1 月 1 日生效。过渡期按竞价、结算分别核对。"
+    },
+    {
+      "id": "gz-round-2026-673",
+      "title": "省发展改革委 省能源局关于开展2027年新能源增量项目机制电价竞价工作的通知",
+      "province": "贵州",
+      "category": "新能源",
+      "number": "黔发改价格〔2026〕673号",
+      "issuer": "贵州省发展和改革委员会、贵州省能源局",
+      "issued_on": "2026-12-02",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.guizhou.gov.cn/fggz/tzgg/202612/t20261202_91160848.html",
+      "local_document": "贵州/黔发改价格〔2026〕673号-省发展改革委 省能源局关于开展2027年新能源增量项目机制电价竞价工作的通知.md",
+      "published_on": "2026-12-02",
+      "related": [
+        "gz-bid-2026-670"
+      ],
+      "archive_ids": [
+        "GZ-GZDRC-TZGG-2026-075"
+      ],
+      "review_on": "2026-12-12",
+      "review_note": "分布式资格填报期已过，竞价时间须查交易中心公告。",
+      "basis": "2027 年风电、光伏分类竞价参数见第二部分。第三部分的 2026 年 12 月 4 日至 11 日是分布式资格资料填报期。竞价公告由贵州电力交易中心另发。"
     }
   ]
 }

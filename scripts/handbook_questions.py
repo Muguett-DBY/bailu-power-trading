@@ -42,6 +42,8 @@ def suggest(sections, requests, region, limit, day=""):
             continue
         place = region or next(iter(places), "")
         subject = text.replace(place, "") if place else text
+        subject = re.sub(r"(?<=\d)kv(?![a-z])", "千伏", subject)
+        subject = re.sub("能报(?=多少|几|多大|多高)", "申报", subject)
         cleaned = STOP.sub(" ", subject.replace("包括", "包含")).translate(DROP)
         terms = set(terms_of(cleaned))
         if not terms or terms <= {"单位", "规则", "情况", "问题", "时间", "市场", "用户", "公司", "资料"}:

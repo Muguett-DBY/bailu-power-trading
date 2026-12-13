@@ -61,7 +61,7 @@ def fold_symbols(value):
 
 
 # A prior year's credit score may appear inside an annual trading rule.
-ANNUAL_MARKET = re.compile(r"^[\u4e00-\u9fff]{2,4}(20\d{2})年(?!版|起|\d)")
+ANNUAL_MARKET = re.compile(r"^[\u4e00-\u9fff]{2,4}(20\d{2})年(?!版|\d)(起?)")
 ASKED_YEAR = re.compile(r"(?<!\d)(20\d{2})年")
 
 
@@ -69,10 +69,10 @@ def annual_topic_matches(name, terms, day):
     scope = ANNUAL_MARKET.match(name)
     if not scope:
         return True
-    if day and scope[1] != day[:4]:
-        return False
     asked = ASKED_YEAR.findall("".join(terms))
-    return not asked or scope[1] in asked
+    if scope[2] == "起":
+        return (not day or day[:4] >= scope[1]) and (not asked or max(asked) >= scope[1])
+    return (not day or day[:4] == scope[1]) and (not asked or scope[1] in asked)
 
 
 SUPERSCRIPTS = re.compile(r"([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾]+)")
