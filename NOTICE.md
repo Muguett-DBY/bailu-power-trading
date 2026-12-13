@@ -45,6 +45,8 @@ Copyright 2026 GreenFlex contributors
 
 ## 办公文档读取 / Document readers
 
+`office/word_numbering.py` 的自动编号按 [LightRAG 的 DOCX 编号解析器](https://github.com/HKUDS/LightRAG/blob/f17f9cabd23bfdf153f4c91389cb7792dcd22c06/lightrag/parser/docx/numbering_resolver.py) 改写，直接读取 python-docx 内存中的编号与样式。Copyright © 2025 LightRAG Team，见 [MIT 许可](licenses/LightRAG.txt)。
+
 旧式 Word 二进制文件的正文提取使用 [wps2md](https://github.com/listeng/wps2md)（MIT）及其依赖 [olefile](https://github.com/decalage2/olefile)。由 uv 按 `office/uv.lock` 安装，框架不分发这两个库的代码。
 
 ## 分析层依赖的 Python 库 / Python libraries of the analysis layer

@@ -165,6 +165,9 @@ def formula_cache(path, sheet, formulas):
 
 SUPERSCRIPT = str.maketrans("0123456789+-−()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾")
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+WORD_FIGURES = {WORD_NS + name for name in ("drawing", "pict", "object")}
+WORD_MATH = "{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
+WORD_CHOICE = "{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"
 REVISION_TYPES = {WORD_NS + name: name for name in ("ins", "del", "moveFrom", "moveTo")}
 REMOVED_REVISIONS = {WORD_NS + "del", WORD_NS + "moveFrom"}
 WORD_SEPARATORS = {WORD_NS + name: value for name, value in (
@@ -179,7 +182,13 @@ def word_text(element, include_deleted=False):
         return element.text or ""
     if element.tag in WORD_SEPARATORS:
         return WORD_SEPARATORS[element.tag]
+    if element.tag == WORD_MATH:
+        return "〔公式见原件〕"
+    if element.tag == WORD_CHOICE and len(element):
+        return word_text(element[0], include_deleted)
     text = "".join(word_text(child, include_deleted) for child in element)
+    if element.tag in WORD_FIGURES and not text.strip():
+        return "〔图或公式见原件〕"
     if element.tag == WORD_NS + "r":
         align = element.find(f"{WORD_NS}rPr/{WORD_NS}vertAlign")
         if align is not None and align.get(WORD_NS + "val") == "superscript":
@@ -207,17 +216,45 @@ def word_blocks(container, ancestors=()):
             yield from word_blocks(element, ancestors)
 
 
-def word_rows(element, doc):
+def numbered_blocks(doc, start=1, limit=sys.maxsize):
+    if __package__:
+        from .word_numbering import WordLabels
+    else:
+        from word_numbering import WordLabels
+
+    labels = WordLabels(doc)
+    for index, (element, ancestors) in enumerate(islice(word_blocks(doc.element.body), start - 1 + limit), 1):
+        removed = any(change.tag in REMOVED_REVISIONS for change in ancestors)
+        table = element.tag == WORD_NS + "tbl"
+        content = {"rows": []} if table else {"text": ""}
+        if not removed:
+            if table:
+                content["rows"] = word_rows(element, doc, labels)
+            else:
+                # Preserve list position even when reading a window starting on a later page.
+                prefix = labels.label(element)
+                if index >= start:
+                    text = word_text(element)
+                    content["text"] = prefix + text.lstrip() if prefix else text
+        if index >= start:
+            yield index, element, ancestors, removed, content
+
+
+def word_rows(element, doc, labels):
     from docx.table import Table
 
-    rows = Table(element, doc).rows
+    # A merged cell may occur in more than one slot. Count each paragraph once.
+    cells = {}
+
+    def text(tc):
+        if tc not in cells:
+            cells[tc] = "\n".join(labels.label(p) + word_text(p) for p, revisions in word_blocks(tc)
+                                   if not any(change.tag in REMOVED_REVISIONS for change in revisions))
+        return cells[tc]
+
     return [
-        {"row": index, "cells": [
-            "\n".join(word_text(block) for block, revisions in word_blocks(cell._tc)
-                      if not any(change.tag in REMOVED_REVISIONS for change in revisions))
-            for cell in row.cells
-        ]}
-        for index, row in enumerate(rows, 1)
+        {"row": index, "cells": [text(cell._tc) for cell in row.cells]}
+        for index, row in enumerate(Table(element, doc).rows, 1)
         if row._tr.find(f"{WORD_NS}trPr/{WORD_NS}del") is None
     ]
 
@@ -227,12 +264,7 @@ def word(path, start, limit, _):
 
     doc = Document(path)
     items = []
-    for index, (element, ancestors) in enumerate(islice(word_blocks(doc.element.body), start - 1, start - 1 + limit), start):
-        removed = any(change.tag in REMOVED_REVISIONS for change in ancestors)
-        if element.tag == WORD_NS + "tbl":
-            content = {"rows": [] if removed else word_rows(element, doc)}
-        else:
-            content = {"text": "" if removed else word_text(element)}
+    for index, element, ancestors, _, content in numbered_blocks(doc, start, limit):
         revisions = word_revisions(element, ancestors)
         if revisions:
             content["revisions"] = revisions
@@ -377,14 +409,14 @@ def document_fragments(stream, suffix):
         from docx import Document
 
         doc = Document(stream)
-        for index, (element, changes) in enumerate(word_blocks(doc.element.body), 1):
-            if any(change.tag in REMOVED_REVISIONS for change in changes):
+        for index, _, _, removed, content in numbered_blocks(doc):
+            if removed:
                 continue
-            if element.tag == WORD_NS + "tbl":
-                for row in word_rows(element, doc):
+            if "rows" in content:
+                for row in content["rows"]:
                     yield f"第 {index} 块 表格第 {row['row']} 行", "  ".join(row["cells"])
             else:
-                yield f"第 {index} 块", word_text(element)
+                yield f"第 {index} 块", content["text"]
     elif suffix == ".pptx":
         from pptx import Presentation
 

@@ -100,6 +100,38 @@ class OfficeTest(unittest.TestCase):
             self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 4)
             self.assertEqual(run("verify", "--summary"), {"verified": 4, "issues": []})
 
+    def test_word_numbered_clauses_keep_their_positions_after_slicing(self):
+        from io import BytesIO
+        from docx.oxml import parse_xml
+        from docx.oxml.ns import nsdecls
+
+        doc = Document()
+        nums = doc.part.numbering_part.element
+        nums.append(parse_xml(f"""<w:abstractNum {nsdecls('w')} w:abstractNumId="17">
+            <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="chineseCounting"/>
+            <w:lvlText w:val="第%1条"/></w:lvl>
+            <w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="decimal"/>
+            <w:lvlText w:val="（%2）"/></w:lvl></w:abstractNum>"""))
+        nums.append(parse_xml(f"""<w:num {nsdecls('w')} w:numId="26"><w:abstractNumId w:val="17"/>
+            <w:lvlOverride w:ilvl="0"><w:startOverride w:val="10"/></w:lvlOverride></w:num>"""))
+        for item, level in [("交易时序", 0), ("日前", 1), ("实时", 1), ("市场结算", 0), ("电量", 1)]:
+            num = doc.add_paragraph(item)._p.get_or_add_pPr().get_or_add_numPr()
+            num.get_or_add_numId().val = 26
+            num.get_or_add_ilvl().val = level
+        data = BytesIO()
+        doc.save(data)
+        rows = read_file.word(data, 3, 3, None)["blocks"]
+        self.assertEqual([r["text"] for r in rows], ["（2） 实时", "第十一条 市场结算", "（1） 电量"])
+        records = list(read_file.document_fragments(data, ".docx"))
+        self.assertEqual(records[0][1], "第十条 交易时序")
+        self.assertEqual(records[3], ("第 4 块", "第十一条 市场结算"))
+
+    def test_word_never_silently_drops_a_formula_image(self):
+        p = Document().add_paragraph("如果")
+        p.add_run()._r.append(OxmlElement("w:object"))
+        p.add_run(">2，按2取值。")
+        self.assertEqual(read_file.word_text(p._p), "如果〔图或公式见原件〕>2，按2取值。")
+
     def test_word_keeps_numeric_powers_and_plain_coefficients(self):
         doc = Document()
         p = doc.add_paragraph("U2 = Q × (1-X)")
