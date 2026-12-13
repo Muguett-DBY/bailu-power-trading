@@ -13,7 +13,7 @@ def identity(row):
     return plain(row["计量点"]), row.choice("方向", ("上网", "下网"))
 
 
-def register(rows, key, start, stop, report, detail):
+def register(rows, key, start, stop, report, detail, corrections):
     expected = start
     total = ZERO
     prior = None
@@ -38,7 +38,15 @@ def register(rows, key, start, stop, report, detail):
             turnover = row.num("翻转量程(MWh)")
             if turnover <= initial:
                 raise ValueError(f"{row.loc} 翻转量程应大于起示数。")
-        amount = (final + turnover - initial) * multiplier
+        delta = final + turnover - initial
+        amount = delta * multiplier
+        if row.get("原计费倍率") is not None:
+            old = row.num("原计费倍率", minimum=0)
+            if not old:
+                raise ValueError(f"{row.loc} 原计费倍率必须为正。")
+            previous = delta * old
+            corrections.append((*key, meter, begin, end, delta, old, multiplier, previous, amount,
+                                amount - previous, row["更正依据"], row.loc, row["源位置"]))
         if total is not None:
             total += amount
         detail.append((*key, meter, begin, end, initial, final, turnover, multiplier, amount, row.loc, row["源位置"]))
@@ -80,11 +88,11 @@ def evaluate(book):
         if (day, i) in curves[key]:
             raise ValueError(f"{row.loc} 计量点和方向对应的时段重复，核实是否有重采版本。")
         curves[key][day, i] = row.energy("表计电量", count), row.loc
-    summary, segments, days, gaps = [], [], [], []
+    summary, segments, days, gaps, corrections = [], [], [], [], []
     for key, (row, first, last) in bounds.items():
         n = (last - first).days + 1
         begin, end = datetime.combine(first, time()), datetime.combine(last + timedelta(days=1), time())
-        measured = register(registers[key], key, begin, end, report, segments)
+        measured = register(registers[key], key, begin, end, report, segments, corrections)
         actual = ZERO
         for offset in range(n):
             day = first + timedelta(days=offset)
@@ -122,6 +130,13 @@ def evaluate(book):
     report.table("分时覆盖", ("计量点", "方向", "交割日", "已收点数", "缺点数", "表计电量(MWh)", "分时原行"), days)
     if gaps:
         report.table("缺点", ("计量点", "方向", "交割日", "序号", "时段止"), gaps)
+    if corrections:
+        report.table("倍率更正", ("计量点", "方向", "表号", "起时", "止时", "示数差(MWh)", "原计费倍率", "核定倍率",
+                              "原计费量(MWh)", "核定量(MWh)", "核定减原计费(MWh)", "更正依据", "原行", "源位置"), corrections)
+        report.summary["倍率更正分段差绝对值合计(MWh)"] = sum(abs(v[10]) for v in corrections)
+        report.notes.extend(["倍率更正只列有原倍率和更正依据的分段，正数为电量增加。主表已使用核定倍率，不再叠加差额。",
+                             "分段差绝对值仅表示核查规模，需按账期、方向与已入账明细核销后再复算费用。",
+                             "《供电营业规则》第八十三条第（一）项 https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20347"])
     report.summary.update({"点向组数": len(summary), "分时缺点数": len(gaps),
                            "抄表不完整组数": sum(v[2] is None for v in summary),
                            "可比组结算差绝对值合计(MWh)": sum(abs(v[8]) for v in summary if v[8] is not None)})
