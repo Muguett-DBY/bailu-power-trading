@@ -1383,6 +1383,26 @@
       "related": [
         "gs-medium-2025-212"
       ]
+    },
+    {
+      "id": "tj-hourly-green-2026",
+      "title": "天津小时级绿色电力交易工作方案（试行）",
+      "province": "天津",
+      "category": "绿电",
+      "issuer": "天津市工业和信息化局",
+      "issued_on": "2026-09-21",
+      "published_on": "2026-09-21",
+      "effective_on": "2026-09-21",
+      "original_end_on": "2027-12-31",
+      "checked_on": "2026-12-14",
+      "archive_ids": [
+        "TJ-TJPX-DISC-2026-003"
+      ],
+      "source_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202609/t20260921_7378889.html",
+      "evidence_url": "https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202609/W020260921565341269933.docx",
+      "local_document": "天津/天津小时级绿色电力交易工作方案（试行）.md",
+      "article_count": 19,
+      "basis": "第十九条明确发布即施行及有效期。第十三条按月结电能量，第十四至十七条规定逐小时分劈、环境价值和偏差补偿。"
     }
   ]
 }
