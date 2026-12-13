@@ -1376,9 +1376,7 @@
       "category": "新能源",
       "issued_on": "2025-12-05",
       "article_count": 29,
-      "basis": "第二十九条限定 2026 年本市新能源发电企业参与市场化交易。主通知含市场化交易、绿电交易两份方案。",
-      "review_on": "2027-01-01",
-      "review_note": "仅适用 2026 年，须查后续通知。",
+      "basis": "细则第二十九条限定 2026 年。京管发〔2026〕4号自 2027 年 1 月 1 日施行，同时废止原通知。",
       "title": "北京市2026年新能源发电企业参与电力中长期交易实施细则",
       "province": "北京",
       "local_document": "北京/002-北京市2026年新能源发电企业参与电力中长期交易实施细则.md",
@@ -1386,7 +1384,12 @@
       "checked_on": "2026-12-14",
       "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202512/t20251209_4330410.html",
       "number": "京管发〔2025〕4号",
-      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202512/W020251209591008967082.docx"
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202512/W020251209591008967082.docx",
+      "effective_on": "2026-01-01",
+      "repealed_on": "2027-01-01",
+      "related": [
+        "bj-renewable-2026-4"
+      ]
     },
     {
       "id": "gs-medium-change-2026-10",
@@ -1470,6 +1473,94 @@
       ],
       "evidence_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
       "basis": "第 2 页落款和第 21 页印发日期为 2024 年 7 月 27 日。第三条（第 3 至 4 页）限定现货市场运行前的适用范围，第五十三条（第 20 页）规定自发布之日起实施，有效期一年。2026 年度方案第 5 至 6 页在独立储能入市条件中引用本方案。"
+    },
+    {
+      "id": "bj-trade-2025-4",
+      "issuer": "北京市城市管理委员会",
+      "province": "北京",
+      "number": "京管发〔2025〕4号",
+      "category": "年度交易",
+      "title": "北京市城市管理委员会关于印发北京市2026年电力市场化交易方案、绿色电力交易方案的通知",
+      "local_document": "北京/001-北京市城市管理委员会关于印发北京市2026年电力市场化交易方案、绿色电力交易方案的通知.md",
+      "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202512/t20251209_4330410.html",
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202512/W020260319811407885281.pdf",
+      "issued_on": "2025-12-05",
+      "published_on": "2025-12-09",
+      "effective_on": "2026-01-01",
+      "repealed_on": "2027-01-01",
+      "checked_on": "2026-12-14",
+      "basis": "市政府公布的实施日期为 2026 年 1 月 1 日。京管发〔2026〕4号明确自 2027 年 1 月 1 日同时废止本通知。",
+      "related": [
+        "bj-trade-2026-4",
+        "bj-green-2026-4"
+      ]
+    },
+    {
+      "id": "bj-trade-2026-4",
+      "title": "北京市2027年电力市场化交易方案及印发通知",
+      "province": "北京",
+      "category": "年度交易",
+      "number": "京管发〔2026〕4号",
+      "issuer": "北京市城市管理委员会",
+      "issued_on": "2026-11-09",
+      "checked_on": "2026-12-14",
+      "source_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/t20261118_4951205.html",
+      "local_document": "北京/京管发〔2026〕4号-北京市2027年电力市场化交易方案及印发通知.md",
+      "evidence_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/W020261118625292902074.wps",
+      "published_on": "2026-11-18",
+      "effective_on": "2027-01-01",
+      "review_on": "2028-01-01",
+      "review_note": "2027 年年度方案，跨年应查最新通知。",
+      "archive_ids": [
+        "BJ-BJPX-DISC-2026-107"
+      ],
+      "related": [
+        "bj-trade-2025-4"
+      ],
+      "basis": "通知载明施行日，同时废止京管发〔2025〕4号。京津冀北现货市场开展结算试运行后，相关规则另行制定。"
+    },
+    {
+      "id": "bj-green-2026-4",
+      "title": "北京市2027年绿色电力交易方案",
+      "province": "北京",
+      "category": "绿电交易",
+      "number": "京管发〔2026〕4号",
+      "issuer": "北京市城市管理委员会",
+      "issued_on": "2026-11-09",
+      "checked_on": "2026-12-14",
+      "source_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/t20261118_4951205.html",
+      "local_document": "北京/京管发〔2026〕4号-北京市2027年绿色电力交易方案.md",
+      "evidence_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/W020261118625292902074.wps",
+      "published_on": "2026-11-18",
+      "effective_on": "2027-01-01",
+      "review_on": "2028-01-01",
+      "review_note": "2027 年年度方案，跨年应查最新通知。",
+      "related": [
+        "bj-trade-2025-4"
+      ],
+      "basis": "通知明确两份方案于 2027 年 1 月 1 日起施行。"
+    },
+    {
+      "id": "bj-renewable-2026-4",
+      "title": "北京市2027年新能源发电企业参与电力中长期交易实施细则",
+      "province": "北京",
+      "category": "新能源",
+      "number": "京管发〔2026〕4号",
+      "issuer": "北京市城市管理委员会",
+      "issued_on": "2026-11-09",
+      "checked_on": "2026-12-14",
+      "source_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/t20261118_4951205.html",
+      "local_document": "北京/京管发〔2026〕4号-北京市2027年新能源发电企业参与电力中长期交易实施细则.md",
+      "evidence_url": "https://csglw.beijing.gov.cn/zwxx/2024zcwj/202611/W020261118625292902074.wps",
+      "published_on": "2026-11-18",
+      "effective_on": "2027-01-01",
+      "review_on": "2028-01-01",
+      "review_note": "2027 年年度方案，跨年应查最新通知。",
+      "related": [
+        "bj-renewable-2025-4"
+      ],
+      "article_count": 29,
+      "basis": "按主通知施行日执行，第二十九条限定 2027 年。"
     }
   ]
 }
