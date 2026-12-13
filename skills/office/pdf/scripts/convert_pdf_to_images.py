@@ -3,6 +3,7 @@
 import argparse
 from contextlib import closing
 import json
+from math import nextafter
 from pathlib import Path
 import sys
 
@@ -23,8 +24,9 @@ def convert(pdf_path, output_dir, max_dim=1000, *, start=1, limit=None):
         target.mkdir(parents=True, exist_ok=True)
         for number in range(start, stop + 1):
             output = target / f"page_{number}.png"
-            with closing(doc[number-1]) as page:
-                scale = max_dim / max(page.get_size())
+            with closing(doc[number - 1]) as page:
+                # PDFium rounds up after scaling, including floating point overshoot.
+                scale = nextafter(max_dim / max(page.get_size()), 0.0)
                 with closing(page.render(scale=scale)) as bitmap, bitmap.to_pil() as image:
                     with output.open("xb") as stream:
                         image.save(stream, format="PNG")
