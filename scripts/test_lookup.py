@@ -15,6 +15,42 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_same_title_revised_from_articles_to_decimal_sections(self):
+        terms = [["湖南省电力中长期市场实施细则" + ref] for ref in ("第206条", "第14.3节")]
+        before = lookup.lookup_many(LIBRARY, None, terms, day="2026-05-01", sources=["official"])
+        after = lookup.lookup_many(LIBRARY, None, terms, day="2026-12-14", sources=["official"])
+        self.assertEqual(before[0]["results"][0]["id"], "hn-mid-2026-21")
+        self.assertFalse(before[1]["results"])
+        self.assertIn("条文编号", before[1]["issues"][0])
+        self.assertFalse(after[0]["results"])
+        self.assertIn("分节编号", after[0]["issues"][0])
+        self.assertEqual(after[1]["results"][0]["id"], "hn-mid-2026-v2")
+        checks = ["湖南省电力现货市场交易实施细则第8.4.2.1.1.1节", "湖南省电力调频辅助服务市场交易实施细则第4.11节",
+                  "湖南省电力市场计量实施细则第9.3.2节", "湘监能〔2026〕40号第8.6.3.2节"]
+        rows = lookup.lookup_many(LIBRARY, None, [[q] for q in checks], sources=["official"], limit=1)
+        self.assertEqual([r["results"][0]["location"] for r in rows], [f"PDF 第 {n} 页" for n in (158, 240, 269, 170)])
+        self.assertIn("9:50", rows[-1]["results"][0]["excerpt"])
+        clause = lookup.lookup(LIBRARY, None, ["湖南省电力中长期市场实施细则附件2出清算法第1.1节"],
+                               sources=["official"])["results"][0]
+        self.assertEqual((clause["id"], clause["location"]), ("hn-auction-2026-v2", "PDF 第 122 页"))
+
+    def test_official_scans_link_each_side_of_a_page_break(self):
+        terms = ["东北监能市场〔2026〕62号第11条", "东北监能市场〔2026〕62号第13条",
+                 "东北监能市场〔2026〕15号第146条", "湘监能〔2026〕21号第202条"]
+        hourly, final, trial, dispute = [r["results"][0] for r in lookup.lookup_many(
+            LIBRARY, None, [[term] for term in terms], sources=["official"], limit=1)]
+        self.assertEqual((hourly["location"], hourly["through_page"]), ("原图 第 4 页", "5"))
+        self.assertIn("三者取小", hourly["excerpt"])
+        self.assertIn("W020261208279316009083.png", hourly["attachment_url"])
+        self.assertNotEqual(hourly["attachment_url"], hourly["continuation_url"])
+        self.assertNotEqual(hourly["image_sha256"], hourly["continuation_sha256"])
+        self.assertNotIn("13日印发", final["excerpt"])
+        self.assertEqual(trial["location"], "原图 第 40 页")
+        self.assertNotIn("名词解释", trial["excerpt"])
+        self.assertIn("第三十九条", dispute["excerpt"])
+        self.assertTrue(dispute["attachment_url"].endswith("#page=62"))
+        self.assertIn("修订", dispute["version_status"])
+
     def test_amendment_switches_only_changed_articles_on_effective_day(self):
         queries = [["甘监能市场〔2025〕212号第" + str(n) + "条"] for n in (38, 41, 42, 88, 89, 52)]
         before = lookup.lookup_many(LIBRARY, None, queries, day="2026-10-18", limit=1)

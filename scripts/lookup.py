@@ -52,9 +52,9 @@ CLAUSE = re.compile(ORDINAL)
 LEGAL_REFERENCE = re.compile(CITATION)
 SECTION_NUMBER = re.compile(SECTION)
 REFERENCE = re.compile(CITATION + "|" + SECTION)
-CHAPTER = re.compile(r"^[1-9]\d?[ \t]+[\u4e00-\u9fff]")
+CHAPTER = re.compile(r"^[1-9]\d?\.?[ \t]+[\u4e00-\u9fff]")
 NUMBERED_ITEM = re.compile(r"\[([零一二三四五六七八九十百千]+)\]")
-SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件[:：一二三四五六七八九十0-9]|附录)")
+SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件(?:$|[:：一二三四五六七八九十0-9])|附录)")
 
 
 VALIDITY = re.compile(
@@ -96,11 +96,11 @@ class Entry(NamedTuple):
 
 
 PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
-IMPRINT = re.compile(r"^(?:(?:信息属性|信息公开选项|抄送)[：:]|[\u4e00-\u9fff]{2,40}(?:办公室|综合处)20\d\d年\d{1,2}月\d{1,2}日印发)")
+IMPRINT = re.compile(r"^(?:(?:信息属性|信息公开选项|抄送)[：:]|[\u4e00-\u9fff]{2,40}(?:办公室|综合处|监管局)20\d\d年\d{1,2}月\d{1,2}日印发)")
 PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
 PRINT_FORMULA = re.compile(r"^(?:[a-zA-ZΔΣ][^。；：，]{0,42}(?: = | ≤ )|其中[：:])")
-PRINTED_PAGE = re.compile(r"^## (PDF|OFD) 第 (\d+) 页$", re.M)
+PRINTED_PAGE = re.compile(r"^## (PDF|OFD|原图) 第 (\d+) 页$", re.M)
 SENTENCE_END = ("。", "！", "？", "；")
 
 
@@ -147,7 +147,7 @@ def passages(text, first=1, sections=False):
                 extra = lines[end].strip()
                 if not extra or extra.startswith("#") or PRINT_HEADING.match(extra) or PAGE_FOLIO.match(extra):
                     break
-                if PRINT_FORMULA.match(extra) or " = " in value:
+                if PRINT_FORMULA.match(extra) or " = " in value or value == "附件":
                     break
                 if sections and (SECTION_HEADING.match(extra) or CHAPTER.match(extra)):
                     break
@@ -387,7 +387,9 @@ def versions(records, terms, region, day, cited):
         if local := row.get("local_document"):
             result["path"] = f"knowledge/documents/{local}"
         if row.get("related"):
-            result["related"] = [by_id[key].get("number") or by_id[key]["title"] for key in row["related"]]
+            result["related"] = [target["title"] if target.get("number") == row.get("number")
+                                 else target.get("number") or target["title"]
+                                 for target in (by_id[key] for key in row["related"])]
         exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
         score = 140 if exact or row["id"] in cited else 98
         if row["id"] in cited and any(REFERENCE.fullmatch(t) for t in terms):
@@ -614,6 +616,17 @@ class Library:
     def citations(self):
         return citation_index(self.records, self.official)
 
+    def citation_terms(self, words):
+        terms = query_terms(words)
+        # A volume may contain a rule with its own numbered annexes.
+        # Keep a registered full title ahead of standalone annex syntax.
+        for i in range(1, len(terms) - 1):
+            if ANNEX.fullmatch(terms[i]):
+                title = "".join(terms[i-1:i+2])
+                if title in self.citations:
+                    return terms[:i-1] + [title] + terms[i+2:]
+        return terms
+
     def status_query(self, words, region):
         """Answer a bounded validity question directly from the verified register."""
         text = fold("".join(words)).rstrip("?？!！。")
@@ -628,7 +641,7 @@ class Library:
                 raise ValueError("问题中的日期与 --date 不一致，请确认交易日。")
             day = asked
             subject = (subject[:when.start()] + subject[when.end():]).strip(",")
-        terms = query_terms([subject])
+        terms = self.citation_terms([subject])
         if not terms or all(ANNEX.fullmatch(t) for t in terms):
             return
         cited = {}
@@ -658,7 +671,7 @@ class Library:
         return q
 
     def query(self, words, region):
-        terms = query_terms(words)
+        terms = self.citation_terms(words)
         if not terms:
             raise ValueError("请给出检索词和正整数 --limit")
         for i, term in enumerate(terms):
@@ -679,7 +692,7 @@ class Library:
                          if all(key in group for group in targets)}
         # Article numbers can disappear or change meaning. For a dated title
         # lookup never fill a gap from a different edition of the same rule.
-        if self.preferences and len(cited) > 1 and not numbers and any(CLAUSE.fullmatch(t) for t in terms):
+        if self.preferences and len(cited) > 1 and not numbers and any(REFERENCE.fullmatch(t) for t in terms):
             editions = [r for r in self.records if r["id"] in cited]
             preferred = [r["id"] for r in editions if r["id"] in self.preferences]
             if (len(editions) == len(cited) and len(preferred) == 1
@@ -790,6 +803,16 @@ def scan_bodies(bodies, *, library=None, indexed=None):
             for q, terms in batch:
                 ordinal = next((t for t in terms if heading.fullmatch(t)), None)
                 if not ordinal:
+                    # A superseding edition can replace articles with decimal sections.
+                    # An in-text citation in the new rules is not the requested article.
+                    if q.cited and ((sections and any(CLAUSE.fullmatch(t) for t in terms))
+                                    or (version.get("article_count") and any(SECTION_NUMBER.fullmatch(t) for t in terms))):
+                        q.scanned = True
+                        if len(q.cited) == 1:
+                            form = "分节编号" if sections else "条文编号"
+                            q.missing_article = (f'{version.get("number", "")}《{version["title"]}》采用{form}，'
+                                                 "请核对交易日期和版本，或指定原文文号。")
+                        continue
                     rest.append((q, terms))
                     continue
                 q.scanned = True
@@ -964,6 +987,14 @@ def finish(q, library, limit):
                     url = urlsplit(item[key])
                     if url.path.lower().endswith((".pdf", "/download")):
                         item[key] = url._replace(fragment=f"page={match[1]}").geturl()
+                elif version and (match := re.fullmatch(r"原图 第 (\d+) 页", item.get("location", ""))):
+                    page = version["page_images"][int(match[1]) - 1]
+                    item["attachment_url"] = page["url"]
+                    item["image_sha256"] = page["sha256"]
+                    if end := item.get("through_page"):
+                        continuation = version["page_images"][int(end) - 1]
+                        item["continuation_url"] = continuation["url"]
+                        item["continuation_sha256"] = continuation["sha256"]
         if item["source"] == "ecnote":
             info = library.verified(item.pop("_root"), item["id"])
             item["path"] = info["path"]
@@ -1057,6 +1088,7 @@ def render(data):
         cite(ref, item.get("url"))
         cite(ref, item.get("official_url"), "发布机关 ")
         cite(ref, item.get("attachment_url"), "原件 ")
+        cite(ref, item.get("continuation_url"), "接页 ")
         cite(ref, item.get("evidence_url"), "补充依据 ")
         if item.get("path"):
             print(item["path"] + (f"#{item['line']}" if "line" in item else ""))

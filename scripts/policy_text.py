@@ -21,8 +21,8 @@ ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
 ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
 ITEM = r"第[零〇一二三四五六七八九十百千0-9]{1,10}项"
 CITATION = "(?:" + ORDINAL + "|" + ITEM + ")"
-SECTION = r"[1-9]\d?(?:\.[1-9]\d?){1,4}"
-SECTION_HEADING = re.compile(r"^(?:第[ \t]*)?(" + SECTION + r")(?:[ \t]*条)?[ \t]+[\u4e00-\u9fff](?!.*\.{3})", re.MULTILINE)
+SECTION = r"[1-9]\d?(?:\.[1-9]\d?){1,5}"
+SECTION_HEADING = re.compile(r"^(?:第[ \t]*)?(" + SECTION + r")(?:[ \t]*条)?[ \t]+(?:[\u4e00-\u9fff【]|\d+[ \t]*千伏)(?!.*\.{3})", re.MULTILINE)
 SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
 # Optional locator from an archive page. Do not accept accounts, arbitrary query
 # strings, private hosts or fragments, and never fetch a link during lookup.

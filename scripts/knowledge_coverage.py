@@ -270,6 +270,11 @@ def check_official_library(library, errors):
             parsed = urlsplit(file_url)
             if parsed.scheme not in {"http", "https"} or not parsed.hostname or file_url not in source:
                 errors.append(f"官方附件链接与目录不一致：{name}")
+        if "## 原图 第 " in text:
+            labels = re.findall(r"^## 原图 第 (\d+) 页$", text, re.M)
+            if not labels or labels != [str(i + 1) for i in range(len(labels))]:
+                errors.append(f"官方原图页码不连续：{name}")
+            record["原图页数"] = len(labels)
         for fmt in ("PDF", "OFD"):
             expected = record.get(fmt + "页数")
             if expected or f"## {fmt} 第 " in text:
@@ -310,6 +315,7 @@ def check_registry(path, archive, library, errors, warnings):
     records = by_key(rows, "id", "官方政策版本登记", errors)
     seen_archive_ids = set()
     annexes = set()
+    image_docs = {key for key, row in library.items() if row.get("原图页数")}
     for doc_id, record in records.items():
         if "attachment_no" in record:
             number, annex = record.get("number"), record["attachment_no"]
@@ -338,6 +344,17 @@ def check_registry(path, archive, library, errors, warnings):
             if related not in records or related == doc_id:
                 errors.append(f"政策版本 {doc_id} 关联了不存在的其他版本：{related}")
         local = record.get("local_document")
+        if local in library and "page_images" in record:
+            pages = record["page_images"]
+            if (len(pages) != library[local].get("原图页数")
+                    or len({p.get("url") for p in pages}) != len(pages)):
+                errors.append(f"政策版本 {doc_id} 页序与原图清单不符")
+            image_docs.discard(local)
+            for i, page in enumerate(pages, start=1):
+                url = urlsplit(page.get("url", ""))
+                if (url.scheme != "https" or url.hostname != urlsplit(record["source_url"]).hostname
+                        or not re.fullmatch("[0-9a-f]{64}", page.get("sha256", ""))):
+                    errors.append(f"政策版本 {doc_id} 第 {i} 页原图地址或指纹不符")
         if local and local not in library:
             errors.append(f"政策版本 {doc_id} 关联了未收录的官方正文：{local}")
         elif local and (count := record.get("article_count")):
@@ -383,6 +400,8 @@ def check_registry(path, archive, library, errors, warnings):
             elif warning := status_warning(record, archive[archive_id]["status"]):
                 warnings[warning].append({"archive_id": archive_id, "policy_id": doc_id})
             seen_archive_ids.add(archive_id)
+    for filename in sorted(image_docs):
+        errors.append(f"官方正文缺少原图清单：{filename}")
     return len(records)
 
 

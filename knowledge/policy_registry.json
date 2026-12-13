@@ -289,18 +289,6 @@
       ]
     },
     {
-      "id": "hn-market-2026-v2",
-      "title": "湖南省电力市场系列规则（V2.0）",
-      "province": "湖南",
-      "category": "市场运行",
-      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
-      "published_on": "2026-07-15",
-      "checked_on": "2026-12-12",
-      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
-      "evidence_url": "https://hunb.nea.gov.cn/xxgk/zcjd/202607/t20260724_305341.html",
-      "basis": "发布通知提供系列规则全文。重点修订中长期、现货和调频辅助服务三项细则，按所引附件核对施行安排。"
-    },
-    {
       "id": "sn-medium-2026-11",
       "title": "陕西省电力中长期市场实施细则",
       "province": "陕西",
@@ -1754,6 +1742,551 @@
       "evidence_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e/files/3.%E5%9B%AD%E5%8C%BA%E7%94%A8%E6%88%B7%E7%94%A8%E7%94%B5%E4%BF%9D%E9%9A%9C%E7%AD%89%E7%BA%A7%E5%88%92%E5%88%86%E5%8F%82%E8%80%83%E6%A0%87%E5%87%86-20261104165701216.docx",
       "attachment_no": 3,
       "basis": "页面标注成文 2026 年 10 月 29 日，两部门正文落款 11 月 3 日，网页发布 11 月 4 日。供园区划分用电保障等级参考，结合实际停电影响核对。"
+    },
+    {
+      "id": "jl-mid-2026-15",
+      "title": "吉林省电力中长期市场实施细则（试行）",
+      "province": "吉林",
+      "category": "中长期",
+      "number": "东北监能市场〔2026〕15号",
+      "issuer": "国家能源局东北监管局、吉林省发展和改革委员会、吉林省能源局",
+      "issued_on": "2026-02-28",
+      "checked_on": "2026-12-14",
+      "source_url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/t20260324_298471.html",
+      "local_document": "吉林/东北监能市场〔2026〕15号-吉林省电力中长期市场实施细则（试行）.md",
+      "page_images": [
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587292474274.jpg",
+          "sha256": "0b50ee81d49dadccc87faff8f210c170a36116c1d80c781f491be53e221f9840"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587293063203.jpg",
+          "sha256": "a571422429ee81d07393743dfc047535d2dc83802add49d3f1ae2bf1e14a0eee"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587293370242.jpg",
+          "sha256": "ba79552d6bf1b316d7dcb4d80fbd58f62f8e91f4aa0c20bc3bde6d5773eab1fb"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587294100594.jpg",
+          "sha256": "1ec881cad9650a5d1fe5b2260a3a0934506adebcc029f9f765c3e54e7cf58833"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587294627941.jpg",
+          "sha256": "e71e5503693aecf9370b35f1f89e26a94c767b9e1ff03d2a549aaa9dfe6136a3"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587295468646.jpg",
+          "sha256": "520f81f27f8125778e4953741dcffbea99c490fd620beb3d2978392bfa7e89e4"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587296003147.jpg",
+          "sha256": "93c296ec0a7ed31acb2ce1b72ac93a159173683c01f6a5c0f82a5b080bbafe36"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587296779034.jpg",
+          "sha256": "bc7160cb4388a682c73adc4078896e5c33cfb77061549d49c8806a9c799ba1db"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587297462247.jpg",
+          "sha256": "c7fa7e0a6d69c1413f56335f92129acb6537bbc11d5ecb7d6649fdba5e554006"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587298271624.jpg",
+          "sha256": "b2d95e6a3765562e68a6d95d889cd28bded8eaacd3d9745dcb019cac1c4ea795"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587298776515.jpg",
+          "sha256": "5cd33e86920ea1079fa40e2c0d3ab72378ddb6a4395e9e8cdf1dcdfeecf12feb"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587299469915.jpg",
+          "sha256": "6743aec5ac346bbbdabebb51c551f5fe122700f5b581b74535144c1346431fea"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587300227442.jpg",
+          "sha256": "30deff0df224e05855e409e8dd24fb2b18da7384619e040574f9a7048f70c606"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587300787615.jpg",
+          "sha256": "862cb576887681927850ccc3609ee13a1de12df0570468ca14623e33d316fa0a"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587301157738.jpg",
+          "sha256": "b8c798a069b84c0653e9ad27fc3e66b6f59d7163f394612e630224712f207e1d"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587301823865.jpg",
+          "sha256": "82ee4f3fe0d4878ba55b2a10fbd019ac5299b390a94329cb149662ab8eea950d"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587302311602.jpg",
+          "sha256": "b7315e9165f2751cd9b5d576026402ef754a1b49ab043cf92e8bb7667f2c0565"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587303003396.jpg",
+          "sha256": "8d0e69f330cb7a708772b9306ed0cbce3ddbe40ddfd6713448f0acfc46d912ba"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587303653041.jpg",
+          "sha256": "48da6fc50673ae11d867e4a59b9574083fdce26aeaaf89b80a94c28bb4e0da82"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587304257364.jpg",
+          "sha256": "12aab0c11c49a72671ae31f30457e77fb216627d5377e237ba3bd98a14864147"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587304997765.jpg",
+          "sha256": "9223139062a100df81edb6801a45fdc8c6457b21e6d8a8ba20984f749942c09c"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587305532914.jpg",
+          "sha256": "f4d4f5fd8612538116e24b9780a31415cfc13838b61b09af4d5d7132f716e64e"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587306241937.jpg",
+          "sha256": "2396aec270b3c649ddf6a685a4f32246bcd4a06b3f27688643208d1f76dc5214"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587306896828.jpg",
+          "sha256": "f272b233b9d252d00cb2bd80be458c3c1415d424cc2ecd00892f77a06362321a"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587307515315.jpg",
+          "sha256": "685e669fd54facd53075470b2a07008e5ff3218d0ece7126832d96a7586bd61c"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587308145747.jpg",
+          "sha256": "067d3f4144707e19781e8203564c947372b4c70423871e09786372bbfac2fbdf"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587308751935.jpg",
+          "sha256": "952e2ed170d048b62570a5d20f9e276196327640c9f1887a0b5a231ba407f98e"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587309342493.jpg",
+          "sha256": "725372c7f765064ac4320b6baddca1ab9d3746bb2da6b1df221517780a582e31"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587309694315.jpg",
+          "sha256": "629fee19ee88886c4eaef0d8e2d63c6c8c4808ddbf9ecc08432ede3d2cb8153f"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587310352524.jpg",
+          "sha256": "28f390730f08874523973543d5f14d8012179a9360c1a7adfcbe18c4e99e76b0"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587310947173.jpg",
+          "sha256": "03b57560ce1fb90cf12056ae14dcd5a1c9eef78f23eaf173e3d162f834670f47"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587311674507.jpg",
+          "sha256": "23da5aaeb71ec9001b234200fd65783e0884e9df2cd02f2e526ea20e3c92efd0"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587312490284.jpg",
+          "sha256": "a0578e892cf78f2ef9a85c1c693a0890e3e5f22855ad654a95c9acdc0a0c6e0f"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587312914655.jpg",
+          "sha256": "87e054e83b8a6e624ee36be562325baef7564f7f4581d68a1da90f63b79dd33d"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587313602410.jpg",
+          "sha256": "fc98a0f572c2c34f1a2db4f05746c7c77e7a8582701316ffa28ae9700b4de620"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587314291729.jpg",
+          "sha256": "f564ddaaf7ebc433a5006d9ef1f71c92ce47b55fe23fad372d4dc2e834c711ac"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587314946096.jpg",
+          "sha256": "2c7a9baf8ea9f7cb925cc692196cf96b351cfc7d3d7dd5e21886c667a32fed67"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587315571509.jpg",
+          "sha256": "3840259aabfef45fd5d8681305026af7d35bb48aa0b8ebc9ea9877e9455bcae1"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587315996860.jpg",
+          "sha256": "cf8acdc9207fc9732dbd968733563c67d56b899551b4688ac48611a484b82856"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587316569712.jpg",
+          "sha256": "9fe3dc73a4987a55b18d5795abc305550995aa2de78a9c6157d2971aecf83db3"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587316817120.jpg",
+          "sha256": "9223e49a9e084748edaa60ca9e8a497dba27575df4307ceb727062f7bd9ea736"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587317316795.jpg",
+          "sha256": "d5eb968c7be4410c7db4e5d17504057164295b9e15d2ef3861da84ca1b04c941"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587317910704.jpg",
+          "sha256": "b9a51ee11f47692684d85f50656cc926b4c369f093d7a87630d871b7b231ae56"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202603/W020260324587318178098.jpg",
+          "sha256": "c1618516a5b2827d88fa698070aeb290299d94eb7f72eac13a6158d3158bf798"
+        }
+      ],
+      "published_on": "2026-03-13",
+      "effective_on": "2026-03-01",
+      "article_count": 146,
+      "related": [
+        "jl-green-2026-62"
+      ],
+      "archive_ids": [
+        "CN-DBJ-ZCFG-2026-003",
+        "JL-JLPX-DISC-2026-104",
+        "JL-JLPX-DETL-2026-003"
+      ],
+      "basis": "第一百四十六条定于 2026 年 3 月 1 日施行，原东北监能市场〔2021〕2号及补充规定同时废止。自 11 月 13 日起，绿电另核东北监能市场〔2026〕62号。"
+    },
+    {
+      "id": "jl-green-2026-62",
+      "title": "《吉林省电力中长期市场实施细则（试行）》补充规定",
+      "province": "吉林",
+      "category": "绿电交易",
+      "number": "东北监能市场〔2026〕62号",
+      "issuer": "国家能源局东北监管局、吉林省发展和改革委员会、吉林省能源局",
+      "issued_on": "2026-11-13",
+      "checked_on": "2026-12-14",
+      "source_url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/t20261208_313839.html",
+      "local_document": "吉林/东北监能市场〔2026〕62号-吉林小时级绿电补充规定.md",
+      "page_images": [
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279313787265.jpg",
+          "sha256": "87e0b8fb7b5c722d8db92e40c4eb3d40dc85a4e67254b934def126afc86e1c0d"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279314500410.png",
+          "sha256": "78137f73af6a64247a067e54108b67c70eec928255d0382cc5cf94fdd5aec2f2"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279315305052.png",
+          "sha256": "8900b916ae0e26f30668fb18756cfb208087ee911d9f698f1e466c6c830b99a9"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279316009083.png",
+          "sha256": "ce44c7b3b1f0471afdfa85f3a2797ccf06b5493f36d31966a9b205b2be521931"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279316730723.png",
+          "sha256": "5cf02153f15931d155e68fef8b2dd1204cbbe9c654934befc0923f113f8cb94f"
+        },
+        {
+          "url": "https://dbj.nea.gov.cn/xxgk/zcfg/202612/W020261208279317046202.png",
+          "sha256": "d1234c6d48b1a689745172a62033a7eb8e7f9e880f727b994a2e9c667c1b759e"
+        }
+      ],
+      "published_on": "2026-12-04",
+      "effective_on": "2026-11-13",
+      "article_count": 13,
+      "related": [
+        "jl-mid-2026-15"
+      ],
+      "evidence_url": "https://dbj.nea.gov.cn/xxgk/zcjd/202612/t20261208_313837.html",
+      "basis": "第十三条规定印发之日起执行，冲突处以补充规定为准。第十条写明小时级先于常规绿电；省内与省间顺序另见监管局解读。"
+    },
+    {
+      "id": "jl-price-2025-669",
+      "title": "吉林省发展改革委关于2026年电力中长期市场价格机制相关事项的通知",
+      "province": "吉林",
+      "category": "中长期电价",
+      "number": "吉发改价格〔2025〕669号",
+      "issuer": "吉林省发展和改革委员会",
+      "issued_on": "2025-12-18",
+      "checked_on": "2026-12-14",
+      "source_url": "https://xxgk.jl.gov.cn/zcbm/fgw/xxgkmlqy/202601/t20260105_9388472.html",
+      "local_document": "吉林/吉发改价格〔2025〕669号-吉林省发展改革委关于2026年电力中长期市场价格机制相关事项的通知.md",
+      "published_on": "2026-01-05",
+      "archive_ids": [
+        "JL-JLPX-DISC-2025-104",
+        "JL-JLPX-NOTI-2025-002"
+      ],
+      "original_end_on": "2026-12-31",
+      "basis": "限定 2026 年省内电力中长期批发市场，交易上限、合约价格联动比例均留有后续调整安排。"
+    },
+    {
+      "id": "hn-notice-2026-21",
+      "title": "关于印发《湖南省电力中长期市场实施细则》的通知",
+      "province": "湖南",
+      "category": "中长期",
+      "number": "湘监能〔2026〕21号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-03-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202604/t20260401_298912.html",
+      "local_document": "湖南/湘监能〔2026〕21号-关于印发《湖南省电力中长期市场实施细则》的通知.md",
+      "published_on": "2026-04-01",
+      "review_on": "2026-06-23",
+      "review_note": "已另有湘监能〔2026〕40号修订。按交易日核实系列规则 V2.0 的执行时间和对应节次。",
+      "related": [
+        "hn-mid-2026-21",
+        "hn-market-2026-v2"
+      ],
+      "basis": "通知载明三部门联合印发，实施时间见单独发布的细则第二百零六条。"
+    },
+    {
+      "id": "hn-mid-2026-21",
+      "title": "湖南省电力中长期市场实施细则",
+      "province": "湖南",
+      "category": "中长期",
+      "number": "湘监能〔2026〕21号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-03-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202604/t20260401_298912.html",
+      "local_document": "湖南/湘监能〔2026〕21号-湖南省电力中长期市场实施细则.md",
+      "published_on": "2026-04-01",
+      "review_on": "2026-06-23",
+      "review_note": "已另有湘监能〔2026〕40号修订。按交易日核实系列规则 V2.0 的执行时间和对应节次。",
+      "archive_ids": [
+        "HN-ZB-DETL-2026-001",
+        "HN-HNPX-DISC-2026-101"
+      ],
+      "article_count": 206,
+      "related": [
+        "hn-notice-2026-21",
+        "hn-market-2026-v2"
+      ],
+      "basis": "第二百零六条规定自发布之日起施行，湘监能市场〔2025〕59号中的中长期交易实施细则同时废止。后有湘监能〔2026〕40号修订，旧条号不能直接套新版。"
+    },
+    {
+      "id": "hn-price-2026",
+      "title": "关于完善2026年度电力中长期交易价格机制的通知",
+      "province": "湖南",
+      "category": "中长期电价",
+      "number": "",
+      "issuer": "湖南省发展和改革委员会",
+      "issued_on": "2025-12-31",
+      "checked_on": "2026-12-14",
+      "source_url": "https://www.hunan.gov.cn/zqt/zcsd/202601/t20260105_33886491.html",
+      "local_document": "湖南/2026年度电力中长期交易价格机制.md",
+      "archive_ids": [
+        "HN-HNPX-DISC-2026-104"
+      ],
+      "published_on": "2026-01-05",
+      "original_end_on": "2026-12-31",
+      "evidence_url": "https://fgw.hunan.gov.cn/fgw/xxgk_70899/gzdtf/gzdt/202601/t20260104_33886065.html",
+      "basis": "自 2026 年 2 月份的年度多月交易开始执行。正文引用的湘发改运行〔2025〕830号是被调整文件，官方网页未标本通知文号。"
+    },
+    {
+      "id": "hn-vpp-2026",
+      "title": "湖南省虚拟电厂参与电力市场交易实施方案（试行）",
+      "province": "湖南",
+      "category": "虚拟电厂",
+      "number": "",
+      "issuer": "湖南省发展和改革委员会",
+      "issued_on": "2026-10-13",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.hunan.gov.cn/fgw/xxgk_70899/tzgg/202610/t20261013_34080180.html",
+      "local_document": "湖南/2026年虚拟电厂参与电力市场交易实施方案（试行）.md",
+      "published_on": "2026-10-13",
+      "archive_ids": [
+        "HN-HNPX-DISC-2026-103"
+      ],
+      "evidence_url": "https://www.hunan.gov.cn/zqt/zcsd/202610/t20261014_34080773.html",
+      "basis": "省发展改革委发布试行方案，含批发侧及聚合资源结算、代理合同等。按聚合资源类型及相应市场规则分别核定。"
+    },
+    {
+      "id": "hn-market-2026-v2",
+      "title": "湖南省电力市场系列规则（V2.0）",
+      "province": "湖南",
+      "category": "市场运行",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-湖南省电力市场系列规则（V2.0）.md",
+      "published_on": "2026-07-15",
+      "evidence_url": "https://hunb.nea.gov.cn/xxgk/zcjd/202607/t20260724_305341.html",
+      "archive_ids": [
+        "HN-HNPX-DISC-2026-102"
+      ],
+      "basis": "2026 年 6 月 23 日印发，7 月 15 日上网。重点修订中长期、现货和调频辅助服务细则。核定账期需对照对应篇目、执行公告，勿以页面日期替代施行日。",
+      "related": [
+        "hn-mid-2026-21",
+        "hn-changes-2026-v2",
+        "hn-mid-2026-v2",
+        "hn-auction-2026-v2",
+        "hn-pre-2026-v2",
+        "hn-spot-2026-v2",
+        "hn-agc-2026-v2",
+        "hn-meter-2026-v2",
+        "hn-register-2026-v2",
+        "hn-retail-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-changes-2026-v2",
+      "title": "湖南省电力市场系列规则V2.0修订内容",
+      "province": "湖南",
+      "category": "版本修订",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力市场系列规则V2.0修订内容.md",
+      "published_on": "2026-07-15",
+      "basis": "系列规则 V2.0，PDF 第 1 至 56 页。先辨认“原规则”和“修改为”，现行内容应回到修订后的各篇正文。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-mid-2026-v2",
+      "title": "湖南省电力中长期市场实施细则",
+      "province": "湖南",
+      "category": "中长期",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力中长期市场实施细则.md",
+      "published_on": "2026-07-15",
+      "section_count": 225,
+      "basis": "系列规则 V2.0，PDF 第 57 至 121 页。第 14.3 节规定自发布之日起施行。与湘监能〔2026〕21号旧本区分，见印发通知及前 52 个印刷页的修订说明。",
+      "related": [
+        "hn-market-2026-v2",
+        "hn-mid-2026-21",
+        "hn-auction-2026-v2",
+        "hn-pre-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-auction-2026-v2",
+      "title": "湖南省电力中长期市场实施细则附件2出清算法",
+      "province": "湖南",
+      "category": "中长期",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力中长期市场实施细则附件2出清算法.md",
+      "published_on": "2026-07-15",
+      "section_count": 48,
+      "basis": "系列规则 V2.0，PDF 第 122 至 131 页。中长期细则内部附件，节号从 1.1 重新起算。",
+      "related": [
+        "hn-market-2026-v2",
+        "hn-mid-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-pre-2026-v2",
+      "title": "湖南省电力中长期市场实施细则附件3预挂牌招标交易机制",
+      "province": "湖南",
+      "category": "中长期",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力中长期市场实施细则附件3预挂牌招标交易机制.md",
+      "published_on": "2026-07-15",
+      "section_count": 18,
+      "basis": "系列规则 V2.0，PDF 第 132 至 134 页。中长期细则内部附件，勿与出清算法同号小节混用。",
+      "related": [
+        "hn-market-2026-v2",
+        "hn-mid-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-spot-2026-v2",
+      "title": "湖南省电力现货市场交易实施细则",
+      "province": "湖南",
+      "category": "现货",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力现货市场交易实施细则.md",
+      "published_on": "2026-07-15",
+      "section_count": 149,
+      "basis": "系列规则 V2.0，PDF 第 135 至 224 页。按具体执行公告及交易时序核对。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-agc-2026-v2",
+      "title": "湖南省电力调频辅助服务市场交易实施细则",
+      "province": "湖南",
+      "category": "辅助服务",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力调频辅助服务市场交易实施细则.md",
+      "published_on": "2026-07-15",
+      "section_count": 63,
+      "basis": "系列规则 V2.0，PDF 第 225 至 250 页。见第 10.2 节及附录调频市场参数表。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-meter-2026-v2",
+      "title": "湖南省电力市场计量实施细则",
+      "province": "湖南",
+      "category": "计量",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力市场计量实施细则.md",
+      "published_on": "2026-07-15",
+      "section_count": 22,
+      "basis": "系列规则 V2.0，PDF 第 251 至 278 页。先按关口、表计类型、缺失位置选拟合规则，再核算及复核。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-register-2026-v2",
+      "title": "湖南省电力市场注册实施细则",
+      "province": "湖南",
+      "category": "注册",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力市场注册实施细则.md",
+      "published_on": "2026-07-15",
+      "section_count": 85,
+      "basis": "系列规则 V2.0，PDF 第 279 至 302 页。第 7.3 节约定自发布之日起施行，按最新交易机构注册要求复核。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
+    },
+    {
+      "id": "hn-retail-2026-v2",
+      "title": "湖南省电力零售市场交易规则",
+      "province": "湖南",
+      "category": "零售",
+      "number": "湘监能〔2026〕40号",
+      "issuer": "国家能源局湖南监管办公室、湖南省发展和改革委员会、湖南省能源局",
+      "issued_on": "2026-06-23",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
+      "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力零售市场交易规则.md",
+      "published_on": "2026-07-15",
+      "section_count": 60,
+      "basis": "系列规则 V2.0，PDF 第 303 至 322 页。第 11.2 节约定自发布之日起施行。卷末第 322 页为全卷参与编制人员名单。",
+      "related": [
+        "hn-market-2026-v2"
+      ]
     }
   ]
 }
