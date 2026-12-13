@@ -78,6 +78,8 @@ class KnowledgeCoverageTests(unittest.TestCase):
             cases = (
                 ("damaged", "现行有效", "正文乱码\ufffd", "ecnote_extraction_damage", True),
                 ("scan", "现行有效", "[本件原件为扫描件/无文本层]", "ecnote_original_only", True),
+                ("date", "现行有效", "本方案自发布之日起执行，有效期至月３１日。", "ecnote_original_only", True),
+                ("period", "现行有效", "适用于截至年 12 月 31 日止执行的交易。", "ecnote_original_only", True),
                 ("ocr", "现行有效", "OCR 文本，可能有误 · 置信度 92%\n\n第十条 价格", "ecnote_scan", True),
                 ("login", "现行有效", "公告已发布，请登录交易平台查看具体内容。", "ecnote_original_only", True),
                 ("route", "现行有效", "结算细则的附件查看路径：交易平台-市场信息。", "ecnote_original_only", True),

@@ -27,6 +27,7 @@ ARCHIVE_FIELDS = ("id", "title", "province", "category", "date", "status", "publ
 ARCHIVE_URL = "https://ecnote.alioc17.cn/doc/"
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9_-]+")
 MISSING_TARIFF_HOURS = re.compile(r"(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)")
+MISSING_DATE_PART = re.compile(r"[自至]\s*(?:年\s*[0-9０-９]{1,2}\s*月|月\s*[0-9０-９]{1,2}\s*日)")
 MISSING_DOCUMENT_NUMBER = re.compile(r"〔\s*(?:19|20)\d{2}\s*〕\s*号")
 SNAPSHOT_SOURCE = re.compile(r"来源[：:]\s*(" + PORTAL_URL.pattern + r")\s+采集时间[：:]", PORTAL_URL.flags)
 WARNING_LABELS = {
@@ -131,7 +132,8 @@ def original_only(text):
             return True
     return ("[本件原件为扫描件/无文本层" in body
             or body in ("扫一扫在手机打开当前页面相关稿件：", "云南省能源局附件下载:扫一扫在手机上查看当前页面关闭窗口")
-            or MISSING_TARIFF_HOURS.search(body) is not None)
+            or MISSING_TARIFF_HOURS.search(body) is not None
+            or MISSING_DATE_PART.search(body) is not None)
 
 
 def archive_ids(archive):

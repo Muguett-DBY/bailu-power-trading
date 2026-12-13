@@ -401,6 +401,8 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
     }
     if any("低质文本" in value for value in kv_values):
         fields["quality"] = "低质文本"
+    elif "OCR 文本，可能有误" in html:
+        fields["quality"] = "扫描转录"
     link = metadata.get("来源 URL", "")
     href = re.search(r'<a\s[^>]*?\bhref="([^"]+)"', link)
     hint = html_module.unescape(href[1]) if href else clean_text(link)
@@ -858,11 +860,17 @@ def _age_hours(checked_at: str) -> float | None:
     return (datetime.now(timezone.utc) - moment).total_seconds() / 3600 if moment.tzinfo is not None else None
 
 
+def abbreviated(label: str, title: str) -> bool:
+    """A listing may omit the issuing authorities from an otherwise complete heading."""
+    if not title:
+        return False
+    return label.endswith(("...", "…")) or (label.startswith("关于") and fold(title).endswith(fold(label)))
+
+
 def metadata_changes(current: dict, incoming: dict) -> dict:
-    # The search list clips long titles. A clipped label must not replace the full document heading.
     return {name: incoming[name] for name in LISTED_METADATA
             if incoming.get(name) and incoming[name] != current.get(name)
-            and not (name == "title" and current.get(name) and incoming[name].endswith(("...", "…")))}
+            and not (name == "title" and abbreviated(incoming[name], current.get(name, "")))}
 
 
 def changed_body(current: dict, incoming: dict) -> bool:
@@ -1076,7 +1084,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         # number even when the previous copy was checked against the issuer.
         old = rows.get(doc_id)
         if old:
-            if (fields["title"].endswith(("...", "…")) and not old["title"].endswith(("...", "…"))
+            if (abbreviated(fields["title"], old["title"]) and not old["title"].endswith(("...", "…"))
                     and fold(fields["title"].rstrip(".…")) in fold(old["title"])):
                 fields["title"] = old["title"]
             if fields["title"] == old["title"] and fields.get("doc_no") in ("", "无") and old.get("doc_no"):

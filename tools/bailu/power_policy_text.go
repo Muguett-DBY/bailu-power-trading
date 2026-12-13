@@ -67,6 +67,7 @@ const snapshotPortalPattern = `https://(?:[a-z0-9-]+\.)+(?:sgcc\.com\.cn|gov\.cn
 
 var (
 	missingTariffHours  = regexp.MustCompile(`(?:高峰|低谷|深谷|尖峰|平)时段[-—–](?:[，；。-]|$)`)
+	missingDatePart     = regexp.MustCompile(`[自至]\s*(?:年\s*[0-9０-９]{1,2}\s*月|月\s*[0-9０-９]{1,2}\s*日)`)
 	missingPolicyNumber = regexp.MustCompile(`〔\s*(?:19|20)\d{2}\s*〕\s*号`)
 	snapshotAttachments = regexp.MustCompile(`附件\s*\d+`)
 	snapshotHeaders     = regexp.MustCompile(`(?m)^##(?: \[第 \d+ 页\]|# \[#U\d+\]).*$`)
@@ -167,6 +168,8 @@ func (s policySnapshot) limitation(body string) string {
 		return "快照仅保留了网页导航文字"
 	case missingTariffHours.MatchString(body):
 		return "快照缺少分时电价的时段参数"
+	case missingDatePart.MatchString(body):
+		return "快照中有日期缺少年份或月份，请核对原件"
 	case s.Quality == "低质文本":
 		return "快照标记为低质文本"
 	case missingPolicyNumber.MatchString(body):

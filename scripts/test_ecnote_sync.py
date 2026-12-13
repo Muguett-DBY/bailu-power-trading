@@ -128,6 +128,8 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual((fields["province"], fields["category"], fields["status"]), ("湖北", "结算与考核", "被替代"))
         header, _ = read_header(render_document(fields, document.body))
         self.assertEqual(header["quality"], "低质文本")
+        warning = html.replace("⚠ 低质文本", "").replace("见原文。", "OCR 文本，可能有误")
+        self.assertEqual(parse_document(warning, "HB-MARKET-2024-001").fields["quality"], "扫描转录")
 
     def test_unpaginated_cards_still_check_document_and_unit_identity(self):
         html = ('<h1>交易规则</h1><div class="kvline"><span>低质文本</span></div>'
@@ -526,6 +528,12 @@ class UpdateTests(ArchiveCase):
         self.assertIn("已补齐", body)
         for name in ("title", "doc_no", "quality"):
             self.assertEqual(header[name], record[name])
+        short["title"] = "关于调整发电容量的通知"
+        site.pages["/list?size=50&page=1"] = listing_html([short, self.rows[1]])
+        self.assertEqual(update(self.archive, self.fetcher(site)).updated, [])
+        short["title"] = "关于调整发电容量的补充通知"
+        site.pages["/list?size=50&page=1"] = listing_html([short, self.rows[1]])
+        self.assertEqual(update(self.archive, self.fetcher(site)).updated, [key])
         self.assertEqual(self.archive_errors(), [])
 
     def test_update_refreshes_metadata_of_a_recent_document(self):
