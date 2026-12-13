@@ -568,12 +568,18 @@ class Archive:
         indexes = dict.fromkeys(root / "index.json" for root in (self.root, self.seed) if root is not None)
         return "|".join(f"{index}:{index.stat().st_mtime_ns}" for index in indexes)
 
-    def seed_additions(self, rows: dict[str, dict]) -> list[dict]:
-        if self.seed is None or self.overlay:
-            return []
-        bundled = Archive(self.seed)
-        return [row for row in bundled.load() if row["id"] not in rows or
-                (row.get("pages") and not rows[row["id"]].get("pages"))]
+    def inventory(self) -> tuple[dict[str, dict], list[dict]]:
+        """Return the live index and release copies needed to repair it, reading each index once."""
+        rows = {r["id"]: r for r in self.local_rows()}
+        repairs = []
+        if self.seed is not None:
+            for bundled in Archive(self.seed).local_rows():
+                key = bundled["id"]
+                if key not in rows and self.overlay:
+                    rows[key] = bundled
+                elif key not in rows or (bundled.get("pages") and not rows[key].get("pages")):
+                    repairs.append(bundled)
+        return rows, repairs
 
     def require(self) -> None:
         if self.seed is None and (self.path / ECNOTE_OVERLAY).is_file():
@@ -587,12 +593,11 @@ class Archive:
         return json.loads((self.path / "index.json").read_text(encoding="utf-8"))
 
     def load(self) -> list[dict]:
-        local = self.local_rows()
         if not self.overlay:
-            return local
-        bundled = Archive(self.seed).load()
-        overridden = {row["id"] for row in local}
-        return local + [row for row in bundled if row["id"] not in overridden]
+            return self.local_rows()
+        rows, repairs = self.inventory()
+        rows.update((r["id"], r) for r in repairs)
+        return list(rows.values())
 
     def write(self, rows: list[dict]) -> None:
         ordered = sorted((self._normalised(row) for row in rows),
@@ -829,7 +834,10 @@ def _age_hours(checked_at: str) -> float | None:
 
 
 def metadata_changes(current: dict, incoming: dict) -> dict:
-    return {name: incoming[name] for name in LISTED_METADATA if incoming.get(name) and incoming[name] != current.get(name)}
+    # The search list clips long titles. A clipped label must not replace the full document heading.
+    return {name: incoming[name] for name in LISTED_METADATA
+            if incoming.get(name) and incoming[name] != current.get(name)
+            and not (name == "title" and current.get(name) and incoming[name].endswith(("...", "…")))}
 
 
 def changed_body(current: dict, incoming: dict) -> bool:
@@ -847,7 +855,8 @@ def save_report(archive: Archive, report: Report, **details) -> None:
 def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_MAX_AGE_HOURS,
           force: bool = False, max_seconds: float = CHECK_SECONDS) -> Report:
     archive.require()
-    rows = {row["id"]: row for row in archive.load()}
+    rows, repairs = archive.inventory()
+    seeded = {row["id"] for row in repairs}
     report = Report("check", local=len(rows), checked_at=_now())
     if (archive.path / TRANSACTION_NAME / ".ready").is_file():
         report.status = "partial"
@@ -859,13 +868,13 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
     age = _age_hours(state.get("checked_at", ""))
     if (not force and age is not None and 0 <= age < max_age_hours and state.get("status")
             and state.get("index_revision") == archive.revision()
-            and (not (missing or queued) or state.get("status") == "partial")):
+            and (not (missing or queued or seeded) or state.get("status") == "partial")):
         report.cached = True
         report.status = state["status"]
         report.remote = state.get("remote_total")
         report.transport = state.get("transport", "direct")
         report.checked_at = state.get("checked_at", report.checked_at)
-        report.remaining = max(state.get("remaining", 0), len(missing | queued))
+        report.remaining = max(state.get("remaining", 0), len(missing | queued | seeded))
         return report
     deadline = time.monotonic() + max_seconds if max_seconds else 0.0
     listing = fetch_listing(fetcher, "/list?size=50&page=1", deadline)
@@ -876,9 +885,7 @@ def check(archive: Archive, fetcher: Fetcher, *, max_age_hours: float = DEFAULT_
     report.updated = [row["id"] for row in listing.rows
                       if row["id"] in rows and (metadata_changes(rows[row["id"]], row)
                                                 or changed_body(rows[row["id"]], row))]
-    report.remaining = max(len(missing | queued | set(report.added)), listing.total - report.local, 0)
-    seeded = {row["id"] for row in archive.seed_additions(rows)}
-    report.remaining = max(report.remaining, len(missing | queued | seeded))
+    report.remaining = max(len(missing | queued | seeded | set(report.added)), listing.total - report.local, 0)
     if missing or queued or seeded:
         report.status = "partial"
     elif report.added or report.updated or report.remaining:
@@ -943,8 +950,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         archive.recover()
     # Network requests in every phase share the same budget.
     deadline = time.monotonic() + max_seconds if max_seconds and max_seconds > 0 else 0.0
-    rows = {row["id"]: row for row in archive.load()}
-    seeded = archive.seed_additions(rows)
+    rows, seeded = archive.inventory()
     repaired = {row["id"] for row in seeded if row["id"] in rows}
     rows.update((row["id"], row) for row in seeded)
     report = Report("update", local=len(rows), checked_at=_now())

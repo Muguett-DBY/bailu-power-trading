@@ -390,6 +390,29 @@ class UpdateTests(ArchiveCase):
         self.assertIn("完整正文", (self.archive.docs / f"{key}.md").read_text(encoding="utf-8"))
         self.assertEqual(update(self.archive, self.fetcher(self.site())).repaired, [])
 
+    def test_metadata_delta_cannot_hide_repaired_pages_after_upgrade(self):
+        local = Archive(self.archive.path / "delta", self.archive.path)
+        key = self.rows[0]["id"]
+        short = {**self.rows[0], "title": "文件…", "status": "已废止"}
+        site = FakeSite({"/list?size=50&page=1": listing_html([short, self.rows[1]])})
+        update(local, self.fetcher(site))
+        self.assertEqual(local.local_rows()[0]["title"], self.rows[0]["title"])
+        original = local.docs / (key + ".md")
+        first = original.read_bytes()
+        text = f"## [第 1 页](https://ecnote.alioc17.cn/doc/{key}?page=1)\n\n### [#U0001]\n\n完整正文"
+        full = {**self.rows[0], "title": "文件的完整标题", "pages": 1, "clauses": 1, "chars": len(text)}
+        self.archive.write_document(full, text)
+        self.archive.write([full, self.rows[1]])
+        self.assertEqual(check(local, self.fetcher(site)).status, "partial")
+        self.assertEqual(update(local, self.fetcher(site), dry_run=True).repaired, [key])
+        self.assertEqual(first, original.read_bytes())
+        self.assertEqual(update(local, self.fetcher(site)).repaired, [key])
+        header, body = read_header(original.read_text(encoding="utf-8"))
+        self.assertEqual((header["title"], header["status"]), (full["title"], short["status"]))
+        self.assertIn("完整正文", body)
+        self.assertEqual(update(local, self.fetcher(site)).repaired, [])
+        self.assertEqual(len(local.local_rows()), 1)
+
     def test_update_adds_documents_and_keeps_the_archive_consistent(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-010", "SD-SDPX-DISC-2026-011"])
         report = update(self.archive, self.fetcher(site), dry_run=False)
