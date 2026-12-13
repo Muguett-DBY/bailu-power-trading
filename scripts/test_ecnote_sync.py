@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ecnote_sync import (  # noqa: E402
-    Archive, DEEP_PAGE_LIMIT, FIELDS, Fetcher, RateLimited, Report, SyncError, SyncLock,
+    Archive, FIELDS, Fetcher, RateLimited, Report, SyncError, SyncLock, fetch_document,
     check, document_page, parse_document, parse_listing, read_header, render_document, render_report, select_archive, update,
 )
 from knowledge_coverage import WARNING_LABELS, check_archive  # noqa: E402
@@ -40,6 +40,15 @@ def document_html(row):
         "</main></html>" % (row["title"], row.get("province", ""), row.get("category", ""),
                             row.get("date", ""), row.get("status", ""), row.get("publisher", ""),
                             row["body"], row.get("publisher", "")))
+
+
+def unit_page(key, total, page=1, size=50):
+    cards = "".join(
+        f'<article class="unit-card" id="U{i:04}" data-unit="{key}#U{i:04}">'
+        f'<div class="u-text">正文第 {i} 段</div></article>'
+        for i in range((page - 1) * size + 1, min(page * size, total) + 1))
+    return (f'<h1>文件 {key}</h1>{cards}<div class="pager" data-total="{total}" '
+            f'data-page="{page}" data-pages="{(total + size - 1) // size}" data-size="{size}"></div>')
 
 
 class FakeSite:
@@ -383,6 +392,49 @@ class UpdateTests(ArchiveCase):
         target.write_text(text.replace("[#U0003]", "[#U0002]"), encoding="utf-8")
         self.assertTrue(any("条文序号" in line for line in self.archive_errors()))
 
+    def test_larger_view_resumes_with_verified_page_boundaries_and_links(self):
+        key = self.rows[0]["id"]
+        first = f"/doc/{key}?size=50"
+        second, last = (f"/doc/{key}?page={p}&size=50" for p in (2, 3))
+        site = FakeSite({first: unit_page(key, 105), second: unit_page(key, 105, 2),
+                         last: unit_page(key, 105, 2)})
+        with self.assertRaises(SyncError):
+            fetch_document(self.fetcher(site), key, cache=self.archive.path, large_page=True)
+        site.calls.clear()
+        site.pages[last] = unit_page(key, 105, 3)
+        result = fetch_document(self.fetcher(site), key, cache=self.archive.path)
+        self.assertEqual(site.calls, [first, last])
+        self.assertEqual((result.fields["pages"], result.fields["clauses"]), (3, 105))
+        self.assertEqual(result.body.count("### [#U"), 105)
+        self.assertIn(f"{second})\n\n### [#U0051]", result.body)
+        self.assertIsNone(document_page(unit_page(key, 50).split('<div class="pager"')[0], key, 1))
+
+    def test_server_actual_size_overrides_requested_size(self):
+        key = self.rows[0]["id"]
+        site = FakeSite({f"/doc/{key}?size=50": unit_page(key, 35, size=20),
+                         f"/doc/{key}?page=2": unit_page(key, 35, 2, size=20)})
+        doc = fetch_document(self.fetcher(site), key, large_page=True)
+        self.assertNotIn("size=50", doc.body)
+        self.assertIn("?page=2)\n\n### [#U0021]", doc.body)
+
+    def test_history_repairs_first_page_even_without_listing_badge(self):
+        item = self.rows[0]
+        item.update(clauses=20, channel="reader")
+        self.archive.write_document(item, "前 20 段")
+        self.archive.write(self.rows)
+        key = item["id"]
+        site = FakeSite({"/list?size=50&page=1": listing_html(self.rows[1:], total=2),
+                         "/list?from=2024-01-01&to=2024-12-31&size=50&page=1": listing_html([item]),
+                         f"/doc/{key}?size=50": unit_page(key, 19)})
+        self.archive.write_state({"history": [["2024-01-01", "2024-12-31", 1]]})
+        self.assertEqual(update(self.archive, self.fetcher(site), history_pages=1).skipped, [key])
+        self.assertEqual(self.archive.inventory()[0][key]["clauses"], 20)
+        site.pages[f"/doc/{key}?size=50"] = unit_page(key, 40)
+        self.assertEqual(update(self.archive, self.fetcher(site)).updated, [key])
+        self.assertEqual(self.archive.inventory()[0][key]["clauses"], 40)
+        self.assertEqual(self.archive.pending(), [])
+        self.assertEqual(self.archive_errors(), [])
+
     def test_new_complete_bundle_replaces_a_deployed_first_page_only_copy(self):
         bundle = Archive(self.archive.path / "bundle")
         key = self.rows[0]["id"]
@@ -461,6 +513,23 @@ class UpdateTests(ArchiveCase):
         update(self.archive, self.fetcher(site), limit=1)
         report = update(self.archive, self.fetcher(site), limit=1)
         self.assertEqual(report.added, [readable], "a blocked item must not starve its backlog")
+
+    def test_new_body_with_clipped_heading_keeps_verified_metadata(self):
+        record = self.rows[0]
+        record.update(title="省能源局 关于调整发电容量的通知", doc_no="能源〔2026〕1号", quality="扫描转录")
+        self.archive.write_document(record, "第一条 旧版")
+        self.archive.write(self.rows)
+        short = {**record, "title": "关于调整发电容量..."}
+        listing = listing_html([short, self.rows[1]]).replace("</span></div>", "</span><span>条文：1 条</span></div>", 1)
+        key = record["id"]
+        card = f'<h1>{short["title"]}</h1><article class="unit-card" id="U0001" data-unit="{key}#U0001"><div class="u-text">已补齐</div></article>'
+        site = FakeSite({"/list?size=50&page=1": listing, "/doc/" + key: card})
+        self.assertEqual(update(self.archive, self.fetcher(site)).updated, [key])
+        header, body = read_header((self.archive.docs / f"{key}.md").read_text(encoding="utf-8"))
+        self.assertIn("已补齐", body)
+        for name in ("title", "doc_no", "quality"):
+            self.assertEqual(header[name], record[name])
+        self.assertEqual(self.archive_errors(), [])
 
     def test_update_refreshes_metadata_of_a_recent_document(self):
         changed = row("SD-SDPX-DISC-2026-001", status="已废止", title="文件 SD-SDPX-DISC-2026-001（废止）")

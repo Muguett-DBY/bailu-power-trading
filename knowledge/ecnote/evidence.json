@@ -13,6 +13,9 @@
   "CN-HBJ-ZCFG-2026-018": [
     "https://hbj.nea.gov.cn/zxbs/dlywzzxkhnyhyxyyw/flfgjxggd/202612/t20261210_314119.html"
   ],
+  "CN-HZJ-ZCFG-2026-012": [
+    "https://hzj.nea.gov.cn/xxgk/zcfg/202612/t20261211_314205.html"
+  ],
   "FJ-FJPX-DISC-2026-112": [
     "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/t20260625_1406079_ext.html",
     "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/P020260625612978907651.pdf"
@@ -27,11 +30,38 @@
   "JS-JSPEC-NOTI-2025-004": [
     "https://www.beijing.gov.cn/zhengce/gwywj/201910/t20191024_449051.html"
   ],
+  "LN-LNDRC-TZGG-2026-013": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026021311145530335/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-016": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026030415594636734/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-017": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026030515411736413/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-027": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026041615164532828/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-034": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026051309520954691/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-036": [
+    "https://www.ln.gov.cn/web/zwgkx/zfxxgk1/zc/xzgfxwj/szf/szfwj/2026071515344016767/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-039": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026060217332293774/index.shtml"
+  ],
+  "LN-LNDRC-TZGG-2026-055": [
+    "https://fgw.ln.gov.cn/fgw/index/tzgg/2026091715495735126/index.shtml"
+  ],
   "NX-NXPX-DISC-2026-012": [
     "https://fzggw.nx.gov.cn/tzgg/202603/t20260330_5205122.html"
   ],
   "QH-QHPX-DISC-2024-010": [
     "https://pmos.qh.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n55872b098cc44ea3a8d5627dfd202133"
+  ],
+  "SD-SDB-TZGG-2026-009": [
+    "https://sdb.nea.gov.cn/dtyw/tzgg/202610/t20261010_310115.html"
   ],
   "SN-SNPX-DISC-2026-127": [
     "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/t20260601_1405606.html"
@@ -39,7 +69,16 @@
   "SN-SNPX-DISC-2026-129": [
     "https://www.ndrc.gov.cn/xxgk/jd/jd/202606/t20260601_1405604_ext.html"
   ],
+  "SN-SNXDRC-ZCFG-2026-002": [
+    "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/xzgfxwj/202604/t20260410_3628966.html"
+  ],
   "SX-SXPX-RULE-2024-001": [
     "https://sxb.nea.gov.cn/dtyw/jggg/202501/P020250122517294268027.pdf"
+  ],
+  "ZJ-ZJPX-NOTI-2025-112": [
+    "https://zjb.nea.gov.cn/dtyw/tzgg/202511/P020251107588626158604.pdf"
+  ],
+  "ZJ-ZJPX-NOTI-2026-104": [
+    "https://zjb.nea.gov.cn/dtyw/tzgg/202603/P020260331629394906705.pdf"
   ]
 }

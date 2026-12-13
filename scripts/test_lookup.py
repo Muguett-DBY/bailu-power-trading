@@ -375,6 +375,13 @@ class LookupTest(unittest.TestCase):
             response = lookup.lookup(LIBRARY, project, [key], sources=["ecnote"])
             self.assertTrue(any("缺少" in issue for issue in response["issues"]))
             self.assertEqual(response["results"][0]["id"], key)
+            (path / "docs").mkdir()
+            (path / "docs" / f"{key}.md").write_text("旧副本", encoding="utf-8")
+            damaged = [None, {"id": key, "pages": 1, "title": None}]
+            (path / "index.json").write_text(json.dumps(damaged), encoding="utf-8")
+            response = lookup.lookup(LIBRARY, project, [key], sources=["ecnote"])
+            self.assertTrue(any("2 条记录" in issue for issue in response["issues"]))
+            self.assertEqual(response["results"][0]["id"], key)
             (path / "index.json").write_text("[", encoding="utf-8")
             response = lookup.lookup(LIBRARY, project, [key], sources=["ecnote"])
             self.assertTrue(any("无法读取" in issue for issue in response["issues"]))

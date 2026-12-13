@@ -456,7 +456,7 @@ def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
                 issues.append("项目快照更新中断，暂用内置快照。请运行 ecnote_sync.py --update。")
                 continue
             available = coverage.archive_ids(root) if root != bundled else None
-            incomplete = 0
+            incomplete = invalid = 0
             try:
                 rows = base_rows if root == bundled else json.loads((root / "index.json").read_text(encoding="utf-8"))
                 if not isinstance(rows, list):
@@ -467,7 +467,12 @@ def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
                 issues.append(f"项目 ECNote 索引无法读取，已使用内置快照。{exc}")
                 continue
             for row in rows:
-                key = row["id"]
+                key = row.get("id") if isinstance(row, dict) else None
+                if not isinstance(key, str) or not coverage.ARCHIVE_ID.fullmatch(key):
+                    if root == bundled:
+                        raise ValueError(f"ECNote 文档 ID 无效：{key}")
+                    invalid += 1
+                    continue
                 if key in seen or (only is not None and key not in only):
                     continue
                 if available is not None and key not in available:
@@ -475,13 +480,17 @@ def catalogues(knowledge, snapshot, sources, issues, only=None, official=None):
                     continue
                 if root != bundled and key in verified and not row.get("pages"):
                     continue
+                if root != bundled and not all(isinstance(row.get(k), str)
+                                               for k in ("title", "province", "date", "doc_no", "category", "publisher")):
+                    invalid += 1
+                    continue
                 seen.add(key)
-                if not coverage.ARCHIVE_ID.fullmatch(key):
-                    raise ValueError(f"ECNote 文档 ID 无效：{key}")
                 meta = "\n".join((key.lower(), fold(row["doc_no"]), row["category"], row["publisher"].lower()))
                 yield "ecnote", row["title"], row["province"], row["date"], meta, key, root, coverage.ARCHIVE_URL + key
             if incomplete:
                 issues.append(f"项目快照缺少 {incomplete} 份正文，已查内置副本。请运行 ecnote_sync.py --update。")
+            if invalid:
+                issues.append(f"项目 ECNote 索引有 {invalid} 条记录字段不全或 ID 无效，已跳过并查内置副本。")
 
 
 def body_text(path, source):

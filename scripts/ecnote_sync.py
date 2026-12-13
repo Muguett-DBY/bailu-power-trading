@@ -33,10 +33,10 @@ from http.client import HTTPException
 from pathlib import Path
 
 if __package__:
-    from .policy_text import PORTAL_URL
+    from .policy_text import PORTAL_URL, fold
     from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 else:
-    from policy_text import PORTAL_URL
+    from policy_text import PORTAL_URL, fold
     from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
 
 BASE = "https://ecnote.alioc17.cn"
@@ -96,6 +96,7 @@ class Listing:
 class Document:
     fields: dict
     body: str
+    page_size: int = 0
 
 # --------------------------------------------------------------------------- fetch
 
@@ -425,14 +426,16 @@ def document_page(html: str, doc_id: str, page: int) -> tuple[Document, int, int
         return None
     elif 'data-unit="' in html:
         total = size = html.count('class="unit-card"')
-        if not declared and total == 20:
+        if not declared and total in (20, 50):
             return None  # A full page without either count may have lost its pager.
         pages = 1
     else:
         doc = parse_document(html, doc_id)
         if doc is None or (declared and int(declared[1]) != doc.fields["clauses"]):
             return None
-        if not declared and doc.fields["clauses"] == 20:
+        # A full legacy page has no document-bound anchors. It cannot replace
+        # a checked copy even if a badge says this many units exist.
+        if doc.fields["clauses"] >= 20:
             return None
         if not doc.fields["clauses"]:
             doc.body = f"## [第 1 页]({DOC_URL}{doc_id}?page=1)\n\n" + doc.body
@@ -446,7 +449,10 @@ def document_page(html: str, doc_id: str, page: int) -> tuple[Document, int, int
     cards = UNIT.findall(html)
     if len(cards) != min(total - first, size):
         return None
-    parts = [f"## [第 {page} 页]({DOC_URL}{doc_id}?page={page})"]
+    # The public pager offers 20 or 50 units. Record the actual view so the
+    # cited page opens on the same units even when the site ignored our choice.
+    view = "&size=50" if size == 50 or not tag and total > 20 else ""
+    parts = [f"## [第 {page} 页]({DOC_URL}{doc_id}?page={page}{view})"]
     for offset, (anchor, attrs, card) in enumerate(cards, first + 1):
         if anchor != f"U{offset:04}" or f'data-unit="{doc_id}#{anchor}"' not in attrs:
             return None
@@ -460,13 +466,26 @@ def document_page(html: str, doc_id: str, page: int) -> tuple[Document, int, int
     if doc is None:
         return None
     doc.fields.update(clauses=total, pages=pages)
+    doc.page_size = size if tag else 0
     return doc, pages, total
 
 
-def fetch_document(fetcher: Fetcher, doc_id: str, deadline: float = 0.0, cache: Path | None = None) -> Document:
+def fetch_document(fetcher: Fetcher, doc_id: str, deadline: float = 0.0, cache: Path | None = None,
+                   *, large_page: bool = False) -> Document:
     """Join every public page before publishing. Only interrupted downloads leave checkpoints."""
     if not DOC_ID.fullmatch(doc_id):
         raise SyncError("文档编号无效")
+
+    progress = cache / f"{doc_id}.json" if cache else None
+    state = {}
+    if progress and progress.is_file():
+        try:
+            saved_state = json.loads(progress.read_text(encoding="utf-8"))
+        except ValueError:
+            saved_state = {}
+        if isinstance(saved_state, dict) and saved_state.get("parts"):
+            state = saved_state
+            large_page = state.get("page_size") == 50
 
     def fetch(number):
         parsed = None
@@ -477,36 +496,38 @@ def fetch_document(fetcher: Fetcher, doc_id: str, deadline: float = 0.0, cache: 
             return parsed is not None
 
         suffix = "" if number == 1 else f"?page={number}"
+        if large_page:
+            suffix += "&size=50" if suffix else "?size=50"
         fetcher.get(f"/doc/{doc_id}{suffix}", deadline=deadline, valid=validate)
         return parsed
 
     doc, pages, total = fetch(1)
     if pages == 1:
+        if state:
+            Archive.clear_marker(progress, "{}")
         return doc
+    large_page = doc.page_size == 50
+
     def checkpoint_key(saved):
         # Bind cached pages to their document and first page, including the section boundaries.
         payload = [doc_id, total, pages, doc.fields["title"], doc.body, saved]
         return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
 
-    progress = cache / f"{doc_id}.json" if cache else None
     parts = [doc.body]
-    if progress and progress.is_file():
-        try:
-            state = json.loads(progress.read_text(encoding="utf-8"))
-        except ValueError:
-            state = {}
-        if isinstance(state, dict) and (saved := state.get("parts")) and state.get("key") == checkpoint_key(saved):
-            parts.extend(saved)
+    if (saved := state.get("parts")) and state.get("key") == checkpoint_key(saved):
+        parts.extend(saved)
     try:
         for page in range(len(parts) + 1, pages + 1):
             section, count, units = fetch(page)
-            if (pages, total, doc.fields["title"]) != (count, units, section.fields["title"]):
+            if ((pages, total, doc.page_size) != (count, units, section.page_size)
+                    or doc.fields["title"] != section.fields["title"]):
                 raise SyncError(f"{doc_id} 第 {page} 页与首页不一致")
             parts.append(section.body)
     except SyncError:
         if progress and len(parts) > 1:
             saved = parts[1:]
-            Archive._atomic(progress, json.dumps({"key": checkpoint_key(saved), "parts": saved}, ensure_ascii=False))
+            data = {"key": checkpoint_key(saved), "parts": saved, "page_size": doc.page_size}
+            Archive._atomic(progress, json.dumps(data, ensure_ascii=False))
         raise
     if progress and progress.exists():
         Archive.clear_marker(progress, "{}")
@@ -848,6 +869,12 @@ def changed_body(current: dict, incoming: dict) -> bool:
     return "listed_clauses" in incoming and incoming["listed_clauses"] != current.get("clauses")
 
 
+def missing_pagination(record: dict) -> bool:
+    """Only retry a legacy first page when its ID still appears in the public listing."""
+    count = record.get("clauses", 0)
+    return not record.get("pages") and (count > 20 or count == 20 and record.get("channel") in ("direct", "reader"))
+
+
 def save_report(archive: Archive, report: Report, **details) -> None:
     archive.write_state({
         "schema": 2, "checked_at": report.checked_at, "status": report.status,
@@ -965,7 +992,7 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     seeded_ids = {row["id"] for row in seeded}
     missing = dict.fromkeys(doc_id for doc_id in archive.missing(rows) if doc_id not in seeded_ids)
     queued = {row["id"]: row for row in archive.pending() if row["id"] not in rows or row["id"] in missing
-              or changed_body(rows[row["id"]], row)}
+              or changed_body(rows[row["id"]], row) or missing_pagination(rows[row["id"]])}
     # Newest first: stop once a page holds nothing new and the totals already agree.
     pages = min(listing.pages, DEEP_PAGE_LIMIT)
     if limit:
@@ -996,7 +1023,8 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
     todo = [collected.get(doc_id, rows[doc_id]) for doc_id in missing]
     todo.extend(row for row in collected.values() if row["id"] not in known)
     for key, item in collected.items():
-        if key in known and changed_body(rows[key], item):
+        review = (history_pages and repair) or key in queued
+        if key in known and (changed_body(rows[key], item) or review and missing_pagination(rows[key])):
             todo.append(item)
         elif key in queued and key not in missing and "listed_clauses" in item and key in known:
             del queued[key]
@@ -1019,7 +1047,9 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
         # the next run continue where this one stopped.
         doc_id = row["id"]
         try:
-            document = fetch_document(fetcher, doc_id, deadline, None if dry_run else archive.path / PAGE_CACHE)
+            large = row.get("listed_clauses", rows.get(doc_id, {}).get("clauses", 0)) >= 20
+            document = fetch_document(fetcher, doc_id, deadline, None if dry_run else archive.path / PAGE_CACHE,
+                                      large_page=large)
         except BudgetReached:
             break
         except RateLimited as exc:
@@ -1029,7 +1059,9 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             report.skipped.append(doc_id)
             continue
         fields = dict(document.fields)
-        if changed_body(fields, row):
+        shorter = (doc_id in known and missing_pagination(rows[doc_id]) and "listed_clauses" not in row
+                   and fields["clauses"] < rows[doc_id]["clauses"])
+        if changed_body(fields, row) or shorter:
             # The index and body can be updated at different times. Keep the
             # last complete copy and retry even after the item leaves page 1.
             report.skipped.append(doc_id)
@@ -1040,6 +1072,17 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
             fields.update(metadata_changes(fields, collected[doc_id]))
         else:
             fields.update({name: row[name] for name in LISTED_METADATA if not fields.get(name) and row.get(name)})
+        # A replacement can itself use an abbreviated heading or a placeholder
+        # number even when the previous copy was checked against the issuer.
+        old = rows.get(doc_id)
+        if old:
+            if (fields["title"].endswith(("...", "…")) and not old["title"].endswith(("...", "…"))
+                    and fold(fields["title"].rstrip(".…")) in fold(old["title"])):
+                fields["title"] = old["title"]
+            if fields["title"] == old["title"] and fields.get("doc_no") in ("", "无") and old.get("doc_no"):
+                fields["doc_no"] = old["doc_no"]
+            if old.get("quality") == "扫描转录":
+                fields.setdefault("quality", old["quality"])
         fields["channel"] = fetcher.used
         fields["chars"] = len(document.body)
         fetched.append((fields, document.body))

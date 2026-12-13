@@ -35,6 +35,8 @@ WARNING_LABELS = {
     "ecnote_original_only": "快照缺少可引用的原文或关键参数",
     "ecnote_missing_status": "快照未标注状态",
     "ecnote_low_quality": "收录站已标记低质文本",
+    "ecnote_scan": "扫描转录可能错字错数，引用请核对发布机关原件",
+    "ecnote_title_clipped": "收录标题被截短，全称待核",
     "ecnote_missing_number": "文号缺少序号，须核对原件或确认是否为空白模板",
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
     "ecnote_version_review": "快照标注现行有效，核验时新版尚未施行或旧版已到复核期，请查发布机关原件",
@@ -107,6 +109,13 @@ def unverified_page(header):
     # Legacy card counts came from the first HTML page, which stops at 20.
     return (not header.get("pages") and header.get("channel") in ("reader", "direct")
             and str(header.get("clauses")) == "20")
+
+
+def transcription_warnings(header, text):
+    if header.get("quality") == "扫描转录" or "OCR 文本，可能有误" in text:
+        yield "ecnote_scan"
+    if header.get("title", "").endswith(("...", "…")):
+        yield "ecnote_title_clipped"
 
 
 def original_only(text):
@@ -188,6 +197,8 @@ def check_archive(archive, errors, warnings, shadowed=()):
             warnings["ecnote_original_only"].append(doc_id)
         if header.get("quality") == "低质文本":
             warnings["ecnote_low_quality"].append(doc_id)
+        for warning in transcription_warnings(header, text):
+            warnings[warning].append(doc_id)
         if MISSING_DOCUMENT_NUMBER.search(text):
             warnings["ecnote_missing_number"].append(doc_id)
         if not csv_rows[doc_id]["status"]:
@@ -368,6 +379,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
         warnings.append("ecnote_original_only")
     if header.get("quality") == "低质文本":
         warnings.append("ecnote_low_quality")
+    warnings.extend(transcription_warnings(header, text))
     if MISSING_DOCUMENT_NUMBER.search(text):
         warnings.append("ecnote_missing_number")
     payload = archive_payload(text)
@@ -381,7 +393,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     if warning := status_warning(version, label):
         warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
-        "ecnote_low_quality", "ecnote_missing_number"}.intersection(warnings):
+        "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"

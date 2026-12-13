@@ -33,6 +33,8 @@ func TestSnapshotQuotability(t *testing.T) {
 		{index, strings.ReplaceAll(complete, "0001", "0002")},
 		{index, strings.ReplaceAll(complete, "第一条 数据归档。", "已发布，请登录交易平台。")},
 		{policySnapshot{Quality: "低质文本"}, complete},
+		{policySnapshot{Quality: "扫描转录"}, complete},
+		{policySnapshot{}, "OCR 文本，可能有误 · 置信度 92.78%"},
 		{policySnapshot{Clauses: 20, Channel: "reader"}, strings.Repeat("一条\n\n", 19) + "末条"},
 		{policySnapshot{Clauses: 22}, "[#U0001]第一段\n\n[#U0002]第二段"},
 		{policySnapshot{}, "按发改价格〔2026〕号印发。"},

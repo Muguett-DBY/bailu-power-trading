@@ -78,6 +78,7 @@ class KnowledgeCoverageTests(unittest.TestCase):
             cases = (
                 ("damaged", "现行有效", "正文乱码\ufffd", "ecnote_extraction_damage", True),
                 ("scan", "现行有效", "[本件原件为扫描件/无文本层]", "ecnote_original_only", True),
+                ("ocr", "现行有效", "OCR 文本，可能有误 · 置信度 92%\n\n第十条 价格", "ecnote_scan", True),
                 ("login", "现行有效", "公告已发布，请登录交易平台查看具体内容。", "ecnote_original_only", True),
                 ("route", "现行有效", "结算细则的附件查看路径：交易平台-市场信息。", "ecnote_original_only", True),
                 ("files", "现行有效", "附件1 用户授权书.pdf 附件2 注册流程.docx", "ecnote_original_only", True),

@@ -143,6 +143,9 @@ func (s policySnapshot) limitation(body string) string {
 	if strings.Contains(body, "[本件原件为扫描件/无文本层") {
 		return "快照仅收录扫描件的目录信息"
 	}
+	if s.Quality == "扫描转录" || strings.Contains(body, "OCR 文本，可能有误") {
+		return "扫描转录可能错字错数，引用请核对发布机关原件"
+	}
 	if s.incomplete(body, size) {
 		return "快照分页、条文或字数不全"
 	}

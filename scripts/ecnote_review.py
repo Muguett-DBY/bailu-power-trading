@@ -28,7 +28,8 @@ def review(seed, target, identifiers, fetcher, max_seconds, checkpoint=None):
     consecutive = 0
     for pos, key in enumerate(requested, 1):
         try:
-            doc = sync.fetch_document(fetcher, key, deadline, checkpoint or target / "progress")
+            doc = sync.fetch_document(fetcher, key, deadline, checkpoint or target / "progress",
+                                      large_page=known[key]["clauses"] >= 20)
         except (sync.RateLimited, sync.BudgetReached) as error:
             stop = str(error)
             break
