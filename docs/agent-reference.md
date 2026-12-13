@@ -24,6 +24,7 @@ python scripts/lookup.py "山东零售合同偏差考核算进封顶吗？" --so
 python scripts/lookup.py LMP --source handbook --limit 2
 python scripts/lookup.py 山东电力市场规则第12.2.13条 --also 27号第12.2.14条 冷静期 --limit 1
 python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
+python scripts/lookup.py "1490号附件二截至2025年12月15日是否生效" --also "冀北1039号还有效吗" --limit 2
 python scripts/lookup.py 津工信电力〔2026〕19号附件五第六条 --also 1741号第32条 --limit 2
 python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
 python scripts/lookup.py 京津唐电网电力中长期交易实施细则 --source ecnote --format json

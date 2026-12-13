@@ -10,6 +10,7 @@ from datetime import date
 from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import urlsplit
 
 if __package__:
     from . import knowledge_coverage as coverage
@@ -56,6 +57,15 @@ NUMBERED_ITEM = re.compile(r"\[([零一二三四五六七八九十百千]+)\]")
 SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件[:：一二三四五六七八九十0-9]|附录)")
 
 
+VALIDITY = re.compile(
+    r"(?:[，,]?)(?:的|现在|目前|是否|是不是|仍然|仍|还|已经|已|被|何时|什么时候|哪天|从哪天)*"
+    r"(?:(?:生效|施行|废止|失效|有效|适用)(?:了?吗|了没|时间|日期|期(?:是多久|到哪天)?)?|"
+    r"(?:到期|过期)了?(?:吗|还能用吗))$"
+)
+BUSINESS_DAY = re.compile(r"(?:在|截至|截止|到)?(20\d{2})[-年](\d{1,2})[-月](\d{1,2})日?(?:当日|当天|时|的)?")
+SHORT_CITATION = re.compile(r"([一-龥]{2,24})(\d{1,6}号)")
+
+
 @dataclass(eq=False)
 class Query:
     """One set of terms and its own ranking, shared only for the duration of this call."""
@@ -67,6 +77,8 @@ class Query:
     results: list = field(default_factory=list)
     issues: list = field(default_factory=list)
     scanned: bool = False
+    missing_article: str = ""
+    status_day: str | None = None
 
 
 class Entry(NamedTuple):
@@ -84,6 +96,7 @@ class Entry(NamedTuple):
 
 
 PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
+IMPRINT = re.compile(r"^(?:(?:信息属性|信息公开选项|抄送)[：:]|[\u4e00-\u9fff]{2,40}(?:办公室|综合处)20\d\d年\d{1,2}月\d{1,2}日印发)")
 PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
 PRINT_FORMULA = re.compile(r"^(?:[a-zA-ZΔΣ][^。；：，]{0,42}(?: = | ≤ )|其中[：:])")
@@ -170,7 +183,7 @@ def article_blocks(parts, *, items=False, sections=False):
     groups = {}
     block = None
     for part in parts:
-        if "条文锚点 #" in part.text:
+        if "条文锚点 #" in part.text or block and IMPRINT.match(part.lower):
             block = None
             continue
         if sections:
@@ -601,6 +614,49 @@ class Library:
     def citations(self):
         return citation_index(self.records, self.official)
 
+    def status_query(self, words, region):
+        """Answer a bounded validity question directly from the verified register."""
+        text = fold("".join(words)).rstrip("?？!！。")
+        match = VALIDITY.search(text)
+        if not match:
+            return
+        subject = re.sub(r"^(?:请问|查一下|查询|核对|核实)", "", text[:match.start()]).strip(",")
+        day = self.day
+        if when := BUSINESS_DAY.search(subject):
+            asked = date(*map(int, when.groups())).isoformat()
+            if day and asked != day:
+                raise ValueError("问题中的日期与 --date 不一致，请确认交易日。")
+            day = asked
+            subject = (subject[:when.start()] + subject[when.end():]).strip(",")
+        terms = query_terms([subject])
+        if not terms or all(ANNEX.fullmatch(t) for t in terms):
+            return
+        cited = {}
+        for row in self.records:
+            key = row["id"]
+            if region and region not in (row["province"], row.get("market_region")):
+                continue
+            for term in terms:
+                if key in self.citations.get(term, {}):
+                    continue
+                # A shortened regional title must match both the place and
+                # the remaining subject. Never discard a wrong issuing year.
+                short = SHORT_CITATION.fullmatch(term)
+                if not short or key not in self.citations.get(short[2], {}):
+                    break
+                topic = short[1].removeprefix(row["province"])
+                if topic and (len(topic) < 2 or topic not in row["title"]):
+                    break
+            else:
+                cited[key] = subject
+        if not cited:
+            return
+        q = Query(terms, cited, status_day=day)
+        if len(cited) > 1:
+            q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
+        q.results.extend(versions(self.records, (), region, day, cited))
+        return q
+
     def query(self, words, region):
         terms = query_terms(words)
         if not terms:
@@ -621,6 +677,15 @@ class Library:
             if targets:
                 cited = {key: value for key, value in min(targets, key=len).items()
                          if all(key in group for group in targets)}
+        # Article numbers can disappear or change meaning. For a dated title
+        # lookup never fill a gap from a different edition of the same rule.
+        if self.preferences and len(cited) > 1 and not numbers and any(CLAUSE.fullmatch(t) for t in terms):
+            editions = [r for r in self.records if r["id"] in cited]
+            preferred = [r["id"] for r in editions if r["id"] in self.preferences]
+            if (len(editions) == len(cited) and len(preferred) == 1
+                    and len({(r["province"], r["title"]) for r in editions}) == 1):
+                key = preferred[0]
+                cited = {key: cited[key]}
         # A repost may list the number of a different rule cited in its body. Prefer verified mappings.
         if self.sources == {"ecnote"} and numbers and not annexes and (region or self.archive_refs.isdisjoint(cited)):
             cited = {}
@@ -689,7 +754,7 @@ def documents(library, snapshot, queries, region, full_text, cache):
     for q in queries:
         q.issues.extend(issues)
         if q.cited and q.scanned and len(q.results) == before[q]:
-            q.issues.append("指定文件的本地正文未命中该条，请核对发布机关原文。")
+            q.issues.append(q.missing_article or "指定文件的本地正文未命中该条，请核对发布机关原文。")
         if not q.cited and (full_text or not any(not region or item["source"] in {"registry", "official", "ecnote"}
                                                  for _, _, item in q.results)):
             active.add(q)
@@ -738,6 +803,9 @@ def scan_bodies(bodies, *, library=None, indexed=None):
                              else passages(coverage.archive_payload(library.read_archive(entry.path))))
                     articles = article_blocks(parts, items=items, sections=sections)
                 block = articles.get(ordinal)
+                if not block and not filters and len(q.cited) == 1 and version.get("article_count"):
+                    q.missing_article = (f'未命中该条。{version.get("number", "")}《{version["title"]}》'
+                                         f'共 {version["article_count"]} 条。如需查其他版本，请指定文号。')
                 if not block or not all(any(t in part.lower for part in block) for t in filters):
                     continue
                 item = document(*entry)
@@ -801,14 +869,15 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
     sources = set(sources or LABELS)
     region = region_name(region)
     library = Library(knowledge, sources, day)
-    queries = [library.query(words, region) for words in requests]
+    check_status = not literal and "registry" in sources
+    queries = [(check_status and library.status_query(words, region)) or library.query(words, region) for words in requests]
     if "project" in sources and project:
         project_documents(project, queries, region, limit)
     if "handbook" in sources:
         candidates = [q for q in queries if not q.cited and (not q.numbers or sources == {"handbook"})]
         handbook(knowledge / "handbook", candidates, region, literal=literal, day=day)
     if sources.intersection(("official", "ecnote")):
-        eligible = [q for q in queries if not q.unmapped_annex]
+        eligible = [q for q in queries if not q.unmapped_annex and q.status_day is None]
         if eligible:
             snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
             documents(library, snapshot, eligible, region, full_text, cache)
@@ -834,6 +903,8 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
 
 def finish(q, library, limit):
     day, preferences = library.day, library.preferences
+    if q.status_day and q.status_day != day:
+        preferences = date_preferences(library.records, q.status_day)
     results, terms, issues = q.results, q.terms, q.issues
 
     def rank(row):
@@ -846,6 +917,8 @@ def finish(q, library, limit):
     results.sort(key=rank, reverse=True)
     selected = []
     for _, _, item in results[:limit]:
+        if q.status_day and item["source"] == "registry":
+            item["as_of"] = q.status_day
         if item["source"] == "official":
             path = item["path"].removeprefix("knowledge/documents/")
             row = library.official[path]
@@ -887,8 +960,10 @@ def finish(q, library, limit):
                     item.pop("excerpt")
                 if match := re.fullmatch(r"PDF 第 (\d+) 页", item.get("location", "")):
                     key = "attachment_url" if item.get("attachment_url") else "url"
-                    if item[key].lower().endswith(".pdf"):
-                        item[key] += f"#page={match[1]}"
+                    # Trading portals also serve PDFs through /download?fileId=...
+                    url = urlsplit(item[key])
+                    if url.path.lower().endswith((".pdf", "/download")):
+                        item[key] = url._replace(fragment=f"page={match[1]}").geturl()
         if item["source"] == "ecnote":
             info = library.verified(item.pop("_root"), item["id"])
             item["path"] = info["path"]
@@ -964,7 +1039,7 @@ def render(data):
             details[-1] += "至第 " + item["through_page"] + " 页"
         if item.get("indexing") in ("metadata", "truncated"):
             details.append("仅索引元数据" if item["indexing"] == "metadata" else "正文索引已截断")
-        for key, name in (("effective_on", "施行"), ("repealed_on", "废止"), ("original_end_on", "原定届满"),
+        for key, name in (("as_of", "交易日"), ("effective_on", "施行"), ("repealed_on", "废止"), ("original_end_on", "原定届满"),
                           ("checked_on", "核验"), ("effective_date", "项目标注")):
             if key in item:
                 details.append(name + " " + item[key])
@@ -990,7 +1065,7 @@ def render(data):
         for url in item.get("official_references", ()):
             cite(ref, url)
         cite(ref, item.get("source_hint"), "快照标注的原件入口（未核验） ")
-    if not data["results"]:
+    if not data["results"] and not data["issues"]:
         print("未命中。可拆分检索词、改用文号或放宽地区。")
     for issue in data["issues"]:
         print(issue)

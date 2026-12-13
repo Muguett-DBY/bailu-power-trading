@@ -835,7 +835,7 @@
       "issuer": "河北省发展和改革委员会",
       "number": "冀发改运行〔2025〕1343号",
       "issued_on": "2025-12-15",
-      "checked_on": "2026-12-12",
+      "checked_on": "2026-12-14",
       "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
       "province": "冀北",
       "category": "中长期",
@@ -845,6 +845,9 @@
       "basis": "第 2 页为发文落款，第 3 至 28 页为 2026 年度方案。第 28 页载明有调整和过渡安排，按所问交易日另核交易公告。",
       "archive_ids": [
         "JIBEI-JBPX-DISC-2025-107"
+      ],
+      "related": [
+        "jibei-storage-2024-1039"
       ]
     },
     {
@@ -1444,6 +1447,29 @@
       "source_url": "http://fgw.gxzf.gov.cn/zfxxgkzl/wjzx/tzgg/t28433492.shtml",
       "local_document": "广西/桂能电力〔2026〕568号-广西壮族自治区能源局关于开展2027年广西电力市场化交易工作的通知.md",
       "basis": "第三部分规定中长期签约比例、差价回收和分时零售套餐。第四部分第（五）项限定为 2027 年广西交易安排，后续另核运营机构配套细则。"
+    },
+    {
+      "id": "jibei-storage-2024-1039",
+      "title": "冀北电网独立储能参与市场化调度运行与中长期交易方案（试行）",
+      "province": "冀北",
+      "category": "中长期",
+      "number": "冀发改运行〔2024〕1039号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2024-07-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n410cc5f439fb4b458b86e1024742d116",
+      "local_document": "冀北/冀发改运行〔2024〕1039号-冀北电网独立储能参与市场化调度运行与中长期交易方案（试行）.md",
+      "review_on": "2025-07-27",
+      "review_note": "第五十三条规定自发布之日起有效一年。按印发日推算已到复核节点。2026 年度方案对准入条件的引用不能证明整份试行方案续期，须核执行期及后续文件。",
+      "article_count": 53,
+      "archive_ids": [
+        "JIBEI-JBPX-DISC-2024-104"
+      ],
+      "related": [
+        "jibei-medium-2026"
+      ],
+      "evidence_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=neca1d9052b2449d9a94675a9d1b908db",
+      "basis": "第 2 页落款和第 21 页印发日期为 2024 年 7 月 27 日。第三条（第 3 至 4 页）限定现货市场运行前的适用范围，第五十三条（第 20 页）规定自发布之日起实施，有效期一年。2026 年度方案第 5 至 6 页在独立储能入市条件中引用本方案。"
     }
   ]
 }

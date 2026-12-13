@@ -76,7 +76,20 @@ class LookupTest(unittest.TestCase):
         hit = pricing["results"][0]
         self.assertEqual((hit["attachment_no"], hit["location"]), (2, "PDF 第 45 页"))
         self.assertTrue(hit["excerpt"].startswith("②双方约定"))
+        self.assertTrue(hit["url"].endswith("#page=45"))
         self.assertIn("征求意见稿", draft["results"][0]["status"])
+
+    def test_trial_deadline_does_not_include_imprint_on_next_scanned_page(self):
+        scope, dispute, term = lookup.lookup_many(LIBRARY, None, [
+            ["冀北1039号第3条"], ["冀北1039号第50条"], ["冀发改运行〔2024〕1039号第五十三条"]
+        ], day="2026-05-01", limit=1)
+        self.assertEqual(scope["results"][0]["through_page"], "4")
+        self.assertIn("30天内", dispute["results"][0]["excerpt"])
+        article = term["results"][0]
+        self.assertTrue(article["url"].endswith("#page=20"))
+        self.assertIn("复核", article["version_status"])
+        self.assertEqual(article["excerpt"], "第五十三条 本方案自发布之日起实施，有效期1年。")
+        self.assertNotIn("through_page", article)
 
     def test_ofd_section_links_to_the_original_page_and_includes_its_body(self):
         result = lookup.lookup_many(LIBRARY, None, [["青发改价格〔2024〕179号", "尖峰电价"]],
@@ -259,6 +272,37 @@ class LookupTest(unittest.TestCase):
         multi = lookup.lookup(LIBRARY, None, ["1490号第18条"], sources=["official"])
         self.assertTrue(any("多个版本或附件" in note for note in multi["issues"]))
         self.assertGreater(len(multi["results"]), 1)
+
+    def test_version_questions_keep_region_year_attachment_and_each_business_day(self):
+        questions = ["冀北独立储能1039号到期了还能用吗？", "1490号附件二截至2025年12月15日是否生效？",
+                     "《售电公司管理办法》在2025年3月1日还有效吗", "到2027-01-01售电公司管理办法是否施行",
+                     "1741号何时施行", "冀发改运行〔2025〕1039号是否生效", "山东1039号还有效吗",
+                     "未知政策第999条在2025年1月1日还有效吗", "1490号附件6是否有效"]
+        replies = lookup.lookup_many(LIBRARY, None, [[q] for q in questions], limit=1)
+        first, annex, before, after, transition = [r["results"][0] for r in replies[:5]]
+        self.assertIn("准入条件", first["status"])
+        self.assertEqual((annex["attachment_no"], annex["status"]), (2, "尚未施行"))
+        self.assertEqual(before["as_of"], "2025-03-01")
+        self.assertTrue(before["number"].endswith("1595号"))
+        self.assertTrue(after["number"].endswith("1741号"))
+        self.assertEqual(transition["effective_on"], "2027-01-01")
+        self.assertTrue(all(not r["scanned_bodies"] for r in replies[:5]))
+        self.assertFalse(any(r["results"] for r in replies[5:]))
+        self.assertFalse(lookup.lookup(LIBRARY, None, [questions[0]], region="河北")["results"])
+        self.assertFalse(lookup.lookup(LIBRARY, None, [questions[0]], literal=True)["results"])
+
+    def test_missing_article_never_borrows_the_number_from_another_edition(self):
+        for title, day, n, count, other in [
+            ("跨省跨区专项工程输电价格定价办法", "2026-01-01", 26, 24, "1455号"),
+            ("售电公司管理办法", "2025-01-01", 50, 46, "1741号"),
+        ]:
+            with self.subTest(title=title):
+                by_day, explicit = lookup.lookup_many(LIBRARY, None, [
+                    [f"{title}第{n}条"], [f"{other}第{n}条"]
+                ], day=day, limit=1)
+                self.assertFalse(by_day["results"])
+                self.assertTrue(any(f"共 {count} 条" in issue for issue in by_day["issues"]))
+                self.assertTrue(explicit["results"][0]["number"].endswith(other))
 
     def test_official_article_from_a_cited_rule_outranks_local_cross_references(self):
         data = lookup.lookup(LIBRARY, None, ["《电力中长期市场基本规则》第98条"])
