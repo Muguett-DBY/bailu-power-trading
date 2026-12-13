@@ -33,6 +33,7 @@
 | 受影响的快照 ID | 可核对的原件 |
 | --- | --- |
 | `JS-JSPEC-NOTI-2025-004` | [国务院令第 722 号《优化营商环境条例》](https://www.beijing.gov.cn/zhengce/gwywj/201910/t20191024_449051.html)为完整的 72 条。引用时按[官方正文](../documents/国家/国务院令第722号-优化营商环境条例.md)查条次，勿将网页的 66 个单元当成 66 条法规。 |
+| `TJ-TJPX-DISC-2026-003` | 天津小时级绿电方案的快照末条缺少年份和月份。[市工信局原件](https://gyxxh.tj.gov.cn/ZWGK4147/ZCWJ6355/wjwj/202609/W020260921565341269933.docx)第十九条载明有效期至 2027 年 12 月 31 日。[离线全文](../documents/天津/天津小时级绿色电力交易工作方案（试行）.md)可查第十三至十七条的电能量、环境价值和偏差补偿口径。 |
 | `BJ-BJPX-NOTI-2026-011`、`CN-CNPX-NOTI-2026-005`、`FJ-FJPX-DISC-2026-112` | [发改能源〔2026〕884 号](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/t20260625_1406079_ext.html)及[规划原件](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202606/P020260625612978907651.pdf)。三个地区的目录指向同一份规划。 |
 | `QH-QHPX-DISC-2024-010` | [青发改价格〔2024〕179 号](https://pmos.qh.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n55872b098cc44ea3a8d5627dfd202133)原件为 OFD。请按原页核对时段和浮动基数，勿从缺字的分条快照提取数值。 |
 | `BJ-BJPX-NOTI-2026-001` | [发改价格〔2026〕1077 号附件 1](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202607/P020260710613207914509.pdf)提供原始表格。[已核验的离线电价表](../data/tariffs.txt)按省级电网列值。 |

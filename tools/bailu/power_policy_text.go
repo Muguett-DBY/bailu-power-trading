@@ -132,7 +132,10 @@ func (s policySnapshot) incomplete(body string, size int) bool {
 }
 
 func (s policySnapshot) limitation(body string) string {
-	if _, rest, heading := strings.Cut(body, "\n\n"); heading && strings.HasPrefix(body, "# ") && strings.HasPrefix(rest, "> ") {
+	if title, rest, heading := strings.Cut(body, "\n\n"); heading && strings.HasPrefix(title, "# ") && strings.HasPrefix(rest, "> ") {
+		if strings.HasSuffix(title, "...") || strings.HasSuffix(title, "…") {
+			return "收录标题被截短，文件全称待核"
+		}
 		if _, text, cited := strings.Cut(rest, "\n\n"); cited {
 			body = strings.TrimSpace(text)
 		}

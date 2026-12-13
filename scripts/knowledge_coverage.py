@@ -395,7 +395,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     if warning := status_warning(version, label):
         warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
-        "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number"}.intersection(warnings):
+        "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number", "ecnote_title_clipped"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"

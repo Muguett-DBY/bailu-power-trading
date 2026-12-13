@@ -34,6 +34,8 @@ func TestSnapshotQuotability(t *testing.T) {
 		{index, strings.ReplaceAll(complete, "第一条 数据归档。", "已发布，请登录交易平台。")},
 		{policySnapshot{Quality: "低质文本"}, complete},
 		{policySnapshot{Quality: "扫描转录"}, complete},
+		{index, "# 关于修订电力中长期...\n\n> 交易中心\n\n" + complete},
+		{index, "# 关于修订电力中长期…\n\n> 交易中心\n\n" + complete},
 		{policySnapshot{}, "OCR 文本，可能有误 · 置信度 92.78%"},
 		{policySnapshot{}, "本方案自发布之日起执行，有效期至月３１日。"},
 		{policySnapshot{}, "适用于截至年 12 月 31 日止执行的交易。"},
