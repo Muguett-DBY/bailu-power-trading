@@ -146,6 +146,9 @@ func (s policySnapshot) limitation(body string) string {
 	if s.incomplete(body, size) {
 		return "快照分页、条文或字数不全"
 	}
+	if s.Pages == 0 && s.Clauses == 20 && (s.Channel == "reader" || s.Channel == "direct") {
+		return "旧快照仅存 20 个单元，缺少页次，尚不能确认收齐"
+	}
 	if size < 2048 && strings.HasPrefix(body, "## [第 ") {
 		body = strings.TrimSpace(snapshotHeaders.ReplaceAllString(body, ""))
 		size = utf8.RuneCountInString(body)

@@ -39,6 +39,7 @@ WARNING_LABELS = {
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
     "ecnote_version_review": "快照标注现行有效，核验时新版尚未施行或旧版已到复核期，请查发布机关原件",
     "ecnote_incomplete": "旧快照的条文单元或正文长度与索引不符，需补页",
+    "ecnote_page_boundary": "旧版只存了 20 个单元且没有页次，尚不能判定收齐，仅供定位",
 }
 
 
@@ -100,6 +101,12 @@ def missing_units(body, header):
         # Older single-page exports used one blank line between cards, without anchors.
         return body.count("\n\n") + 1 < count
     return False
+
+
+def unverified_page(header):
+    # Legacy card counts came from the first HTML page, which stops at 20.
+    return (not header.get("pages") and header.get("channel") in ("reader", "direct")
+            and str(header.get("clauses")) == "20")
 
 
 def original_only(text):
@@ -172,6 +179,8 @@ def check_archive(archive, errors, warnings, shadowed=()):
                 errors.append(f"ECNote {doc_id} 分页、条文序号或正文长度与索引不符")
             else:
                 warnings["ecnote_incomplete"].append(doc_id)
+        elif unverified_page(header):
+            warnings["ecnote_page_boundary"].append(doc_id)
         replacement_count = text.count("\ufffd")
         if replacement_count:
             warnings["ecnote_extraction_damage"].append({"archive_id": doc_id, "replacement_characters": replacement_count})
@@ -364,12 +373,14 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     payload = archive_payload(text)
     if (not payload or missing_units(payload, header)):
         warnings.append("ecnote_incomplete")
+    elif unverified_page(header):
+        warnings.append("ecnote_page_boundary")
     label = header.get("status", "")
     if not label:
         warnings.append("ecnote_missing_status")
     if warning := status_warning(version, label):
         warnings.append(warning)
-    if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete",
+    if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
         "ecnote_low_quality", "ecnote_missing_number"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:

@@ -425,10 +425,14 @@ def document_page(html: str, doc_id: str, page: int) -> tuple[Document, int, int
         return None
     elif 'data-unit="' in html:
         total = size = html.count('class="unit-card"')
+        if not declared and total == 20:
+            return None  # A full page without either count may have lost its pager.
         pages = 1
     else:
         doc = parse_document(html, doc_id)
         if doc is None or (declared and int(declared[1]) != doc.fields["clauses"]):
+            return None
+        if not declared and doc.fields["clauses"] == 20:
             return None
         if not doc.fields["clauses"]:
             doc.body = f"## [第 1 页]({DOC_URL}{doc_id}?page=1)\n\n" + doc.body

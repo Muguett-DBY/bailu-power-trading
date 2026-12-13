@@ -338,6 +338,12 @@ class UpdateTests(ArchiveCase):
         self.assertEqual([row["id"] for row in self.archive.pending()], ["SD-NEW"])
 
     def test_missing_pagination_cannot_replace_a_long_document_with_the_first_page(self):
+        key = "SD-NEW"
+        cards = "".join(f'<article class="unit-card" id="U{i:04}" data-unit="{key}#U{i:04}">'
+                        f'<div class="u-text">第{i}条</div></article>' for i in range(1, 21))
+        self.assertIsNone(document_page("<h1>通知</h1>" + cards, key, 1))
+        whole, pages, size = document_page("<h1>通知</h1><span>条文：20 条</span>" + cards, key, 1)
+        self.assertEqual((pages, size, whole.fields["pages"]), (1, 20, 1))
         site = self.site(extra=["SD-NEW"])
         site.pages["/doc/SD-NEW"] = ('<h1>公告</h1><span>条文：30 条 / 3 章</span>'
                                       '<article class="unit-card"><div class="u-text">第一条</div></article>')
