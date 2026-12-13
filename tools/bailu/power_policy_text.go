@@ -139,13 +139,20 @@ func consultationNotice(title, status string) string {
 	return ""
 }
 
-func (s policySnapshot) limitation(body string) string {
+func (s policySnapshot) limitation(body, number string) string {
 	if title, rest, heading := strings.Cut(body, "\n\n"); heading && strings.HasPrefix(title, "# ") && strings.HasPrefix(rest, "> ") {
 		if strings.HasSuffix(title, "...") || strings.HasSuffix(title, "…") {
 			return "收录标题被截短，文件全称待核"
 		}
 		if _, text, cited := strings.Cut(rest, "\n\n"); cited {
 			body = strings.TrimSpace(text)
+		}
+	}
+	if strings.Contains(body, "同时废止") && number != "" && number != "无" {
+		text := policyReferenceText(strings.Join(strings.Fields(body), ""))
+		code := policyReferenceText(number)
+		if strings.Contains(text, code+"〕同时废止") || strings.Contains(text, code+"同时废止") {
+			return "快照把正文列明同时废止的文号标为本件文号，版本冲突"
 		}
 	}
 	size := utf8.RuneCountInString(body)

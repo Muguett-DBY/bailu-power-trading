@@ -26,8 +26,13 @@ func TestSnapshotQuotability(t *testing.T) {
 		t.Fatal("拟议规则与正式文件的区分有误")
 	}
 	const complete = "## [第 1 页](https://example.org)\n\n### [#U0001] 正文\n\n第一条 数据归档。"
+	const revoked = "原《办法》（发改价格规〔2021〕1455 号）同时废止。"
+	var snap policySnapshot
+	if snap.limitation(revoked, "发改价格规〔2021〕1455号") == "" || snap.limitation(revoked, "发改价格规〔2025〕1490号") != "" {
+		t.Fatal("快照文号与正文所列废止文号的核对有误")
+	}
 	index := policySnapshot{Clauses: 1, Pages: 1}
-	if reason := index.limitation(complete); reason != "" {
+	if reason := index.limitation(complete, ""); reason != "" {
 		t.Fatal(reason)
 	}
 	for _, tc := range []struct {
@@ -48,7 +53,7 @@ func TestSnapshotQuotability(t *testing.T) {
 		{policySnapshot{}, "按发改价格〔2026〕号印发。"},
 		{policySnapshot{}, "附件1：价格表 附件2：时段表"},
 	} {
-		if tc.snapshot.limitation(tc.body) == "" {
+		if tc.snapshot.limitation(tc.body, "") == "" {
 			t.Errorf("unreliable text returned as a quotation: %s", tc.body)
 		}
 	}

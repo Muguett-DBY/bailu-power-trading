@@ -76,6 +76,7 @@ class KnowledgeCoverageTests(unittest.TestCase):
             (knowledge / "policy_registry.json").write_text(json.dumps({"documents": [version]}), encoding="utf-8")
             (docs.parent / "evidence.json").write_text(json.dumps({"damaged": [reference]}), encoding="utf-8")
             cases = (
+                ("repeal", "现行有效", "原《办法》（发改价格规〔2021〕1455 号）同时废止。", "ecnote_edition_conflict", True),
                 ("damaged", "现行有效", "正文乱码\ufffd", "ecnote_extraction_damage", True),
                 ("scan", "现行有效", "[本件原件为扫描件/无文本层]", "ecnote_original_only", True),
                 ("date", "现行有效", "本方案自发布之日起执行，有效期至月３１日。", "ecnote_original_only", True),
@@ -98,7 +99,7 @@ class KnowledgeCoverageTests(unittest.TestCase):
                 with self.subTest(doc_id=doc_id):
                     label = json.dumps(status, ensure_ascii=False)
                     title = {"clipped": "测试文件…", "draft": "关于征求《市场实施细则》意见的通知"}.get(doc_id, "测试文件")
-                    text = f"---\nid: {doc_id}\ntitle: {title}\nstatus: {label}\n---\n\n{body}\n"
+                    text = f"---\nid: {doc_id}\ntitle: {title}\nstatus: {label}\ndoc_no: 发改价格规〔2021〕1455号\n---\n\n{body}\n"
                     (docs / f"{doc_id}.md").write_text(text, encoding="utf-8")
                     evidence = archive_evidence(knowledge, doc_id)
                     self.assertEqual(evidence["warnings"], [warning])

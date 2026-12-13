@@ -336,7 +336,7 @@ func showPolicy(record policyRecord, query string, official officialPolicy, asOf
 	}
 	limitation := consultationNotice(record.Title, record.Status)
 	if limitation == "" {
-		limitation = record.limitation(body)
+		limitation = record.limitation(body, record.Number)
 	}
 	if limitation != "" {
 		fmt.Fprintln(&result, limitation+"，仅用于定位。请从发布机关原件提取条款和数字。")

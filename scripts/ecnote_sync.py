@@ -72,6 +72,7 @@ CATEGORIES = ("省级政策", "国家政策", "现货", "中长期", "辅助服�
 UNCATEGORISED = "未分类"
 STATUSES = ("现行有效", "已废止", "已失效", "征求意见", "被替代", "未核验")
 CLAUSE_BADGE = re.compile(r"(?:条文[：:]?\s*)?(\d+)\s*条")
+NOTICE_NUMBER = re.compile(r"[（(]?[^《》\s]{1,36}[〔【\[(（]\d{4}[〕】\])）]\s*\d+\s*号[)）]?")
 
 
 class SyncError(RuntimeError):
@@ -325,6 +326,20 @@ def apply_issuer_page(row):
         row["doc_no"] = ref["发文字号"]
 
 
+def check_attribution(fields, body=""):
+    """A bulletin can quote a different notice in both a badge and the first paragraph."""
+    if NOTICE_NUMBER.fullmatch(fields.get("publisher", "")):
+        fields["publisher"] = ""
+    number = fields.get("doc_no", "")
+    if not number or number == "无" or number in fields["title"]:
+        return
+    # Only reject a quoted basis, never the order's own standalone number.
+    ref = "".join(body[:1600].split()).partition("".join(number.split()))
+    if ref[1] and ref[0].endswith(("》（", "》(")) and any(
+            term in ref[0][-200:] for term in ("按照", "根据", "为落实", "为贯彻", "依据")):
+        fields["doc_no"] = ""
+
+
 def parse_listing(html: str) -> Listing:
     total = re.search(r'data-total="(\d+)"', html)
     pages = re.search(r'data-pages="(\d+)"', html)
@@ -341,6 +356,7 @@ def parse_listing(html: str) -> Listing:
         badge = next((m for value in values[2:] if (m := CLAUSE_BADGE.fullmatch(value))), None)
         publisher = next((value for value in values[2:]
                           if value not in (published, status) and not CLAUSE_BADGE.fullmatch(value)
+                          and not NOTICE_NUMBER.fullmatch(value)
                           and "低质文本" not in value and not value.startswith("聚合兜底")), "")
         rows.append({
             "id": link.group(1),
@@ -425,6 +441,7 @@ def parse_document(html: str, doc_id: str, body: str | None = None) -> Document 
     # A local implementation notice can quote another authority's number in its title.
     if fields["doc_no"].startswith("关于") and fields["doc_no"] in fields["title"]:
         fields["doc_no"] = ""
+    check_attribution(fields, body)
     apply_issuer_page(fields)
     if any("低质文本" in value for value in kv_values):
         fields["quality"] = "低质文本"
@@ -585,6 +602,8 @@ def render_document(fields: dict, body: str) -> str:
     meta = " · ".join(str(fields[key]) for key in
                       ("province", "category", "date", "status", "publisher") if fields.get(key))
     attribution = f"> {meta}".rstrip()
+    if missing_pagination(fields):
+        attribution += " · 旧快照分页尚未核齐，仅供定位。引用请查原件。"
     return "\n".join(header) + f"\n\n# {fields['title']}\n\n{attribution}\n\n{body}\n"
 
 
@@ -906,7 +925,7 @@ def changed_body(current: dict, incoming: dict) -> bool:
 
 def missing_pagination(record: dict) -> bool:
     """Only retry a legacy first page when its ID still appears in the public listing."""
-    count = record.get("clauses", 0)
+    count = int(record.get("clauses") or 0)
     return not record.get("pages") and (count > 20 or count == 20 and record.get("channel") in ("direct", "reader"))
 
 
@@ -1120,6 +1139,8 @@ def update(archive: Archive, fetcher: Fetcher, *, limit: int = 0, refresh_meta: 
                         fields[name] = old[name]
             if old.get("quality") == "扫描转录":
                 fields.setdefault("quality", old["quality"])
+        check_attribution(fields, document.body)
+        apply_issuer_page(fields)
         fields["channel"] = fetcher.used
         fields["chars"] = len(document.body)
         fetched.append((fields, document.body))

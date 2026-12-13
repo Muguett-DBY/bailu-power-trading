@@ -152,6 +152,12 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(listing.rows[0]["publisher"], "山东电力交易中心")
         indexed = row("SD-SDPX-DISC-2026-001", publisher="条文 9 条")
         self.assertEqual(parse_listing(listing_html([indexed])).rows[0]["publisher"], "")
+        numbered = row("SD-NOTICE", title="签约安排", publisher="鲁监能市场规〔2026〕27号")
+        self.assertEqual(parse_listing(listing_html([numbered])).rows[0]["publisher"], "")
+        html = document_html({**numbered, "body": "按照《市场规则》（鲁监能市场规〔2026〕27号）开展签约。"})
+        html = html.replace("<dd>无</dd>", "<dd>鲁监能市场规〔2026〕27号</dd>")
+        document = parse_document(html, numbered["id"])
+        self.assertEqual((document.fields["publisher"], document.fields["doc_no"]), ("", ""))
 
         document = parse_document(document_html({**row("SD-SDPX-DISC-2026-003"), "body": "第一条 正文"}), "SD-SDPX-DISC-2026-003")
         self.assertEqual(document.fields["title"], "文件 SD-SDPX-DISC-2026-003")
@@ -352,6 +358,9 @@ class UpdateTests(ArchiveCase):
         self.assertIsNone(document_page("<h1>通知</h1>" + cards, key, 1))
         whole, pages, size = document_page("<h1>通知</h1><span>条文：20 条</span>" + cards, key, 1)
         self.assertEqual((pages, size, whole.fields["pages"]), (1, 20, 1))
+        self.assertNotIn("分页尚未核齐", render_document(whole.fields, whole.body))
+        legacy = dict(whole.fields, channel="reader", pages=None)
+        self.assertIn("分页尚未核齐", render_document(legacy, whole.body))
         site = self.site(extra=["SD-NEW"])
         site.pages["/doc/SD-NEW"] = ('<h1>公告</h1><span>条文：30 条 / 3 章</span>'
                                       '<article class="unit-card"><div class="u-text">第一条</div></article>')
@@ -765,8 +774,7 @@ class UpdateTests(ArchiveCase):
 
 
     def test_fail_on_stale_returns_a_distinct_exit_code(self):
-        import ecnote_sync
-        module = __import__("ecnote_sync")
+        import ecnote_sync as module
         original = module.Fetcher
         site = self.site(extra=["SD-SDPX-DISC-2026-099"])
         module.Fetcher = lambda **kwargs: self.fetcher(site)

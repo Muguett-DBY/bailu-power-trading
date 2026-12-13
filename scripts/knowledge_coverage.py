@@ -35,6 +35,7 @@ WARNING_LABELS = {
     "ecnote_extraction_damage": "快照正文存在提取乱码",
     "ecnote_original_only": "快照缺少可引用的原文或关键参数",
     "ecnote_missing_status": "快照未标注状态",
+    "ecnote_edition_conflict": "快照把正文列明同时废止的文号标为本件文号，版本冲突",
     "ecnote_low_quality": "收录站已标记低质文本",
     "ecnote_scan": "扫描转录可能错字错数，引用请核对发布机关原件",
     "ecnote_title_clipped": "收录标题被截短，全称待核",
@@ -119,6 +120,11 @@ def transcription_warnings(header, text):
         yield "ecnote_consultation"
     if header.get("quality") == "扫描转录" or "OCR 文本，可能有误" in text:
         yield "ecnote_scan"
+    number = header.get("doc_no", "")
+    if number and number != "无" and "同时废止" in text:
+        code, body = fold(number), fold(archive_payload(text))
+        if code + "]同时废止" in body or code + "同时废止" in body:
+            yield "ecnote_edition_conflict"
     if title.endswith(("...", "…")):
         yield "ecnote_title_clipped"
 
@@ -411,7 +417,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
         warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
         "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number", "ecnote_title_clipped",
-        "ecnote_consultation"}.intersection(warnings):
+        "ecnote_consultation", "ecnote_edition_conflict"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"
