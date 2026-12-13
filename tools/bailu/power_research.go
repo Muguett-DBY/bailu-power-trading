@@ -372,7 +372,7 @@ var (
 	// long sentence can go and the others stay.
 	sentenceEnd   = regexp.MustCompile(`[^。！？!?；;\n]*[。！？!?；;]?`)
 	clockMark     = regexp.MustCompile(`\d{1,2}:\d{2}(?::\d{2})?`)
-	provisionMark = regexp.MustCompile(`第[零〇一二三四五六七八九十百两0-9]+[条章]`)
+	provisionMark = regexp.MustCompile(`第[零〇○一二三四五六七八九十百两0-9]+[条章]`)
 	// documentNumber cites a document by its number: 发改能源规〔2023〕1217号, 976号, 136号文.
 	documentNumber = regexp.MustCompile(`〔[0-9]{4}〕\s*[0-9]+\s*号|[0-9]{1,4}\s*号文?`)
 	// hanMonth and dashMonth name a month by its year, as a sentence writes it
@@ -525,7 +525,7 @@ func numeralValue(text string) (int, bool) {
 	if value, err := strconv.Atoi(text); err == nil {
 		return value, true
 	}
-	digits := map[rune]int{'零': 0, '〇': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+	digits := map[rune]int{'零': 0, '〇': 0, '○': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
 	total, current := 0, 0
 	for _, r := range text {
 		switch r {
@@ -540,7 +540,7 @@ func numeralValue(text string) (int, bool) {
 			if !found {
 				return 0, false
 			}
-			current = digit
+			current = current*10 + digit // Some rules print 第一○三条 instead of 第一百零三条.
 		}
 	}
 	return total + current, text != ""

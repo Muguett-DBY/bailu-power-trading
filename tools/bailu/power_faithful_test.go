@@ -16,6 +16,8 @@ func TestAProvisionNoSourceCitesIsRemoved(t *testing.T) {
 		{"这是第38条的要求 [1]。", ""},
 		{"这是第三十七条的要求 [1]。", "37条"},
 		{"这是第一百〇三条的要求。", "103条"},
+		{"这是第一○三条的要求。", "103条"},
+		{"这是第一四三条的要求。", "143条"},
 	} {
 		if got := strings.Join(foreignNumbers(c.answer, material), ","); got != c.want {
 			t.Errorf("foreignNumbers(%q) = %q, want %q", c.answer, got, c.want)

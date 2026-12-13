@@ -236,13 +236,13 @@ func extractDoc(path string) ([]docPage, error) {
 
 var (
 	pageFooter   = regexp.MustCompile(`(?m)^\s*[—–-]+\s*\d+\s*[—–-]+\s*$`)
-	articleStart = regexp.MustCompile(`^(?:第[一二三四五六七八九十百零〇\d]+条|（[一二三四五六七八九十]+）)`)
-	provision    = regexp.MustCompile(`^第[一二三四五六七八九十百零〇\d]+条`)
+	articleStart = regexp.MustCompile(`^(?:第[一二三四五六七八九十百零〇○\d]+条|（[一二三四五六七八九十]+）)`)
+	provision    = regexp.MustCompile(`^第[一二三四五六七八九十百零〇○\d]+条`)
 	// numberedItem opens an entry of a numbered list, as a glossary is set out.
 	numberedItem = regexp.MustCompile(`^(\d{1,3})(?:[．、]|\.[^\d.\r\n][^：:\r\n]{0,40}[：:])`)
 	// entryAfterStop is a provision or a numbered entry that follows a full
 	// stop: "……的增量。8．分区边际电价……", "……出清。第三十九条……".
-	entryAfterStop = regexp.MustCompile(`([。；;？])\s*((?:第[一二三四五六七八九十百零〇\d]+条|\d{1,3}[．、]))`)
+	entryAfterStop = regexp.MustCompile(`([。；;？])\s*((?:第[一二三四五六七八九十百零〇○\d]+条|\d{1,3}[．、]))`)
 	// leader is the dotted line of a table of contents, which says nothing.
 	leader = regexp.MustCompile(`[.．…·]{6,}`)
 )

@@ -106,7 +106,7 @@ class Entry(NamedTuple):
         return self.root / self.key if self.source == "official" else self.root / "docs" / f"{self.key}.md"
 
 
-PRINT_HEADING = re.compile(r"^(?:第[零〇一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
+PRINT_HEADING = re.compile(r"^(?:第[零〇○一二三四五六七八九十百千0-9]+[章节条]|[（(][一二三四五六七八九十0-9]+[）)]|[①-⑳])")
 IMPRINT = re.compile(r"^(?:(?:信息属性|信息公开选项|抄送)[：:]|[\u4e00-\u9fff]{2,40}(?:办公室|综合处|监管局)20\d\d年\d{1,2}月\d{1,2}日印发)")
 PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")

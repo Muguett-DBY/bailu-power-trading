@@ -492,6 +492,13 @@ class LookupTest(unittest.TestCase):
         self.assertTrue(local["scanned_bodies"])
         self.assertTrue(any(hit["source"] == "official" and "山东" in hit["region"] for hit in local["results"]))
 
+    def test_digit_by_digit_articles_keep_the_printed_heading(self):
+        text = "## PDF 第 3 页\n第一○二条 前文。\n第一○三条 限值。\n第一〇四条 下条。"
+        blocks = lookup.article_blocks(lookup.passages(text))
+        self.assertEqual(list(blocks), [lookup.fold(f"第{i}条") for i in range(102, 105)])
+        self.assertEqual(blocks["第一百零三条"][0].text, "第一○三条 限值。")
+        self.assertEqual(lookup.fold("第一四三条"), lookup.fold("第143条"))
+
     def test_project_policies_accept_the_same_region_and_ordinal_forms(self):
         import project_knowledge as project_index
 

@@ -17,8 +17,10 @@ REGIONS = ("华北", "华中", "华东", "东北", "西北", "南方")
 
 EQUIVALENTS = tuple(zip("〇〔〕【】()（）［］﹝﹞０１２３４５６７８９％．，：／－", "零" + "[]" * 6 + "0123456789%.,:/-"))
 HAS_EQUIVALENT = re.compile("[" + re.escape("".join(char for char, _ in EQUIVALENTS)) + "]")
-ARTICLE = re.compile(r"第([1-9][0-9]{0,3})条")
-ORDINAL = r"第[零〇一二三四五六七八九十百千0-9]{1,10}条"
+# Some printed rules spell 103 as 一○三, not 一百零三. Preserve the heading in quotations.
+DIGIT_LABELS = str.maketrans("零〇○一二三四五六七八九", "000123456789")
+ARTICLE = re.compile(r"第([1-9][0-9]{0,3}|[一二三四五六七八九][零〇○一二三四五六七八九]{1,3})条")
+ORDINAL = r"第[零〇○一二三四五六七八九十百千0-9]{1,10}条"
 ITEM = r"第[零〇一二三四五六七八九十百千0-9]{1,10}项"
 CITATION = "(?:" + ORDINAL + "|" + ITEM + ")"
 SECTION = r"[1-9]\d?(?:\.[1-9]\d?){1,5}"
@@ -35,6 +37,8 @@ PLAIN_HAN = re.compile(r"(?!.*[零一二三四五六七八九十百千])[\u4e00-
 def article(match):
     """Normalize user shorthand such as 第98条 to the printed legal ordinal."""
     number = match[1]
+    if not number.isascii():
+        number = number.translate(DIGIT_LABELS)
     label = ""
     for position, digit in enumerate(number):
         if digit != "0":

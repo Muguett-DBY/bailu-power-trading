@@ -263,10 +263,10 @@ func inProvision(document string, opens []opener, sentence, named string) bool {
 }
 
 var (
-	articles         = regexp.MustCompile(`第[零〇一二三四五六七八九十百两0-9]+条`)
-	articleOrChapter = regexp.MustCompile(`第([零〇一二三四五六七八九十百两0-9]+)([条章])`)
+	articles         = regexp.MustCompile(`第[零〇○一二三四五六七八九十百两0-9]+条`)
+	articleOrChapter = regexp.MustCompile(`第([零〇○一二三四五六七八九十百两0-9]+)([条章])`)
 	paragraph        = regexp.MustCompile(`(?:^|[。：])([一二三四五六七八九十百]+)、`)
-	amendedItem      = regexp.MustCompile(`第([零〇一二三四五六七八九十百两0-9]+)项`)
+	amendedItem      = regexp.MustCompile(`第([零〇○一二三四五六七八九十百两0-9]+)项`)
 )
 
 // markers names, in order and by number and kind, every provision a stretch of
