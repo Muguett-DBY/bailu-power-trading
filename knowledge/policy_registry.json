@@ -614,14 +614,41 @@
       "issued_on": "2025-11-21",
       "published_on": "2025-11-27",
       "effective_on": "2026-01-01",
-      "checked_on": "2026-12-12",
+      "checked_on": "2026-12-14",
       "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/t20251127_1401964_ext.html",
       "basis": "第二十四条载明实施日期和十年有效期。1490号有四个附件，实施日期须按附件分别判断。",
       "article_count": 24,
       "local_document": "国家/发改价格规〔2025〕1490号-跨省跨区专项工程输电价格定价办法.md",
       "review_on": "2036-01-01",
       "review_note": "已到按施行日期与10年有效期推算的复核节点，须查续行或替代文件。",
-      "attachment_no": 4
+      "attachment_no": 4,
+      "related": [
+        "cn-tariff-2021-1455"
+      ]
+    },
+    {
+      "id": "cn-tariff-2021-1455",
+      "title": "跨省跨区专项工程输电价格定价办法",
+      "province": "国家",
+      "category": "输配电价",
+      "number": "发改价格规〔2021〕1455号",
+      "issuer": "国家发展改革委",
+      "issued_on": "2021-10-14",
+      "published_on": "2021-10-15",
+      "effective_on": "2021-10-15",
+      "repealed_on": "2026-01-01",
+      "checked_on": "2026-12-14",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202110/t20211015_1299846.html",
+      "evidence_url": "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202511/P020251127364890979771.pdf",
+      "basis": "原办法第二十六条规定自发布之日起实施。发改价格规〔2025〕1490号附件4第二十四条规定自2026年1月1日起实施并同时废止1455号。收录页目录与条文版本有冲突，按业务日查发布机关原件。",
+      "article_count": 26,
+      "local_document": "国家/发改价格规〔2021〕1455号-跨省跨区专项工程输电价格定价办法.md",
+      "archive_ids": [
+        "CN-CNPX-MEAS-2021-111"
+      ],
+      "related": [
+        "cn-tariff-2025-1490-dedicated"
+      ]
     },
     {
       "id": "cn-retail-2026-draft",
