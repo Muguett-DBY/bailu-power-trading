@@ -10,7 +10,7 @@ license: Complete terms in LICENSE.txt
 
 This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript libraries, and detailed examples, see REFERENCE.md. If you need to fill out a PDF form, read FORMS.md and follow its instructions.
 
-The framework's base office environment includes `pypdf`. For auxiliary libraries and scripts, use `uv run --project office --locked --extra pdf-tools python <script> ...` from the framework directory. PDF rasterization and OCR also need Poppler and Tesseract installed in the host.
+The framework's base office environment includes `pypdf`. For auxiliary libraries and scripts, use `uv run --project office --locked --extra pdf-tools python <script> ...` from the framework directory. To inspect PDF physical pages 2–3, run `uv run --project office --locked --extra pdf-tools python skills/office/pdf/scripts/convert_pdf_to_images.py input.pdf output --start 2 --limit 2 --max-dim 1800`. It uses PDFium in-process, keeps the original page numbers, and writes only the requested images to a new output location. Read both the labels and the values on the page. Use host vision or OCR for scans and confirm digits against the image. Tesseract is optional.
 
 ## Quick Start
 
@@ -236,19 +236,11 @@ pdftk input.pdf rotate 1east output rotated.pdf
 ```python
 # Use the framework office environment with the pdf-tools extra.
 import pytesseract
-from pdf2image import convert_from_path
+from PIL import Image
 
-# Convert PDF to images
-images = convert_from_path('scanned.pdf')
-
-# OCR each page
-text = ""
-for i, image in enumerate(images):
-    text += f"Page {i+1}:\n"
-    text += pytesseract.image_to_string(image)
-    text += "\n\n"
-
-print(text)
+# After exporting the relevant physical page, use installed language data.
+with Image.open("output/page_2.png") as page:
+    print(pytesseract.image_to_string(page, lang="chi_sim+eng"))
 ```
 
 ### Add Watermark

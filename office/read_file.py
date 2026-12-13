@@ -395,6 +395,8 @@ def main():
             result = READERS[suffix](args.input, args.start, args.limit, args.sheet)
     except (KeyError, ValueError) as error:
         parser.error(str(error))
+    if suffix == ".pdf" and any(not page["text"].strip() for page in result["pages"]):
+        result["notice"] = "部分页没有文字层。用 PDF 技能的 convert_pdf_to_images.py 按 --start 和 --limit 导出原页核对。"
     print(json.dumps({"file": str(args.input)} | result, ensure_ascii=False, default=str))
 
 

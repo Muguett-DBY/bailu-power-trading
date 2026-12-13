@@ -45,9 +45,9 @@ documents = [
     { name = "pillow" },
 ]
 pdf-tools = [
-    { name = "pdf2image" },
     { name = "pdfplumber" },
     { name = "pillow" },
+    { name = "pypdfium2" },
     { name = "pytesseract" },
     { name = "reportlab" },
 ]
@@ -66,11 +66,11 @@ requires-dist = [
     { name = "markitdown", extras = ["xls", "xlsx"], marker = "extra == 'spreadsheet-tools'", specifier = ">=0.1,<1" },
     { name = "openpyxl", specifier = ">=3.1,<4" },
     { name = "pandas", marker = "extra == 'spreadsheet-tools'", specifier = ">=2.2,<4" },
-    { name = "pdf2image", marker = "extra == 'pdf-tools'", specifier = ">=1.17,<2" },
     { name = "pdfplumber", marker = "extra == 'pdf-tools'", specifier = ">=0.11,<1" },
     { name = "pillow", marker = "extra == 'documents'", specifier = ">=10" },
     { name = "pillow", marker = "extra == 'pdf-tools'", specifier = ">=10" },
     { name = "pypdf", specifier = ">=6,<7" },
+    { name = "pypdfium2", marker = "extra == 'pdf-tools'", specifier = ">=5,<6" },
     { name = "pytesseract", marker = "extra == 'pdf-tools'", specifier = ">=0.3.13,<1" },
     { name = "python-docx", specifier = ">=1.2,<2" },
     { name = "python-pptx", specifier = ">=1,<2" },
@@ -1268,18 +1268,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ff/38/c848754ec307eec5164c5fbfa74ab98e4f2801f5c24614cdfcf0a975d3f2/pandas-3.1.2-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:568c78d6f970e7f7cc95815b8439097f96c36a83e6ac010fa77a090598787b35", size = 12923174, upload-time = "2026-11-30T17:15:10.285Z" },
     { url = "https://files.pythonhosted.org/packages/6e/db/f9f0a97c099f07f7bc9a88deb188670f2d1bfb68ca8b4cd93fa90d2ccda6/pandas-3.1.2-cp315-cp315t-win_amd64.whl", hash = "sha256:18cf3e93b3a992800cffe3000628ca6fdf636aed577f7e972871b7a5750c918a", size = 11211869, upload-time = "2026-11-30T17:15:13.321Z" },
     { url = "https://files.pythonhosted.org/packages/53/d0/fb6a3def92ab15333b7755e1a5e637a9b9aa8683ed7a29b59fd14d490b38/pandas-3.1.2-cp315-cp315t-win_arm64.whl", hash = "sha256:677cb21de2defd3a4f14096e6a04280a8687bcef91a1b18338508178a78ca338", size = 10616613, upload-time = "2026-11-30T17:15:16.113Z" },
-]
-
-[[package]]
-name = "pdf2image"
-version = "1.17.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pillow" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/8e/d9244ea63c6d339e6d9b8d742d2d9e74374e5e38f4637634917658fd01ac/pdf2image-1.17.1.tar.gz", hash = "sha256:8b78401a5536f794da666a1f4002befc2d5898bd4c14b819a05cca16865425c8", size = 13065, upload-time = "2026-11-26T18:48:48.564Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/ef/04d01506cacea8e43891fe6d5f2ebe85336c5b56950cf1c2635ac836523b/pdf2image-1.17.1-py3-none-any.whl", hash = "sha256:d6afb16cf8558f494ec92142ab6ca03dff4f646faca5d7951af3412aa5c731f8", size = 11795, upload-time = "2026-11-26T18:48:47.645Z" },
 ]
 
 [[package]]

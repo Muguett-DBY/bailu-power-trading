@@ -591,14 +591,13 @@ qpdf --replace-input corrupted.pdf
 ```python
 # Fallback to OCR for scanned PDFs
 import pytesseract
-from pdf2image import convert_from_path
+from PIL import Image
 
-def extract_text_with_ocr(pdf_path):
-    images = convert_from_path(pdf_path)
-    text = ""
-    for i, image in enumerate(images):
-        text += pytesseract.image_to_string(image)
-    return text
+# Pass the page paths returned by scripts/convert_pdf_to_images.py.
+def extract_text_with_ocr(pages, lang="chi_sim+eng"):
+    for page in pages:
+        with Image.open(page["image"]) as image:
+            yield page["page"], pytesseract.image_to_string(image, lang=lang)
 ```
 
 ## License Information
