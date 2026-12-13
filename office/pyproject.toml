@@ -8,6 +8,7 @@ dependencies = [
     "python-pptx>=1,<2",
     "pypdf>=6,<7",
     "defusedxml>=0.7,<1",
+    "wps2md>=0.3,<0.4",
 ]
 
 [project.optional-dependencies]

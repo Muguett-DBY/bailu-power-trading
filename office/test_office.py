@@ -67,8 +67,10 @@ class OfficeTest(unittest.TestCase):
             book.active["D6"] = "零售套餐"
             book.save(src / "电量.xlsx")
             doc = Document()
-            doc.add_paragraph("第一段")
+            doc.add_paragraph("售电公司资质")
             doc.add_paragraph("分时电价")
+            doc.add_paragraph("发电企业统一打包")
+            doc.add_paragraph("售电公司合同统一打包，第 20 条")
             doc.save(src / "合同.docx")
             deck = Presentation()
             slide = deck.slides.add_slide(deck.slide_layouts[0])
@@ -91,9 +93,29 @@ class OfficeTest(unittest.TestCase):
             for query, location in (("零售套餐", "第 6 行"), ("分时电价", "第 2 块"), ("调峰辅助服务", "第 1 张备注"),
                                     ("谷段浮动比例", "第 2 页")):
                 self.assertIn(location, run("search", query)[0]["location"])
+            for query in ("售电公司 统一打包", "统一打包 售电公司", "第20条 售电公司", "合同 统一打包"):
+                self.assertIn("第 4 块", run("search", query)[0]["location"])
+            self.assertIn("须核对全文", run("search", "资质", "分时电价")[0]["location"])
             self.assertEqual(run("search", "未公布"), [])
             self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 4)
             self.assertEqual(run("verify", "--summary"), {"verified": 4, "issues": []})
+
+    def test_legacy_word_locators_use_paragraphs_and_respect_the_actual_container(self):
+        from types import SimpleNamespace
+        parts = [SimpleNamespace(text="公告", in_table=False), SimpleNamespace(text="挂牌交易", in_table=True)]
+        with patch("wps2md.parse", return_value=SimpleNamespace(paragraphs=parts)):
+            text, state = read_file.document_text(b"sample", ".wps", 400)
+            self.assertIn("【旧格式第 2 段 · 表格 · 须核原件】挂牌交易", text)
+            self.assertEqual(state, "full")
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Document()
+            doc.add_paragraph("月内交易")
+            src = Path(tmp) / "通知.wps"
+            doc.save(src)
+            self.assertEqual(read_file.legacy_word(src, 1, 1, None)["blocks"][0]["text"], "月内交易")
+            self.assertEqual(read_file.document_text(src.read_bytes(), ".wps", 400)[0], "【第 1 块】月内交易\n")
+        with self.assertRaisesRegex(ValueError, "DOC/WPS"):
+            read_file.document_text(b"invalid", ".doc", 100)
 
     def test_monthly_reconciliation_decimal_units_union_and_formula_evidence(self):
         spec = reconcile.load_spec(reconcile.DEFAULT_SPEC)

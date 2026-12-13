@@ -30,7 +30,6 @@ STORE_LABEL = "项目知识库"
 KINDS = ("policy", "knowledge")
 TEXT_FORMATS = {".md", ".txt", ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm"}
 DOCUMENT_FORMATS = {".pdf", ".docx", ".doc", ".wps", ".ofd", ".xlsx", ".pptx"}
-EXTRACTABLE = {".pdf", ".ofd", ".docx", ".xlsx", ".pptx"}
 SUPPORTED = TEXT_FORMATS | DOCUMENT_FORMATS
 CONTENT_TYPES = {
     "text/html": ".html", "application/xhtml+xml": ".html", "text/plain": ".txt",
@@ -40,6 +39,7 @@ CONTENT_TYPES = {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
     "application/msword": ".doc", "application/ofd": ".ofd",
+    "application/kswps": ".wps", "application/vnd.kswps": ".wps",
 }
 MAX_TEXT_CHARS = 2_000_000
 IGNORE = "# Project-owned source material, excluded from Git by default.\n*\n!.gitignore\n"
@@ -102,6 +102,8 @@ def file_format(filename: str, data: bytes, media_type: str) -> str:
         except BadZipFile as exc:
             raise ValueError("下载内容不是完整的办公文件") from exc
     detected = CONTENT_TYPES.get(media_type)
+    if detected in (".doc", ".wps") and suffix in (".doc", ".wps"):
+        return suffix
     if detected and not (detected == ".txt" and suffix in TEXT_FORMATS):
         suffix = detected
     if suffix not in SUPPORTED:
@@ -129,7 +131,7 @@ def verify_original(store: Path, record: dict) -> Path:
 
 
 def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: str | None, *, extract=False) -> None:
-    if extract and suffix in EXTRACTABLE:
+    if extract and suffix in DOCUMENT_FORMATS:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "office"))
         try:
             from read_file import document_text
@@ -180,7 +182,7 @@ def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256:
     except FileNotFoundError:
         same_original = False
     text_index = folder / "text.txt"
-    upgrade = extract and original.suffix in EXTRACTABLE and not record.get("extractor")
+    upgrade = extract and original.suffix in DOCUMENT_FORMATS and not record.get("extractor")
     if record["indexing"] == "metadata" and same_original and not upgrade:
         return {"status": "already_imported", **record}
     if same_original and record.get("text_sha256"):
@@ -408,10 +410,17 @@ def collect_matches(store, record, groups, matches, issues, checked):
             issues[i].append(f"{record['id']} {error}")
         return
     checked.add(record["id"])
-    offsets = match_offsets(content, (missing for _, missing in needed))
+    offsets = match_offsets(content, (missing for _, missing in needed), prefer=[groups[i] for i, _ in needed])
     for (i, missing), at in zip(needed, offsets):
         if at >= 0:
-            matches[i].append((len(groups[i]) - len(missing), excerpt_record(record, content, at)))
+            hit = excerpt_record(record, content, at)
+            score = len(groups[i]) - len(missing)
+            if len(missing) > 1:
+                excerpt = fold(hit["excerpt"])
+                if not all(term_offset(excerpt, term) >= 0 for term in missing):
+                    hit["location"] = (hit.get("location", "") + " · 摘录仅含部分检索词，须核对全文").lstrip(" ·")
+                    score = -1
+            matches[i].append((score, hit))
 
 
 def find_sources_many(store, groups, *, region="", kind=None, limit=0):
@@ -477,7 +486,7 @@ def main() -> int:
     add.add_argument("--kind", choices=KINDS, default="knowledge")
     add.add_argument("--title", default="")
     add.add_argument("--region", default="")
-    add.add_argument("--extract", action="store_true", help="用办公环境提取 PDF、OFD、DOCX、XLSX、PPTX 正文和位置")
+    add.add_argument("--extract", action="store_true", help="用办公环境提取 PDF、OFD、DOC、WPS、DOCX、XLSX、PPTX 正文和位置")
     add.add_argument("--summary", action="store_true", help="批量导入时仅返回计数和错误")
     add.add_argument("--effective-date", type=lambda value: date.fromisoformat(value).isoformat())
     listing = actions.add_parser("list", help="列出项目资料")

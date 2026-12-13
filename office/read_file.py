@@ -234,6 +234,35 @@ def word(path, start, limit, _):
     return {"blocks": items}
 
 
+LEGACY_NOTICE = "旧格式按正文顺序转录。表格、域代码、修订及自动编号可能与版面不同，引用前核原件。"
+
+
+def legacy_blocks(data):
+    from struct import error as StructError
+    from wps2md import parse, WpsParseError
+
+    try:
+        doc = parse(data)
+    except (WpsParseError, OSError, StructError) as exc:
+        raise ValueError("无法提取 DOC/WPS，请确认是未加密的 Word 二进制格式，或另存为 DOCX。") from exc
+    if doc.paragraphs:
+        for index, part in enumerate(doc.paragraphs, 1):
+            yield index, part.text, part.in_table
+    else:
+        for index, line in enumerate(doc.main_text.splitlines(), 1):
+            yield index, line, False
+
+
+def legacy_word(path, start, limit, _):
+    data = path.read_bytes()
+    if data.startswith(b"PK\x03\x04"):
+        return word(BytesIO(data), start, limit, None)
+    blocks = islice(legacy_blocks(data), start-1, start-1+limit)
+    return {"notice": LEGACY_NOTICE, "blocks": [
+        {"block": i, "text": text, "in_table": table} for i, text, table in blocks
+    ]}
+
+
 def slide_items(shapes):
     for shape in shapes:
         if shape.has_text_frame:
@@ -259,11 +288,21 @@ def slides(path, start, limit, _):
     return {"slide_count": len(deck.slides), "slides": slides}
 
 
-READERS = {".pdf": pdf, ".ofd": ofd, ".xlsx": excel, ".xlsm": excel, ".docx": word, ".pptx": slides}
+READERS = {".pdf": pdf, ".ofd": ofd, ".xlsx": excel, ".xlsm": excel,
+           ".doc": legacy_word, ".wps": legacy_word, ".docx": word, ".pptx": slides}
 
 
 def document_fragments(stream, suffix):
     """Yield positions with visible text. Do not materialize whole sheets or run formulas."""
+    if suffix in (".doc", ".wps"):
+        data = stream.getvalue()
+        if data.startswith(b"PK\x03\x04"):
+            suffix = ".docx"
+        else:
+            for index, text, table in legacy_blocks(data):
+                marker = " · 表格" if table else ""
+                yield f"旧格式第 {index} 段{marker} · 须核原件", text
+            return
     if suffix == ".pdf":
         from pypdf import PdfReader
 

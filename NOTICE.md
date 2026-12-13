@@ -43,6 +43,10 @@ Copyright 2026 GreenFlex contributors
 
 参考实现的依赖列在 `tools/bailu/go.mod` 中，按各自仓库的许可证使用。项目部署不需要安装这些 Go 模块。
 
+## 办公文档读取 / Document readers
+
+旧式 Word 二进制文件的正文提取使用 [wps2md](https://github.com/listeng/wps2md)（MIT）及其依赖 [olefile](https://github.com/decalage2/olefile)。由 uv 按 `office/uv.lock` 安装，框架不分发这两个库的代码。
+
 ## 分析层依赖的 Python 库 / Python libraries of the analysis layer
 
 `analysis/` 用到 pandas、numpy 和 matplotlib（都是 BSD 风格的许可），由 uv 装在项目的 `analysis/.venv` 里，不随本框架分发。

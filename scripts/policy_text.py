@@ -45,7 +45,11 @@ def article(match):
 
 
 def fold(value):
-    text = "".join(value.split()).casefold()
+    return fold_symbols("".join(value.split()))
+
+
+def fold_symbols(value):
+    text = value.casefold()
     # Short catalogue fields are usually clean. For long Chinese texts, replace
     # known variants directly rather than normalizing every Unicode code point.
     if len(text) >= 512 or HAS_EQUIVALENT.search(text):
@@ -110,30 +114,65 @@ def region_name(region):
     return re.sub(r"(?<=..)(?:省|市|自治区)$", "", region)
 
 
-def term_offset(text, term):
-    at = text.find(term)
+def term_offset(text, term, start=0):
+    at = text.find(term, start)
     if at > 0 and SHORT_NUMBER.fullmatch(term):
         while at > 0 and text[at - 1].isdigit():
             at = text.find(term, at + 1)
     return at
 
 
-def match_offsets(text, groups):
-    """Keep the fast path for literal matches and normalize only once per source."""
+def same_line_offset(text, terms):
+    """Advance only terms behind the latest matching paragraph."""
+    positions = [term_offset(text, term) for term in terms]
+    while (first := min(positions)) >= 0:
+        last = max(positions)
+        start = text.rfind("\n", first, last) + 1
+        if not start:
+            return first
+        for i, at in enumerate(positions):
+            if at < start:
+                positions[i] = term_offset(text, terms[i], start)
+    return -1
+
+
+def match_offsets(text, groups, *, prefer=None):
+    """Keep literal matches fast. Only format once for all the remaining groups."""
     groups = list(groups)
     plain = all(PLAIN_HAN.fullmatch(t) for group in groups for t in group)
     raw = text if plain else text.casefold()
-    compact = None
-    for terms in groups:
-        if (at := term_offset(raw, terms[0])) >= 0 and all(term_offset(raw, term) >= 0 for term in terms[1:]):
+    compact = lines = None
+    for i, terms in enumerate(groups):
+        # A participant may also appear in the filename. Prefer an explicit
+        # reference in the paragraph over a hit inferred from that filename.
+        if prefer and len(prefer[i]) > len(terms):
+            joint = same_line_offset(raw, prefer[i])
+            if joint >= 0:
+                yield joint
+                continue
+        at = term_offset(raw, terms[0]) if len(terms) == 1 else same_line_offset(raw, terms)
+        if at >= 0:
             yield at
             continue
+        if len(terms) > 1:
+            if lines is None:
+                lines = "\n".join("".join(line.split()) for line in text.split("\n"))
+                if not plain:
+                    lines = fold_symbols(lines)
+            joint = same_line_offset(lines, terms)
+            if joint >= 0:
+                yield original_offset(text, joint - lines.count("\n", 0, joint))
+                continue
         if compact is None:
-            compact = "".join(text.split()) if plain else fold(text)
-        if (at := term_offset(compact, terms[0])) >= 0 and all(term_offset(compact, term) >= 0 for term in terms[1:]):
-            yield original_offset(text, at)
-        else:
+            if lines is not None:
+                compact = lines.replace("\n", "")
+            else:
+                compact = "".join(text.split()) if plain else fold(text)
+        at = term_offset(compact, terms[0])
+        if at < 0 or any(term_offset(compact, term) < 0 for term in terms[1:]):
             yield -1
+        else:
+            yield original_offset(text, at)
 
 
 def original_offset(text, offset):

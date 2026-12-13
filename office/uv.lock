@@ -36,6 +36,7 @@ dependencies = [
     { name = "pypdf" },
     { name = "python-docx" },
     { name = "python-pptx" },
+    { name = "wps2md" },
 ]
 
 [package.optional-dependencies]
@@ -74,6 +75,7 @@ requires-dist = [
     { name = "python-docx", specifier = ">=1.2,<2" },
     { name = "python-pptx", specifier = ">=1,<2" },
     { name = "reportlab", marker = "extra == 'pdf-tools'", specifier = ">=4,<5" },
+    { name = "wps2md", specifier = ">=0.3,<0.4" },
 ]
 provides-extras = ["documents", "pdf-tools", "spreadsheet-tools"]
 
@@ -980,6 +982,15 @@ wheels = [
 ]
 
 [[package]]
+name = "olefile"
+version = "0.47"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/1b/077b508e3e500e1629d366249c3ccb32f95e50258b231705c09e3c7a4366/olefile-0.47.zip", hash = "sha256:599383381a0bf3dfbd932ca0ca6515acd174ed48870cbf7fee123d698c192c1c", size = 112240, upload-time = "2023-12-01T16:22:53.025Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/17/d3/b64c356a907242d719fc668b71befd73324e47ab46c8ebbbede252c154b2/olefile-0.47-py2.py3-none-any.whl", hash = "sha256:543c7da2a7adadf21214938bb79c83ea12b473a4b6ee4ad4bf854e7715e13d1f", size = 114565, upload-time = "2023-12-01T16:22:51.518Z" },
+]
+
+[[package]]
 name = "onnxruntime"
 version = "1.23.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1718,6 +1729,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "wps2md"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "olefile" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d2/21/6bfd6e4ef3fcab2744cf6dc40cfa04be68c69c45586f2913e92b26f1fb43/wps2md-0.3.0.tar.gz", hash = "sha256:db2b862a3b194e9a7e265f078b57461ecbf8acd133d3e4b9ff37044db67fbe45", size = 239919, upload-time = "2026-05-22T06:11:50.351Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/86/68/56b4c710f59d54bd5970782bd1e8fa915cc9df305a597a7f7d0956a765e6/wps2md-0.3.0-py3-none-any.whl", hash = "sha256:613c3ccf75a244eaf022ea9750787374ab14df28521d187833e8bd28f739e775", size = 10462, upload-time = "2026-05-22T06:11:52.187Z" },
 ]
 
 [[package]]
