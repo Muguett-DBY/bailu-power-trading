@@ -335,6 +335,41 @@ class DeskTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "至少一项大于零"):
             self.run_book(data, "tj-retail")
 
+    def test_hourly_green_splits_either_side_before_settling_each_contract(self):
+        data = province_examples.hourly_green()
+        out = self.run_book(data, "tj-hourly", "成交.xlsx")
+        self.assertEqual([out.summary[key] for key in ("合同电量(MWh)", "环境核量(MWh)", "环境价值(元)",
+                                                      "发电赔用户(元)", "用户赔发电(元)")], [48, 42, 259, 12, 7])
+        first = out.sheets["逐时核对"][1]
+        self.assertEqual(first[6:12], (6, 3, 3, 3, 3, 3))
+        self.assertEqual(first[15:17], (6, 6))
+        self.assertEqual(out.highlights["已核单笔最大缺口"]["计量行"], ["逐时计量!2", "逐时计量!4"])
+        data["逐时计量"].pop()
+        partial = self.run_book(data, "tj-hourly")
+        self.assertNotIn("环境核量(MWh)", partial.summary)
+        self.assertEqual(partial.sheets["计量缺口"][1][1:], ("19:00", "用电", "B", 4))
+        data["逐时计量"].append(data["逐时计量"][1])
+        with self.assertRaisesRegex(ValueError, "计量重复"):
+            self.run_book(data, "tj-hourly")
+
+    def test_hourly_green_prorates_across_months_before_rounding(self):
+        data = province_examples.hourly_green()
+        data["小时合同"][1:] = [("H1", "甲", "风场", "A", "2026-11-30", "2026-12-02", "否", 9, 2, "回执1")]
+        data["分时成交"][1:] = [("H1", i, int(i == 24)) for i in range(1, 25)]
+        data["逐时计量"] = [("交割日", "时段", "侧", "编号", "电量(kWh)"),
+                        *((f"2026-12-0{day}", "24:00", side, who, 400)
+                          for day in (1, 2) for side, who in (("发电", "甲"), ("用电", "A")))]
+        out = self.run_book(data, "tj-hourly")
+        self.assertEqual(out.summary["环境价值(元)"], 6)
+        self.assertEqual(out.summary["环境核量(MWh)"], D("0.666666666667"))
+        self.assertEqual(out.alerts[0][2], "取整尾差")
+        data["分时成交"].pop()
+        with self.assertRaisesRegex(ValueError, "24:00"):
+            self.run_book(data, "tj-hourly")
+        data["小时合同"][1] = (*data["小时合同"][1][:6], "是", 9, 2, "回执1")
+        with self.assertRaisesRegex(ValueError, "第五条"):
+            self.run_book(data, "tj-hourly")
+
     def test_mechanism_deductions_and_green_double_allocation(self):
         data = province_examples.shandong()
         result = self.run_book(data, "sd-mechanism")

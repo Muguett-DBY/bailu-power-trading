@@ -135,6 +135,26 @@ def shandong():
     }
 
 
+def hourly_green():
+    # Two balanced days, with coincident shortfalls at noon on the first day.
+    first, last = "2026-12-05", "2026-12-06"
+    deals = [("合同号", "发电企业", "项目", "电力用户", "开始日", "结束日", "项目纳入机制",
+              "环境价值单价(元/MWh)", "补偿标准(元/MWh)", "成交回执")]
+    shape = [("合同号", "时段", "周期电量(MWh)")]
+    for code, seller, buyer, price, rate, quantity in (
+            ("H1", "甲", "A", 5, 2, 12), ("H2", "甲", "B", 8, 3, 8), ("H3", "乙", "A", 6, 1, 4)):
+        deals.append((code, seller, "风场" + seller, buyer, first, last, "否", price, rate, "成交-" + code))
+        shape.extend((code, i, quantity if i in (12, 19) else 0) for i in range(1, 25))
+    meters = [("交割日", "时段", "侧", "编号", "电量(MWh)")]
+    for day in (first, last):
+        for slot in (12, 19):
+            change = 0 if day == last else (-1 if slot == 12 else 1)
+            meters.extend([(day, slot, "发电", "甲", 10 + 5 * change), (day, slot, "发电", "乙", 2),
+                           (day, slot, "用电", "A", 8 + 4 * change), (day, slot, "用电", "B", 4)])
+    return {"参数": [("参数", "值"), ("市场", "天津"), ("账期", "2026-12"), ("口径来源", "模拟成交结果和逐时计量")],
+            "小时合同": deals, "分时成交": shape, "逐时计量": meters}
+
+
 def green():
     return {
         "参数": [("参数", "值"), ("市场", "天津"), ("账期", "2027-01"), ("结算口径", "天津套餐"),
