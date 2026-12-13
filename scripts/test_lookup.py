@@ -15,6 +15,32 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_amendment_switches_only_changed_articles_on_effective_day(self):
+        queries = [["甘监能市场〔2025〕212号第" + str(n) + "条"] for n in (38, 41, 42, 88, 89, 52)]
+        before = lookup.lookup_many(LIBRARY, None, queries, day="2026-10-18", limit=1)
+        after = lookup.lookup_many(LIBRARY, None, queries, day="2026-10-19", limit=1)
+        self.assertTrue(all(r["results"][0]["id"] == "gs-medium-2025-212" for r in before))
+        self.assertIn("报装容量", before[3]["results"][0]["excerpt"])
+        rows = [r["results"][0] for r in after]
+        self.assertEqual([r.get("action") for r in rows], ["修订", "修订", "新增", "删除", "修订", None])
+        for row, needle in zip(rows, ("净值为零", "正当理由", "未办理完毕", "删除原文", "8760", "日历天数平均分解至每日的相应时段")):
+            self.assertIn(needle, row["excerpt"])
+        direct = lookup.lookup(LIBRARY, None, [rows[1]["title"], "第41条"], sources=["official"])
+        self.assertEqual(direct["results"][0]["line"], rows[1]["line"])
+        self.assertFalse(lookup.lookup(LIBRARY, None, ["甘肃212号第88条", "报装容量"])["results"])
+
+    def test_regional_annexes_and_introductory_lines(self):
+        data = lookup.lookup_many(LIBRARY, None, [["华中11号附件一第4条"], ["华中35号附件3", "报价"]],
+                                  sources=["official"], region="华中区域", limit=1)
+        curve, bidding = (r["results"][0] for r in data)
+        self.assertEqual((curve["attachment_no"], curve["location"]), (1, "PDF 第 43 页"))
+        self.assertIn("0.8—1.2", curve["excerpt"])
+        self.assertTrue(bidding["attachment_url"].endswith("#page=27"))
+        self.assertFalse(lookup.lookup(LIBRARY, None, ["华中11号附件1第4条"], region="重庆")["results"])
+        rule = lookup.lookup(LIBRARY, None, ["江西省电力中长期市场实施细则第四十九条"])["results"][0]
+        self.assertIn("每日的48时段", rule["excerpt"])
+        self.assertNotIn("第五十条", rule["excerpt"])
+
     def test_related_handbook_topics_keep_place_value_and_citation_constraints(self):
         questions = [["山东零售合同偏差考核算进封顶吗？"], ["请问什么是需求响应"],
                      ["浙江2023年的山东零售封顶费"], ["山东2020年的绿电封顶价是多少"],

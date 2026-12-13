@@ -89,6 +89,8 @@ def query_terms(words):
 
 def region_name(region):
     region = region.strip()
+    if region.endswith("区域") and region[:-2] in REGIONS:
+        return region[:-2]
     if region in ("新疆维吾尔自治区", "宁夏回族自治区", "广西壮族自治区"):
         return region[:2]
     return re.sub(r"(?<=..)(?:省|市|自治区)$", "", region)

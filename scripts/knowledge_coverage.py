@@ -294,6 +294,26 @@ def check_registry(path, archive, library, errors, warnings):
             indices = [tuple(map(int, n.split("."))) for n in SECTION_HEADING.findall(text)]
             if len(indices) != count or indices != sorted(set(indices)):
                 errors.append(f"政策版本 {doc_id} 的分节次序或总数不符，应有 {count} 节")
+        if "amends" in record or "article_changes" in record:
+            parent = records.get(record.get("amends"))
+            if not (parent and record.get("effective_on") and record.get("article_changes")
+                    and parent["province"] == record["province"] and local in library):
+                errors.append(f"修订通知 {doc_id} 应关联同地区原件、施行日期和变更条款")
+                continue
+            lines = (path.parent / "documents" / local).read_text(encoding="utf-8").splitlines()
+            for number, change in record["article_changes"].items():
+                start = change.get("line", 0)
+                end = change.get("through", start)
+                action = change.get("action")
+                label = fold(f"第{number}条")
+                if not (action in {"修订", "新增", "删除"} and 1 <= start <= end <= len(lines)
+                        and label in fold(lines[start - 1])
+                        and (action == "修订" or action in lines[start - 1])):
+                    errors.append(f"修订通知 {doc_id} 的{label}变更类型或定位有误")
+                elif any(line.startswith("原条款") for line in lines[:start]):
+                    marker = next(line for line in reversed(lines[:start]) if line.startswith(("原条款", "修订后条款")))
+                    if marker.startswith("原条款"):
+                        errors.append(f"修订通知 {doc_id} 的{label}误指原条款")
         if bool(record.get("review_on")) != bool(record.get("review_note")):
             errors.append(f"政策版本 {doc_id} 应同时提供复核日期与说明")
         for archive_id in record.get("archive_ids", ()):

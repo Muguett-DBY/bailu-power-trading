@@ -166,13 +166,37 @@ def article_blocks(parts, *, items=False, sections=False):
     return groups
 
 
+ARTICLE_WIDTH = 250
+
+
 def article_excerpt(block):
-    """Keep the first operative paragraph with an introductory line ending in a colon."""
+    """Quote the beginning of one article, carrying the physical page break with it."""
     first = block[0]
-    if (len(block) > 1 and len(first.text) < 100 and first.text.endswith(("：", ":"))
-            and block[1].page == first.page and not first.continuation):
-        first = first._replace(text=first.text + " " + block[1].text)
-    return (first,)
+    if first.continuation or len(first.text) >= 100:
+        return (first,)
+    if not first.page_format:
+        if len(block) > 1 and first.text.endswith(("：", ":")) and block[1].page == first.page:
+            first = first._replace(text=first.text + " " + block[1].text)
+        return (first,)
+    text, boundary = first.text, ()
+    for part in block[1:]:
+        if len(text) >= ARTICLE_WIDTH or "〔图符〕" in part.text or PRINT_FORMULA.match(part.text):
+            text += "…"
+            break
+        if part.page != first.page:
+            if boundary and part.page != boundary[2]:
+                break
+            boundary = boundary or (len(text) + 1, len(first.lower), part.page)
+        if part.continuation:
+            # The next page is already present in this passage and also indexed independently.
+            if boundary:
+                text += " " + part.text[:part.continuation[0]]
+            else:
+                boundary = (len(text) + 1 + part.continuation[0], len(first.lower), part.continuation[2])
+                text += " " + part.text
+            break
+        text += " " + part.text
+    return (first._replace(text=text, continuation=boundary),)
 
 
 def excerpt(text, terms, aliases=(), *, item=None):
@@ -206,7 +230,7 @@ def excerpt(text, terms, aliases=(), *, item=None):
         at = next((m.start() for i, m in enumerate(re.finditer(r"\S", line)) if i == pos), 0)
     width = 160 if page and not unit else 140
     if item is not None and item.get("source") == "official" and any(REFERENCE.fullmatch(t) for t in terms):
-        width = 210
+        width = ARTICLE_WIDTH
     start = max(0, min(at - 34, len(line) - width))
     if item is not None and where.continuation and start + width > where.continuation[0]:
         item["through_page"] = where.continuation[2]
@@ -304,9 +328,10 @@ def date_preferences(records, day):
 def versions(records, terms, region, day, cited):
     by_id = {r["id"]: r for r in records}
     for row in records:
-        if (region and region not in row["province"]) or (cited and row["id"] not in cited):
+        area = row["province"] + "\n" + row.get("market_region", "")
+        if (region and region not in area) or (cited and row["id"] not in cited):
             continue
-        extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], row["province"], *row.get("archive_ids", ()))
+        extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], area, *row.get("archive_ids", ()))
         text = "\n".join(map(fold, (row["title"], *extra)))
         if row["id"] in cited:
             text += "\n" + cited[row["id"]] + "\n" + fold(row["basis"])
@@ -476,6 +501,7 @@ class Library:
             records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
         self.records = records
         self.regions = {r["province"] for r in records}
+        self.regions.update(r["market_region"] for r in records if r.get("market_region"))
         self.by_path = {r["local_document"]: r for r in records if r.get("local_document")}
         self.archive_refs = {r["id"] for r in records if r.get("archive_ids")}
         self.registered = {key: r["id"] for r in records for key in r.get("archive_ids", ())}
@@ -504,6 +530,31 @@ class Library:
 
         self.read_archive = read_archive
         self.verified = verified
+
+    @cached_property
+    def revisions(self):
+        """Resolve each amended article independently. Never renumber untouched articles."""
+        result = {}
+        for row in sorted((r for r in self.records if r.get("amends")), key=lambda r: r["effective_on"]):
+            for number, change in row["article_changes"].items():
+                ordinal = fold(f"第{number}条")
+                result[row["id"], ordinal] = row, change
+                if row["effective_on"] <= (self.day or row["checked_on"]):
+                    result[row["amends"], ordinal] = row, change
+        return result
+
+    def revised_article(self, revision, ordinal, filters):
+        """Use the reviewed lines in the notice, which also quotes the superseded text."""
+        row, change = revision
+        key = row["local_document"]
+        start = change["line"]
+        end = change.get("through", start)
+        block = [p for p in self.printed(self.knowledge / "documents" / key) if start <= p.number <= end]
+        if not block or not all(any(t in part.lower for part in block) for t in filters):
+            return None
+        item = document("official", row["title"], row["province"], row["published_on"], key, None, row["source_url"])
+        item.update(article=ordinal, action=change["action"], amends=row["amends"], _article=(block, filters or [ordinal]))
+        return item
 
     @cached_property
     def citations(self):
@@ -555,7 +606,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
     for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only, official):
         if cache and not region:
             eligible[source][key] = root
-        if region and region not in area:
+        region_group = library.by_path.get(key, {}).get("market_region", "") if source == "official" else ""
+        if region and region not in area and region != region_group:
             continue
         entry = Entry(source, title, area, issued, key, root, url)
         ref = registered.get(key, key)
@@ -565,6 +617,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
             number = fold(number)
             meta = meta.split("\n", 1)[0] + "\n" + number
         base = heading + "\n" + meta + "\n" + area
+        if region_group:
+            base += "\n" + region_group
         for q in queries:
             pinned = ref in q.cited
             if q.cited and not pinned:
@@ -632,13 +686,17 @@ def scan_bodies(bodies, *, library=None, indexed=None):
                 if not ordinal:
                     rest.append((q, terms))
                     continue
+                q.scanned = True
+                filters = [t for t in terms if t != ordinal]
+                if version and (revision := library.revisions.get((version["id"], ordinal))):
+                    if item := library.revised_article(revision, ordinal, filters):
+                        q.results.append((113, item["date"], item))
+                    continue
                 if articles is None:
                     parts = (library.printed(entry.path, sections) if entry.source == "official"
                              else passages(coverage.archive_payload(library.read_archive(entry.path))))
                     articles = article_blocks(parts, items=items, sections=sections)
-                q.scanned = True
                 block = articles.get(ordinal)
-                filters = [t for t in terms if t != ordinal]
                 if not block or not all(any(t in part.lower for part in block) for t in filters):
                     continue
                 item = document(*entry)
@@ -766,6 +824,8 @@ def finish(q, library, limit):
                     item["number"] = version["number"]
                 if version.get("attachment_no"):
                     item["attachment_no"] = version["attachment_no"]
+                if version.get("source_note"):
+                    item.setdefault("warnings", []).append(version["source_note"])
                 item["version_status"] = version_status(version, day)
                 if "effective_on" in version:
                     item["effective_on"] = version["effective_on"]
@@ -849,7 +909,7 @@ def render(data):
         if item.get("attachment_no"):
             line += " 附件" + str(item["attachment_no"])
         print(line)
-        details = [item[key] for key in ("region", "date", "status", "version_status", "article", "location") if item.get(key)]
+        details = [item[key] for key in ("region", "date", "status", "version_status", "action", "article", "location") if item.get(key)]
         if item.get("through_page"):
             details[-1] += "至第 " + item["through_page"] + " 页"
         if item.get("indexing") in ("metadata", "truncated"):
