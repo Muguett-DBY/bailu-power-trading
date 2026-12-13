@@ -134,10 +134,14 @@ class Fetcher:
                 when = None
             if when:
                 resume = max(resume, when if when.tzinfo else when.replace(tzinfo=timezone.utc))
+        raise RateLimited(self.defer(reason, resume))
+
+    def defer(self, reason: str, resume: datetime) -> str:
+        """Share a source cooldown with subsequent refresh and review processes."""
         self.limited = reason + f"，最早在 {resume.isoformat(timespec='seconds')} 后复核"
         if self.pause_file:
             Archive._atomic(self.pause_file, json.dumps({"resume_at": resume.isoformat()}) + "\n")
-        raise RateLimited(self.limited)
+        return self.limited
 
     @staticmethod
     def _remaining(deadline: float) -> float:

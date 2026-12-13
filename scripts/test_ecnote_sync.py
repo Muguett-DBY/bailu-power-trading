@@ -247,6 +247,21 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_interrupted_review_cools_down_before_scheduled_refresh(self):
+        from ecnote_review import review
+
+        ids = ["SD-AAA", "SD-BBB", "SD-CCC", "SD-DDD"]
+        self.archive.write([row(key) for key in ids])
+        pause = self.archive.path / "pause.json"
+        site = FakeSite({})
+        client = Fetcher(transport="direct", interval=0, retries=1, opener=site, pause_file=pause)
+        result = review(self.archive, self.archive.path / "review", ids, client, 10)
+        self.assertEqual(result["remaining"], ids)
+        self.assertEqual(len(result["failures"]), 3)
+        with self.assertRaises(RateLimited):
+            Fetcher(pause_file=pause, opener=site).get("/list")
+        self.assertEqual(len(site.calls), 3)
+
     def test_review_uses_only_public_index_ids_and_leaves_the_source_unchanged(self):
         from ecnote_review import review
 

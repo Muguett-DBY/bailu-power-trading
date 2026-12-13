@@ -1,5 +1,6 @@
 """Re-read selected public ECNote entries for maintainers, without changing the release."""
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import time
 from pathlib import Path
@@ -35,7 +36,8 @@ def review(seed, target, identifiers, fetcher, max_seconds, checkpoint=None):
             skipped[key] = str(error)
             consecutive += 1
             if consecutive >= 3:
-                stop = "连续三份未能取到完整正文，先核对站点状态。"
+                stop = fetcher.defer("连续三份未能取到完整正文，先核对站点状态",
+                                     datetime.now(timezone.utc) + timedelta(minutes=30))
                 break
             continue
         consecutive = 0
@@ -73,7 +75,7 @@ def main():
     parser.add_argument("--max-seconds", type=int, default=240)
     args = parser.parse_args()
     seed = sync.Archive(sync.FRAMEWORK / "knowledge" / "ecnote")
-    client = sync.Fetcher(transport="direct", interval=45.0, retries=1, pause_file=seed.path / sync.PAUSE_NAME)
+    client = sync.Fetcher(transport="direct", interval=65.0, retries=1, pause_file=seed.path / sync.PAUSE_NAME)
     result = review(seed, args.output, args.ids.split(), client, args.max_seconds, args.checkpoint)
     print(f"归档 {result['completed']}/{result['requested']}，待核 {len(result['remaining'])}。{result['stop']}")
     if result["remaining"]:
