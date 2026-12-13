@@ -386,6 +386,9 @@ def topic(path, line, title, body):
     basis = " ".join(s[3:].strip() for s in body.splitlines() if s.startswith("依据："))
     if basis:
         item["basis"] = basis
+        if "1217号" in basis and title != "规则的时效":
+            item["original_end_on"] = "2026-10-15"
+            item["status"] = "试行版口径，需核对该账期执行依据"
     return item
 
 

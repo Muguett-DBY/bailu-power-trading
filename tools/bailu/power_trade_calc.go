@@ -1701,7 +1701,7 @@ func bridgeMarkdown(r bridgeResult, notes []string) string {
 	default:
 		head += "各科目合计为零。"
 	}
-	head += "**\n\n按《电力现货市场基本规则（试行）》（发改能源规〔2023〕1217号）第八十四条方式二、第九十一条第（二）项的收入算，分解顺序是测算口径：\n\n"
+	head += "**\n\n按《电力现货市场基本规则（试行）》（发改能源规〔2023〕1217号）第八十四条方式二、第九十一条第（二）项的收入算，分解顺序是测算口径。" + spotTrialScope + "\n\n"
 	table := markdownTable{header: []string{"科目", "金额（元）"}, rows: [][]string{{"基准利润", formatYuan(r.BaseProfit)}}}
 	var sum decimal.Decimal
 	for _, item := range bridgeItems {

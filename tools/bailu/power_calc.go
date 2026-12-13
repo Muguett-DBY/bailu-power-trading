@@ -115,8 +115,9 @@ type settlementInput struct {
 	// ReferencePrice is the spot price at the medium- and long-term settlement
 	// reference point; nil means it equals the day-ahead price.
 	ReferencePrice *decimal.Decimal
-	// A zero AssessRate disables the assessment; a zero AssessPrice charges the spot price.
-	AllowedRate, AssessRate, AssessPrice decimal.Decimal
+	// A zero AssessRate disables the assessment. Only an omitted price uses spot.
+	AllowedRate, AssessRate decimal.Decimal
+	AssessPrice             *decimal.Decimal
 }
 
 type settlementResult struct {
@@ -150,9 +151,9 @@ func settleEnergy(in settlementInput) (settlementResult, error) {
 	if !in.ContractEnergy.IsZero() {
 		result.DeviationRate = in.ActualEnergy.Sub(in.ContractEnergy).Div(in.ContractEnergy)
 	}
-	base := in.AssessPrice
-	if base.IsZero() {
-		base = in.SpotPrice
+	base := in.SpotPrice
+	if in.AssessPrice != nil {
+		base = *in.AssessPrice
 	}
 	result.ExcessEnergy, result.AssessCost = assessDeviation(in.ContractEnergy, in.ActualEnergy, in.AllowedRate, in.AssessRate, base)
 	result.EnergyCost = result.ContractCost.Add(result.DayAheadCost).Add(result.DeviationCost)

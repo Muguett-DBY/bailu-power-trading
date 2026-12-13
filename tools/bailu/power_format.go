@@ -37,6 +37,8 @@ func signed(value decimal.Decimal, format func(decimal.Decimal) string) string {
 	return "+" + format(value)
 }
 
+const spotTrialScope = "试行版原定有效期至 2026-10-15，复算请核对当地账期适用的规则。"
+
 // settlementMarkdown lists what each tier of the spot settlement costs and what
 // was entered. notes name every value the calculation had to assume.
 func settlementMarkdown(in settlementInput, result settlementResult, notes []string) string {
@@ -53,11 +55,11 @@ func settlementMarkdown(in settlementInput, result settlementResult, notes []str
 		contract = formatEnergy(in.ContractEnergy) + " × " + terms
 	}
 	// A tier without a deviation says so rather than multiplying two equal volumes.
-	dayAhead := "日前申报电量等于合约电量"
+	dayAhead := "日前出清电量等于合约电量"
 	if in.DayAheadEnergy.Cmp(in.ContractEnergy) != 0 {
 		dayAhead = "(" + formatEnergy(in.DayAheadEnergy) + " − " + formatEnergy(in.ContractEnergy) + ") × " + formatPrice(in.DayAheadPrice) + " 元/千瓦时"
 	}
-	realTime := "实际用电量等于日前申报电量"
+	realTime := "实际用电量等于日前出清电量"
 	if in.ActualEnergy.Cmp(in.DayAheadEnergy) != 0 {
 		realTime = "(" + formatEnergy(in.ActualEnergy) + " − " + formatEnergy(in.DayAheadEnergy) + ") × " + formatPrice(in.SpotPrice) + " 元/千瓦时"
 	}
@@ -77,7 +79,7 @@ func settlementMarkdown(in settlementInput, result settlementResult, notes []str
 
 	var text strings.Builder
 	text.WriteString("**现货结算结果**\n\n")
-	fmt.Fprintf(&text, "按《电力现货市场基本规则（试行）》（发改能源规〔2023〕1217号）第八十四条方式二逐项计算：\n\n%s", table)
+	fmt.Fprintf(&text, "按《电力现货市场基本规则（试行）》（发改能源规〔2023〕1217号）第八十四条方式二、第九十二条第（二）项复算。%s日前电量按出清量计，若只给了申报量，结果仅供估算。\n\n%s", spotTrialScope, table)
 	if !in.ContractEnergy.IsZero() {
 		fmt.Fprintf(&text, "\n偏差电量（实际 − 合约）%s，偏差率 %s。\n",
 			signed(in.ActualEnergy.Sub(in.ContractEnergy), formatEnergy), signed(result.DeviationRate, formatRate))
@@ -88,7 +90,7 @@ func settlementMarkdown(in settlementInput, result settlementResult, notes []str
 		if result.HedgeEffect.IsPositive() {
 			effect = "节省"
 		}
-		fmt.Fprintf(&text, "若全部按实时价购买需 %s，中长期合约和日前申报合计%s %s。\n",
+		fmt.Fprintf(&text, "若全部按实时价购买需 %s，中长期合约和日前出清合计%s %s。\n",
 			formatMoney(result.SpotOnlyCost), effect, formatMoney(result.HedgeEffect.Abs()))
 	}
 	if len(notes) > 0 {

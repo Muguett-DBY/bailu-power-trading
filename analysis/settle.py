@@ -13,6 +13,7 @@ import sys
 from unicodedata import normalize
 
 RULE = "https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20272"
+SCOPE = "按发改能源规〔2023〕1217号第九十二条复算，试行版原定有效期至 2026-10-15，须核对当地账期适用规则。"
 HEADER = ("时段", "合约电量(MWh)", "合约价(元/MWh)", "参考点价(元/MWh)",
           "日前出清量(MWh)", "日前价(元/MWh)", "实际用电量(MWh)", "实时价(元/MWh)")
 ITEMS = ("合约项", "日前项", "实时项", "电能量费", "全部按实时价", "对照减电能量费")
@@ -134,6 +135,7 @@ def main():
                 summary, rows = run(stream)
         else:
             summary, rows = run([",".join(header), *args.row])
+        summary["basis"] = SCOPE
         if args.out:
             labels = ["源行" if args.csv else "输入序号", "时段", *summary["fees_cny"]]
             if args.real_time_only:
@@ -146,7 +148,7 @@ def main():
                 "title": f"用户侧电能量费复算（{summary['market']}，方式{args.method}）",
                 "summary": [f"共 {summary['periods']} 个时段"] + [f"{k} {v} 元" for k, v in summary["fees_cny"].items()],
                 "tables": [{"title": "时段明细（元）", "columns": labels, "rows": rows}],
-                "notes": ["按输入精度加总。仅含电能量费，未计考核及其他费用。"],
+                "notes": [SCOPE, "按输入精度加总。仅含电能量费，未计考核及其他费用。"],
                 "sources": [str(args.csv) if args.csv else "命令输入（MWh、元/MWh）", "发改能源规〔2023〕1217号 第九十二条 " + RULE],
             }
             if args.row:

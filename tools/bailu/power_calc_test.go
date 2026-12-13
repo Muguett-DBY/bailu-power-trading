@@ -212,7 +212,7 @@ func TestSettlementWithoutAssessmentOrContract(t *testing.T) {
 	// The assessment base can differ from the spot price, for example a monthly average:
 	// 20,000 kWh beyond a 10% band costs 800 at 0.40, where the spot price would give 600.
 	in := spotOnly(mustEnergy(t, "100万千瓦时"), decimalOf(t, "0.35"), mustEnergy(t, "112万千瓦时"), decimalOf(t, "0.30"))
-	in.AllowedRate, in.AssessRate, in.AssessPrice = decimalOf(t, "0.10"), decimalOf(t, "0.10"), decimalOf(t, "0.40")
+	in.AllowedRate, in.AssessRate, in.AssessPrice = decimalOf(t, "0.10"), decimalOf(t, "0.10"), ptr(decimalOf(t, "0.40"))
 	base, err := settleEnergy(in)
 	if err != nil {
 		t.Fatal(err)
@@ -220,10 +220,18 @@ func TestSettlementWithoutAssessmentOrContract(t *testing.T) {
 	if !base.ExcessEnergy.Equal(decimalOf(t, "20000")) || !base.AssessCost.Equal(decimalOf(t, "800")) {
 		t.Fatalf("assessment ignored its own base price: %+v", base)
 	}
+	in.AssessPrice = ptr(decimal.Zero)
+	if zero, err := settleEnergy(in); err != nil || !zero.AssessCost.IsZero() {
+		t.Fatalf("explicit zero assessment price: %+v %v", zero, err)
+	}
+	in.AssessPrice = nil
+	if spot, err := settleEnergy(in); err != nil || !spot.AssessCost.Equal(decimalOf(t, "600")) {
+		t.Fatalf("omitted assessment price: %+v %v", spot, err)
+	}
 	// Without a contract volume nothing can sit inside a band, so every kWh is excess.
 	open, err := settleEnergy(settlementInput{
 		ActualEnergy: mustEnergy(t, "11万千瓦时"), SpotPrice: decimalOf(t, "0.30"),
-		AllowedRate: decimalOf(t, "0.10"), AssessRate: decimalOf(t, "0.10"), AssessPrice: decimalOf(t, "0.40"),
+		AllowedRate: decimalOf(t, "0.10"), AssessRate: decimalOf(t, "0.10"), AssessPrice: ptr(decimalOf(t, "0.40")),
 	})
 	if err != nil {
 		t.Fatal(err)

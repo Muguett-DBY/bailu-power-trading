@@ -377,7 +377,11 @@ func loadKnowledge(fsys fs.FS, dir string) (*knowledgeBase, error) {
 func (b *knowledgeBase) search(query string, limit int, share float64) []knowledgeSection {
 	var found []knowledgeSection
 	for _, i := range b.index.search(query, limit, share) {
-		found = append(found, b.sections[i])
+		section := b.sections[i]
+		if section.Title != "规则的时效" && strings.Contains(section.Body, "1217号") {
+			section.Body += "\n\n" + spotTrialScope
+		}
+		found = append(found, section)
 	}
 	return found
 }

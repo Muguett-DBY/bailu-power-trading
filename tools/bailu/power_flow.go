@@ -343,7 +343,10 @@ func (f *powerFlow) settle(m *chatMemory, q quantities) (string, error) {
 		DayAheadEnergy: dayAheadEnergy.value, DayAheadPrice: dayAheadPrice.value,
 		ActualEnergy: q.actualEnergy.value, SpotPrice: realTimePrice.value,
 		ReferencePrice: &reference.value,
-		AllowedRate:    q.allowedRate.value, AssessRate: q.assessRate.value, AssessPrice: q.assessPrice.value,
+		AllowedRate:    q.allowedRate.value, AssessRate: q.assessRate.value,
+	}
+	if q.assessPrice.set {
+		in.AssessPrice = &q.assessPrice.value
 	}
 	result, err := settleEnergy(in)
 	if err != nil {
@@ -360,11 +363,14 @@ func (f *powerFlow) settle(m *chatMemory, q quantities) (string, error) {
 		notes = append(notes, "未给实时出清电价，实时部分按日前价 "+dayAheadPrice.text+" 计")
 	default:
 		if !q.dayAheadEnergy.set {
-			notes = append(notes, "日前申报电量未提供，按合约电量计")
+			notes = append(notes, "日前出清电量未提供，按合约电量计")
 		}
 		if !q.referencePrice.set {
 			notes = append(notes, "结算参考点电价未提供，按日前价计")
 		}
+	}
+	if !in.AssessRate.IsZero() && in.AssessPrice == nil {
+		notes = append(notes, "未给考核电价，暂按实时价 "+realTimePrice.text+" 计")
 	}
 	return settlementMarkdown(in, result, notes) + vagueNote(q), nil
 }
