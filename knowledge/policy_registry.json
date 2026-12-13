@@ -1662,6 +1662,98 @@
       "review_on": "2026-12-12",
       "review_note": "分布式资格填报期已过，竞价时间须查交易中心公告。",
       "basis": "2027 年风电、光伏分类竞价参数见第二部分。第三部分的 2026 年 12 月 4 日至 11 日是分布式资格资料填报期。竞价公告由贵州电力交易中心另发。"
+    },
+    {
+      "id": "sn-trade-2026-1621",
+      "title": "陕西省发展和改革委员会关于印发《陕西省2027年电力市场化交易实施方案》的通知",
+      "province": "陕西",
+      "category": "年度交易",
+      "number": "陕发改运行〔2026〕1621号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-11-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202612/t20261201_3734349.html",
+      "local_document": "陕西/陕发改运行〔2026〕1621号-陕西省发展和改革委员会关于印发《陕西省2027年电力市场化交易实施方案》的通知.md",
+      "published_on": "2026-12-01",
+      "review_on": "2028-01-01",
+      "review_note": "2027 年度方案，跨年查后续交易安排。",
+      "basis": "按通知和所附实施方案办理 2027 年交易。年度交易在 2026 年组织，签约回收、分时价格和结算参考点分别见二、三、五。发改运行〔2026〕1681号是引用的国家文件。",
+      "archive_ids": [
+        "WX-SN-20261208-2247509186-1"
+      ]
+    },
+    {
+      "id": "sc-storage-2026-478",
+      "title": "关于印发《四川省新型储能项目建设三年行动方案（2026—2028年）》的通知",
+      "province": "四川",
+      "category": "储能",
+      "number": "川发改能源〔2026〕478号",
+      "issuer": "四川省发展和改革委员会、四川省能源局",
+      "issued_on": "2026-11-03",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e.shtml",
+      "local_document": "四川/川发改能源〔2026〕478号-关于印发《四川省新型储能项目建设三年行动方案（2026—2028年）》的通知.md",
+      "published_on": "2026-11-04",
+      "review_on": "2029-01-01",
+      "review_note": "三年行动方案计划期已过，查后续文件和滚动清单。",
+      "basis": "页面标注成文 2026 年 10 月 29 日，两部门正文落款 11 月 3 日，网页发布 11 月 4 日。方案规划期为 2026 至 2028 年。具体点位与项目状态以最新清单为准。",
+      "archive_ids": [
+        "SC-SCDRC-ZCWJ-2026-027"
+      ]
+    },
+    {
+      "id": "sc-storage-2026-478-1",
+      "title": "全省电网侧独立新型储能项目清单",
+      "province": "四川",
+      "category": "储能",
+      "number": "川发改能源〔2026〕478号",
+      "issuer": "四川省发展和改革委员会、四川省能源局",
+      "issued_on": "2026-11-03",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e.shtml",
+      "local_document": "四川/川发改能源〔2026〕478号-全省电网侧独立新型储能项目清单.md",
+      "published_on": "2026-11-04",
+      "review_on": "2029-01-01",
+      "review_note": "三年行动方案计划期已过，查后续文件和滚动清单。",
+      "evidence_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e/files/1.%E5%85%A8%E7%9C%81%E7%94%B5%E7%BD%91%E4%BE%A7%E7%8B%AC%E7%AB%8B%E6%96%B0%E5%9E%8B%E5%82%A8%E8%83%BD%E9%A1%B9%E7%9B%AE%E6%B8%85%E5%8D%95-20261104165636580.docx",
+      "attachment_no": 1,
+      "basis": "页面标注成文 2026 年 10 月 29 日，两部门正文落款 11 月 3 日，网页发布 11 月 4 日。清单截至 2026 年 9 月 30 日，四组分别编号。月末状态不等于当前进度，开工认定条件见表后备注。"
+    },
+    {
+      "id": "sc-storage-2026-478-2",
+      "title": "XX市（州）电网侧独立新型储能项目布局方案（模板）",
+      "province": "四川",
+      "category": "储能",
+      "number": "川发改能源〔2026〕478号",
+      "issuer": "四川省发展和改革委员会、四川省能源局",
+      "issued_on": "2026-11-03",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e.shtml",
+      "local_document": "四川/川发改能源〔2026〕478号-XX市（州）电网侧独立新型储能项目布局方案（模板）.md",
+      "published_on": "2026-11-04",
+      "review_on": "2029-01-01",
+      "review_note": "三年行动方案计划期已过，查后续文件和滚动清单。",
+      "evidence_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e/files/2.XX%E5%B8%82%EF%BC%88%E5%B7%9E%EF%BC%89%E7%94%B5%E7%BD%91%E4%BE%A7%E7%8B%AC%E7%AB%8B%E6%96%B0%E5%9E%8B%E5%82%A8%E8%83%BD%E9%A1%B9%E7%9B%AE%E5%B8%83%E5%B1%80%E6%96%B9%E6%A1%88%EF%BC%88%E6%A8%A1%E6%9D%BF%EF%BC%89-20261104165651988.docx",
+      "attachment_no": 2,
+      "basis": "页面标注成文 2026 年 10 月 29 日，两部门正文落款 11 月 3 日，网页发布 11 月 4 日。布局方案模板供市州编报，不代表已有点位或项目获批。"
+    },
+    {
+      "id": "sc-storage-2026-478-3",
+      "title": "园区用户用电保障等级划分参考标准",
+      "province": "四川",
+      "category": "储能",
+      "number": "川发改能源〔2026〕478号",
+      "issuer": "四川省发展和改革委员会、四川省能源局",
+      "issued_on": "2026-11-03",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e.shtml",
+      "local_document": "四川/川发改能源〔2026〕478号-园区用户用电保障等级划分参考标准.md",
+      "published_on": "2026-11-04",
+      "review_on": "2029-01-01",
+      "review_note": "三年行动方案计划期已过，查后续文件和滚动清单。",
+      "evidence_url": "https://fgw.sc.gov.cn/sfgw/qtwj/2026/11/4/83232dee2f5f4cf2918646be3872ce8e/files/3.%E5%9B%AD%E5%8C%BA%E7%94%A8%E6%88%B7%E7%94%A8%E7%94%B5%E4%BF%9D%E9%9A%9C%E7%AD%89%E7%BA%A7%E5%88%92%E5%88%86%E5%8F%82%E8%80%83%E6%A0%87%E5%87%86-20261104165701216.docx",
+      "attachment_no": 3,
+      "basis": "页面标注成文 2026 年 10 月 29 日，两部门正文落款 11 月 3 日，网页发布 11 月 4 日。供园区划分用电保障等级参考，结合实际停电影响核对。"
     }
   ]
 }
