@@ -52,6 +52,47 @@ class DeskTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "2026-02-28"):
             self.run_book(data, "profile")
 
+    def test_guangxi_settles_per_slot_and_adds_pass_through_outside_the_cap(self):
+        data = province_examples.guangxi_retail()
+        out = self.run_book(data, "gx-retail")
+        self.assertEqual(out.highlights["方案应付(元)"], {"甲": 98040, "乙": 97320, "丙": 97520, "丁": 97720})
+        self.assertEqual(out.sheets["方案对比"][2][3:6], (45, 15, 40))
+        self.assertEqual(out.sheets["逐段核对"][24 + 12][11], 392)
+        data["套餐"] = data["套餐"][:2]
+        data["分时价量"][1] = (1, 10, -400, "", "", "模拟负价")
+        with self.assertRaisesRegex(ValueError, "已核上下限"):
+            self.run_book(data, "gx-retail")
+        data["分时约定"] = [("方案", "时段", "浮动价(元/MWh)", "已核下限(元/MWh)", "已核上限(元/MWh)", "依据"),
+                            ("甲", 1, -12, -408, -392, "模拟约定")]
+        self.assertEqual(self.run_book(data, "gx-retail").sheets["逐段核对"][1][11], -408)
+
+    def test_guangxi_shortfalls_are_not_added_and_price_gap_picks_one_side(self):
+        data = province_examples.guangxi_sign()
+        out = self.run_book(data, "gx-sign")
+        self.assertEqual(out.sheets["用电侧"][1][9:13], (30, 50, D("1.1"), 2200))
+        self.assertEqual(out.sheets["用电侧"][2][9:13], (0, 50, D("1.05"), 2100))
+        self.assertEqual(out.summary["煤电月度回收(元)"], 0)
+        self.assertEqual(out.summary["其中本月分摊(元)"], 40000)
+        data["参数"][6] = ("发电侧日前均价(元/MWh)", 450)
+        out = self.run_book(data, "gx-sign")
+        self.assertEqual(out.summary["煤电月度回收(元)"], 12600)
+        self.assertEqual(out.summary["用电侧月度回收(元)"], 0)
+        del data["用电签约"], data["煤电签约"]
+        data["参数"] = [r for r in data["参数"] if "加权均价" not in r[0] and "日前" not in r[0]]
+        self.assertEqual(self.run_book(data, "gx-sign").summary["煤电全年考核(元)"], 480000)
+
+    def test_guangxi_extra_uses_confirmed_annual_shortage_and_separates_credit_types(self):
+        data = province_examples.guangxi_credit()
+        data["凭证"].append(("C", "现金保证金", "2027-01-01", "2027-12-31", 100000, "已确认"))
+        out = self.run_book(data, "credit")
+        self.assertEqual(out.summary["最大缺口(元)"], 100000)
+        self.assertEqual(out.summary["试算要求(元)"], 3100000)
+        self.assertEqual({a[2] for a in out.alerts}, {"地方保险比例", "广西凭证形式", "保障额度缺口"})
+        data["参数"][-1] = ("核定年度签约缺额(MWh)", 0)
+        data["凭证"][1:] = [("G", "履约保函", "2027-01-01", "2027-12-31", 2100000, "已确认"),
+                          ("I", "履约保险", "2027-01-01", "2027-12-31", 900000, "已确认")]
+        self.assertEqual(self.run_book(data, "credit").alerts, [])
+
     def test_shandong_hourly_replay_caps_after_penalty_but_before_green(self):
         data = province_examples.shandong_retail()
         out = self.run_book(data, "sd-retail")

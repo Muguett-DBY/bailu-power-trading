@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from guarantee import calculate, edition
 
-from . import SD, SD_SOURCE
+from . import GX, GX_SOURCE, SD, SD_SOURCE
 from .book import ZERO, D, Report, delivery, plain
 from .calendar_cn import deadlines
 
@@ -28,7 +28,9 @@ def evaluate(book):
     needed = D(amounts["required_cny"])
     report = Report("售电履约凭证覆盖期和缺口试算")
     report.summary.update({k: cfg[k] for k in ("主体", "市场", "起日", "止日", "口径来源")})
-    sd = cfg.get("地方方案") is not None and cfg.choice("地方方案", (SD, "仅国家")) == SD
+    market = cfg.choice("地方方案", (SD, GX, "仅国家")) if cfg.get("地方方案") else "仅国家"
+    sd, gx = market == SD, market == GX
+    insurance_limit = 40 if sd else 30 if gx else None
     low_credit = cfg.get("机构认定信用较低") is not None and cfg.choice("机构认定信用较低", ("是", "否", "待核")) == "是"
     if sd:
         if (day.year, end.year) != (2027, 2027) or "山东" not in plain(cfg["市场"]):
@@ -41,6 +43,23 @@ def evaluate(book):
         end = end.replace(year=end.year + 1)
         report.summary.update({"地方方案": SD, "保障应覆盖至": end, "近12个月逾期欠费": overdue})
         report.notes.append("山东 2027 年交易通知第三部分。止日为交易周期末日，另核后续 12 个月。仅适用于售电公司。" + SD_SOURCE)
+    elif gx:
+        if (day.year, end.year) != (2027, 2027) or "广西" not in plain(cfg["市场"]):
+            raise ValueError("广西2027仅用于广西售电公司 2027 年交易周期。")
+        if cfg.num("调整系数") not in (1, D("1.5"), 2):
+            raise ValueError("广西2027调整系数应按核定的 1、1.5、2 选取。")
+        short = cfg.num("核定年度签约缺额(MWh)", minimum=0)
+        extra = short * 50
+        base = max(D(amounts["items_cny"][k]) for k in ("最低额度", "预计年售电量项"))
+        report.summary.update({"地方方案": GX, "国家试算(元)": needed, "广西基础额度(元)": base,
+                               "核定年度签约缺额(MWh)": short, "年度缺额追加(元)": extra, "广西含追加(元)": base + extra})
+        if both and (needed > base or cfg.num("当地最大系数") != 2):
+            report.alert("待核", "参数", "往复交易", "核对当地最大系数与往复交易项的适用口径。与广西追加并列试算，具体补缴按通知。")
+        needed = max(needed, base + extra)
+        report.notes.append("广西 2027 年通知第三部分第（三）项。年度核定缺额每 MWh 追加 50 元。国家与地方分列，按较高值预警，"
+                            "凭证按通知列明的保函和保险核对。请另核实际核定额度。" + GX_SOURCE)
+    elif "广西" in plain(cfg["市场"]) and day.year == 2027:
+        report.alert("待核", "参数", "仅国家口径", "尚未核对广西 2027 年年度缺额追加及凭证结构。")
     elif "山东" in plain(cfg["市场"]) and day.year <= 2027 <= end.year:
         report.alert("待核", "参数", "仅国家口径", "尚未核对山东 2027 年凭证期限、结构及补缴时限，可按地方方案另算。")
     report.summary.update({k + "(元)": D(v) for k, v in amounts["items_cny"].items()})
@@ -63,6 +82,9 @@ def evaluate(book):
         status = row.choice("状态", ("已确认", "待审", "已退", "失效"))
         active = status in ("已确认", "待审") and start <= end and stop >= day
         applies = active and status == "已确认"
+        if gx and active and kind == "现金保证金":
+            applies = False
+            report.alert("待核", row.loc, "广西凭证形式", f"{code} 现金未计入本地试算，先核实机构认可的凭证形式。")
         if sd and active:
             if stop < end:
                 report.alert("复核", row.loc, "凭证期限", f"{code} 截止 {stop}，未覆盖到 {end}，请核验替换或续期回执。")
@@ -86,8 +108,8 @@ def evaluate(book):
         gap = max(ZERO, needed - available)
         if gap:
             report.alert("预警", "覆盖区间", "保障额度缺口", f"{start} 起差 {plain(gap)} 元。")
-        if sd and insurance * 100 > available * 40:
-            report.alert("复核", "覆盖区间", "地方保险比例", f"{start} 起，保险超过已缴有效总额的 40%。")
+        if insurance_limit and insurance * 100 > available * insurance_limit:
+            report.alert("复核", "覆盖区间", "地方保险比例", f"{start} 起，保险超过已缴有效总额的 {insurance_limit}%。")
         if insurance and cash + guarantee <= insurance:
             report.alert("复核", "覆盖区间", "凭证结构", f"{start} 起，现金和保函之和未超过保险额度。")
         periods.append((start, until - timedelta(days=1), cash, guarantee, insurance, available, needed, gap))
@@ -97,8 +119,8 @@ def evaluate(book):
     if cfg.get("触发日"):
         if delivery(cfg["触发日"]) < date(2027, 1, 1):
             raise ValueError("补缴事项早于该办法施行日，请核对适用通知。")
-        if sd and delivery(cfg["触发日"]).year != 2027:
-            raise ValueError("跨年补缴先核对触发日的山东交易安排。")
+        if (sd or gx) and delivery(cfg["触发日"]).year != 2027:
+            raise ValueError(f"跨年补缴先核对触发日的{market[:2]}交易安排。")
         deadlines(book, cfg, report, "履约补缴", local_term=(7, "山东 2027 年通知第三部分第（三）项") if sd else None)
     report.notes.extend([amounts["basis"], amounts["note"],
                          "有效期含首尾，额度按已确认凭证列账，结构或信用预警未扣减。另核信用评价、最新有效余额和可交易额度。",
