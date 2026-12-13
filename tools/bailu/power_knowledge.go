@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // The power-trading handbook lives in skills/power-knowledge: one topic per "## "
@@ -25,8 +27,6 @@ type knowledgeBase struct {
 }
 
 var (
-	hanRun   = regexp.MustCompile(`\p{Han}+`)
-	latinRun = regexp.MustCompile(`[a-z0-9]+`)
 	// Question words carry no topic. They leave the query before tokenizing, so
 	// they do not count towards its terms or pair neighbouring words into stray
 	// bigrams. None of them is part of a term of the field.
@@ -47,17 +47,47 @@ var (
 // question phrased with one finds a passage phrased with another.
 var termsFold = strings.NewReplacer("包括", "包含")
 
-// tokensOf splits text into lowercase ASCII words and overlapping pairs of Han
-// characters, which searches Chinese without a word segmenter.
-func tokensOf(text string) []string {
-	var tokens []string
-	for _, run := range hanRun.FindAllString(termsFold.Replace(text), -1) {
-		characters := []rune(run)
-		for i := 0; i+1 < len(characters); i++ {
-			tokens = append(tokens, string(characters[i:i+2]))
+// Visit overlapping Han pairs as slices, so indexing a long paragraph
+// doesn't allocate a slice and a new string for every pair of characters.
+func visitTokens(text string, add func(string)) {
+	text = termsFold.Replace(text)
+	previous := -1
+	ascii := false
+	for offset, r := range text {
+		if r >= 0x4e00 && r <= 0x9fff || r >= utf8.RuneSelf && unicode.Is(unicode.Han, r) {
+			if previous >= 0 {
+				add(text[previous : offset+utf8.RuneLen(r)])
+			}
+			previous = offset
+		} else {
+			previous = -1
+			ascii = ascii || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
 		}
 	}
-	return append(tokens, latinRun.FindAllString(strings.ToLower(text), -1)...)
+	if !ascii {
+		return
+	}
+	start := -1
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' {
+			if start < 0 {
+				start = i
+			}
+		} else if start >= 0 {
+			add(strings.ToLower(text[start:i]))
+			start = -1
+		}
+	}
+	if start >= 0 {
+		add(strings.ToLower(text[start:]))
+	}
+}
+
+func tokensOf(text string) []string {
+	var tokens []string
+	visitTokens(text, func(t string) { tokens = append(tokens, t) })
+	return tokens
 }
 
 func queryTokens(query string) []string {
@@ -79,15 +109,21 @@ type tokenWeights map[string]float64
 func indexTokens(parts []weightedText) tokenWeights {
 	weights := tokenWeights{}
 	for _, part := range parts {
-		for _, token := range tokensOf(part.text) {
+		visitTokens(part.text, func(token string) {
 			weights[token] = max(weights[token], part.weight)
-		}
+		})
 	}
 	return weights
 }
 
+type tokenPosting struct {
+	doc    int
+	weight float64
+}
+
 type tokenIndex struct {
-	docs []tokenWeights
+	postings map[string][]tokenPosting
+	norm     []float64
 	// titles holds, for each document that has one, the tokens of its title
 	// alone. A keyword brings a document up for a synonym; the title says what
 	// the document is about, and a question that uses its words ranks it first.
@@ -95,7 +131,6 @@ type tokenIndex struct {
 	// regional names, for each document of the handbook, the province or the
 	// region it is named after and holds for alone; "" for the others.
 	regional []string
-	freq     map[string]int
 }
 
 // titleBonus is how much a term of the title adds to the score of a document,
@@ -115,11 +150,17 @@ const titleBonus = 2.0
 const titleShare = 2.0
 
 func newTokenIndex(docs ...tokenWeights) *tokenIndex {
-	index := &tokenIndex{docs: docs, freq: map[string]int{}}
-	for _, doc := range docs {
-		for token := range doc {
-			index.freq[token]++
+	index := &tokenIndex{postings: make(map[string][]tokenPosting), norm: make([]float64, len(docs))}
+	total := 0
+	for i, doc := range docs {
+		total += len(doc)
+		for term, weight := range doc {
+			index.postings[term] = append(index.postings[term], tokenPosting{i, weight})
 		}
+	}
+	for i, doc := range docs {
+		length := float64(len(doc)) * float64(len(docs)) / float64(max(1, total))
+		index.norm[i] = (lengthK + 1) / (lengthK*(1-lengthB+lengthB*length) + 1)
 	}
 	return index
 }
@@ -142,16 +183,15 @@ type tokenMatch struct {
 	matched int // distinct query tokens the document contains
 }
 
-// rank returns the documents that match the query, strongest first and without
-// the ones that share no token. A token that appears in few documents counts for
-// more than a common one.
-func (x *tokenIndex) rank(query string, limit int) ([]tokenMatch, int) {
-	results := make([]tokenMatch, len(x.docs))
+// Rank by the strongest field containing each term and its rarity across
+// the corpus. A threshold is applied before sorting to keep a short result cheap.
+func (x *tokenIndex) search(query string, limit int, share float64) []int {
+	results := make([]tokenMatch, len(x.norm))
 	// most is the rarity of the rarest term of the question each document holds;
 	// inTitle how many of the question's terms its title holds. asked counts the
 	// terms of the question that some document holds.
-	most := make([]float64, len(x.docs))
-	inTitle := make([]int, len(x.docs))
+	most := make([]float64, len(x.norm))
+	inTitle := make([]int, len(x.norm))
 	asked := 0
 	for i := range results {
 		results[i].doc = i
@@ -162,66 +202,52 @@ func (x *tokenIndex) rank(query string, limit int) ([]tokenMatch, int) {
 			continue
 		}
 		seen[token] = true
-		if frequency := x.freq[token]; frequency > 0 {
-			asked++
-			rarity := math.Log(1 + float64(len(x.docs))/float64(frequency))
-			for i := range results {
-				if weight := x.docs[i][token]; weight > 0 {
-					results[i].score += rarity * weight
-					results[i].matched++
-					most[i] = max(most[i], rarity)
-					if i < len(x.titles) && x.titles[i][token] > 0 {
-						results[i].score += rarity * titleBonus
-						inTitle[i]++
-					}
-				}
+		postings := x.postings[token]
+		if len(postings) == 0 {
+			continue
+		}
+		asked++
+		rarity := math.Log(1 + float64(len(x.norm))/float64(len(postings)))
+		for _, p := range postings {
+			i := p.doc
+			results[i].score += rarity * p.weight
+			results[i].matched++
+			most[i] = max(most[i], rarity)
+			if i < len(x.titles) && x.titles[i][token] > 0 {
+				results[i].score += rarity * titleBonus
+				inTitle[i]++
 			}
 		}
 	}
-	// A passage is compared with the others of its index by length, as search
-	// engines do: the same terms in a shorter passage say more about it than in
-	// a long one that covers other subjects as well.
-	total := 0
-	for _, doc := range x.docs {
-		total += len(doc)
+	var named []string
+	if len(x.regional) > 0 {
+		named = questionPlaces(query)
 	}
-	// Whether the question names a place that has topics of its own.
-	named := slices.ContainsFunc(x.regional, func(place string) bool { return place != "" && strings.Contains(query, place) })
+	provincial := slices.ContainsFunc(named, isMarket)
+	defining := asksDefinition(query)
+	coverage := strings.Contains(query, "签约比例")
 	for i := range results {
-		length := float64(len(x.docs[i])) * float64(len(x.docs)) / float64(total)
-		results[i].score *= (lengthK + 1) / (lengthK*(1-lengthB+lengthB*length) + 1)
-		// Of the topics of the place a question names, the one whose title holds
-		// more of its other terms is the topic asked for.
-		if named && asked > 0 {
-			results[i].score *= 1 + titleShare*float64(inTitle[i])/float64(asked)
+		if results[i].score == 0 {
+			continue
 		}
-	}
-	// What something is, is said by the topic that defines it. Topics on one
-	// aspect of the same subject are narrower and read as closer to a short
-	// question by length alone; a question that asks what a thing is gives the
-	// topic that says so its due.
-	if asksDefinition(query) {
-		for i := range results {
-			if results[i].score > 0 && i < len(x.titles) && slices.ContainsFunc(definitionTerms, func(term string) bool { return x.titles[i][term] > 0 }) {
-				results[i].score += definitionBonus
-			}
-		}
-	}
-	// A topic named after a province or a region holds for that place alone. The
-	// topics that hold wherever one is come before it, unless the question names
-	// its place; the ones of every other place come after it always. Their
-	// titles carry the words of every such question — limits, times, settlement
-	// — and being narrow, they would otherwise outrank it.
-	// Keep national and regional guidance in play, but exclude a different
-	// province's own rules from a province-specific answer.
-	provincial := named && slices.ContainsFunc(provinces, func(p string) bool { return strings.Contains(query, p) })
-	for i := range x.regional {
-		if place := x.regional[i]; place != "" && !strings.Contains(query, place) {
-			if provincial && slices.Contains(provinces, place) {
+		results[i].score *= x.norm[i]
+		if i < len(x.regional) && x.regional[i] != "" && !slices.Contains(named, x.regional[i]) {
+			// National guidance and regional rules remain eligible.
+			// A neighbouring market's own rules do not.
+			if provincial && isMarket(x.regional[i]) {
 				results[i].score = 0
 				continue
 			}
 			results[i].score *= placeShare
+		}
+		if len(named) > 0 {
+			results[i].score *= 1 + titleShare*float64(inTitle[i])/float64(asked)
+		}
+		if coverage && i < len(x.titles) && x.titles[i]["签约"] > 0 && (x.titles[i]["比例"] > 0 || x.titles[i]["约率"] > 0) {
+			results[i].score *= 1.6
+		}
+		if defining && i < len(x.titles) && slices.ContainsFunc(definitionTerms, func(term string) bool { return x.titles[i][term] > 0 }) {
+			results[i].score += definitionBonus
 		}
 	}
 	// A question that names no place at all is after what holds wherever one is.
@@ -232,7 +258,7 @@ func (x *tokenIndex) rank(query string, limit int) ([]tokenMatch, int) {
 	// one whose title holds three terms of the question at least, half again
 	// more than the title of any topic of no place, keeps its half: what was
 	// asked for is said by that one alone, be it for one province.
-	if !named {
+	if len(named) == 0 {
 		general, generalTitle := 0.0, 0
 		for i, place := range x.regional {
 			if place == "" && results[i].score > 0 {
@@ -246,16 +272,22 @@ func (x *tokenIndex) rank(query string, limit int) ([]tokenMatch, int) {
 			}
 		}
 	}
-	slices.SortStableFunc(results, func(left, right tokenMatch) int { return cmp.Compare(right.score, left.score) })
-	for i, result := range results {
-		if result.score <= 0 {
-			return results[:i:i], len(seen)
+	need := max(1, int(math.Ceil(share*float64(len(seen)))))
+	results = slices.DeleteFunc(results, func(m tokenMatch) bool { return m.matched < need || m.score <= 0 })
+	slices.SortFunc(results, func(left, right tokenMatch) int {
+		if left.score == right.score {
+			return cmp.Compare(left.doc, right.doc)
 		}
-		if i+1 == limit {
-			return results[: i+1 : i+1], len(seen)
-		}
+		return cmp.Compare(right.score, left.score)
+	})
+	if limit > 0 && len(results) > limit {
+		results = results[:limit]
 	}
-	return results, len(seen)
+	var found []int
+	for _, m := range results {
+		found = append(found, m.doc)
+	}
+	return found
 }
 
 // The length comparison follows the curve search engines use (BM25): a passage
@@ -282,15 +314,67 @@ func asksDefinition(query string) bool {
 
 // places are the provinces and the regions a topic of the handbook may be
 // about. A topic named after one of them holds for that place alone.
-var places = slices.Concat([]string{"华北", "华中", "华东", "东北", "西北", "南方", "长三角", "京津冀", "冀北", "蒙东", "蒙西", "深圳"}, provinces)
+var places = slices.Concat([]string{"华北", "华中", "华东", "东北", "西北", "南方", "长三角", "京津冀", "河北南网", "冀北", "蒙东", "蒙西", "深圳"}, provinces)
 
 var provinces = []string{
 	"西藏", "北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江", "上海", "江苏", "浙江", "安徽", "福建", "江西",
 	"山东", "河南", "湖北", "湖南", "广东", "广西", "海南", "重庆", "四川", "贵州", "云南", "陕西", "甘肃", "青海", "宁夏", "新疆",
 }
 
-// placeShare is what the score of a topic named after a place keeps when the
-// question names another place.
+// A province may span two markets. Preserve both when comparing them,
+// but "河北南网" on its own never names the whole province.
+var splitMarkets = [...]struct{ province, first, second string }{
+	{"内蒙古", "蒙东", "蒙西"}, {"河北", "河北南网", "冀北"},
+}
+
+var marketNames = strings.NewReplacer(
+	"内蒙古电力多边交易市场", "蒙西", "内蒙古自治区东部", "蒙东", "内蒙古自治区西部", "蒙西", "内蒙古东部", "蒙东", "内蒙古西部", "蒙西",
+	"内蒙东部", "蒙东", "内蒙西部", "蒙西", "内蒙古自治区", "内蒙古", "内蒙古", "内蒙古", "内蒙", "内蒙古",
+	"河北省南部电网", "河北南网", "河北南部电网", "河北南网", "河北省南部", "河北南网", "河北南部", "河北南网", "河北省南网", "河北南网")
+
+func questionPlaces(query string) []string {
+	var found []string
+	for _, place := range places {
+		if !strings.Contains(query, place) {
+			continue
+		}
+		if place == "内蒙古" && containsAny(query, "蒙东", "蒙西") ||
+			place == "河北" && containsAny(query, "冀北", "河北南网") {
+			continue
+		}
+		found = append(found, place)
+	}
+	return found
+}
+
+func isMarket(area string) bool {
+	return area == "河北南网" || area == "冀北" || area == "蒙东" || area == "蒙西" || slices.Contains(provinces, area)
+}
+
+func marketIncludes(region, area string) bool {
+	if region == "" || strings.Contains(area, region) {
+		return true
+	}
+	for _, pair := range splitMarkets {
+		if region == pair.province {
+			return containsAny(area, pair.first, pair.second)
+		}
+	}
+	return false
+}
+
+func marketNotes(query string) []string {
+	named := questionPlaces(marketNames.Replace(query))
+	var notes []string
+	for _, pair := range splitMarkets {
+		if slices.Contains(named, pair.province) {
+			notes = append(notes, pair.province+"涉及"+pair.first+"和"+pair.second+"两个市场，请确认所属市场后分别核对。")
+		}
+	}
+	return notes
+}
+
+// placeShare is the weight of a regional topic outside the requested area.
 const placeShare = 0.5
 
 // placeShareUnnamed is that share when the question names no place at all and
@@ -312,23 +396,6 @@ func placeOf(title string) string {
 // as being about it. Two stray terms out of twenty do not make a passage an
 // answer, which is what a fixed count let through.
 const relevance = 0.3
-
-// search ranks the query and keeps the documents that contain at least share
-// of its tokens, or one token for a short question.
-func (x *tokenIndex) search(query string, limit int, share float64) []int {
-	matches, tokens := x.rank(query, -1)
-	need := max(1, int(math.Ceil(share*float64(tokens))))
-	var found []int
-	for _, match := range matches {
-		if match.matched >= need {
-			found = append(found, match.doc)
-		}
-		if len(found) == limit {
-			break
-		}
-	}
-	return found
-}
 
 func parseKnowledge(name, text string) []knowledgeSection {
 	var sections []knowledgeSection
@@ -386,7 +453,38 @@ func loadKnowledge(fsys fs.FS, dir string) (*knowledgeBase, error) {
 var annualMarket = regexp.MustCompile(`^[\p{Han}]{2,4}\s*(20\d{2})\s*年(起|[^版起0-9]|$)`)
 var askedMarketYear = regexp.MustCompile(`(?:^|[^0-9])(20\d{2})\s*年`)
 
+var signingQuestion = regexp.MustCompile(`(?:要|能|得|需)?签(?:约)?(?:多少|几成|多大)|(?:怎么|怎样|如何)签(年度|月度|中长期)`)
+
 func (b *knowledgeBase) search(query string, limit int, share float64) []knowledgeSection {
+	query = marketNames.Replace(query)
+	if strings.Contains(query, "签") {
+		query = signingQuestion.ReplaceAllString(query, "签约比例$1")
+		query = strings.ReplaceAll(query, "签约率", "签约比例")
+	}
+	for _, pair := range splitMarkets {
+		if strings.Contains(query, pair.province) && !containsAny(query, pair.first, pair.second) {
+			// A common province name cannot compete fairly with both market
+			// names in the index. Search each market and interleave their hits.
+			left := b.searchTopics(strings.ReplaceAll(query, pair.province, pair.first), limit, share)
+			right := b.searchTopics(strings.ReplaceAll(query, pair.province, pair.second), limit, share)
+			var both []knowledgeSection
+			for i := 0; i < max(len(left), len(right)); i++ {
+				for _, rows := range [][]knowledgeSection{left, right} {
+					if i < len(rows) && !slices.Contains(both, rows[i]) {
+						both = append(both, rows[i])
+						if len(both) == limit {
+							return both
+						}
+					}
+				}
+			}
+			return both
+		}
+	}
+	return b.searchTopics(query, limit, share)
+}
+
+func (b *knowledgeBase) searchTopics(query string, limit int, share float64) []knowledgeSection {
 	var found []knowledgeSection
 	years := askedMarketYear.FindAllStringSubmatch(query, -1)
 	window := limit

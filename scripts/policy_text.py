@@ -115,8 +115,35 @@ def query_terms(words):
     return list(dict.fromkeys(term for term in words if term))
 
 
+# The two markets in each province have different issuers and settlement rules.
+SPLIT_MARKETS = {"内蒙古": ("蒙东", "蒙西"), "河北": ("河北南网", "冀北")}
+MARKET_PARENT = {market: p for p, markets in SPLIT_MARKETS.items() for market in markets}
+AREA_VARIANTS = re.compile(r"内蒙(?:古(?:自治区)?)?([东西])部(?:地区)?|河北(?:省)?南部(?:电网|地区)?|河北省南网|内蒙(?![古东西])")
+
+
+def canonical_area(text):
+    def replace(m):
+        if m[1]:
+            return "蒙" + m[1]
+        return "河北南网" if m[0].startswith("河") else "内蒙古"
+    return AREA_VARIANTS.sub(replace, text)
+
+
+def in_region(region, area):
+    """An explicit market narrows a query. A parent may cover both member grids."""
+    if not region or region in area:
+        return True
+    if region in SPLIT_MARKETS:
+        left, right = SPLIT_MARKETS[region]
+        return left in area or right in area
+    return region in MARKET_PARENT and region in canonical_area(area)
+
+
 def region_name(region):
-    region = region.strip()
+    region = canonical_area(region.strip())
+    detail = re.fullmatch(r"(?:(内蒙古)(?:自治区)?|(河北)省?)?(蒙[东西]|冀北|河北南网)(?:电网|地区|市场)?", region)
+    if detail and (detail[1] or detail[2] or MARKET_PARENT[detail[3]]) == MARKET_PARENT[detail[3]]:
+        return detail[3]
     if region.endswith("区域") and region[:-2] in REGIONS:
         return region[:-2]
     if region in ("新疆维吾尔自治区", "宁夏回族自治区", "广西壮族自治区"):

@@ -15,12 +15,12 @@ from pathlib import Path
 
 if __package__:
     from .fetch_cited_sources import Text
-    from .policy_text import fold, match_offsets, query_terms, region_name, term_offset
+    from .policy_text import fold, in_region, match_offsets, query_terms, region_name, term_offset
     from .project_paths import project_arguments, unredirected, user_store
     from .project_source import bounded_read, fetch_source
 else:
     from fetch_cited_sources import Text
-    from policy_text import fold, match_offsets, query_terms, region_name, term_offset
+    from policy_text import fold, in_region, match_offsets, query_terms, region_name, term_offset
     from project_paths import project_arguments, unredirected, user_store
     from project_source import bounded_read, fetch_source
 
@@ -364,7 +364,7 @@ def archive_file(path: Path) -> Path:
 
 def source_record(path, store, kind, region):
     record = read_source(path, store)
-    if (kind and record["kind"] != kind) or (region and region not in record["region"].casefold()):
+    if (kind and record["kind"] != kind) or (region and not in_region(region, record["region"].casefold())):
         return None
     body = path.with_name("text.txt")
     if record["indexing"] != "metadata":

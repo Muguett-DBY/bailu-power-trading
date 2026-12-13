@@ -227,6 +227,42 @@ var handbookQuestions = []struct{ question, topic string }{
 	{"天津储能调度曲线偏差考核", "天津新型储能的调度曲线偏差考核"},
 }
 
+func BenchmarkHandbookSearch(b *testing.B) {
+	book := loadHandbook(b)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		book.search(handbookQuestions[i%len(handbookQuestions)].question, 3, relevance)
+	}
+}
+
+func TestSplitMarketsStayDistinct(t *testing.T) {
+	book := loadHandbook(t)
+	both := book.search("内蒙古2026年售电公司要签多少", 2, relevance)
+	if len(both) != 2 || placeOf(both[0].Title) == placeOf(both[1].Title) {
+		t.Fatal("expected both Inner Mongolia markets")
+	}
+	for _, hit := range both {
+		if !strings.Contains(hit.Title, "签约") || !strings.HasPrefix(hit.Title, "蒙") {
+			t.Errorf("unrelated signing rule: %s", hit.Title)
+		}
+	}
+	for question, market := range map[string]string{
+		"内蒙古东部2026年度签约率": "蒙东", "内蒙古自治区西部签约比例": "蒙西",
+		"河北南部电网的调度曲线偏差考核": "河北南网", "河北省冀北签约比例要求": "冀北",
+	} {
+		hits := book.search(question, 5, relevance)
+		if len(hits) == 0 || placeOf(hits[0].Title) != market {
+			t.Errorf("%s: missing %s", question, market)
+		}
+		for _, hit := range hits {
+			if place := placeOf(hit.Title); isMarket(place) && place != market {
+				t.Errorf("%s returned %s", question, hit.Title)
+			}
+		}
+	}
+}
+
 func TestHandbookAnswersTradingQuestions(t *testing.T) {
 	book := loadHandbook(t)
 	for _, c := range handbookQuestions {

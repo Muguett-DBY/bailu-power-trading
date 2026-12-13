@@ -16,6 +16,10 @@ if __package__:
     from . import knowledge_coverage as coverage
     from .policy_text import (
         CITATION,
+        canonical_area,
+        PLACES,
+        SPLIT_MARKETS,
+        in_region,
         ORDINAL,
         PLAIN_HAN,
         SECTION,
@@ -31,6 +35,10 @@ else:
     import knowledge_coverage as coverage
     from policy_text import (
         CITATION,
+        canonical_area,
+        PLACES,
+        SPLIT_MARKETS,
+        in_region,
         ORDINAL,
         PLAIN_HAN,
         SECTION,
@@ -57,6 +65,7 @@ NUMBERED_ITEM = re.compile(r"\[([零一二三四五六七八九十百千]+)\]")
 SECTION_START = re.compile(r"^(?:第[零一二三四五六七八九十百千0-9]+[章节]|附件(?:$|[:：一二三四五六七八九十0-9])|附录)")
 
 
+QUESTION = re.compile("怎么|什么|如何|怎样|为何|为什么|多少|多长|多久|多大|几[年月日天时成点个]|何时|哪|能否|可否|是否|请问|[?？吗呢]$")
 VALIDITY = re.compile(
     r"(?:[，,]?)(?:的|现在|目前|是否|是不是|仍然|仍|还|已经|已|被|何时|什么时候|哪天|从哪天)*"
     r"(?:(?:生效|施行|废止|失效|有效|适用)(?:了?吗|了没|时间|日期|期(?:是多久|到哪天)?)?|"
@@ -74,8 +83,10 @@ class Query:
     cited: dict
     numbers: tuple = ()
     unmapped_annex: bool = False
+    unbound_clause: bool = False
     results: list = field(default_factory=list)
     issues: list = field(default_factory=list)
+    related: list = field(default_factory=list)
     scanned: bool = False
     missing_article: str = ""
     status_day: str | None = None
@@ -246,6 +257,7 @@ def excerpt(text, terms, aliases=(), *, item=None):
             continue
         score = (sum(t in lower or t in heading for t in terms),
                  sum(heading.startswith(t) or (t.startswith("第") and lower.startswith(t)) for t in terms),
+                 "pageref" not in lower and "_toc" not in lower,
                  sum(alias in lower for alias in aliases))
         if best is None or score > best:
             best, line, where = score, part.text, part
@@ -333,7 +345,7 @@ def citation_index(records, official):
         add(row["id"], (fold(row["id"]), title, short if short != title else "", annex,
                         short.removesuffix("[试行]") if short.endswith("[试行]") else "",
                         *number_aliases(row.get("number", "")), *map(fold, row.get("aliases", ())),
-                        *map(fold, row.get("archive_ids", ()))))
+                        *map(fold, row.get("citation_aliases", ())), *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
     registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
     for key, row in official.items():
@@ -370,7 +382,7 @@ def versions(records, terms, region, day, cited):
     by_id = {r["id"]: r for r in records}
     for row in records:
         area = row["province"] + "\n" + row.get("market_region", "")
-        if (region and region not in area) or (cited and row["id"] not in cited):
+        if not in_region(region, area) or (cited and row["id"] not in cited):
             continue
         extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], area,
                  *row.get("aliases", ()), *row.get("archive_ids", ()))
@@ -405,12 +417,13 @@ def sections(folder, region, terms=()):
     """Read and normalize one file at a time, sharing its sections across requests."""
     for path in sorted(folder.glob("*.md")):
         text = path.read_text(encoding="utf-8")
-        if region and region not in text:
+        province = PLACES.get(path.stem.removeprefix("province-"))
+        if region and not in_region(region, province or text):
             continue
         if terms and not body_matches(text, terms):
             continue
         headings = list(HEADING.finditer(text))
-        file_scope = not region or region in text.partition("\n")[0]
+        file_scope = in_region(region, province or text.partition("\n")[0])
         previous, line = 0, 1
         for i, heading in enumerate(headings):
             start = heading.start()
@@ -418,7 +431,7 @@ def sections(folder, region, terms=()):
             previous = start
             body = text[heading.end():headings[i + 1].start() if i + 1 < len(headings) else None].strip()
             title = heading[1].strip()
-            if not file_scope and region not in title and region not in body:
+            if not file_scope and not in_region(region, title) and not in_region(region, body):
                 continue
             yield path, line, title, body
 
@@ -623,6 +636,11 @@ class Library:
 
     def citation_terms(self, words):
         terms = query_terms(words)
+        for i, term in enumerate(terms[1:]):
+            if REFERENCE.fullmatch(term) and terms[i] not in self.citations:
+                name = canonical_area(re.sub(r"(?:里|中)?的$", "", terms[i]).strip("《》"))
+                if name in self.citations:
+                    terms[i] = name
         # A volume may contain a rule with its own numbered annexes.
         # Keep a registered full title ahead of standalone annex syntax.
         for i in range(1, len(terms) - 1):
@@ -652,6 +670,9 @@ class Library:
         cited = {}
         for row in self.records:
             key = row["id"]
+            # An explicit validity check applies to that jurisdiction alone.
+            # A provincial search can surface submarkets, but it cannot declare
+            # a submarket's regulation valid throughout the province.
             if region and region not in (row["province"], row.get("market_region")):
                 continue
             for term in terms:
@@ -704,6 +725,14 @@ class Library:
                     and len({(r["province"], r["title"]) for r in editions}) == 1):
                 key = preferred[0]
                 cited = {key: cited[key]}
+        if len(cited) > 1 and any(REFERENCE.fullmatch(t) for t in terms):
+            # One volume can contain rules numbered by article and annexes with
+            # decimal sections. Narrow only after resolving an explicit edition.
+            field = ("section_count" if any(SECTION_NUMBER.fullmatch(t) for t in terms) else
+                     "article_count" if any(CLAUSE.fullmatch(t) for t in terms) else "item_count")
+            compatible = {r["id"]: cited[r["id"]] for r in self.records if r["id"] in cited and r.get(field)}
+            if compatible and len({r["number"] for r in self.records if r["id"] in cited and r.get("number")}) == 1:
+                cited = compatible
         # A repost may list the number of a different rule cited in its body. Prefer verified mappings.
         if self.sources == {"ecnote"} and numbers and not annexes and (region or self.archive_refs.isdisjoint(cited)):
             cited = {}
@@ -712,6 +741,10 @@ class Library:
             q.issues.append("公开文库未登记该文号对应的附件，请核对附件号和标题。")
         if len(cited) > 1:
             q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
+        if not cited and len(terms) > 1 and any(LEGAL_REFERENCE.fullmatch(t) for t in terms):
+            q.unbound_clause = True
+            if self.sources.intersection(("registry", "official", "ecnote")):
+                q.issues.append("尚未锁定条文所属的文件。请补充文号或完整标题，关键词命中仅供定位。")
         if "registry" in self.sources and (not (numbers or annexes) or cited):
             q.results.extend(versions(self.records, terms, region, self.day, cited))
         return q
@@ -731,7 +764,7 @@ def documents(library, snapshot, queries, region, full_text, cache):
         if cache and not region:
             eligible[source][key] = root
         region_group = library.by_path.get(key, {}).get("market_region", "") if source == "official" else ""
-        if region and region not in area and region != region_group:
+        if not in_region(region, area) and region != region_group:
             continue
         entry = Entry(source, title, area, issued, key, root, url)
         ref = registered.get(key, key)
@@ -756,7 +789,10 @@ def documents(library, snapshot, queries, region, full_text, cache):
             missing = [term for term in q.terms if term not in haystack and term not in q.numbers]
             if missing:
                 specific = pinned or key.lower() in q.terms or heading in q.terms or q.numbers
-                (targeted if specific else bodies)[entry].append((q, missing))
+                if q.unbound_clause and not full_text and not specific and any(not LEGAL_REFERENCE.fullmatch(t) for t in missing):
+                    continue
+                if specific or full_text or not q.related:
+                    (targeted if specific else bodies)[entry].append((q, missing))
                 continue
             exact = fold(key) in q.terms or heading in q.terms
             score = (81 if source == "official" else 62) + (35 if exact else 0)
@@ -776,8 +812,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
         q.issues.extend(issues)
         if q.cited and q.scanned and len(q.results) == before[q]:
             q.issues.append(q.missing_article or "指定文件的本地正文未命中该条，请核对发布机关原文。")
-        if not q.cited and (full_text or not any(not region or item["source"] in {"registry", "official", "ecnote"}
-                                                 for _, _, item in q.results)):
+        if not q.cited and (full_text or not q.related and not any(
+                not region or item["source"] in {"registry", "official", "ecnote"} for _, _, item in q.results)):
             active.add(q)
     if not active or not bodies:
         return
@@ -897,6 +933,21 @@ def lookup(knowledge, project, query, **options):
     return lookup_many(knowledge, project, [query], **options)[0]
 
 
+def related_topics(folder, unanswered, region, limit, day):
+    if not unanswered:
+        return
+    if __package__:
+        from .handbook_questions import suggest
+    else:
+        from handbook_questions import suggest
+    for q, score, args, area, terms in suggest(sections(folder, region), unanswered, region, limit, day):
+        item = topic(*args)
+        item.update(match="related", terms=terms)
+        if area:
+            item["region"] = area
+        q.related.append((score, "", item))
+
+
 def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None,
                 literal=False):
     if limit < 1:
@@ -909,31 +960,42 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
     if "project" in sources and project:
         project_documents(project, queries, region, limit)
     if "handbook" in sources:
-        candidates = [q for q in queries if not q.cited and (not q.numbers or sources == {"handbook"})]
+        # A handbook paragraph can mention several instruments. Co-occurrence
+        # of a title and an ordinal is never proof of that instrument's text.
+        candidates = [q for q in queries if not q.cited and (not q.numbers or sources == {"handbook"})
+                      and (literal or not any(LEGAL_REFERENCE.fullmatch(t) for t in q.terms))]
         handbook(knowledge / "handbook", candidates, region, literal=literal, day=day)
-    if sources.intersection(("official", "ecnote")):
+    # A spoken question is rarely a verbatim quotation. Resolve it against
+    # the handbook first. Direct document hits and the user's files still win.
+    phrases, questions = [], []
+    public = sources.intersection(("official", "ecnote"))
+    if not literal and "handbook" in sources:
+        for q, words in zip(queries, requests):
+            if q.results or q.cited or len(words) != 1 or re.search(r"[\u4e00-\u9fff]\s+[\u4e00-\u9fff]", words[0]):
+                continue
+            phrase = fold(words[0])
+            group = questions if public and not full_text and len(q.terms) == 1 and QUESTION.search(phrase) else phrases
+            group.append((q, phrase))
+        related_topics(knowledge / "handbook", questions, region, limit, day)
+    if public:
         eligible = [q for q in queries if not q.unmapped_annex and q.status_day is None]
         if eligible:
             snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
             documents(library, snapshot, eligible, region, full_text, cache)
-    if not literal and "handbook" in sources:
-        unanswered = [(q, fold(words[0])) for q, words in zip(queries, requests)
-                      if not q.results and not q.cited and len(words) == 1 and
-                      not re.search(r"[\u4e00-\u9fff]\s+[\u4e00-\u9fff]", words[0])]
-        if unanswered:
-            if __package__:
-                from .handbook_questions import suggest
-            else:
-                from handbook_questions import suggest
-            for q, score, args, area, terms in suggest(sections(knowledge / "handbook", region), unanswered, region, limit, day):
-                item = topic(*args)
-                item.update(match="related", terms=terms)
-                if area:
-                    item["region"] = area
-                if not q.results:
-                    q.issues.append("整句未命中，列出相关手册主题。请回查适用地区、日期和原文。")
-                q.results.append((score, "", item))
-    return [finish(q, library, limit) for q in queries]
+    remaining = [(q, text) for q, text in phrases if not q.results]
+    related_topics(knowledge / "handbook", remaining, region, limit, day)
+    for q in queries:
+        if not q.results and q.related:
+            q.results = q.related
+            q.issues.append("列出相关手册主题。请回查适用地区、日期和原文。")
+    replies = [finish(q, library, limit) for q in queries]
+    for q, reply in zip(queries, replies):
+        if not literal and q.status_day is None and (region in SPLIT_MARKETS or not (q.cited or q.numbers)):
+            text = canonical_area(" ".join(q.terms))
+            for province, grids in SPLIT_MARKETS.items():
+                if province == region or province in text and not any(g in text for g in grids):
+                    reply["issues"].append(f"{province}涉及{grids[0]}和{grids[1]}两个市场。请确认所属市场，分别查适用规则。")
+    return replies
 
 
 def finish(q, library, limit):

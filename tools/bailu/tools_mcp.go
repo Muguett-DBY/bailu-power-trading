@@ -72,7 +72,7 @@ func (t *tradingTools) call(ctx context.Context, name string, args map[string]an
 	query := argumentOf(args, "query")
 	switch name {
 	case "search_handbook":
-		return t.passages(t.lookup(query, turn.message), nil)
+		return t.passages(t.lookup(query, turn.message), marketNotes(turn.message))
 	case "search_documents":
 		return t.searchDocuments(ctx, query)
 	case "price_table":
@@ -244,7 +244,21 @@ func (t *tradingTools) lookup(query, message string) []source {
 	}
 	var found []source
 	seen := map[string]bool{}
-	for _, section := range slices.Concat(t.flow.book.search(message, own, relevance), t.flow.book.search(query, more, relevance)) {
+	sections := t.flow.book.search(query, more, relevance)
+	if message != "" && message != query {
+		scopes := questionPlaces(marketNames.Replace(message))
+		if slices.ContainsFunc(scopes, isMarket) {
+			// A model's shorter query must not bring back a different market.
+			sections = slices.DeleteFunc(sections, func(s knowledgeSection) bool {
+				area := placeOf(s.Title)
+				return isMarket(area) && !slices.ContainsFunc(scopes, func(region string) bool {
+					return marketIncludes(region, area)
+				})
+			})
+		}
+		sections = append(t.flow.book.search(message, own, relevance), sections...)
+	}
+	for _, section := range sections {
 		if !seen[section.Title] {
 			seen[section.Title] = true
 			found = append(found, source{origin: "内置手册·" + section.Title, text: section.Body})

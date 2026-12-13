@@ -207,7 +207,7 @@ func searchPolicies(records []policyRecord, o options, verified map[string]offic
 	if err != nil {
 		return err
 	}
-	province, category, status := o.flag("province", ""), o.flag("category", ""), o.flag("status", "")
+	province, category, status := marketNames.Replace(o.flag("province", "")), o.flag("category", ""), o.flag("status", "")
 	before, err := policyDate(o, "published-by")
 	if err != nil {
 		return err
@@ -226,7 +226,7 @@ func searchPolicies(records []policyRecord, o options, verified map[string]offic
 				label = "已废止"
 			}
 		}
-		if province != "" && record.Province != province || category != "" && record.Category != category ||
+		if !marketIncludes(province, record.Province) || category != "" && record.Category != category ||
 			status != "" && label != status || before != "" && (record.Date == "" || record.Date > before) {
 			continue
 		}

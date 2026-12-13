@@ -77,6 +77,36 @@ class LookupTest(unittest.TestCase):
         self.assertIn("每日的48时段", rule["excerpt"])
         self.assertNotIn("第五十条", rule["excerpt"])
 
+    def test_citation_aliases_do_not_borrow_a_neighbouring_rule_or_annex(self):
+        questions = ["蒙东现货第11条", "内蒙古东部结算的第56条", "蒙西结算第11条", "蒙东结算附录二第11条",
+                     "内能源电力发〔2025〕8号第6.37节"]
+        skipped, *answers = lookup.lookup_many(LIBRARY, None, [[q] for q in questions], limit=1)
+        self.assertFalse(skipped["results"])
+        self.assertIn("未列第十一条", skipped["issues"][0])
+        self.assertEqual([a["results"][0]["id"] for a in answers], [
+            "md-rules-2025-settlement", "mx-rules-2024-settlement", "md-rules-2025-adjustment",
+            "md-rules-2025-directory"])
+        self.assertFalse(answers[-1]["issues"])
+        self.assertIn("十五个工作日", answers[0]["results"][0]["excerpt"])
+        self.assertFalse(lookup.lookup(LIBRARY, None, [questions[0]], sources=["handbook"])["results"])
+        unknown = lookup.lookup(LIBRARY, None, ["蒙东现货市场交易办法第11条"])
+        self.assertFalse(unknown["results"])
+        self.assertIn("文号", unknown["issues"][0])
+
+    def test_split_markets_and_question_fast_path(self):
+        questions = ["内蒙古2026年售电公司要签多少", "内蒙古西部2026年年度签约率是多少",
+                     "河北省南网的调度曲线偏差考核怎么算", "蒙东和蒙西都适用吗"]
+        both, west, south, vague = lookup.lookup_many(LIBRARY, None, [[q] for q in questions], limit=2)
+        self.assertEqual({x["region"] for x in both["results"]}, {"蒙东", "蒙西"})
+        self.assertTrue(all("签约" in x["title"] for x in both["results"]))
+        self.assertIn("两个市场", both["issues"][-1])
+        for reply, market in ((west, "蒙西"), (south, "河北南网")):
+            self.assertEqual({x["region"] for x in reply["results"]}, {market})
+            self.assertNotIn("两个市场", "".join(reply["issues"]))
+            self.assertFalse(reply["scanned_bodies"])
+        self.assertFalse(vague["results"])
+        self.assertTrue(lookup.lookup(LIBRARY, None, [questions[1]], full_text=True)["scanned_bodies"])
+
     def test_related_handbook_topics_keep_place_value_and_citation_constraints(self):
         questions = [["山东零售合同偏差考核算进封顶吗？"], ["请问什么是需求响应"],
                      ["浙江2023年的山东零售封顶费"], ["山东2020年的绿电封顶价是多少"],

@@ -17,29 +17,31 @@ type policyRegistry struct {
 }
 
 type officialPolicy struct {
-	ID            string   `json:"id"`
-	Title         string   `json:"title"`
-	Province      string   `json:"province"`
-	Category      string   `json:"category"`
-	Number        string   `json:"number"`
-	AttachmentNo  int      `json:"attachment_no"`
-	Issuer        string   `json:"issuer"`
-	Kind          string   `json:"kind"`
-	IssuedOn      string   `json:"issued_on"`
-	PublishedOn   string   `json:"published_on"`
-	EffectiveOn   string   `json:"effective_on"`
-	OriginalEndOn string   `json:"original_end_on"`
-	RepealedOn    string   `json:"repealed_on"`
-	CheckedOn     string   `json:"checked_on"`
-	ReviewOn      string   `json:"review_on"`
-	ReviewNote    string   `json:"review_note"`
-	SourceNote    string   `json:"source_note"`
-	Related       []string `json:"related"`
-	SourceURL     string   `json:"source_url"`
-	EvidenceURL   string   `json:"evidence_url"`
-	Basis         string   `json:"basis"`
-	ArchiveIDs    []string `json:"archive_ids"`
-	LocalDocument string   `json:"local_document"`
+	ID              string   `json:"id"`
+	Title           string   `json:"title"`
+	Province        string   `json:"province"`
+	Category        string   `json:"category"`
+	Number          string   `json:"number"`
+	AttachmentNo    int      `json:"attachment_no"`
+	Aliases         []string `json:"aliases"`
+	CitationAliases []string `json:"citation_aliases"`
+	Issuer          string   `json:"issuer"`
+	Kind            string   `json:"kind"`
+	IssuedOn        string   `json:"issued_on"`
+	PublishedOn     string   `json:"published_on"`
+	EffectiveOn     string   `json:"effective_on"`
+	OriginalEndOn   string   `json:"original_end_on"`
+	RepealedOn      string   `json:"repealed_on"`
+	CheckedOn       string   `json:"checked_on"`
+	ReviewOn        string   `json:"review_on"`
+	ReviewNote      string   `json:"review_note"`
+	SourceNote      string   `json:"source_note"`
+	Related         []string `json:"related"`
+	SourceURL       string   `json:"source_url"`
+	EvidenceURL     string   `json:"evidence_url"`
+	Basis           string   `json:"basis"`
+	ArchiveIDs      []string `json:"archive_ids"`
+	LocalDocument   string   `json:"local_document"`
 }
 
 func readPolicyRegistry(home string) (policyRegistry, error) {
@@ -181,11 +183,11 @@ func officialPolicies(o options, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	province, category := o.flag("province", ""), o.flag("category", "")
+	province, category := marketNames.Replace(o.flag("province", "")), o.flag("category", "")
 	query := strings.TrimSpace(strings.Join(o.words[1:], " "))
 	var candidates []officialPolicy
 	for _, doc := range registry.Documents {
-		if (province == "" || doc.Province == province) && (category == "" || doc.Category == category) {
+		if marketIncludes(province, doc.Province) && (category == "" || doc.Category == category) {
 			candidates = append(candidates, doc)
 		}
 	}
@@ -198,7 +200,8 @@ func officialPolicies(o options, out io.Writer) error {
 		annex := annexReference(query)
 		var exact []officialPolicy
 		for _, doc := range candidates {
-			if strings.EqualFold(query, doc.ID) || match(doc.Number) && (annex == 0 || doc.AttachmentNo == annex) {
+			if strings.EqualFold(query, doc.ID) || query == doc.Title || slices.Contains(doc.Aliases, query) ||
+				slices.Contains(doc.CitationAliases, query) || match(doc.Number) && (annex == 0 || doc.AttachmentNo == annex) {
 				exact = append(exact, doc)
 			}
 		}

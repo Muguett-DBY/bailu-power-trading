@@ -65,7 +65,7 @@ func TestTokenIndexRanksTheSpecificTopicFirst(t *testing.T) {
 	}
 }
 
-func loadHandbook(t *testing.T) *knowledgeBase {
+func loadHandbook(t testing.TB) *knowledgeBase {
 	t.Helper()
 	book, err := loadKnowledge(os.DirFS("../../knowledge"), "handbook")
 	if err != nil {
