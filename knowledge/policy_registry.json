@@ -2657,10 +2657,347 @@
         "mx-rules-2024"
       ],
       "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 268 至 271 页。表中参数按实际交易日再核后续通知。"
+    },
+    {
+      "id": "md-rules-2025",
+      "title": "内蒙古自治区能源局 国家能源局东北监管局关于印发《蒙东电力市场规则体系（试行）》的通知",
+      "province": "蒙东",
+      "category": "综合规则",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-内蒙古自治区能源局 国家能源局东北监管局关于印发《蒙东电力市场规则体系（试行）》的通知.md",
+      "published_on": "2025-10-20",
+      "effective_on": "2025-10-17",
+      "basis": "自印发之日起施行。2026 年中长期交易另核内能源电力字〔2025〕782号。2026 年修订征求意见稿不能当作生效规则。",
+      "aliases": [
+        "蒙东电力市场规则体系（试行）"
+      ],
+      "archive_ids": [
+        "MD-MDPX-DISC-2025-108",
+        "MD-ZB-RULE-2025-002"
+      ],
+      "related": [
+        "md-annual-2026",
+        "nmg-rules-2026-draft",
+        "md-rules-2025-basics",
+        "md-rules-2025-registration",
+        "md-rules-2025-linkage",
+        "md-rules-2025-spot",
+        "md-rules-2025-settlement",
+        "md-rules-2025-process",
+        "md-rules-2025-adjustment",
+        "md-rules-2025-parameters",
+        "md-rules-2025-meter",
+        "md-rules-2025-disclosure",
+        "md-rules-2025-directory",
+        "md-rules-2025-response",
+        "md-rules-2025-regulation"
+      ]
+    },
+    {
+      "id": "md-rules-2025-basics",
+      "title": "蒙东电力市场运行基本规则（试行）",
+      "province": "蒙东",
+      "category": "综合规则",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场运行基本规则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 1 至 31 页。含合订本封面和总目录，体系构成见第二条。",
+      "article_count": 74,
+      "aliases": [
+        "蒙东电力市场运行基本规则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-registration",
+      "title": "蒙东电力市场注册实施细则（试行）",
+      "province": "蒙东",
+      "category": "市场注册",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场注册实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 32 至 55 页。区分注册、变更、退出和失信处理。",
+      "article_count": 38,
+      "aliases": [
+        "蒙东电力市场注册实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-linkage",
+      "title": "蒙东电力市场交易衔接实施细则（试行）",
+      "province": "蒙东",
+      "category": "中长期",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场交易衔接实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 56 至 94 页。场内外、不同期限品种与现货的衔接还须核对年度交易通知。",
+      "article_count": 71,
+      "aliases": [
+        "蒙东电力市场交易衔接实施细则",
+        "蒙东交易衔接实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-spot",
+      "title": "蒙东电力现货市场交易实施细则（试行）",
+      "province": "蒙东",
+      "category": "现货",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力现货市场交易实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 95 至 200 页。含参数表、缺省参数和日前、实时出清模型。",
+      "article_count": 101,
+      "skipped_articles": [
+        11
+      ],
+      "evidence_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/P020251020644235465302.pdf#page=105",
+      "source_note": "原件 PDF 第 105 至 106 页由第十条跳到第十二条，未列第十一条，后文按原编号。",
+      "aliases": [
+        "蒙东电力现货市场交易实施细则",
+        "蒙东电力现货交易实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-settlement",
+      "title": "蒙东电力市场结算实施细则（试行）",
+      "province": "蒙东",
+      "category": "结算",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场结算实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 201 至 240 页。主体电费、本地和跨省差价合约、追补与结算查询见正文。",
+      "article_count": 62,
+      "aliases": [
+        "蒙东电力市场结算实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-process",
+      "title": "蒙东电力市场结算实施细则（试行）附录1市场结算流程",
+      "province": "蒙东",
+      "category": "结算",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场结算实施细则（试行）附录1市场结算流程.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 241 至 243 页。附录独立编号。",
+      "article_count": 4,
+      "aliases": [
+        "蒙东电力市场结算实施细则附录1市场结算流程"
+      ]
+    },
+    {
+      "id": "md-rules-2025-adjustment",
+      "title": "蒙东电力市场结算实施细则（试行）附录2市场运营相关结算科目",
+      "province": "蒙东",
+      "category": "结算",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场结算实施细则（试行）附录2市场运营相关结算科目.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 244 至 274 页。附录独立编号。各项分摊与收益回收应按结算期核对实际参数。",
+      "article_count": 19,
+      "aliases": [
+        "蒙东电力市场结算实施细则附录2市场运营相关结算科目",
+        "蒙东市场运营相关结算科目",
+        "蒙东电力市场结算实施细则附录2"
+      ]
+    },
+    {
+      "id": "md-rules-2025-parameters",
+      "title": "蒙东电力市场结算实施细则（试行）附录3市场参数表",
+      "province": "蒙东",
+      "category": "市场参数",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场结算实施细则（试行）附录3市场参数表.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 275 至 276 页。表列符号和含义，具体取值及计算标准见正文第六十二条所述程序。",
+      "aliases": [
+        "蒙东电力市场结算实施细则附录3市场参数表"
+      ]
+    },
+    {
+      "id": "md-rules-2025-meter",
+      "title": "蒙东电力市场计量管理实施细则（试行）",
+      "province": "蒙东",
+      "category": "计量",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场计量管理实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 277 至 296 页。计量点和数据修复按经营主体核对。",
+      "article_count": 17,
+      "aliases": [
+        "蒙东电力市场计量管理实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-disclosure",
+      "title": "蒙东电力市场信息披露实施细则（试行）",
+      "province": "蒙东",
+      "category": "信息披露",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场信息披露实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 297 至 318 页。披露项目、时限、对象和提供方另见附表。",
+      "article_count": 42,
+      "aliases": [
+        "蒙东电力市场信息披露实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-directory",
+      "title": "蒙东电力市场信息披露实施细则（试行）附表电力市场信息披露内容（公众、公开部分）",
+      "province": "蒙东",
+      "category": "信息披露",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力市场信息披露实施细则（试行）附表电力市场信息披露内容（公众、公开部分）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 319 至 332 页。按表内编号查找，公众与公开的适用范围不同。",
+      "section_count": 130,
+      "aliases": [
+        "蒙东电力市场信息披露实施细则附表电力市场信息披露内容（公众、公开部分）",
+        "蒙东电力市场信息披露附表",
+        "蒙东电力市场信息披露实施细则附表"
+      ]
+    },
+    {
+      "id": "md-rules-2025-response",
+      "title": "蒙东电力需求侧响应交易实施细则（试行）",
+      "province": "蒙东",
+      "category": "需求响应",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力需求侧响应交易实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 333 至 353 页。核对响应类型和交付、考核、补偿的适用条件。",
+      "article_count": 33,
+      "aliases": [
+        "蒙东电力需求侧响应交易实施细则"
+      ]
+    },
+    {
+      "id": "md-rules-2025-regulation",
+      "title": "蒙东电力辅助服务（调频）市场实施细则（试行）",
+      "province": "蒙东",
+      "category": "辅助服务",
+      "number": "内能源电力发〔2025〕8号",
+      "issuer": "内蒙古自治区能源局、国家能源局东北监管局",
+      "issued_on": "2025-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zcwj_16462/202510/t20251020_2805327.html",
+      "local_document": "蒙东/内能源电力发〔2025〕8号-蒙东电力辅助服务（调频）市场实施细则（试行）.md",
+      "effective_on": "2025-10-17",
+      "published_on": "2025-10-20",
+      "related": [
+        "md-rules-2025"
+      ],
+      "basis": "《蒙东电力市场规则体系（试行）》PDF 第 354 至 377 页。含调频性能指标解释、排序、结算和补偿分摊。正文第九、十条引用的 R5 与附件一报价参数 R4 标记不同，核报价前查当期公告。",
+      "article_count": 30,
+      "aliases": [
+        "蒙东电力辅助服务（调频）市场实施细则",
+        "蒙东调频市场实施细则"
+      ]
     }
   ],
   "originals": {
     "cf3437ae975ccb96d1b682b371b5066ebdc7a9ef2bfc527f31363d01511f28ae": "mengxi-2024-33.pdf",
-    "9984a375da05c7252ccdd1abfac68bbc1ecb89c85294a6cd60eaae8f9315f0c4": "hunan-2026-40-v2.pdf"
+    "9984a375da05c7252ccdd1abfac68bbc1ecb89c85294a6cd60eaae8f9315f0c4": "hunan-2026-40-v2.pdf",
+    "fcc6e9eb5be5b4f1a60c860368eeb46357fa11332cb0a8e2c9f52841e7c53f62": "mengdong-2025-8.pdf"
   }
 }
