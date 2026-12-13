@@ -131,6 +131,14 @@ func (s policySnapshot) incomplete(body string, size int) bool {
 	return (s.Channel == "direct" || s.Channel == "reader") && strings.Count(body, "\n\n")+1 < s.Clauses
 }
 
+func consultationNotice(title, status string) string {
+	_, request, _ := strings.Cut(title, "征求")
+	if status == "征求意见" || strings.Contains(request, "意见") {
+		return "征求意见材料，草案不能作为生效依据"
+	}
+	return ""
+}
+
 func (s policySnapshot) limitation(body string) string {
 	if title, rest, heading := strings.Cut(body, "\n\n"); heading && strings.HasPrefix(title, "# ") && strings.HasPrefix(rest, "> ") {
 		if strings.HasSuffix(title, "...") || strings.HasSuffix(title, "…") {

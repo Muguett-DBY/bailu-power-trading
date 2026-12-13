@@ -21,6 +21,10 @@ func TestSnapshotQuotability(t *testing.T) {
 	if snapshotSourceHint(row) != portal || snapshotSourceHint(strings.Replace(row, ".cn:", ".cn.example.org:", 1)) != "" {
 		t.Fatal("快照标注的原件地址识别有误")
 	}
+	if consultationNotice("关于征求《交易规则》意见的通知", "现行有效") == "" ||
+		consultationNotice("交易规则", "征求意见") == "" || consultationNotice("关于交易工作的意见", "现行有效") != "" {
+		t.Fatal("拟议规则与正式文件的区分有误")
+	}
 	const complete = "## [第 1 页](https://example.org)\n\n### [#U0001] 正文\n\n第一条 数据归档。"
 	index := policySnapshot{Clauses: 1, Pages: 1}
 	if reason := index.limitation(complete); reason != "" {

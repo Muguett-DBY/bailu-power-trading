@@ -868,7 +868,9 @@ def finish(q, library, limit):
         if item["source"] == "ecnote":
             info = library.verified(item.pop("_root"), item["id"])
             item["path"] = info["path"]
-            if info["archive_status"]:
+            if "ecnote_consultation" in info["warnings"]:
+                item["status"] = "征求意见材料，不能作为生效依据"
+            elif info["archive_status"]:
                 item["status"] = "收录标注 " + info["archive_status"]
             item["warnings"] = [coverage.WARNING_LABELS[k] for k in info["warnings"]]
             if info["warnings"]:

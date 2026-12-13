@@ -91,11 +91,13 @@ class KnowledgeCoverageTests(unittest.TestCase):
                 ("missing", "", "第一条 政策条款。", "ecnote_missing_status", False),
                 ("unnumbered", "现行有效", "所据文件为发改能源〔2024〕号。", "ecnote_missing_number", True),
                 ("clipped", "现行有效", "第一条 具体内容。", "ecnote_title_clipped", True),
+                ("draft", "现行有效", "第一条 具体内容。", "ecnote_consultation", True),
+                ("consult", "征求意见", "第一条 具体内容。", "ecnote_consultation", True),
             )
             for doc_id, status, body, warning, locator in cases:
                 with self.subTest(doc_id=doc_id):
                     label = json.dumps(status, ensure_ascii=False)
-                    title = "测试文件…" if doc_id == "clipped" else "测试文件"
+                    title = {"clipped": "测试文件…", "draft": "关于征求《市场实施细则》意见的通知"}.get(doc_id, "测试文件")
                     text = f"---\nid: {doc_id}\ntitle: {title}\nstatus: {label}\n---\n\n{body}\n"
                     (docs / f"{doc_id}.md").write_text(text, encoding="utf-8")
                     evidence = archive_evidence(knowledge, doc_id)

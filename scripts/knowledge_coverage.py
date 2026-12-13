@@ -38,6 +38,7 @@ WARNING_LABELS = {
     "ecnote_low_quality": "收录站已标记低质文本",
     "ecnote_scan": "扫描转录可能错字错数，引用请核对发布机关原件",
     "ecnote_title_clipped": "收录标题被截短，全称待核",
+    "ecnote_consultation": "标题或收录状态显示为征求意见材料，草案不能作为生效依据",
     "ecnote_missing_number": "文号缺少序号，须核对原件或确认是否为空白模板",
     "ecnote_status_conflicts": "快照状态与官方废止记录冲突",
     "ecnote_version_review": "快照标注现行有效，核验时新版尚未施行或旧版已到复核期，请查发布机关原件",
@@ -113,9 +114,12 @@ def unverified_page(header):
 
 
 def transcription_warnings(header, text):
+    title = header.get("title", "")
+    if header.get("status") == "征求意见" or "意见" in title.partition("征求")[2]:
+        yield "ecnote_consultation"
     if header.get("quality") == "扫描转录" or "OCR 文本，可能有误" in text:
         yield "ecnote_scan"
-    if header.get("title", "").endswith(("...", "…")):
+    if title.endswith(("...", "…")):
         yield "ecnote_title_clipped"
 
 
@@ -395,7 +399,8 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     if warning := status_warning(version, label):
         warnings.append(warning)
     if {"ecnote_extraction_damage", "ecnote_original_only", "ecnote_incomplete", "ecnote_page_boundary",
-        "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number", "ecnote_title_clipped"}.intersection(warnings):
+        "ecnote_low_quality", "ecnote_scan", "ecnote_missing_number", "ecnote_title_clipped",
+        "ecnote_consultation"}.intersection(warnings):
         body_usage = "仅用于定位文件。金额、单位、公式或条款原句须从发布机关原件取证。"
     else:
         body_usage = "快照可用于查找条文，适用版本以发布机关原文和核验记录为准。"

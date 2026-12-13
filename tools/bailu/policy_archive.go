@@ -284,8 +284,12 @@ func searchPolicies(records []policyRecord, o options, verified map[string]offic
 		result.WriteString("没有找到匹配文档。\n")
 	}
 	for _, record := range candidates[:min(limit, len(candidates))] {
+		status := record.Status
+		if notice := consultationNotice(record.Title, status); notice != "" {
+			status = notice
+		}
 		fmt.Fprintf(&result, "\n- %s（%s）\n  %s｜%s｜%s｜%s｜%s\n", record.Title, record.ID,
-			record.Province, record.Category, record.Date, record.Status, record.Number)
+			record.Province, record.Category, record.Date, status, record.Number)
 		if official, ok := verified[record.ID]; ok {
 			fmt.Fprintf(&result, "  官方版本 %s｜%s\n  %s\n", official.Province, official.status(asOf), official.SourceURL)
 		} else if asOf != "" {
@@ -330,7 +334,11 @@ func showPolicy(record policyRecord, query string, official officialPolicy, asOf
 	if record.Status == "" {
 		result.WriteString("收录目录没有标注状态。\n")
 	}
-	if limitation := record.limitation(body); limitation != "" {
+	limitation := consultationNotice(record.Title, record.Status)
+	if limitation == "" {
+		limitation = record.limitation(body)
+	}
+	if limitation != "" {
 		fmt.Fprintln(&result, limitation+"，仅用于定位。请从发布机关原件提取条款和数字。")
 		var references []byte
 		if hint == "" {
