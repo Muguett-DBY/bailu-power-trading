@@ -289,6 +289,11 @@ class LookupTest(unittest.TestCase):
         self.assertIn("主条款", hit)
         self.assertEqual(item["location"], "第 2 页 · U0023")
         self.assertTrue(item["url"].endswith("?page=2#U0023"))
+        url = "https://ecnote.alioc17.cn/doc/TEST"
+        item = {"url": url}
+        text += f"\n## [第 3 页]({url}?page=3&size=50)\n### [#U0101] 第八十条\n\n结算电量"
+        lookup.excerpt(text, ["第八十条", "结算电量"], item=item)
+        self.assertEqual(item["url"], f"{url}?page=3&size=50#U0101")
 
     def test_pdf_line_wrap_retains_page_context_and_clause_boundary(self):
         replies = lookup.lookup_many(LIBRARY, None, [["1741号", "往复交易量"], ["1741号第32条"]],

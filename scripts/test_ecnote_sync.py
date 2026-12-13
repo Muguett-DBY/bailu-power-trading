@@ -54,18 +54,14 @@ def unit_page(key, total, page=1, size=50):
 class FakeSite:
     """Serve canned pages and remember what was asked for."""
 
-    def __init__(self, pages, failures=(), delay=0.0):
+    def __init__(self, pages, failures=()):
         self.pages = pages
         self.failures = set(failures)
-        self.delay = delay
         self.calls = []
-        self._sleep = __import__("time").sleep
 
     def __call__(self, url, timeout, user_agent):
         path = url.split("ecnote.alioc17.cn", 1)[-1]
         self.calls.append(path)
-        if self.delay:
-            self._sleep(self.delay)
         if path in self.failures:
             raise OSError("连接被重置")
         if path not in self.pages:
@@ -203,14 +199,15 @@ class CheckTests(ArchiveCase):
         def transport(url, timeout, user_agent):
             calls.append((url, timeout))
             if len(calls) == 1:
+                clock.return_value += 3.25
                 raise TimeoutError()
             return listing_html(self.rows)
 
         fetcher = Fetcher(interval=0, opener=transport)
-        result = check(self.archive, fetcher, max_seconds=8)
+        with patch("ecnote_sync.time.monotonic", return_value=100.0) as clock:
+            result = check(self.archive, fetcher, max_seconds=8)
         self.assertEqual((result.status, result.transport, result.requests), ("fresh", "reader", 2))
-        self.assertLessEqual(calls[0][1], 4)
-        self.assertLessEqual(calls[1][1], 8)
+        self.assertEqual([timeout for _, timeout in calls], [4, 4.75])
 
     def test_check_reports_new_documents_and_caches_the_conclusion(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-009"])
@@ -547,8 +544,13 @@ class UpdateTests(ArchiveCase):
 
     def test_update_stops_at_the_time_budget_and_reports_the_rest(self):
         site = self.site(extra=["SD-SDPX-DISC-2026-020", "SD-SDPX-DISC-2026-021"])
-        site.delay = 0.02
-        report = update(self.archive, self.fetcher(site), max_seconds=0.01)
+
+        def slow_listing(*args):
+            clock.return_value += 2
+            return site(*args)
+
+        with patch("ecnote_sync.time.monotonic", return_value=100.0) as clock:
+            report = update(self.archive, self.fetcher(slow_listing), max_seconds=1)
         self.assertEqual(report.added, [], "预算覆盖整轮，列表页就应停下")
         self.assertEqual(report.remaining, 2)
         self.assertEqual(report.status, "partial")

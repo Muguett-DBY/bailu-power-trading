@@ -78,12 +78,14 @@ class Passage(NamedTuple):
     number: int
     continuation: tuple = ()
     page_format: str = ""
+    page_size: int = 0
 
 
 def passages(text, first=1, sections=False):
     """Keep the start line of each passage. A PDF line break can split a word in two."""
     page, unit, heading = "", "", ""
     page_format = ""
+    page_size = 0
     lines = text.splitlines()
     end = 0
     for i, value in enumerate(lines):
@@ -93,7 +95,8 @@ def passages(text, first=1, sections=False):
             page_format, page = match.groups()
             continue
         if value.startswith("## [第 ") and (match := re.match(r"## \[第 (\d+) 页\]", value)):
-            page = match[1]
+            page, unit, heading = match[1], "", ""
+            page_size = 50 if value.endswith("&size=50)") else 0
             continue
         if value.startswith("### [#U") and (match := re.match(r"### \[#(U\d+)\](.*)", value)):
             unit, heading = match[1], fold(match[2])
@@ -115,7 +118,8 @@ def passages(text, first=1, sections=False):
                     break
                 value += " " + extra if sections and end == i + 1 and SECTION_HEADING.match(value) else extra
                 end += 1
-        yield Passage(value, fold(value), heading, page, unit, i + first, page_format=page_format)
+        yield Passage(value, fold(value), heading, page, unit, i + first,
+                      page_format=page_format, page_size=page_size)
 
 
 def official_passages(path, sections=False):
@@ -217,7 +221,8 @@ def excerpt(text, terms, aliases=(), *, item=None):
     page, unit, number = where.page, where.unit, where.number
     if item is not None and page and unit:
         item["location"] = f"第 {page} 页 · {unit}"
-        item["url"] += f"?page={page}#{unit}"
+        size = f"&size={where.page_size}" if where.page_size else ""
+        item["url"] += f"?page={page}{size}#{unit}"
     if item is not None and item.get("source") == "official":
         item["line"] = number
         if page:
