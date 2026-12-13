@@ -212,8 +212,15 @@ func (x *tokenIndex) rank(query string, limit int) ([]tokenMatch, int) {
 	// its place; the ones of every other place come after it always. Their
 	// titles carry the words of every such question — limits, times, settlement
 	// — and being narrow, they would otherwise outrank it.
+	// Keep national and regional guidance in play, but exclude a different
+	// province's own rules from a province-specific answer.
+	provincial := named && slices.ContainsFunc(provinces, func(p string) bool { return strings.Contains(query, p) })
 	for i := range x.regional {
 		if place := x.regional[i]; place != "" && !strings.Contains(query, place) {
+			if provincial && slices.Contains(provinces, place) {
+				results[i].score = 0
+				continue
+			}
 			results[i].score *= placeShare
 		}
 	}
@@ -275,9 +282,10 @@ func asksDefinition(query string) bool {
 
 // places are the provinces and the regions a topic of the handbook may be
 // about. A topic named after one of them holds for that place alone.
-var places = []string{
-	"华北", "华中", "华东", "东北", "西北", "南方", "长三角", "京津冀", "西藏", "冀北", "蒙东", "蒙西", "深圳",
-	"北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江", "上海", "江苏", "浙江", "安徽", "福建", "江西",
+var places = slices.Concat([]string{"华北", "华中", "华东", "东北", "西北", "南方", "长三角", "京津冀", "冀北", "蒙东", "蒙西", "深圳"}, provinces)
+
+var provinces = []string{
+	"西藏", "北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江", "上海", "江苏", "浙江", "安徽", "福建", "江西",
 	"山东", "河南", "湖北", "湖南", "广东", "广西", "海南", "重庆", "四川", "贵州", "云南", "陕西", "甘肃", "青海", "宁夏", "新疆",
 }
 
@@ -374,14 +382,32 @@ func loadKnowledge(fsys fs.FS, dir string) (*knowledgeBase, error) {
 	return book, nil
 }
 
+// An annual topic can cite prior-year data, e.g. the credit rating used for collateral.
+var annualMarket = regexp.MustCompile(`^[\p{Han}]{2,4}\s*(20\d{2})\s*年(?:[^版起0-9]|$)`)
+var askedMarketYear = regexp.MustCompile(`(?:^|[^0-9])(20\d{2})\s*年`)
+
 func (b *knowledgeBase) search(query string, limit int, share float64) []knowledgeSection {
 	var found []knowledgeSection
-	for _, i := range b.index.search(query, limit, share) {
+	years := askedMarketYear.FindAllStringSubmatch(query, -1)
+	window := limit
+	if len(years) > 0 {
+		window = -1
+	}
+	for _, i := range b.index.search(query, window, share) {
 		section := b.sections[i]
+		if len(years) > 0 {
+			date := annualMarket.FindStringSubmatch(section.Title)
+			if date != nil && !slices.ContainsFunc(years, func(y []string) bool { return y[1] == date[1] }) {
+				continue
+			}
+		}
 		if section.Title != "规则的时效" && strings.Contains(section.Body, "1217号") {
 			section.Body += "\n\n" + spotTrialScope
 		}
 		found = append(found, section)
+		if len(found) == limit {
+			break
+		}
 	}
 	return found
 }

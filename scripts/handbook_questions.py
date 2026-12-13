@@ -1,12 +1,12 @@
 """Rank Chinese questions against the handbook. Never infer a legal citation."""
+import re
 from collections import defaultdict
 from math import log1p
-import re
 
 if __package__:
-    from .policy_text import PLACES, REGIONS, fold
+    from .policy_text import PLACES, REGIONS, annual_topic_matches, fold
 else:
-    from policy_text import PLACES, REGIONS, fold
+    from policy_text import PLACES, REGIONS, annual_topic_matches, fold
 
 # As in the desktop index, use adjacent Han characters, and score each term once per topic.
 PLACES_RE = re.compile("|".join(sorted(set(PLACES.values()).union(REGIONS, ("长三角", "京津冀", "深圳")), key=len, reverse=True)))
@@ -31,7 +31,7 @@ def terms_of(text):
                 yield word[i:i+2]
 
 
-def suggest(sections, requests, region, limit):
+def suggest(sections, requests, region, limit, day=""):
     """Supply related topics only for a single unanswered phrase, never for a list of required words."""
     questions, needed = [], set()
     for q, text in requests:
@@ -82,6 +82,8 @@ def suggest(sections, requests, region, limit):
         for i, score in scores.items():
             path, line, title, body, name, lead, text, area = topics[i]
             if place and place not in (area or lead):
+                continue
+            if (numbers or day) and not annual_topic_matches(name, (subject,), day):
                 continue
             if numbers and not numbers.issubset(YEAR_OR_VALUE.findall(text)):
                 continue

@@ -57,6 +57,18 @@ class LookupTest(unittest.TestCase):
         self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], literal=True)["results"])
         self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], region="山西")["results"])
 
+    def test_credit_evaluation_year_does_not_change_the_trade_year(self):
+        qs = [["广西2026年售电公司的保险能占多少"], ["广西", "2026年", "履约保险"],
+              ["广西2027年售电公司的保险能占多少"], ["广西2026年信用评价如何影响2027年售电履约"]]
+        a, b, *current = lookup.lookup_many(LIBRARY, None, qs, sources=["handbook"], limit=3)
+        for answer in (a, b):
+            self.assertFalse(any("广西 2027 年" in row["title"] for row in answer["results"]))
+        for answer in current:
+            self.assertIn("广西 2027 年售电公司", answer["results"][0]["title"])
+        self.assertTrue(lookup.lookup(LIBRARY, None, qs[1], sources=["handbook"], literal=True)["results"])
+        other = lookup.lookup(LIBRARY, None, ["广西售电公司的保险能占多少"], day="2026-12-31", sources=["handbook"])
+        self.assertFalse(any("广西 2027 年" in row["title"] for row in other["results"]))
+
     def test_single_pdf_annexes_keep_source_pages_and_independent_statuses(self):
         pricing, draft = lookup.lookup_many(LIBRARY, None, [
             ["冀北1343号附件2联动价差分成比例"], ["请查冀发改运行〔2025〕1343号附件三的代理协议？"]

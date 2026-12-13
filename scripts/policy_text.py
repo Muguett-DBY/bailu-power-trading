@@ -3,7 +3,6 @@
 import re
 from unicodedata import normalize
 
-
 PLACES = {
     "beijing": "北京", "tianjin": "天津", "hebei": "河北", "hebeinan": "河北南网", "jibei": "冀北", "shanxi": "山西",
     "neimenggu": "内蒙古", "mengxi": "蒙西", "mengdong": "蒙东", "liaoning": "辽宁", "jilin": "吉林",
@@ -55,6 +54,21 @@ def fold(value):
     if "第" in text and "条" in text:
         text = ARTICLE.sub(article, text)
     return text
+
+
+# A prior year's credit score may appear inside an annual trading rule.
+ANNUAL_MARKET = re.compile(r"^[\u4e00-\u9fff]{2,4}(20\d{2})年(?!版|起|\d)")
+ASKED_YEAR = re.compile(r"(?<!\d)(20\d{2})年")
+
+
+def annual_topic_matches(name, terms, day):
+    scope = ANNUAL_MARKET.match(name)
+    if not scope:
+        return True
+    if day and scope[1] != day[:4]:
+        return False
+    asked = ASKED_YEAR.findall("".join(terms))
+    return not asked or scope[1] in asked
 
 
 def query_terms(words):

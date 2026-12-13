@@ -140,6 +140,28 @@ func TestHandbookBringsTheTopicAQuestionAsksAbout(t *testing.T) {
 	}
 }
 
+func TestHandbookTradingYearIsNotTheCreditReviewYear(t *testing.T) {
+	book := loadHandbook(t)
+	for query, expected := range map[string]bool{
+		"广西2026年售电公司的履约保险能占多少":       false,
+		"广西 2027 年售电公司的履约保险能占多少":     true,
+		"广西2026年信用评价决定2027年的售电履约系数吗": true,
+	} {
+		matches := book.search(query, 12, relevance)
+		if slices.ContainsFunc(matches, func(s knowledgeSection) bool {
+			return strings.HasPrefix(s.Title, "山东") || strings.HasPrefix(s.Title, "江苏")
+		}) {
+			t.Errorf("cross-province collateral rules: %v", titles(matches))
+		}
+		present := slices.ContainsFunc(matches, func(s knowledgeSection) bool {
+			return strings.HasPrefix(s.Title, "广西 2027 年售电公司")
+		})
+		if present != expected {
+			t.Errorf("search(%q) got %v, expected annual topic %t", query, titles(matches), expected)
+		}
+	}
+}
+
 func TestLoadKnowledgeNeedsFiles(t *testing.T) {
 	if _, err := loadKnowledge(os.DirFS(t.TempDir()), "."); err == nil {
 		t.Error("an empty directory is not a handbook")

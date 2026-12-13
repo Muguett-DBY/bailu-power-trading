@@ -1,23 +1,45 @@
 """Find short, traceable leads across the installed policy and project libraries."""
 
 import argparse
+import json
+import re
+import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 from functools import cached_property, lru_cache
-import json
 from pathlib import Path
-import re
 from typing import NamedTuple
-import sys
 
 if __package__:
     from . import knowledge_coverage as coverage
-    from .policy_text import CITATION, ORDINAL, PLAIN_HAN, SECTION, SECTION_HEADING, fold, query_terms, region_name, term_offset
+    from .policy_text import (
+        CITATION,
+        ORDINAL,
+        PLAIN_HAN,
+        SECTION,
+        SECTION_HEADING,
+        annual_topic_matches,
+        fold,
+        query_terms,
+        region_name,
+        term_offset,
+    )
     from .project_paths import deployment_project, user_store
 else:
     import knowledge_coverage as coverage
-    from policy_text import CITATION, ORDINAL, PLAIN_HAN, SECTION, SECTION_HEADING, fold, query_terms, region_name, term_offset
+    from policy_text import (
+        CITATION,
+        ORDINAL,
+        PLAIN_HAN,
+        SECTION,
+        SECTION_HEADING,
+        annual_topic_matches,
+        fold,
+        query_terms,
+        region_name,
+        term_offset,
+    )
     from project_paths import deployment_project, user_store
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
@@ -397,7 +419,7 @@ def topic(path, line, title, body):
     return item
 
 
-def handbook(folder, queries, region):
+def handbook(folder, queries, region, *, literal=False, day=""):
     if not queries:
         return
     for path, line, title, body in sections(folder, region, queries[0].terms if len(queries) == 1 else ()):
@@ -412,6 +434,8 @@ def handbook(folder, queries, region):
         lead = normal_title + " " + " ".join(aliases)
         for q in matches:
             terms = q.terms
+            if not literal and not annual_topic_matches(normal_title, terms, day):
+                continue
             score = 48 + 22 * sum(t in lead for t in terms) / len(terms)
             if all(t in normal_title for t in terms):
                 score += 15
@@ -782,7 +806,7 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         project_documents(project, queries, region, limit)
     if "handbook" in sources:
         candidates = [q for q in queries if not q.cited and (not q.numbers or sources == {"handbook"})]
-        handbook(knowledge / "handbook", candidates, region)
+        handbook(knowledge / "handbook", candidates, region, literal=literal, day=day)
     if sources.intersection(("official", "ecnote")):
         eligible = [q for q in queries if not q.unmapped_annex]
         if eligible:
@@ -797,7 +821,7 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
                 from .handbook_questions import suggest
             else:
                 from handbook_questions import suggest
-            for q, score, args, area, terms in suggest(sections(knowledge / "handbook", region), unanswered, region, limit):
+            for q, score, args, area, terms in suggest(sections(knowledge / "handbook", region), unanswered, region, limit, day):
                 item = topic(*args)
                 item.update(match="related", terms=terms)
                 if area:
