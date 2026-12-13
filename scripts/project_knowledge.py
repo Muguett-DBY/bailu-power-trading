@@ -65,12 +65,12 @@ def decode_text(data: bytes, charset: str | None) -> str:
     raise ValueError("文字资料须使用 UTF-8、带 BOM 的 UTF-16、GB18030 或网页声明的编码")
 
 
-def text_for(data: bytes, suffix: str, charset: str | None) -> tuple[str, str]:
+def text_for(data: bytes, suffix: str, charset: str | None, *, powers=True) -> tuple[str, str]:
     if suffix not in TEXT_FORMATS:
         return "", "metadata"
     text = decode_text(data, charset)
     if suffix in {".htm", ".html"}:
-        parser = Text()
+        parser = Text(powers=powers)
         parser.feed(text)
         parser.close()
         text = "\n".join(line for block in (*parser.lines, "".join(parser.current))
@@ -130,6 +130,9 @@ def verify_original(store: Path, record: dict) -> Path:
     return original
 
 
+WORD_FORMATS = {".doc", ".wps", ".docx"}
+
+
 def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: str | None, *, extract=False) -> None:
     if extract and suffix in DOCUMENT_FORMATS:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "office"))
@@ -140,9 +143,11 @@ def write_index(folder: Path, record: dict, data: bytes, suffix: str, charset: s
             raise ValueError("正文提取需要框架的办公环境，请用 uv run --project office --locked python 运行。") from exc
         finally:
             sys.path.pop(0)
-        record["extractor"] = "office-v1"
+        record["extractor"] = "office-v2" if suffix in WORD_FORMATS else "office-v1"
     else:
         text, record["indexing"] = text_for(data, suffix, charset)
+        if suffix in {".html", ".htm"}:
+            record["text_format"] = "html-v2"
     record.pop("text_sha256", None)
     if record["indexing"] != "metadata":
         content = text.encode("utf-8")
@@ -163,7 +168,8 @@ def read_index(path: Path, record: dict) -> str:
             raw = bounded_read(stream)
         if hashlib.sha256(raw).hexdigest() != record["sha256"]:
             raise ValueError(f"资料原件与录入指纹不一致，请用同一来源重新导入：{original}")
-        text, _ = text_for(raw, original.suffix, None)
+        # The earliest HTML imports flattened inline superscripts.
+        text, _ = text_for(raw, original.suffix, None, powers=False)
         encoded = text.encode("utf-8")
         matches = content in (encoded, encoded.replace(b"\n", b"\r\n"))
     else:
@@ -182,10 +188,15 @@ def restore_import(store: Path, folder: Path, record: dict, data: bytes, sha256:
     except FileNotFoundError:
         same_original = False
     text_index = folder / "text.txt"
-    upgrade = extract and original.suffix in DOCUMENT_FORMATS and not record.get("extractor")
+    upgrade = (
+        extract and original.suffix in DOCUMENT_FORMATS and (
+            not record.get("extractor") or original.suffix in WORD_FORMATS and record["extractor"] == "office-v1"
+        )
+        or original.suffix in {".html", ".htm"} and not record.get("text_format")
+    )
     if record["indexing"] == "metadata" and same_original and not upgrade:
         return {"status": "already_imported", **record}
-    if same_original and record.get("text_sha256"):
+    if same_original and not upgrade and record.get("text_sha256"):
         try:
             read_index(text_index, record)
         except (FileNotFoundError, ValueError):

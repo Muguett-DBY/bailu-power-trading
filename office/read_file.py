@@ -163,6 +163,7 @@ def formula_cache(path, sheet, formulas):
         book.close()
 
 
+SUPERSCRIPT = str.maketrans("0123456789+-−()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾")
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 REVISION_TYPES = {WORD_NS + name: name for name in ("ins", "del", "moveFrom", "moveTo")}
 REMOVED_REVISIONS = {WORD_NS + "del", WORD_NS + "moveFrom"}
@@ -178,7 +179,12 @@ def word_text(element, include_deleted=False):
         return element.text or ""
     if element.tag in WORD_SEPARATORS:
         return WORD_SEPARATORS[element.tag]
-    return "".join(word_text(child, include_deleted) for child in element)
+    text = "".join(word_text(child, include_deleted) for child in element)
+    if element.tag == WORD_NS + "r":
+        align = element.find(f"{WORD_NS}rPr/{WORD_NS}vertAlign")
+        if align is not None and align.get(WORD_NS + "val") == "superscript":
+            return text.translate(SUPERSCRIPT)
+    return text
 
 
 def word_revisions(element, ancestors):
@@ -234,7 +240,47 @@ def word(path, start, limit, _):
     return {"blocks": items}
 
 
-LEGACY_NOTICE = "旧格式按正文顺序转录。表格、域代码、修订及自动编号可能与版面不同，引用前核原件。"
+LEGACY_NOTICE = "旧格式按正文顺序转录。表格、公式、域代码、修订及自动编号可能与版面不同，引用前核原件。"
+
+
+def legacy_superscripts(data, doc):
+    """Preserve numeric exponents in Word 97/WPS. wps2md exposes paragraphs but no character formatting."""
+    from struct import unpack_from
+    from olefile import OleFileIO
+    from wps2md import core
+
+    # MS-DOC PlcfBteChpx → ChpxFkp → sprmCIss. Only edit the in-memory
+    # UTF-16 stream, preserving byte offsets and wps2md's paragraph grouping.
+    with OleFileIO(BytesIO(data)) as ole:
+        wd = ole.openstream("WordDocument").read()
+        table = ole.openstream("1Table" if unpack_from("<H", wd, 10)[0] & 512 else "0Table").read()
+    start, = unpack_from("<I", wd, 0x18)
+    count, = unpack_from("<I", wd, 0x4C)
+    stop = start + count * 2
+    fc, size = unpack_from("<II", wd, 0xFA)
+    if size < 12 or fc + size > len(table):
+        return
+    pages = (size - 4) // 8
+    formatted = bytearray(wd)
+    for page in unpack_from(f"<{pages}I", table, fc + 4 * (pages + 1)):
+        offset = (page & 0x3FFFFF) * 512
+        block = wd[offset:offset + 512]
+        if len(block) != 512 or block[-1] > 101:
+            raise ValueError("DOC/WPS 字符格式页损坏，请核对原件。")
+        runs = block[-1]
+        bounds = unpack_from(f"<{runs + 1}I", block)
+        refs = 4 * (runs + 1)
+        for i, ref in enumerate(block[refs:refs + runs]):
+            left, right = bounds[i:i + 2]
+            if not ref or not start <= left < right <= stop:
+                continue
+            pos = 2 * ref
+            properties = block[pos + 1:pos + 1 + block[pos]]
+            if dict(core._iter_sprms(properties)).get(0x2A48) == b"\x01":
+                text = wd[left:right].decode("utf-16-le")
+                formatted[left:right] = text.translate(SUPERSCRIPT).encode("utf-16-le")
+    if formatted != wd:
+        doc.paragraphs = core._read_paragraphs(formatted, table, start, stop)
 
 
 def legacy_blocks(data):
@@ -243,6 +289,8 @@ def legacy_blocks(data):
 
     try:
         doc = parse(data)
+        if b"\x48\x2a\x01" in data and doc.paragraphs and doc.encoding == "utf-16-le":
+            legacy_superscripts(data, doc)
     except (WpsParseError, OSError, StructError) as exc:
         raise ValueError("无法提取 DOC/WPS，请确认是未加密的 Word 二进制格式，或另存为 DOCX。") from exc
     if doc.paragraphs:

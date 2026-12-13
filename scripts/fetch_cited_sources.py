@@ -37,8 +37,12 @@ class Text(HTMLParser):
 
     BLOCK = ("p", "br", "div", "li", "tr", "td", "h1", "h2", "h3", "h4", "section", "article")
 
-    def __init__(self) -> None:
+    SUPERSCRIPT = str.maketrans("0123456789+-−()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾")
+
+    def __init__(self, *, powers=True) -> None:
         super().__init__(convert_charrefs=True)
+        self.powers = powers
+        self.sup = False
         self.lines: list[str] = []
         self.current: list[str] = []
         self.skipping = 0
@@ -47,6 +51,8 @@ class Text(HTMLParser):
     def handle_starttag(self, tag: str, attrs) -> None:
         if tag in ("script", "style"):
             self.skipping += 1
+        if tag == "sup":
+            self.sup = self.powers
         if tag == "a":
             self.links += [value for name, value in attrs if name == "href" and value]
         if tag in self.BLOCK and self.current:
@@ -54,6 +60,8 @@ class Text(HTMLParser):
             self.current = []
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "sup":
+            self.sup = False
         if tag in ("script", "style"):
             self.skipping -= 1
         if tag in self.BLOCK and self.current:
@@ -62,7 +70,7 @@ class Text(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if not self.skipping:
-            self.current.append(data)
+            self.current.append(data.translate(self.SUPERSCRIPT) if self.sup else data)
 
 
 def fetch(url: str) -> bytes:

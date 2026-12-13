@@ -154,6 +154,26 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual(retry["summary"]["failed"], 1)
         self.assertIn(record["id"], retry["errors"][0]["error"])
 
+    def test_html_index_preserves_exponents_and_upgrades_in_place(self):
+        data = b"<p>U2=Q x X<sup>2</sup> + 1</p>"
+        args = SimpleNamespace(kind="policy", title="", region="", effective_date="")
+        def save():
+            return knowledge.save_source(self.store, "rule.html", data, {"type": "local", "original": "rule.html"}, args)
+        first = save()
+        folder = self.store / first["id"]
+        index = folder / "text.txt"
+        self.assertEqual(index.read_text(encoding="utf8"), "U2=Q x X² + 1")
+        meta = json.loads((folder / "source.json").read_text(encoding="utf8"))
+        del meta["text_format"], meta["text_sha256"]
+        knowledge.write_record(folder, meta)
+        index.write_bytes(b"U2=Q x X2 + 1")
+        self.assertEqual(knowledge.read_index(index, meta), "U2=Q x X2 + 1")
+        renewed = save()
+        self.assertEqual((renewed["id"], renewed["status"]), (first["id"], "indexed"))
+        self.assertEqual(knowledge.read_index(index, renewed), "U2=Q x X² + 1")
+        self.assertEqual(knowledge.query_terms(["Ｕ２", "Ｘ²", "X2"]), ["u2", "x²", "x2"])
+        self.assertEqual(save()["status"], "already_imported")
+
     def test_duplicate_import_skips_indexing_and_same_second_revisions_order(self):
         args = SimpleNamespace(kind="policy", title="", region="", effective_date="")
         provenance = {"type": "local", "original": "policy.html"}

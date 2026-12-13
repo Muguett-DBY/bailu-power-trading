@@ -32,6 +32,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "defusedxml" },
+    { name = "olefile" },
     { name = "openpyxl" },
     { name = "pypdf" },
     { name = "python-docx" },
@@ -64,6 +65,7 @@ requires-dist = [
     { name = "lxml", marker = "extra == 'documents'", specifier = ">=5,<7" },
     { name = "lxml", marker = "extra == 'spreadsheet-tools'", specifier = ">=5,<7" },
     { name = "markitdown", extras = ["xls", "xlsx"], marker = "extra == 'spreadsheet-tools'", specifier = ">=0.1,<1" },
+    { name = "olefile", specifier = ">=0.47,<1" },
     { name = "openpyxl", specifier = ">=3.1,<4" },
     { name = "pandas", marker = "extra == 'spreadsheet-tools'", specifier = ">=2.2,<4" },
     { name = "pdfplumber", marker = "extra == 'pdf-tools'", specifier = ">=0.11,<1" },
@@ -75,7 +77,7 @@ requires-dist = [
     { name = "python-docx", specifier = ">=1.2,<2" },
     { name = "python-pptx", specifier = ">=1,<2" },
     { name = "reportlab", marker = "extra == 'pdf-tools'", specifier = ">=4,<5" },
-    { name = "wps2md", specifier = ">=0.3,<0.4" },
+    { name = "wps2md", specifier = "==0.3.0" },
 ]
 provides-extras = ["documents", "pdf-tools", "spreadsheet-tools"]
 

@@ -75,8 +75,18 @@ def annual_topic_matches(name, terms, day):
     return not asked or scope[1] in asked
 
 
+SUPERSCRIPTS = re.compile(r"([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾]+)")
+
+
 def query_terms(words):
-    phrase = normalize("NFKC", " ".join(words))
+    phrase = " ".join(words)
+    # NFKC unifies full-width references but would also turn Xi² into Xi2.
+    if SUPERSCRIPTS.search(phrase):
+        parts = SUPERSCRIPTS.split(phrase)
+        parts[::2] = [normalize("NFKC", part) for part in parts[::2]]
+        phrase = "".join(parts)
+    else:
+        phrase = normalize("NFKC", phrase)
     if "." in phrase:
         # Keep decimals in prices and dates intact. Only split attached references.
         phrase = re.sub(r"(?:(?<=号)的?\s*|第\s*)(" + SECTION + r")(?![\d.])(?:\s*[节条])?", r" \1 ", phrase)

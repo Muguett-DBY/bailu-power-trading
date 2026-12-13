@@ -100,6 +100,19 @@ class OfficeTest(unittest.TestCase):
             self.assertEqual(run("import", "材料", "--extract", "--summary")["summary"]["already_imported"], 4)
             self.assertEqual(run("verify", "--summary"), {"verified": 4, "issues": []})
 
+    def test_word_keeps_numeric_powers_and_plain_coefficients(self):
+        doc = Document()
+        p = doc.add_paragraph("U2 = Q × (1-X)")
+        p.add_run("2").font.superscript = True
+        p.add_run(" + 10")
+        p.add_run("-3").font.superscript = True
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "偏差资金.docx"
+            doc.save(path)
+            self.assertEqual(read_file.word(path, 1, 1, None)["blocks"][0]["text"], "U2 = Q × (1-X)² + 10⁻³")
+            body, _ = read_file.document_text(path.read_bytes(), ".docx", 100)
+            self.assertIn("U2 = Q × (1-X)² + 10⁻³", body)
+
     def test_legacy_word_locators_use_paragraphs_and_respect_the_actual_container(self):
         from types import SimpleNamespace
         parts = [SimpleNamespace(text="公告", in_table=False), SimpleNamespace(text="挂牌交易", in_table=True)]
