@@ -332,7 +332,8 @@ def citation_index(records, official):
         annex = f"附件{row['attachment_no']}" if row.get("attachment_no") else ""
         add(row["id"], (fold(row["id"]), title, short if short != title else "", annex,
                         short.removesuffix("[试行]") if short.endswith("[试行]") else "",
-                        *number_aliases(row.get("number", "")), *map(fold, row.get("archive_ids", ()))))
+                        *number_aliases(row.get("number", "")), *map(fold, row.get("aliases", ())),
+                        *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
     registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
     for key, row in official.items():
@@ -371,7 +372,8 @@ def versions(records, terms, region, day, cited):
         area = row["province"] + "\n" + row.get("market_region", "")
         if (region and region not in area) or (cited and row["id"] not in cited):
             continue
-        extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], area, *row.get("archive_ids", ()))
+        extra = (row["id"], row.get("number", ""), row["category"], row["issuer"], area,
+                 *row.get("aliases", ()), *row.get("archive_ids", ()))
         text = "\n".join(map(fold, (row["title"], *extra)))
         if row["id"] in cited:
             text += "\n" + cited[row["id"]] + "\n" + fold(row["basis"])
@@ -390,7 +392,8 @@ def versions(records, terms, region, day, cited):
             result["related"] = [target["title"] if target.get("number") == row.get("number")
                                  else target.get("number") or target["title"]
                                  for target in (by_id[key] for key in row["related"])]
-        exact = any(term == fold(item) for term in terms for item in (row["id"], row["title"], row.get("number", "")))
+        exact = any(term == fold(item) for term in terms
+                    for item in (row["id"], row["title"], row.get("number", ""), *row.get("aliases", ())))
         score = 140 if exact or row["id"] in cited else 98
         if row["id"] in cited and any(REFERENCE.fullmatch(t) for t in terms):
             # A version note may cite the requested clause. Keep the actual article first.
@@ -552,9 +555,11 @@ class Library:
         self.knowledge = knowledge
         self.sources = sources
         self.day = day
-        records = []
+        registry = {}
         if sources.intersection(("registry", "ecnote", "official")):
-            records = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))["documents"]
+            registry = json.loads((knowledge / "policy_registry.json").read_text(encoding="utf-8"))
+        records = registry.get("documents", [])
+        self.originals = registry.get("originals", {})
         self.records = records
         self.regions = {r["province"] for r in records}
         self.regions.update(r["market_region"] for r in records if r.get("market_region"))
@@ -736,6 +741,9 @@ def documents(library, snapshot, queries, region, full_text, cache):
             number = fold(number)
             meta = meta.split("\n", 1)[0] + "\n" + number
         base = heading + "\n" + meta + "\n" + area
+        aliases = library.by_path.get(key, {}).get("aliases") if source == "official" else None
+        if aliases:
+            base += "\n" + "\n".join(map(fold, aliases))
         if region_group:
             base += "\n" + region_group
         for q in queries:
@@ -817,6 +825,10 @@ def scan_bodies(bodies, *, library=None, indexed=None):
                     continue
                 q.scanned = True
                 filters = [t for t in terms if t != ordinal]
+                if any(ordinal == fold(f"第{i}条") for i in version.get("skipped_articles", ())):
+                    if len(q.cited) == 1:
+                        q.missing_article = f'《{version["title"]}》{version["source_note"]} 原件 {version.get("evidence_url", version["source_url"])}'
+                    continue
                 if version and (revision := library.revisions.get((version["id"], ordinal))):
                     if item := library.revised_article(revision, ordinal, filters):
                         q.results.append((113, item["date"], item))
@@ -945,6 +957,9 @@ def finish(q, library, limit):
         if item["source"] == "official":
             path = item["path"].removeprefix("knowledge/documents/")
             row = library.official[path]
+            if original := library.originals.get(row.get("原件SHA256")):
+                item["original_path"] = "knowledge/originals/" + original
+                item["original_sha256"] = row["原件SHA256"]
             if row.get("文号"):
                 item["number"] = row["文号"]
             if row.get("附件地址"):
@@ -1090,6 +1105,8 @@ def render(data):
         cite(ref, item.get("attachment_url"), "原件 ")
         cite(ref, item.get("continuation_url"), "接页 ")
         cite(ref, item.get("evidence_url"), "补充依据 ")
+        if item.get("original_path"):
+            print("离线原件 " + item["original_path"])
         if item.get("path"):
             print(item["path"] + (f"#{item['line']}" if "line" in item else ""))
         for warning in item.get("warnings", ()):

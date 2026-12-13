@@ -33,6 +33,15 @@ python scripts/lookup.py 电量偏差 交易周期 --full-text --cache --limit 3
 
 同时查几组问题时，用 `--also 中长期 交易周期` 逐组追加。各组独立排序，项目资料只读取一次。`--format json` 在批量模式下按输入顺序返回数组，每项含 `query`。跨命令多次全文搜索时加 `--cache`。首次为选中的官方资料和 ECNote 建立独立文本缓存，多次查询共享，原件变化时重建。按文号、单地区或单份资料检索时可省略。内置资料和用户导入资料都可以用 `第98条` 查找 `第九十八条`。
 
+公式先看原页。`--source official` 返回 `original_path` 时，框架内已有按 SHA-256 核过的原件，无需再下载。`location` 使用从 1 开始的 PDF 物理页序，`through_page` 是条文跨页时的末页。仅有网页链接的材料仍需回查发布机关。比如蒙西结算细则第十五条在 PDF 第 152 至 153 页，纸面页码是 8 至 9。可用支持 PDF 的宿主直接打开，或在框架目录提取这两页。
+
+```bash
+uv run python scripts/lookup.py 蒙西电力市场结算实施细则第十五条 --source official --format json
+uv run --project office --locked --extra pdf-tools python skills/office/pdf/scripts/convert_pdf_to_images.py knowledge/originals/mengxi-2024-33.pdf .bailu/review/mengxi --start 152 --limit 2
+```
+
+原件有跳号时保留原编号。文号对应一整册时，先确认分册名称和附录，再核对条文。图片转写的公式只能用于定位，遇到下标、求和范围或参数含义冲突，把原页和待确认的问题交给计量或结算机构。
+
 问「文件怎么说」时，给原句及页码或条号。问「这一天适用哪版」时，核对目标日期、市场与主体，再查原文的施行、过渡、修订和废止条款。不同地区转载同一文号时，查原发布机关及适用范围。只掌握离线版就给该版的证据和核验日期。
 
 逐时段电价、可变基金和实时行情取自对应时段的正式文件或用户资料。`python scripts/knowledge_coverage.py --region 天津 --format json` 可盘点正文和已核验记录覆盖。

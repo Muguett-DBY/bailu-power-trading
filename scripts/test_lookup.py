@@ -211,6 +211,20 @@ class LookupTest(unittest.TestCase):
         self.assertEqual(full["results"], [])
         self.assertIn("未命中该条", full["issues"][0])
 
+    def test_local_pdf_keeps_printed_gaps_and_uses_physical_pages(self):
+        title = "内蒙古电力多边交易市场经营主体交易行为及信用评价实施细则"
+        missing, following, user = lookup.lookup_many(
+            LIBRARY, None, [[title + "第六条"], [title + "第7条"], ["蒙西电力市场结算实施细则第十五条"]],
+            sources=["official"], full_text=True,
+        )
+        self.assertEqual(missing["results"], [])
+        self.assertIn("未列第六条", missing["issues"][0])
+        self.assertEqual(following["results"][0]["location"], "PDF 第 237 页")
+        result = user["results"][0]
+        self.assertEqual((result["location"], result["through_page"]), ("PDF 第 152 页", "153"))
+        self.assertTrue((LIBRARY.parent / result["original_path"]).is_file())
+        self.assertEqual(len(result["original_sha256"]), 64)
+
     def test_numbers_and_articles_stay_with_their_sources(self):
         self.assertFalse(lookup.lookup(LIBRARY, None, ["741号"], sources=["handbook"])["results"])
         self.assertTrue(lookup.lookup(LIBRARY, None, ["1741号"], sources=["handbook"])["results"])

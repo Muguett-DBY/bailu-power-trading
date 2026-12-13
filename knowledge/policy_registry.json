@@ -2356,6 +2356,311 @@
         "NMG-NMGNYJ-TZGG-2026-009"
       ],
       "basis": "只收录征求意见公告。所列两份修订稿均不能据此认定为正式版本，不据此废止在先规则。"
+    },
+    {
+      "id": "mx-rules-2024",
+      "title": "内蒙古自治区能源局 国家能源局华北监管局关于印发《内蒙古电力多边交易市场规则体系》的通知",
+      "province": "蒙西",
+      "category": "综合规则",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古自治区能源局 国家能源局华北监管局关于印发《内蒙古电力多边交易市场规则体系》的通知.md",
+      "published_on": "2024-12-27",
+      "effective_on": "2025-01-01",
+      "basis": "印发通知载明自 2025 年 1 月 1 日起施行。2026 年中长期交易另核内能源电力字〔2025〕783号，征求意见公告不构成正式修订。",
+      "aliases": [
+        "内蒙古电力多边交易市场规则体系"
+      ],
+      "related": [
+        "mx-annual-2026",
+        "nmg-rules-2026-draft",
+        "mx-rules-2024-basics",
+        "mx-rules-2024-registration",
+        "mx-rules-2024-mid",
+        "mx-rules-2024-spot",
+        "mx-rules-2024-settlement",
+        "mx-rules-2024-adjustment",
+        "mx-rules-2024-terms",
+        "mx-rules-2024-meter",
+        "mx-rules-2024-disclosure",
+        "mx-rules-2024-credit",
+        "mx-rules-2024-response",
+        "mx-rules-2024-parameters"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-basics",
+      "title": "内蒙古电力多边交易市场基本规则",
+      "province": "蒙西",
+      "category": "综合规则",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场基本规则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 1 至 19 页。含合订本封面和总目录，适用范围见第二条。",
+      "article_count": 76,
+      "aliases": [
+        "蒙西电力市场基本规则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-registration",
+      "title": "内蒙古电力多边交易市场准入注册实施细则",
+      "province": "蒙西",
+      "category": "市场注册",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场准入注册实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 20 至 40 页。总目录列作准入注册实施细则，分册扉页题为注册实施细则。",
+      "article_count": 55,
+      "aliases": [
+        "蒙西电力市场准入注册实施细则",
+        "内蒙古电力多边交易市场注册实施细则",
+        "蒙西电力市场注册实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-mid",
+      "title": "内蒙古电力多边交易市场电力中长期交易实施细则",
+      "province": "蒙西",
+      "category": "中长期",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场电力中长期交易实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 41 至 57 页。2026 年度交易须同时核对内能源电力字〔2025〕783号。",
+      "article_count": 59,
+      "aliases": [
+        "蒙西电力中长期交易实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-spot",
+      "title": "内蒙古电力多边交易市场电力现货交易实施细则",
+      "province": "蒙西",
+      "category": "现货",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场电力现货交易实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 58 至 142 页。附录 10 至 14 为机组组合、经济调度和节点电价模型。",
+      "article_count": 94,
+      "aliases": [
+        "蒙西电力现货交易实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-settlement",
+      "title": "内蒙古电力多边交易市场结算实施细则",
+      "province": "蒙西",
+      "category": "结算",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场结算实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 143 至 161 页。正文条号与运行调整费用附录分开。",
+      "article_count": 35,
+      "aliases": [
+        "蒙西电力市场结算实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-adjustment",
+      "title": "内蒙古电力多边交易市场结算实施细则附录1市场运行调整费用计算",
+      "province": "蒙西",
+      "category": "结算",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场结算实施细则附录1市场运行调整费用计算.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 162 至 184 页。条号另起，参数和后续调整需按交易期复核。",
+      "article_count": 12,
+      "aliases": [
+        "蒙西电力市场结算实施细则附录1市场运行调整费用计算"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-terms",
+      "title": "内蒙古电力多边交易市场结算实施细则附录2术语定义",
+      "province": "蒙西",
+      "category": "结算",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场结算实施细则附录2术语定义.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 185 至 186 页。附录中分区的东部区、西部区都在多边市场内。",
+      "item_count": 11,
+      "aliases": [
+        "蒙西电力市场结算实施细则附录2术语定义"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-meter",
+      "title": "内蒙古电力多边交易市场计量管理实施细则",
+      "province": "蒙西",
+      "category": "计量",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场计量管理实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 187 至 201 页。计量责任和考核按各经营主体区分。",
+      "article_count": 26,
+      "aliases": [
+        "蒙西电力市场计量管理实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-disclosure",
+      "title": "内蒙古电力多边交易市场信息披露实施细则",
+      "province": "蒙西",
+      "category": "信息披露",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场信息披露实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 202 至 232 页。目录中各类信息的频次、发布方式和对象须对照附表。",
+      "article_count": 50,
+      "aliases": [
+        "蒙西电力市场信息披露实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-credit",
+      "title": "内蒙古电力多边交易市场经营主体交易行为及信用评价实施细则",
+      "province": "蒙西",
+      "category": "信用",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场经营主体交易行为及信用评价实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 233 至 246 页。区分加分、惩罚指标和结果应用。",
+      "article_count": 27,
+      "skipped_articles": [
+        6
+      ],
+      "evidence_url": "https://nyj.nmg.gov.cn/tzgg/202412/P020260507523885519059.pdf#page=236",
+      "source_note": "原件 PDF 第 236 至 237 页由第五条跳到第七条，未列第六条，后文按原编号。",
+      "aliases": [
+        "蒙西电力市场经营主体交易行为及信用评价实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-response",
+      "title": "内蒙古电力多边交易市场需求侧响应交易实施细则",
+      "province": "蒙西",
+      "category": "需求响应",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边交易市场需求侧响应交易实施细则.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 247 至 267 页。2026 年日前和紧急需求侧响应衔接另核内能源电力字〔2025〕783号。",
+      "article_count": 33,
+      "aliases": [
+        "蒙西电力市场需求侧响应交易实施细则"
+      ]
+    },
+    {
+      "id": "mx-rules-2024-parameters",
+      "title": "内蒙古电力多边市场运行参数（试行）",
+      "province": "蒙西",
+      "category": "市场参数",
+      "number": "内能源电力发〔2024〕33号",
+      "issuer": "内蒙古自治区能源局、国家能源局华北监管局",
+      "issued_on": "2024-12-27",
+      "checked_on": "2026-12-14",
+      "source_url": "https://nyj.nmg.gov.cn/tzgg/202412/t20241231_2646275.html",
+      "local_document": "蒙西/内能源电力发〔2024〕33号-内蒙古电力多边市场运行参数（试行）.md",
+      "effective_on": "2025-01-01",
+      "published_on": "2024-12-27",
+      "related": [
+        "mx-rules-2024"
+      ],
+      "basis": "《内蒙古电力多边交易市场规则体系》PDF 第 268 至 271 页。表中参数按实际交易日再核后续通知。"
     }
-  ]
+  ],
+  "originals": {
+    "cf3437ae975ccb96d1b682b371b5066ebdc7a9ef2bfc527f31363d01511f28ae": "mengxi-2024-33.pdf",
+    "9984a375da05c7252ccdd1abfac68bbc1ecb89c85294a6cd60eaae8f9315f0c4": "hunan-2026-40-v2.pdf"
+  }
 }

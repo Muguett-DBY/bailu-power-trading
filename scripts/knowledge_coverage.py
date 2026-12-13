@@ -311,8 +311,15 @@ def status_warning(record, label):
 
 
 def check_registry(path, archive, library, errors, warnings):
-    rows = json.loads(path.read_text(encoding="utf-8"))["documents"]
-    records = by_key(rows, "id", "官方政策版本登记", errors)
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    records = by_key(registry["documents"], "id", "官方政策版本登记", errors)
+    originals = registry.get("originals", {})
+    files = {p.name: p for p in (path.parent / "originals").glob("*.pdf")}
+    marks = {r.get("原件SHA256") for r in library.values() if r.get("PDF页数")}
+    compare_keys(dict.fromkeys(originals.values()), files, "离线原件清单与文件", errors)
+    for mark, name in originals.items():
+        if mark not in marks or name in files and hashlib.sha256(files[name].read_bytes()).hexdigest() != mark:
+            errors.append(f"离线原件与官方文库的 SHA-256 不符：{name}")
     seen_archive_ids = set()
     annexes = set()
     image_docs = {key for key, row in library.items() if row.get("原图页数")}
@@ -360,7 +367,11 @@ def check_registry(path, archive, library, errors, warnings):
         elif local and (count := record.get("article_count")):
             text = (path.parent / "documents" / local).read_text(encoding="utf-8")
             actual = [fold(term) for term in re.findall("^" + ORDINAL, text, re.M)]
-            if actual != [fold(f"第{i}条") for i in range(1, count + 1)]:
+            skipped = record.get("skipped_articles", [])
+            if skipped and (not record.get("source_note") or skipped != sorted(set(skipped))
+                            or skipped[0] < 1 or skipped[-1] >= count + len(skipped)):
+                errors.append(f"政策版本 {doc_id} 的原件跳号须注明出处并按条号列出")
+            if actual != [fold(f"第{i}条") for i in range(1, count + len(skipped) + 1) if i not in skipped]:
                 errors.append(f"政策版本 {doc_id} 的官方正文条次或总数不符，应有 {count} 条")
         elif local and (count := record.get("item_count")):
             text = (path.parent / "documents" / local).read_text(encoding="utf-8")
