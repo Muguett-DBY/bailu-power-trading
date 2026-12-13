@@ -40,11 +40,12 @@ jobs:
           GIT_TERMINAL_PROMPT: '0'
           UPSTREAM_NAME: ${{ github.event.workflow_run.name }}
           UPSTREAM_SHA: ${{ github.event.workflow_run.head_sha }}
+          UPSTREAM_RUN: ${{ github.event.workflow_run.id }}
         run: |
           main_sha=$(git rev-parse refs/heads/main)
           if [[ "$UPSTREAM_NAME" == "Refresh ECNote snapshot" ]]; then
             # A successful refresh can be a preview or a no-op. Only mirror the bot's new commit.
-            if [[ "$(git log -1 --format=%P)" != "$UPSTREAM_SHA" ||
+            if [[ "$(git log -1 --format='%(trailers:key=ECNote-run,valueonly)')" != "$UPSTREAM_RUN" ||
                   "$(git log -1 --format=%ae)" != '41898282+github-actions[bot]@users.noreply.github.com' ||
                   "$(git log -1 --format=%s)" != 'Update the ECNote policy snapshot' ]]; then
               echo 'No new ECNote commit at the tip of main.' >> "$GITHUB_STEP_SUMMARY"
