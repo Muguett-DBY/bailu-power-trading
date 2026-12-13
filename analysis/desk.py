@@ -93,6 +93,8 @@ def main(argv=None):
         task = commands.add_parser(name, help=title)
         task.add_argument("input", type=Path, help="工作簿 .xlsx 或含同名 CSV 的文件夹")
         task.add_argument("--out", type=Path, help="明细另存为新 .xlsx、.json 或无后缀 CSV 目录")
+        if name == "meter":
+            task.add_argument("--unit", choices=("MWh", "kWh"), default="MWh", help="关口复核输出电量单位，输入仍按表头换算")
     args = parser.parse_args(argv)
     try:
         if args.command == "example":
@@ -103,7 +105,7 @@ def main(argv=None):
             return
         with Book(args.input) as book, localcontext() as ctx:
             ctx.prec = 48
-            report = TASKS[args.command][1](book)
+            report = meter.evaluate(book, unit=args.unit) if args.command == "meter" else TASKS[args.command][1](book)
             result = report.result(book.hashes)
             if args.out:
                 save(args.out, report.export(book.hashes))

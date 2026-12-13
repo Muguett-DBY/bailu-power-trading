@@ -57,7 +57,29 @@ def register(rows, key, start, stop, report, detail, corrections):
     return total
 
 
-def evaluate(book):
+def present(report, unit):
+    """Convert output quantities only. Keep timestamps, factors, line numbers and point counts unchanged."""
+    if unit == "kWh":
+        for rows in report.sheets.values():
+            columns = [i for i, name in enumerate(rows[0]) if name.endswith("(MWh)")]
+            if not columns:
+                continue
+            rows[0] = tuple(name.replace("(MWh)", "(kWh)") for name in rows[0])
+            for i in range(1, len(rows)):
+                row = list(rows[i])
+                for col in columns:
+                    if row[col] is not None:
+                        row[col] *= 1000
+                rows[i] = tuple(row)
+        report.summary = {name.replace("(MWh)", "(kWh)"): value * 1000 if name.endswith("(MWh)") else value
+                          for name, value in report.summary.items()}
+    for tab in ("电量复核", "倍率更正"):
+        if tab in report.sheets:
+            report.highlights[tab + "前四行"] = report.sheets[tab][:5]
+
+
+def evaluate(book, *, unit="MWh"):
+    scale = {"MWh": 1, "kWh": 1000}[unit]
     cfg = book.settings()
     report = Report("关口计量与结算电量核对")
     report.summary.update({k: cfg[k] for k in ("市场", "主体", "账期", "口径来源")})
@@ -121,7 +143,7 @@ def evaluate(book):
         balance = invoice - calculated if calculated is not None else None
         for item, value in (("分时减抄表", diff), ("结算减复算", balance)):
             if value:
-                report.alert("复核", row.loc, item, f"{' / '.join(key)} 相差 {plain(value)} MWh。")
+                report.alert("复核", row.loc, item, f"{' / '.join(key)} 相差 {plain(value * scale)} {unit}。")
         summary.append((*key, measured, actual, diff, adjustment, calculated, invoice, balance, basis, row.loc, row["源位置"]))
     report.table("电量复核", ("计量点", "方向", "抄表(MWh)", "分时(MWh)", "分时减抄表(MWh)", "确认加减量(MWh)",
                            "按抄表复算(MWh)", "结算量(MWh)", "结算减复算(MWh)", "调整依据", "原行", "源位置"), summary)
@@ -143,4 +165,5 @@ def evaluate(book):
     report.notes.extend(["同一计量点上网、下网分开核对。抄表区间左闭右开，逐段示数差乘倍率后合计。",
                          "分时表为加减前口径。结算复算仅加所填有依据的变线损、核准调整等，不推定损耗率或电量分配方式。",
                          "发改能源规〔2025〕976号第二十一至二十五条。疑义需由相关机构按规定核查。", REFERENCE])
+    present(report, unit)
     return report

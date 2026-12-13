@@ -1,10 +1,12 @@
 ---
 name: xlsx
-description: "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path — even casually (like \"the xlsx in my downloads\") — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved."
+description: 创建、排版、编辑或转换通用 Excel、CSV 表格，维护公式与图表。电力业务核算、固定底稿和跨表对账先走相应业务技能，另需修改模板或自定义公式时再用本技能。
 license: Complete terms in LICENSE.txt
 ---
 
 # XLSX creation, editing, and analysis
+
+> Bailu adaptation. Use the domain workpapers in `analysis/desk.py` for trading calculations and `office/reconcile.py` for reconciliation. Use this guide for custom layouts and editable formulas.
 
 | Task | Approach |
 |---|---|

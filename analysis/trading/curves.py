@@ -147,6 +147,15 @@ def holdings(book, settings, day, asof, count, generator, report, name, *, price
     report.table(name, REGISTRY, register)
     report.summary[name + "成交单数"] = counts["成交"]
     report.summary[name + "未计入单数"] = len(deals) - counts["成交"]
+    if deals:
+        # Distinct orders, not one entry for every settlement period in an order.
+        samples = {"成交": [], "未计入": []}
+        for order, (_, rows) in deals.items():
+            status = plain(rows[0]["状态"])
+            bucket = samples["成交" if status == "成交" else "未计入"]
+            if len(bucket) < 3:
+                bucket.append([order, status, rows[0].loc])
+        report.highlights[name + "样本(单号/状态/首行)"] = samples
     if not counts["成交"] and settings.get("确认空仓") != "是":
         report.alert("待核", name, "缺少成交", "没有可用成交回执。按零持仓展示，核实账本后再使用。")
     return result

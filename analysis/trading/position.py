@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from itertools import groupby
 
 from settle import portfolio
 
@@ -37,18 +38,45 @@ class Market:
         return self.retail * self.energy if self.retail is not None else None
 
 
-def windows(values, count):
-    """Contiguous long or short periods, kept separately instead of netting the day."""
-    start, sign, amount, cash = 1, 0, ZERO, ZERO
-    for i, (gap, price) in enumerate([*values, (ZERO, ZERO)], 1):
-        side = (gap > 0) - (gap < 0)
-        if side != sign:
-            if sign:
-                yield ("少签" if sign > 0 else "多签", end_label(start - 1, count),
-                       end_label(i - 1, count), abs(amount), cash)
-            start, sign, amount, cash = i, side, ZERO, ZERO
-        amount += gap
-        cash += gap * price
+def windows(values):
+    """Half-open ranges. A flat position can still carry basis or imbalance cost."""
+    start = stop = 0
+    for sign, group in groupby(values, key=lambda x: (x[0] > 0) - (x[0] < 0)):
+        amount = cash = ZERO
+        for gap, price in group:
+            stop += 1
+            amount += gap
+            cash += gap * price
+        yield start, stop, {-1: "多签", 0: "持平", 1: "少签"}[sign], abs(amount), cash
+        start = stop
+
+
+def attribution(report, intervals, changes, expected, markets, count, seller):
+    """Explain the whole day by contiguous realized positions, including flat periods."""
+    header = ("起", "止", "固定价持仓", "敞口(MWh)", "按参考价计(元)", "预计电能量费(元)",
+              "实际电能量费(元)", "费用变动(元)", "出清量影响(元)", "零售收入变化(元)", "价差损益变化(元)")
+    rows = []
+    for start, stop, side, volume, cash in intervals:
+        part = changes[start:stop]
+        prior = sum(r[2] for r in part)
+        actual = sum(r[10] for r in part)
+        cleared = sum(r[6] for r in part)
+        delta = actual - prior
+        revenue = sum(markets[i].income() - expected[i].income() for i in range(start, stop)) if seller else None
+        rows.append((end_label(start, count), end_label(stop, count), side, volume, cash, prior, actual, delta,
+                     cleared, revenue, revenue - delta if seller else None))
+    report.table("区间复盘", header, rows)
+    key = 10 if seller else 7
+    top = sorted((r for r in rows if r[key]), key=lambda r: abs(r[key]), reverse=True)[:3]
+    if top:
+        report.highlights["区间复盘按" + header[key] + "绝对值取前三"] = [header, *top]
+    largest = max(changes, key=lambda r: abs(r[6]))
+    if largest[6]:
+        i = largest[0] - 1
+        report.highlights["出清量影响绝对值最大点"] = {
+            "区间": end_label(i, count) + "–" + largest[1], "影响(元)": largest[6],
+            "出清变化(MWh)": markets[i].cleared - expected[i].cleared,
+            "日前减实时(元/MWh)": markets[i].ahead - markets[i].realtime, "实绩行": largest[12]}
 
 
 def bridge(old, new, first, last):
@@ -65,6 +93,13 @@ def scenarios(book, cutoff, report, markets, contracts, method, realtime_only, c
     """Stress one or several periods jointly while holding deals and cleared forecasts fixed."""
     if "压力" not in book.names:
         return
+    # Only the stressed interval needs repricing. The other slots retain the original book.
+    fees = [m.fees(h, method, realtime_only)[3] for m, h in zip(markets, contracts)]
+    forecast = sum(fees)
+    income = sum(m.income() for m in markets) if seller else ZERO
+    gaps = [m.energy - h.fixed for m, h in zip(markets, contracts)]
+    shortage = sum(max(ZERO, g) for g in gaps)
+    excess = sum(max(ZERO, -g) for g in gaps)
     output = []
     for row in book.rows("压力"):
         if stamp(row["可用时间"]) > cutoff:
@@ -77,22 +112,20 @@ def scenarios(book, cutoff, report, markets, contracts, method, realtime_only, c
         da, rt, ref = (row.num(h + "变化(元/MWh)") for h in ("日前价", "实时价", "参考价"))
         if realtime_only and da:
             raise ValueError(f"{row.loc} 仅实时市场不能设置日前价变化。")
-        cash = delta = income = short = long = ZERO
-        for i, (base, held) in enumerate(zip(markets, contracts), 1):
-            case = base
-            if start <= i <= end:
-                case = replace(base, energy=base.energy * factor, ahead=base.ahead + da,
-                               realtime=base.realtime + rt, reference=base.reference + ref)
-            amount = case.fees(held, method, realtime_only)[3]
-            cash += amount
-            delta += amount - base.fees(held, method, realtime_only)[3]
+        delta, revenue, short, long = ZERO, income, shortage, excess
+        for i in range(int(start) - 1, int(end)):
+            base, held = markets[i], contracts[i]
+            case = replace(base, energy=base.energy * factor, ahead=base.ahead + da,
+                           realtime=base.realtime + rt, reference=base.reference + ref)
+            delta += case.fees(held, method, realtime_only)[3] - fees[i]
             gap = case.energy - held.fixed
-            short += max(ZERO, gap)
-            long += max(ZERO, -gap)
+            short += max(ZERO, gap) - max(ZERO, gaps[i])
+            long += max(ZERO, -gap) - max(ZERO, -gaps[i])
             if seller:
-                income += case.income()
+                revenue += case.income() - base.income()
+        cash = forecast + delta
         output.append((row["情景"], int(start), int(end), short, long, cash, delta,
-                       income - cash if seller else None, row.loc))
+                       revenue - cash if seller else None, row.loc))
     if output:
         report.table("压力情景", ("情景", "起始序号", "结束序号", "固定价少签(MWh)", "固定价多签(MWh)",
                                "电能量费(元)", "相对预计变化(元)", "售电价差损益(元)", "原行"), output)
@@ -100,7 +133,7 @@ def scenarios(book, cutoff, report, markets, contracts, method, realtime_only, c
             worst = min(output, key=lambda item: item[7])
             report.summary.update({"价差损益最低的情景": worst[0], "该情景电能量损益(元)": worst[7],
                                    "情景中批零倒挂数": sum(item[7] < 0 for item in output)})
-        report.notes.append("情景为全日重算。只在指定区间改变电量和价格，固定成交、预计出清量与输入的零售价。未赋概率。")
+        report.notes.append("情景为全日合计。只在指定区间改变电量和价格，固定成交、预计出清量与输入的零售价。未赋概率。")
 
 
 def evaluate(book, close=False):
@@ -144,7 +177,10 @@ def evaluate(book, close=False):
                     "固定价净持仓(MWh)": fixed, "固定价少签(MWh)": short, "固定价多签(MWh)": long,
                     "剩余按参考价计(元)": sum(g * p for g, p in gaps)})
     limit = cfg.num("单点敞口上限(MWh)", minimum=0) if cfg.get("单点敞口上限(MWh)") is not None else None
-    bands = sorted(windows(gaps, count), key=lambda x: x[3], reverse=True)
+    intervals = list(windows(gaps))
+    bands = [(side, end_label(start, count), end_label(stop, count), amount, cash)
+             for start, stop, side, amount, cash in intervals if amount]
+    bands.sort(key=lambda x: x[3], reverse=True)
     report.table("敞口区间", ("方向", "起", "止", "固定价敞口(MWh)", "按参考价计(元)"), bands)
     for side in ("少签", "多签"):
         window = next((w for w in bands if w[0] == side), None)
@@ -192,6 +228,7 @@ def evaluate(book, close=False):
         hdr = ("序号", "时段止", "预计电能量费(元)", "参考价变动(元)", "日前价变动(元)", "实时价变动(元)",
                "出清量变动(元)", "计量与预测差(元)", "后续成交与修订(元)", "费用变动(元)", "实际电能量费(元)", "预测行", "实绩行")
         report.table("变动归因", hdr, changes)
+        attribution(report, intervals, changes, expected, markets, count, seller)
         summary.update((hdr[i], sum(v[i] for v in changes)) for i in range(2, 10))
         if seller:
             projected = sum(m.income() for m in expected)

@@ -12,13 +12,13 @@ from trading.book import Book
 
 
 class DeskTest(unittest.TestCase):
-    def run_book(self, data, task, name="批次"):
+    def run_book(self, data, task, name="批次", **options):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         path = Path(temp.name) / name
         desk.save(path, data)
         with Book(path) as book:
-            return desk.TASKS[task][1](book)
+            return desk.TASKS[task][1](book, **options)
 
     def test_contract_curve_preserves_monthly_slots_and_locates_a_zero_net_swap(self):
         data = examples.profile()
@@ -229,6 +229,24 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(actual.sheets["敞口区间"][1:],
                          [("多签", "11:00", "13:00", 40, -4000), ("少签", "18:00", "20:00", 40, 28000)])
         self.assertEqual(actual.alerts[0][2], "批零倒挂")
+        intervals = actual.sheets["区间复盘"][1:]
+        self.assertEqual([(r[0], r[1], r[-1]) for r in intervals if r[-1]],
+                         [("11:00", "13:00", -4000), ("18:00", "20:00", -8000)])
+        self.assertEqual(sum(r[-1] for r in intervals), actual.summary["价差损益变化(元)"])
+        self.assertEqual(actual.highlights["复盘回执样本(单号/状态/首行)"]["未计入"][0][:2], ["待成交-002", "委托"])
+
+    def test_flat_ownership_still_has_intraday_cost_and_income_changes(self):
+        data = examples.shift()
+        # 00:00–00:15 volume is completely hedged at the reference. A 2 MWh change in
+        # day-ahead clearing and a retail price change still affect the final margin.
+        row = data["实绩"][1]
+        data["实绩"][1] = (*row[:4], 8, 380, 530, 380, 396)
+        actual = self.run_book(data, "close")
+        first = actual.sheets["区间复盘"][1]
+        self.assertEqual(first[2:4], ("持平", 0))
+        self.assertEqual(first[7:], (300, 300, -40, -340))
+        self.assertEqual(actual.highlights["出清量影响绝对值最大点"]["区间"], "00:00–00:15")
+        self.assertEqual(sum(r[7] for r in actual.sheets["区间复盘"][1:]), actual.summary["费用变动(元)"])
 
     def test_exported_matrix_and_detail_align_with_explicit_midnight_and_cutoffs(self):
         data = examples.exports()
@@ -372,6 +390,11 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(report.sheets["电量复核"][2][2], D("0.24"))
         self.assertEqual(report.summary["可比组结算差绝对值合计(MWh)"], D("0.04"))
         self.assertEqual(report.sheets["倍率更正"][1][8:11], (D("4.8"), 6, D("1.2")))
+        kwh = self.run_book(data, "meter", unit="kWh")
+        self.assertEqual(kwh.sheets["倍率更正"][1][6:11], (80, 100, 4800, 6000, 1200))
+        self.assertEqual(kwh.highlights["电量复核前四行"][1][6:9], (12120, 12100, -20))
+        self.assertEqual(kwh.summary["可比组结算差绝对值合计(kWh)"], 40)
+        self.assertTrue(all("MWh" not in str(line) for line in kwh.alerts))
         data["抄表"][3] = (*data["抄表"][3][:-2], 60, "核定单!A1")
         xls = self.run_book(data, "meter", "翻转.xlsx")
         self.assertEqual(xls.sheets["倍率更正"][2][10], D("-1.2"))

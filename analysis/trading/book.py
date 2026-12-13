@@ -206,6 +206,7 @@ class Report:
     sheets: dict = field(default_factory=dict)
     notes: list = field(default_factory=list)
     alerts: list = field(default_factory=list)
+    highlights: dict = field(default_factory=dict)
 
     def alert(self, level, loc, rule, detail):
         self.alerts.append((level, loc, rule, detail))
@@ -216,6 +217,7 @@ class Report:
     def result(self, hashes):
         status = "需复核" if self.alerts else "未发现已检项目异常"
         return {"任务": self.topic, "状态": status, "结果": self.summary,
+                **({"定位": self.highlights} if self.highlights else {}),
                 "问题数": len(self.alerts), "问题示例": self.alerts[:5], "口径": self.notes, "输入SHA256": hashes}
 
     def export(self, hashes):
