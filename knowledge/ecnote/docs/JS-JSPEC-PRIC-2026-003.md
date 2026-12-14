@@ -5,7 +5,7 @@ province: 江苏
 category: 省级政策
 date: 2026-09-03
 status: 现行有效
-publisher: "江苏省发展改革委"
+publisher: "〔2026〕98号"
 doc_no: "〔2026〕98号"
 clauses: 1
 channel: jina
@@ -16,7 +16,7 @@ url: https://ecnote.alioc17.cn/doc/JS-JSPEC-PRIC-2026-003
 
 # 省发展改革委关于做好电网侧新型储能项目支持性政策衔接工作的通知（苏发改能源发〔2026〕98号）
 
-> 江苏 · 省级政策 · 2026-09-03 · 现行有效 · 江苏省发展改革委
+> 江苏 · 省级政策 · 2026-09-03 · 现行有效 · 〔2026〕98号
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/JS-JSPEC-PRIC-2026-003?page=1)
 

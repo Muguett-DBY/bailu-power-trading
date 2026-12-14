@@ -5,7 +5,7 @@ province: 甘肃
 category: 中长期
 date: 2026-12-01
 status: 现行有效
-publisher: "北京电力交易中心"
+publisher: "电力交易机构"
 doc_no: "京电交市〔2026〕86号"
 clauses: 212
 channel: direct
@@ -16,7 +16,7 @@ url: https://ecnote.alioc17.cn/doc/GS-GSPX-DISC-2026-007
 
 # 北京电力交易中心关于印发《北京电力交易中心跨省跨区电力中长期交易实施细则》的通知
 
-> 甘肃 · 中长期 · 2026-12-01 · 现行有效 · 北京电力交易中心
+> 甘肃 · 中长期 · 2026-12-01 · 现行有效 · 电力交易机构
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/GS-GSPX-DISC-2026-007?page=1)
 

@@ -5,7 +5,7 @@ province: 北京
 category: 结算与考核
 date: 2026-11-27
 status: 现行有效
-publisher: "首都电力交易中心有限公司"
+publisher: "电力交易机构"
 doc_no: "首都交易〔2026〕59号"
 clauses: 53
 channel: direct
@@ -16,7 +16,7 @@ url: https://ecnote.alioc17.cn/doc/BJ-BJPX-DISC-2026-105
 
 # 首都电力交易中心有限公司关于印发《北京市电力市场化交易结算指引（2027年）》的通知（首都交易〔2026〕59号）
 
-> 北京 · 结算与考核 · 2026-11-27 · 现行有效 · 首都电力交易中心有限公司
+> 北京 · 结算与考核 · 2026-11-27 · 现行有效 · 电力交易机构
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/BJ-BJPX-DISC-2026-105?page=1)
 

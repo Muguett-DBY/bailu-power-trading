@@ -5,7 +5,7 @@ province: 江苏
 category: 绿电绿证
 date: 2026-09-03
 status: 现行有效
-publisher: "国家发展改革委"
+publisher: "〔2025〕1号"
 doc_no: "〔2025〕1号"
 clauses: 7
 channel: jina
@@ -16,7 +16,7 @@ url: https://ecnote.alioc17.cn/doc/JS-JSPEC-PRIC-2026-004
 
 # 《国家发展改革委 国家能源局关于完善价格机制促进新能源发电就近消纳的通知》（发改价格〔2025〕1号)
 
-> 江苏 · 绿电绿证 · 2026-09-03 · 现行有效 · 国家发展改革委
+> 江苏 · 绿电绿证 · 2026-09-03 · 现行有效 · 〔2025〕1号
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/JS-JSPEC-PRIC-2026-004?page=1)
 
