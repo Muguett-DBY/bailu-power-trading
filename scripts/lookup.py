@@ -222,14 +222,16 @@ ARTICLE_WIDTH = 250
 def article_excerpt(block):
     """Quote the beginning of one article, carrying the physical page break with it."""
     first = block[0]
-    if first.continuation or len(first.text) >= 100:
+    if len(first.text) >= 100:
         return (first,)
     if not first.page_format:
         if len(block) > 1 and first.text.endswith(("：", ":")) and block[1].page == first.page:
             first = first._replace(text=first.text + " " + block[1].text)
         return (first,)
-    text, boundary = first.text, ()
-    for part in block[1:]:
+    # A short lead-in may straddle two pages (e.g. “应申报：”). Its
+    # continuation is already present, but the following subitems are not.
+    text, boundary = first.text, first.continuation
+    for part in block[2 if boundary else 1:]:
         if len(text) >= ARTICLE_WIDTH or "〔图符〕" in part.text or PRINT_FORMULA.match(part.text):
             text += "…"
             break
@@ -1038,8 +1040,9 @@ def finish(q, library, limit):
                     item["number"] = version["number"]
                 if version.get("attachment_no"):
                     item["attachment_no"] = version["attachment_no"]
-                if version.get("source_note"):
-                    item.setdefault("warnings", []).append(version["source_note"])
+                if note := version.get("source_note"):
+                    remaining = row.get("转录提示", "").replace(note, "").strip()
+                    item["warnings"] = [note, remaining] if remaining else [note]
                 item["version_status"] = version_status(version, day)
                 if "effective_on" in version:
                     item["effective_on"] = version["effective_on"]

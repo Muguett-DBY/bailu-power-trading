@@ -3312,7 +3312,10 @@
       "related": [
         "hebeinan-market-2026",
         "hebeinan-hourly-green",
-        "hebei-market-entry"
+        "hebei-market-entry",
+        "hebeinan-2026-772-2",
+        "hebeinan-2026-772-3",
+        "hebeinan-2025-1444-5"
       ],
       "evidence_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n15332da9731d47748f9fa995fa263644",
       "archive_ids": [
@@ -3524,11 +3527,480 @@
         "河北省需量电价"
       ],
       "basis": "石家庄市发展改革委转发的盖章件第十项明确执行日。第三至六项规定计费方式选择、需量优惠、电厂下网和外送口径。附件将河北电网、冀北电网分表列出。离线价目查发改价格〔2026〕1077 号附件 1 第 3、4 页。"
+    },
+    {
+      "id": "hebeinan-2025-1444",
+      "title": "关于印发《河北南部电网电力市场运行规则》及配套实施细则的通知",
+      "province": "河北南网",
+      "category": "运行规则",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-关于印发《河北南部电网电力市场运行规则》及配套实施细则的通知.md",
+      "basis": "通知列运行规则及七份实施细则，分别查各附件的施行条款。注册、中长期、现货自 2026 年 9 月 1 日换版，辅助服务自 10 月 1 日换版。",
+      "archive_ids": [
+        "HE-HEPX-DETL-2025-001"
+      ],
+      "related": [
+        "hebeinan-2025-1444-1",
+        "hebeinan-2025-1444-2",
+        "hebeinan-2025-1444-3",
+        "hebeinan-2025-1444-4",
+        "hebeinan-2025-1444-5",
+        "hebeinan-2025-1444-6",
+        "hebeinan-2025-1444-7",
+        "hebeinan-2025-1444-8",
+        "hebeinan-2026-772",
+        "hebeinan-2026-896"
+      ],
+      "aliases": [
+        "河北南网V4.0规则汇编"
+      ]
+    },
+    {
+      "id": "hebeinan-2025-1444-1",
+      "title": "河北南部电网电力市场运行规则",
+      "province": "河北南网",
+      "category": "市场运行",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力市场运行规则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 80,
+      "attachment_no": 1,
+      "basis": "附件 1 第 80 条规定 2026 年 1 月 1 日起实施。",
+      "related": [
+        "hebeinan-2025-1444"
+      ],
+      "aliases": [
+        "河北南部电网电力市场运行规则（V4.0版）",
+        "河北南网运行规则（V4.0版）",
+        "河北南部电网电力市场运行规则V4.0",
+        "河北南网运行规则V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网运行规则",
+        "河北南网运行规则细则"
+      ]
+    },
+    {
+      "id": "hebeinan-2025-1444-2",
+      "title": "河北南部电网电力市场注册实施细则",
+      "province": "河北南网",
+      "category": "市场准入",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力市场注册实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 65,
+      "attachment_no": 2,
+      "basis": "附件 2 第 65 条规定 2026 年 1 月 1 日起实施。772 号印发通知第 2 页明确自 2026 年 9 月 1 日停用原 V4.0 版。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-2026-772",
+        "hebeinan-2026-772-1"
+      ],
+      "aliases": [
+        "河北南部电网电力市场注册实施细则（V4.0版）",
+        "河北南网注册（V4.0版）",
+        "河北南部电网电力市场注册实施细则V4.0",
+        "河北南网注册V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网注册",
+        "河北南网注册细则"
+      ],
+      "repealed_on": "2026-09-01",
+      "evidence_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3"
+    },
+    {
+      "id": "hebeinan-2025-1444-3",
+      "title": "河北南部电网电力中长期市场实施细则",
+      "province": "河北南网",
+      "category": "中长期",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力中长期市场实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 83,
+      "attachment_no": 3,
+      "basis": "附件 3 第 82 条规定 2026 年 1 月 1 日起实施。772 号印发通知第 2 页明确自 2026 年 9 月 1 日停用原 V4.0 版。第 83 条同时废止华北监能市场〔2020〕229 号。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-2026-772",
+        "hebeinan-2026-772-2"
+      ],
+      "aliases": [
+        "河北南部电网电力中长期市场实施细则（V4.0版）",
+        "河北南网中长期（V4.0版）",
+        "河北南部电网电力中长期市场实施细则V4.0",
+        "河北南网中长期V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网中长期",
+        "河北南网中长期细则",
+        "河北南网中长期市场实施细则"
+      ],
+      "repealed_on": "2026-09-01",
+      "evidence_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3"
+    },
+    {
+      "id": "hebeinan-2025-1444-4",
+      "title": "河北南部电网电力现货市场实施细则",
+      "province": "河北南网",
+      "category": "现货",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力现货市场实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 144,
+      "attachment_no": 4,
+      "basis": "附件 4 第 144 条规定 2026 年 1 月 1 日起实施。772 号印发通知第 2 页明确自 2026 年 9 月 1 日停用原 V4.0 版。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-2026-772",
+        "hebeinan-2026-772-3"
+      ],
+      "aliases": [
+        "河北南部电网电力现货市场实施细则（V4.0版）",
+        "河北南网现货（V4.0版）",
+        "河北南部电网电力现货市场实施细则V4.0",
+        "河北南网现货V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网现货",
+        "河北南网现货细则",
+        "河北南网现货市场实施细则"
+      ],
+      "repealed_on": "2026-09-01",
+      "evidence_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3"
+    },
+    {
+      "id": "hebeinan-2025-1444-5",
+      "title": "河北南部电网电力零售市场实施细则",
+      "province": "河北南网",
+      "category": "零售",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力零售市场实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 54,
+      "attachment_no": 5,
+      "basis": "附件 5 第 54 条规定 2026 年 1 月 1 日起实施。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-market-2027",
+        "hebeinan-market-2026-retail",
+        "hebeinan-hourly-green"
+      ],
+      "aliases": [
+        "河北南部电网电力零售市场实施细则（V4.0版）",
+        "河北南网零售（V4.0版）",
+        "河北南部电网电力零售市场实施细则V4.0",
+        "河北南网零售V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网零售",
+        "河北南网零售细则"
+      ],
+      "review_on": "2027-01-01",
+      "review_note": "1097 号年度方案已引用 V4.1，办理 2027 年业务请核实该版的正式印发文件及施行日期。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html"
+    },
+    {
+      "id": "hebeinan-2025-1444-6",
+      "title": "河北南部电网电力辅助服务市场实施细则",
+      "province": "河北南网",
+      "category": "辅助服务",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力辅助服务市场实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 41,
+      "attachment_no": 6,
+      "basis": "附件 6 第 41 条规定 2026 年 1 月 1 日起实施。896 号通知第二段明确自 2026 年 10 月 1 日同步停止执行。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-2026-896"
+      ],
+      "aliases": [
+        "河北南部电网电力辅助服务市场实施细则（V4.0版）",
+        "河北南网辅助服务（V4.0版）",
+        "河北南部电网电力辅助服务市场实施细则V4.0",
+        "河北南网辅助服务V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网辅助服务",
+        "河北南网辅助服务细则",
+        "河北南网调频",
+        "河北南部电网辅助服务市场实施细则"
+      ],
+      "repealed_on": "2026-10-01",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202610/t20261015_140462.html"
+    },
+    {
+      "id": "hebeinan-2025-1444-7",
+      "title": "河北南部电网电力市场计量结算实施细则",
+      "province": "河北南网",
+      "category": "结算",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力市场计量结算实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 126,
+      "attachment_no": 7,
+      "basis": "附件 7 第 126 条规定 2026 年 1 月 1 日起实施。第 45 至 60 条分列发电侧和用户侧电能量电费，附件为电量数据拟合办法。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-market-2027"
+      ],
+      "aliases": [
+        "河北南部电网电力市场计量结算实施细则（V4.0版）",
+        "河北南网计量结算（V4.0版）",
+        "河北南部电网电力市场计量结算实施细则V4.0",
+        "河北南网计量结算V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网计量结算",
+        "河北南网计量结算细则",
+        "河北南网结算",
+        "河北南网结算细则"
+      ],
+      "review_on": "2027-01-01",
+      "review_note": "2027 年结算须核实后续计量结算细则的正式印发文件与施行日期。公示稿不能作为生效依据。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html"
+    },
+    {
+      "id": "hebeinan-2025-1444-8",
+      "title": "河北南部电网电力市场信息披露实施细则",
+      "province": "河北南网",
+      "category": "信息披露",
+      "number": "冀发改运行〔2025〕1444号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2025-12-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202601/t20260122_130755.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1444号-河北南部电网电力市场信息披露实施细则.md",
+      "effective_on": "2026-01-01",
+      "article_count": 53,
+      "attachment_no": 8,
+      "basis": "附件 8 第 53 条规定 2026 年 1 月 1 日起实施。",
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-market-2027"
+      ],
+      "aliases": [
+        "河北南部电网电力市场信息披露实施细则（V4.0版）",
+        "河北南网信息披露（V4.0版）",
+        "河北南部电网电力市场信息披露实施细则V4.0",
+        "河北南网信息披露V4.0"
+      ],
+      "citation_aliases": [
+        "河北南网信息披露",
+        "河北南网信息披露细则"
+      ],
+      "review_on": "2027-01-01",
+      "review_note": "1097 号年度方案已引用 V4.1，办理 2027 年业务请核实该版的正式印发文件及施行日期。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html"
+    },
+    {
+      "id": "hebeinan-2026-772",
+      "title": "关于印发《河北南部电网电力市场注册实施细则（V4.1版）》等三项实施细则的通知",
+      "province": "河北南网",
+      "category": "运行规则",
+      "number": "冀发改运行〔2026〕772号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2026-08-31",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3",
+      "local_document": "河北南网/冀发改运行〔2026〕772号-关于印发《河北南部电网电力市场注册实施细则（V4.1版）》等三项实施细则的通知.md",
+      "effective_on": "2026-09-01",
+      "source_note": "按交易中心发布地址登记。转录和文件指纹依据公开转载的 105 页盖章 PDF，原件第 1、2 页为通知。",
+      "basis": "第 2 页明确三项实施细则于 2026 年 9 月 1 日起正式施行，原 V4.0 版同步停止执行。不能按附件末尾保留的 1 月 1 日倒推新版适用期。",
+      "archive_ids": [
+        "HE-HEPX-DETL-2026-001",
+        "HE-HEPX-DISC-2026-129"
+      ],
+      "related": [
+        "hebeinan-2025-1444",
+        "hebeinan-2026-772-1",
+        "hebeinan-2026-772-2",
+        "hebeinan-2026-772-3"
+      ]
+    },
+    {
+      "id": "hebeinan-2026-772-1",
+      "title": "河北南部电网电力市场注册实施细则",
+      "province": "河北南网",
+      "category": "市场准入",
+      "number": "冀发改运行〔2026〕772号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2026-08-31",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3",
+      "local_document": "河北南网/冀发改运行〔2026〕772号-河北南部电网电力市场注册实施细则.md",
+      "effective_on": "2026-09-01",
+      "source_note": "按交易中心发布地址登记。转录和文件指纹依据公开转载的 105 页盖章 PDF，原件第 1、2 页为通知。",
+      "article_count": 66,
+      "attachment_no": 1,
+      "basis": "通知第 2 页、附件 1 第 66 条。正文按原件保留，附则仍写 2026 年 1 月 1 日。印发通知第 2 页明确本版于 9 月 1 日施行。",
+      "related": [
+        "hebeinan-2026-772",
+        "hebeinan-2025-1444-2",
+        "hebeinan-market-2027"
+      ],
+      "aliases": [
+        "河北南部电网电力市场注册实施细则（V4.1版）",
+        "河北南网注册（V4.1版）",
+        "河北南部电网电力市场注册实施细则V4.1",
+        "河北南网注册V4.1"
+      ],
+      "citation_aliases": [
+        "河北南网注册",
+        "河北南网注册细则"
+      ],
+      "review_on": "2027-01-01",
+      "review_note": "1097 号年度方案已引用 V4.2，办理 2027 年业务请核实该版的正式印发文件及施行日期。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html"
+    },
+    {
+      "id": "hebeinan-2026-772-2",
+      "title": "河北南部电网电力中长期市场实施细则",
+      "province": "河北南网",
+      "category": "中长期",
+      "number": "冀发改运行〔2026〕772号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2026-08-31",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3",
+      "local_document": "河北南网/冀发改运行〔2026〕772号-河北南部电网电力中长期市场实施细则.md",
+      "effective_on": "2026-09-01",
+      "source_note": "按交易中心发布地址登记。转录和文件指纹依据公开转载的 105 页盖章 PDF，原件第 1、2 页为通知。",
+      "article_count": 83,
+      "attachment_no": 2,
+      "basis": "通知第 2 页、附件 2 第 82 条。正文按原件保留，附则仍写 2026 年 1 月 1 日。印发通知第 2 页明确本版于 9 月 1 日施行。",
+      "related": [
+        "hebeinan-2026-772",
+        "hebeinan-2025-1444-3",
+        "hebeinan-market-2027"
+      ],
+      "aliases": [
+        "河北南部电网电力中长期市场实施细则（V4.1版）",
+        "河北南网中长期（V4.1版）",
+        "河北南部电网电力中长期市场实施细则V4.1",
+        "河北南网中长期V4.1"
+      ],
+      "citation_aliases": [
+        "河北南网中长期",
+        "河北南网中长期细则",
+        "河北南网中长期市场实施细则"
+      ],
+      "review_on": "2027-01-01",
+      "review_note": "1097 号年度方案已引用 V4.2，办理 2027 年业务请核实该版的正式印发文件及施行日期。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html"
+    },
+    {
+      "id": "hebeinan-2026-772-3",
+      "title": "河北南部电网电力现货市场实施细则",
+      "province": "河北南网",
+      "category": "现货",
+      "number": "冀发改运行〔2026〕772号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2026-08-31",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=na0abc1cbf2a148d0834aa53d087341f3",
+      "local_document": "河北南网/冀发改运行〔2026〕772号-河北南部电网电力现货市场实施细则.md",
+      "effective_on": "2026-09-01",
+      "source_note": "按交易中心发布地址登记。转录和文件指纹依据公开转载的 105 页盖章 PDF，原件第 1、2 页为通知。",
+      "article_count": 143,
+      "attachment_no": 3,
+      "basis": "通知第 2 页、附件 3 第 143 条。正文按原件保留，附则仍写 2026 年 1 月 1 日。印发通知第 2 页明确本版于 9 月 1 日施行。",
+      "related": [
+        "hebeinan-2026-772",
+        "hebeinan-2025-1444-4",
+        "hebeinan-market-2027"
+      ],
+      "aliases": [
+        "河北南部电网电力现货市场实施细则（V4.1版）",
+        "河北南网现货（V4.1版）",
+        "河北南部电网电力现货市场实施细则V4.1",
+        "河北南网现货V4.1"
+      ],
+      "citation_aliases": [
+        "河北南网现货",
+        "河北南网现货细则",
+        "河北南网现货市场实施细则"
+      ]
+    },
+    {
+      "id": "hebeinan-2026-896",
+      "title": "河北南部电网电力辅助服务市场实施细则",
+      "province": "河北南网",
+      "category": "辅助服务",
+      "number": "冀发改运行〔2026〕896号",
+      "issuer": "河北省发展和改革委员会、国家能源局华北监管局",
+      "issued_on": "2026-09-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202610/t20261015_140462.html",
+      "local_document": "河北南网/冀发改运行〔2026〕896号-河北南部电网电力辅助服务市场实施细则.md",
+      "article_count": 41,
+      "effective_on": "2026-10-01",
+      "archive_ids": [
+        "HE-HEPX-DISC-2026-130"
+      ],
+      "related": [
+        "hebeinan-2025-1444-6"
+      ],
+      "basis": "印发通知和第四十一条明确自 2026 年 10 月 1 日实施，通知明确原 V4.0 版同日停用。",
+      "aliases": [
+        "河北南部电网电力辅助服务市场实施细则（V4.1版）",
+        "河北南网辅助服务（V4.1版）",
+        "河北南部电网电力辅助服务市场实施细则V4.1",
+        "河北南网辅助服务V4.1"
+      ],
+      "citation_aliases": [
+        "河北南网辅助服务",
+        "河北南网辅助服务细则",
+        "河北南网调频",
+        "河北南部电网辅助服务市场实施细则"
+      ]
     }
   ],
   "originals": {
     "cf3437ae975ccb96d1b682b371b5066ebdc7a9ef2bfc527f31363d01511f28ae": "mengxi-2024-33.pdf",
     "9984a375da05c7252ccdd1abfac68bbc1ecb89c85294a6cd60eaae8f9315f0c4": "hunan-2026-40-v2.pdf",
-    "fcc6e9eb5be5b4f1a60c860368eeb46357fa11332cb0a8e2c9f52841e7c53f62": "mengdong-2025-8.pdf"
+    "fcc6e9eb5be5b4f1a60c860368eeb46357fa11332cb0a8e2c9f52841e7c53f62": "mengdong-2025-8.pdf",
+    "f8c387a80e86986ce916a35f3df06d0becfbb6fbcffd014feec506276abad3bb": "hebeinan-2025-1444-1.pdf",
+    "7bce7e66b790f885eea23627efe30530a53cddcc0b1f3f03171b97e7a2c490ea": "hebeinan-2025-1444-2.pdf",
+    "1946450197f0b651993af72b9ff5e4bfd56fefebeebfac8f57b919d0970ca899": "hebeinan-2025-1444-3.pdf",
+    "c6606e4248f8aeb603cafe927aa4609fe95b44b1da442d96417ed19626c633c9": "hebeinan-2025-1444-4.pdf",
+    "1be4db70be3140adb7d7d197017609392dd42eaa99c7a3759bd79243a9136f99": "hebeinan-2025-1444-5.pdf",
+    "410e9185a6a6a6fe4b63202636008c8548e492dadb2ac383709236199ba399b9": "hebeinan-2025-1444-6.pdf",
+    "b76a0420b705d0f9923197761420f29f91af2ae27417e64d91dafd638a739f82": "hebeinan-2025-1444-7.pdf",
+    "92d92ff5d316f49ca1dd1f8b586ea6649fb75c290f5c1d1a5c7839d9e17c2ac0": "hebeinan-2025-1444-8.pdf",
+    "40c1c30eae1b322a33009864b7f5f1837eef251473a59779539cd7a230395354": "hebeinan-2026-772.pdf"
   }
 }

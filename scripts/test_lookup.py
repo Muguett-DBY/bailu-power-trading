@@ -15,6 +15,16 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_hebei_notice_date_and_subitems_after_a_page_break(self):
+        terms = ["河北南网现货第四十七条"]
+        before, after = [lookup.lookup(LIBRARY, None, terms, day=day, sources=["official"], limit=1)["results"][0]
+                         for day in ("2026-08-31", "2026-09-01")]
+        self.assertEqual([before["number"], after["number"]], ["冀发改运行〔2025〕1444号", "冀发改运行〔2026〕772号"])
+        self.assertEqual((after["location"], after["through_page"]), ("PDF 第 66 页", "67"))
+        self.assertIn("代理用户运行日的用电需求曲线", after["excerpt"])
+        self.assertEqual(after["excerpt"].count("竞价日 9:45 前"), 1)
+        self.assertEqual("".join(after["warnings"]).count("105 页盖章 PDF"), 1)
+
     def test_same_title_revised_from_articles_to_decimal_sections(self):
         terms = [["湖南省电力中长期市场实施细则" + ref] for ref in ("第206条", "第14.3节")]
         before = lookup.lookup_many(LIBRARY, None, terms, day="2026-05-01", sources=["official"])

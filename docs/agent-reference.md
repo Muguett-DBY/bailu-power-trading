@@ -44,6 +44,13 @@ uv run python scripts/lookup.py 蒙西电力市场结算实施细则第十五条
 uv run --project office --locked --extra pdf-tools python skills/office/pdf/scripts/convert_pdf_to_images.py knowledge/originals/mengxi-2024-33.pdf .bailu/review/mengxi --start 152 --limit 2
 ```
 
+河北南网的注册、中长期和现货三份 V4.1 细则，附件末条仍保留 2026 年 1 月 1 日。冀发改运行〔2026〕772 号印发通知第 2 页明确自 9 月 1 日换版。分别用下列命令核同一条号，先比对文号、版本和页码，再看条款。调频辅助服务的换版日另按 896 号查。年度方案提到的新版本，未见正式印发文号和执行日期时先标待核。
+
+```sh
+uv run python scripts/lookup.py 河北南网现货第四十七条 --source official --date 2026-08-31 --limit 1
+uv run python scripts/lookup.py 河北南网现货第四十七条 --source official --date 2026-09-01 --limit 1
+```
+
 原件有跳号时保留原编号。文号对应一整册时，先确认分册名称和附录，再核对条文。图片转写的公式只能用于定位，遇到下标、求和范围或参数含义冲突，把原页和待确认的问题交给计量或结算机构。
 
 问「文件怎么说」时，给原句及页码或条号。问「这一天适用哪版」时，核对目标日期、市场与主体，再查原文的施行、过渡、修订和废止条款。不同地区转载同一文号时，查原发布机关及适用范围。只掌握离线版就给该版的证据和核验日期。
