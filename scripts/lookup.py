@@ -57,7 +57,7 @@ HEADING = re.compile(r"^## (.+)$", re.MULTILINE)
 NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
 ANNEX = re.compile(r"附件\d+")
 EDITION = re.compile(r"v[0-9]+(?:\.[0-9]+)+")
-EDITION_SUFFIX = re.compile(r"》?\[?(v[0-9]+(?:\.[0-9]+)+)版?\]?$")
+EDITION_SUFFIX = re.compile(r"》?\[?(?:试行)?(v\d+(?:\.\d+)+版?|\d+(?:\.\d+)+(?:修订)?版)\]?$")
 CLAUSE = re.compile(ORDINAL)
 LEGAL_REFERENCE = re.compile(CITATION)
 SECTION_NUMBER = re.compile(SECTION)
@@ -86,6 +86,7 @@ class Query:
     numbers: tuple = ()
     unmapped_reference: bool = False
     unbound_clause: bool = False
+    official_clause: bool = False
     results: list = field(default_factory=list)
     issues: list = field(default_factory=list)
     related: list = field(default_factory=list)
@@ -365,21 +366,25 @@ def citation_index(records, official):
     return index
 
 
+def edition_key(row):
+    # A regulator can rename the rule when a new edition takes effect.
+    return row["province"], row.get("edition_family", row["title"])
+
+
 def date_preferences(records, day):
-    """Only break ties among editions of the same title. Explicit historical citations still work."""
-    if not day:
-        return {}
+    """A date can select one edition. Without one, the check date is only a ranking hint."""
     editions = defaultdict(list)
     for row in records:
-        editions[row["title"], row["province"]].append(row)
+        editions[edition_key(row)].append(row)
     changes = {}
     for group in editions.values():
         if len(group) == 1:
             continue
+        as_of = day or max(row["checked_on"] for row in group)
         for row in group:
             after = row.get("effective_on") or row.get("issued_on") or row.get("published_on", "")
-            if (day >= after and day <= row.get("original_end_on", day)
-                    and not any(row.get(key) and day >= row[key] for key in ("repealed_on", "review_on"))):
+            if (after <= as_of <= row.get("original_end_on", as_of)
+                    and not any(row.get(key) and as_of >= row[key] for key in ("repealed_on", "review_on"))):
                 for key in (row["id"], row.get("local_document"), *row.get("archive_ids", ())):
                     if key:
                         changes[key] = 40
@@ -582,11 +587,13 @@ class Library:
         records = registry.get("documents", [])
         self.originals = registry.get("originals", {})
         self.records = records
+        self.volumes = [r for r in records if r.get("kind") == "合订目录"]
         self.regions = {r["province"] for r in records}
         self.regions.update(r["market_region"] for r in records if r.get("market_region"))
         self.by_path = {r["local_document"]: r for r in records if r.get("local_document")}
         self.archive_refs = {r["id"] for r in records if r.get("archive_ids")}
         self.registered = {key: r["id"] for r in records for key in r.get("archive_ids", ())}
+        self.official_refs = {r["id"] for r in self.by_path.values()}
         self.registered.update({key: r["id"] for key, r in self.by_path.items()})
         self.preferences = date_preferences(records, day)
         self.official = {}
@@ -644,7 +651,7 @@ class Library:
 
     def citation_terms(self, words):
         terms = query_terms(words)
-        if any("v" in t for t in terms):
+        if any("v" in t or "版" in t for t in terms):
             # Keep the version token as a separate, exact constraint. In
             # particular, V4.1 must not match V4.10 and vice versa.
             parts = []
@@ -655,7 +662,7 @@ class Library:
                 if suffix and (not suffix.start() or term[:suffix.start()] in self.citations):
                     if suffix.start():
                         parts.append(term[:suffix.start()])
-                    parts.append(suffix[1])
+                    parts.append("v" + suffix[1].removeprefix("v").removesuffix("版").removesuffix("修订"))
                 else:
                     parts.append(term)
             terms = parts
@@ -719,6 +726,27 @@ class Library:
         q.results.extend(versions(self.records, (), region, day, cited))
         return q
 
+    def volume_query(self, terms):
+        # In a single PDF each rule starts again at article one. Bind a
+        # shortened inner title only within the named volume and its number.
+        other = [t for t in terms if NUMBER.fullmatch(t) or REFERENCE.fullmatch(t)]
+        subject = "".join(t for t in terms if t not in other).replace("《", "").replace("》", "")
+        for volume in self.volumes:
+            for name in (volume["title"], *volume.get("aliases", ())):
+                if not subject.startswith(fold(name)):
+                    continue
+                part = subject[len(fold(name)):].removeprefix("的").removesuffix("的")
+                titles = []
+                for row in self.records:
+                    if row["id"] not in volume["related"] or row.get("number") != volume["number"] or not row.get("article_count"):
+                        continue
+                    titles.append(row["category"])
+                    if part in (fold(row["title"]), row["category"], *row.get("citation_aliases", ())) or (
+                            volume["province"] + part in row.get("citation_aliases", ())):
+                        return [row["id"], *other], ""
+                return terms, f'《{volume["title"]}》各细则独立编号，请明确要查哪份细则（{"、".join(titles)}）。'
+        return terms, ""
+
     def query(self, words, region):
         terms = self.citation_terms(words)
         if not terms:
@@ -735,6 +763,10 @@ class Library:
         cited = {}
         requested_editions = {t for t in terms if EDITION.fullmatch(t)}
         reference = any(REFERENCE.fullmatch(t) for t in terms)
+        if reference and self.volumes and any("规则" in term for term in terms):
+            terms, issue = self.volume_query(terms)
+            if issue:
+                return Query(terms, {}, unmapped_reference=True, issues=[issue])
         if numbers or annexes or reference:
             index = self.citations
             targets = [index.get(t, {}) for t in terms
@@ -744,13 +776,17 @@ class Library:
                          if all(key in group for group in targets)}
         # Article numbers can disappear or change meaning. For a dated title
         # lookup never fill a gap from a different edition of the same rule.
-        if self.preferences and len(cited) > 1 and not numbers and reference:
+        if self.day and self.preferences and len(cited) > 1 and not numbers and reference:
             editions = [r for r in self.records if r["id"] in cited]
             preferred = [r["id"] for r in editions if r["id"] in self.preferences]
-            if (len(editions) == len(cited) and len(preferred) == 1
-                    and len({(r["province"], r["title"]) for r in editions}) == 1):
-                key = preferred[0]
-                cited = {key: cited[key]}
+            if len(editions) == len(cited) and len({edition_key(r) for r in editions}) == 1:
+                if not preferred:
+                    q = Query(terms, {}, unmapped_reference=True)
+                    q.issues.append(f"{self.day} 没有可确认适用的登记版本。请核对施行日、过渡安排或指定原件文号。")
+                    return q
+                if len(preferred) == 1:
+                    key = preferred[0]
+                    cited = {key: cited[key]}
         if len(cited) > 1 and reference:
             # One volume can contain rules numbered by article and annexes with
             # decimal sections. Narrow only after resolving an explicit edition.
@@ -763,6 +799,11 @@ class Library:
         if self.sources == {"ecnote"} and numbers and not annexes and (region or self.archive_refs.isdisjoint(cited)):
             cited = {}
         q = Query(terms, cited, numbers, bool(annexes and numbers and not cited))
+        # A linked archive can span several rules with identical article
+        # numbers. When the original is present, read only its own articles.
+        q.official_clause = bool(cited and reference and self.official and
+                                 cited.keys() <= self.official_refs and
+                                 not any(coverage.ARCHIVE_ID.fullmatch(t.upper()) for t in terms))
         if (requested_editions and reference and not cited and self.sources.intersection(("registry", "official"))
                 and (numbers or any(t in self.citations and t not in requested_editions for t in terms))):
             q.unmapped_reference = True
@@ -790,6 +831,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
     if all(q.cited for q in queries):
         cited = {ref for q in queries for ref in q.cited}
         only = {key for key, ref in registered.items() if ref in cited} | (cited & official.keys())
+        if all(q.official_clause for q in queries):
+            only.intersection_update(official)
     issues, eligible = [], defaultdict(dict)
     for source, title, area, issued, meta, key, root, url in catalogues(knowledge, snapshot, sources, issues, only, official):
         if cache and not region:
@@ -811,6 +854,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
         if region_group:
             base += "\n" + region_group
         for q in queries:
+            if q.official_clause and source != "official":
+                continue
             pinned = ref in q.cited
             if q.cited and not pinned:
                 continue
@@ -985,6 +1030,29 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
         raise ValueError("请给出检索词和正整数 --limit")
     sources = set(sources or LABELS)
     region = region_name(region)
+    batches = defaultdict(list)
+    for position, words in enumerate(requests):
+        requested = day
+        # A leading trade date constrains the edition. Keep dates in a title
+        # or a literal/project search untouched.
+        if not literal and sources.intersection(("official", "registry")) and words:
+            first = words[0].strip()
+            if (when := BUSINESS_DAY.match(first)) and any(LEGAL_REFERENCE.search(w) or "节" in w for w in words):
+                requested = date(*map(int, when.groups())).isoformat()
+                if day and day != requested:
+                    raise ValueError("问题中的日期与 --date 不一致，请确认交易日。")
+                words = [first[when.end():].lstrip(" ，,"), *words[1:]]
+        batches[requested].append((position, words))
+    answers = [None] * len(requests)
+    for requested, batch in batches.items():
+        parts = [words for _, words in batch]
+        replies = _lookup_day(knowledge, project, parts, region, requested, limit, sources, full_text, cache, literal)
+        for (position, _), reply in zip(batch, replies, strict=True):
+            answers[position] = reply
+    return answers
+
+
+def _lookup_day(knowledge, project, requests, region, day, limit, sources, full_text, cache, literal):
     library = Library(knowledge, sources, day)
     check_status = not literal and "registry" in sources
     queries = [(check_status and library.status_query(words, region)) or library.query(words, region) for words in requests]
@@ -1037,7 +1105,7 @@ def finish(q, library, limit):
 
     def rank(row):
         score, issued, item = row
-        if preferences:
+        if preferences and (day or q.status_day or len(q.cited) > 1):
             key = item.get("id") or item.get("path", "").removeprefix("knowledge/documents/")
             score += preferences.get(key, 0)
         return score, issued

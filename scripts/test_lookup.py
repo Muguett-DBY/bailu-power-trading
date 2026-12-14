@@ -90,6 +90,41 @@ class LookupTest(unittest.TestCase):
         self.assertEqual(direct["results"][0]["line"], rows[1]["line"])
         self.assertFalse(lookup.lookup(LIBRARY, None, ["甘肃212号第88条", "报装容量"])["results"])
 
+    def test_jiangxi_switch_preserves_old_numbers_and_printed_gaps(self):
+        qs = [["江西中长期第49条"], ["江西现货第49条"], ["江西结算第89条"]]
+        early = lookup.lookup_many(LIBRARY, None, qs, day="2026-02-01", limit=1)
+        end = lookup.lookup_many(LIBRARY, None, qs, day="2026-12-31", limit=1)
+        after = lookup.lookup_many(LIBRARY, None, qs, day="2027-01-01", limit=1)
+        self.assertEqual(early[0]["results"][0]["id"], "jx-2025-118-medium")
+        self.assertEqual(end[0]["results"][0]["id"], "jx-medium-2026-32")
+        self.assertEqual(end[1]["results"][0]["id"], "jx-2025-118-spot")
+        self.assertFalse(end[2]["results"])
+        self.assertIn("第191页", end[2]["issues"][0])
+        self.assertIn("新能源机制电量", after[0]["results"][0]["excerpt"])
+        self.assertIn("储能申报", after[1]["results"][0]["excerpt"])
+        self.assertEqual(after[2]["results"][0]["id"], "jx-2026-120-settlement")
+        answers = lookup.lookup_many(LIBRARY, None, [
+            ["截至2026年12月31日，江西中长期第49条"], ["2027-01-01 江西中长期第49条"],
+            ["江西省电力中长期市场实施细则5.0版第49条"], ["江西现货4.0修订版第49条"],
+            ["江西现货5.1版第49条"],
+        ], limit=1)
+        self.assertEqual([r["results"][0]["id"] for r in answers[:4]], [
+            "jx-medium-2026-32", "jx-2026-120-medium", "jx-2026-120-medium", "jx-2025-118-spot"])
+        self.assertFalse(answers[-1]["results"])
+        cover, short, full, early = lookup.lookup_many(LIBRARY, None, [
+            ["江西省电力市场规则（5.0版）第49条"],
+            ["《江西省电力市场规则（5.0版）》现货实施细则第49条"],
+            ["江西省电力市场规则（试行4.0修订版）", "江西省电力现货交易实施细则", "第49条"],
+            ["2026-01-20 江西现货第49条"],
+        ])
+        self.assertFalse(cover["results"])
+        self.assertIn("各细则独立编号", cover["issues"][0])
+        self.assertEqual(short["results"][0]["id"], "jx-2026-120-spot")
+        self.assertEqual(full["results"][0]["id"], "jx-2025-118-spot")
+        self.assertFalse(early["results"])
+        with self.assertRaisesRegex(ValueError, "交易日"):
+            lookup.lookup(LIBRARY, None, ["2027-01-01 江西中长期第49条"], day="2026-12-31")
+
     def test_regional_annexes_and_introductory_lines(self):
         data = lookup.lookup_many(LIBRARY, None, [["华中11号附件一第4条"], ["华中35号附件3", "报价"]],
                                   sources=["official"], region="华中区域", limit=1)
