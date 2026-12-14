@@ -20,6 +20,34 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book, **options)
 
+    def test_beijing_sign_selects_formula_and_zero_contract_changes_only_the_allocation_rate(self):
+        data = province_examples.beijing()
+        out = self.run_book(data, "bj-fund", "三户.xlsx")
+        self.assertEqual([r[9] for r in out.sheets["偏差核价"][1:]], [D("428.4"), D("351.5"), 462])
+        self.assertEqual([r[6] for r in out.sheets["差额分摊"][1:]], [810, 1280, 640])
+        self.assertEqual(out.summary["全市F(MWh)"], 273)
+        self.assertEqual(out.sheets["差额分摊"][3][8], 20)
+        data["参数"][-2] = "全市用户侧费用(元)", 898700
+        data["主体偏差"][-1] = ("丙", "批发用户", 0, 100, "", "", "模拟")
+        out = self.run_book(data, "bj-fund")
+        self.assertIsNone(out.sheets["偏差核价"][3][9])
+        self.assertEqual([r[6] for r in out.sheets["差额分摊"][1:]], [-100, -800, -400])
+        self.assertEqual(out.summary["M减逐户分摊尾差(元)"], 0)
+
+    def test_beijing_one_firm_must_not_take_the_whole_fund(self):
+        data = province_examples.beijing()
+        data["主体偏差"] = data["主体偏差"][:2]
+        data["参数"][5] = ("分摊范围", "部分主体")
+        out = self.run_book(data, "bj-fund")
+        self.assertIsNone(out.sheets["差额分摊"][1][6])
+        data["参数"].append(("公示F(MWh)", 273))
+        data["参数"][2] = "账期", "2026-06"
+        data["参数"][6] = "京津唐月度竞价出清价(元/MWh)", 420
+        out = self.run_book(data, "bj-fund")
+        self.assertEqual(out.sheets["偏差核价"][1][9], 462)
+        self.assertEqual(out.sheets["差额分摊"][1][6], 810)
+        self.assertFalse(out.alerts)
+
     def test_contract_curve_preserves_monthly_slots_and_locates_a_zero_net_swap(self):
         data = examples.profile()
         out = self.run_book(data, "profile")

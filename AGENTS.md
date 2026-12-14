@@ -30,6 +30,7 @@
 | 比较零售套餐、算售电履约保障或保函缺口 | `retail-package-comparison`，保障试算用 `analysis/guarantee.py` |
 | 整理并验收行情、负荷、风光或气象数据 | `market-data-intake` |
 | 核对代理户、申报或缺省值，查分时持仓、批零倒挂或复盘 | `declaration-checklist`、`position-monitoring` 或 `trading-review`，用 `analysis/desk.md` 的 check、plan、close，月度品种限额用 `quota`，多日持仓用 `roll`，保供签约量用 `supply` |
+| 北京批发用户或售电公司月度偏差电价、差额资金 | `bj-fund`。缺全市分摊基数时只核能算的项 |
 | 广西 2027 年用电侧和煤电签约、零售限价、履约追加 | 按 `analysis/desk.md` 用 `gx-sign`、`gx-retail` 或 `credit` 的 `gx-credit` 样例，月度缺额和核定年度缺额分开 |
 | 复核山东或天津零售、山东机制差价、绿电、履约凭证、月结或追退补 | 先查当地生效文件，再按 `analysis/desk.md` 选择专项底稿。天津小时级绿电用 `tj-hourly`，月度绿电用 `green` |
 | 查关口电量、换表、上下网差额或虚拟电厂响应 | 关口计量走 `bill-review` 的 `meter`，聚合调节走 `trading-review` 的 `response` |

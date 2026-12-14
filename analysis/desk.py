@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import BadZipFile
 
 from trading import (
+    beijing,
     billing,
     credit,
     examples,
@@ -33,6 +34,7 @@ from trading.book import Book, plain
 from trading.workbook import excel
 
 TASKS = {
+    "bj-fund": ("北京用户侧偏差核价及差额资金分摊", beijing.evaluate),
     "check": ("查缺省曲线、申报、分段报价或储能计划，无需预测价格", preflight.check),
     "plan": ("申报前复核", position.evaluate),
     "roll": ("多日覆盖、已成交及在途委托上下界", rolling.evaluate),
@@ -58,6 +60,7 @@ TASKS = {
     "revisions": ("追退补、已入账调整及问询草稿", billing.revisions),
 }
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
+           "bj-fund": province_examples.beijing,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "gx-retail": province_examples.guangxi_retail, "gx-sign": province_examples.guangxi_sign,
            "gx-credit": province_examples.guangxi_credit,
