@@ -273,9 +273,19 @@ def retail(book):
     if not volume:
         raise ValueError("分时合计为零而月抄表量为正，请先核对缺数或计量倍率。")
     offset = metered-volume
-    balancing = offset*cfg.num("月度实时加权均价(元/MWh)") if offset else ZERO
+    balancing = ZERO
+    if offset:
+        corrected = cfg.get("月差处理") in ("已确认调平", "逾期未提供修正")
+        report.summary.update({"月差率(%)": percent(offset, metered), "月差处理": cfg.get("月差处理", "待核")})
+        if offset >= 2 and offset*100 >= 5*metered and cfg.get("月差处理") != "逾期未提供修正":
+            report.alert("待核", "参数", "达到分时修正门槛", "偏差率达到5%且偏差量达到2 MWh，请先取得电网分日分时修正量或核实是否逾期。")
+            corrected = False
+        elif not corrected:
+            report.alert("待核", "参数", "月差处理未定", "先核实是否已修正到分时或按调平结算，暂不出应收。")
+        balancing = offset*cfg.num("月度实时加权均价(元/MWh)") if corrected else None
+        report.notes.append("第104条。偏差率按月抄表量作分母，保留月量减分时累计的符号。日分时已修正时请用修正后曲线重算。" + RULE5 + "224")
     report.summary.update({"用户类别": group, "月抄表量(MWh)": metered, "分时合计(MWh)": volume,
-                           "调平量(MWh)": offset, "调平电费(元)": balancing, "不分时批发均价(元/MWh)": base})
+                           "月量减分时(MWh)": offset, "调平电费(元)": balancing, "不分时批发均价(元/MWh)": base})
     detail, totals, names = [], [], set()
     for offer in book.rows("套餐"):
         name = plain(offer["方案"])
@@ -332,7 +342,7 @@ def retail(book):
             note = "分别列整月和逐段试算。" if cap is not None else "缺上浮比例，先列限价前电费。"
             report.alert("待核", offer.loc, "封顶执行口径", note + "请确认平台执行口径后再出应收。")
             energy = None
-        total = cents(energy + balancing + extra) if energy is not None else None
+        total = cents(energy + balancing + extra) if energy is not None and balancing is not None else None
         if len(totals) < 5:
             report.highlights[name] = {"限价前(元)": cents(raw_sum), "封顶执行": mode, "电能量应收含考核(元)": total}
         totals.append((name, offer["类型"], middle, a, rt, b, adder, mode, cap, raw_sum,
@@ -346,7 +356,8 @@ def retail(book):
     report.table("逐段核对", ("方案", "时段末", "用电量(MWh)", "中长期基准(元/MWh)", "分时实时(元/MWh)", "综合价(元/MWh)",
                            "浮动(元/MWh)", "原价(元/MWh)", "封顶价(元/MWh)", "逐段执行价(元/MWh)", "限价前(元)", "原行", "来源"), detail)
     report.notes.extend([
-        "零售细则附件1、2。综合价为全体直接参与交易售电公司分时综合均价，剔除市场运营费用。浮动费用除月抄表量。" + RULE5 + "276",
+        "零售细则附件1、3。综合价为全体直接参与交易售电公司分时综合均价，剔除市场运营费用。浮动费用除月抄表量。" + RULE5 + "276",
+        "套餐价格与封顶条款见附件3。" + RULE5 + "280",
         "整月和逐段均以分时量为基础，按已核平台口径选用。结算细则第75条，另计调平与合同考核，应收合计到分，不含绿电环境价值、输配等。" + RULE5 + "205",
         "年度安排第二部分（五）。" + ANNUAL,
     ])

@@ -98,6 +98,12 @@ class DeskTest(unittest.TestCase):
             self.run_book(data, "jx-retail")
         data["参数"][5] = ("用户类别", "城市轨道交通")
         self.assertEqual(self.run_book(data, "jx-retail").sheets["套餐对比"][1][15], 192660)
+        data["参数"][7] = ("月抄表量(MWh)", 520)
+        cases = self.run_book(data, "jx-retail")
+        self.assertIsNone(cases.sheets["套餐对比"][1][15])
+        self.assertIn("分时修正", cases.alerts[0][2])
+        data["参数"][-1] = ("月差处理", "逾期未提供修正")
+        self.assertEqual(self.run_book(data, "jx-retail").sheets["套餐对比"][1][15], 205200)
 
     def test_contract_curve_preserves_monthly_slots_and_locates_a_zero_net_swap(self):
         data = examples.profile()
