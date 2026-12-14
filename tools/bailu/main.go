@@ -232,10 +232,6 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	tools, err := openFramework(home)
-	if err != nil {
-		return err
-	}
 	if command == "calc" && len(o.words) > 0 && slices.Contains([]string{"list", "kinds"}, o.words[0]) {
 		return writeKinds(out)
 	}
@@ -243,8 +239,13 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	tools, err := openFramework(home, command)
+	if err != nil {
+		return err
+	}
 	if command == "docs" && turn.project == "" && len(turn.inputs) == 0 {
 		turn.project = filepath.Join(home, "knowledge", "documents")
+		tools.flow.docs.source = bundledDocuments
 	}
 	return answer(tools, command, turn, o, out)
 }
@@ -379,6 +380,9 @@ func answer(tools *tradingTools, command string, turn powerTurn, o options, out 
 		return write(out, text, err)
 	}
 	text, err := call(turn.message, tool, map[string]any{"query": turn.message})
+	if command == "docs" && err == nil && strings.HasPrefix(text, "无法读取文件：") {
+		return errors.New(text)
+	}
 	return write(out, text, err)
 }
 
@@ -463,28 +467,35 @@ func writeKinds(out io.Writer) error {
 	return nil
 }
 
-// openFramework loads the handbook and the published prices of the framework
-// into the tools. The text extracted from policy documents is cached inside
-// the framework, never elsewhere.
-func openFramework(home string) (*tradingTools, error) {
-	book, err := loadKnowledge(os.DirFS(home), path.Join("knowledge", "handbook"))
-	if err != nil {
-		return nil, err
+// A CLI process answers one command. Load only the data it uses. The full
+// selfcheck still reads both the handbook and the tariff tables.
+func openFramework(home, command string) (*tradingTools, error) {
+	flow := &powerFlow{docs: &docLibrary{}, hosted: true,
+		index: filepath.Join(home, ".cache", "policy-index"), now: time.Now}
+	if command == "handbook" || command == "selfcheck" {
+		book, err := loadKnowledge(os.DirFS(home), path.Join("knowledge", "handbook"))
+		if err != nil {
+			return nil, err
+		}
+		flow.book = book
 	}
-	body, err := os.ReadFile(filepath.Join(home, "knowledge", "data", "tariffs.txt"))
-	if err != nil {
-		return nil, err
+	if command == "calc" || command == "tariff" || command == "selfcheck" {
+		dir := filepath.Join(home, "knowledge", "data")
+		body, err := os.ReadFile(filepath.Join(dir, "tariffs.txt"))
+		if err != nil {
+			return nil, err
+		}
+		tariffs, err := parseTariffs(string(body))
+		if err != nil {
+			return nil, err
+		}
+		tariffs.withHistory(func() (string, error) {
+			raw, err := os.ReadFile(filepath.Join(dir, "tariffs-526.txt"))
+			return string(raw), err
+		})
+		flow.tariffs = tariffs
 	}
-	tariffs, err := parseTariffs(string(body))
-	if err != nil {
-		return nil, err
-	}
-	tariffs.withHistory(func() (string, error) {
-		raw, err := os.ReadFile(filepath.Join(home, "knowledge", "data", "tariffs-526.txt"))
-		return string(raw), err
-	})
-	return newTradingTools(&powerFlow{book: book, tariffs: tariffs, docs: &docLibrary{}, hosted: true,
-		index: filepath.Join(home, ".cache", "policy-index"), now: time.Now}, true), nil
+	return newTradingTools(flow, true), nil
 }
 
 // selfcheck says whether the handbook, the prices and the calculators answer.
@@ -493,7 +504,7 @@ func selfcheck(out io.Writer, home string) error {
 	if err != nil {
 		return err
 	}
-	tools, err := openFramework(home)
+	tools, err := openFramework(home, "selfcheck")
 	if err != nil {
 		return err
 	}

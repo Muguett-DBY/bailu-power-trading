@@ -144,6 +144,7 @@ func TestHandbookTradingYearIsNotTheCreditReviewYear(t *testing.T) {
 	book := loadHandbook(t)
 	for query, expected := range map[string]bool{
 		"广西2026年售电公司的履约保险能占多少":       false,
+		"广西2026售电公司的履约保险能占多少":        false,
 		"广西 2027 年售电公司的履约保险能占多少":     true,
 		"广西2026年信用评价决定2027年的售电履约系数吗": true,
 	} {

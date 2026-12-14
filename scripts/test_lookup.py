@@ -140,6 +140,12 @@ class LookupTest(unittest.TestCase):
         for day, expected in (("2026-12-31", False), ("2027-01-01", True), ("2028-01-01", True)):
             rows = lookup.lookup(LIBRARY, None, words, day=day, sources=["handbook"])["results"]
             self.assertEqual(any(row["title"].startswith("贵州2027年起") for row in rows), expected)
+            spoken = lookup.lookup(LIBRARY, None, ["贵州" + day[:4] + "年机制电量绿证结算"], sources=["handbook"])
+            self.assertEqual(any(r["title"].startswith("贵州2027年起") for r in spoken["results"]), expected)
+        current, earlier, power = lookup.lookup_many(LIBRARY, None, [
+            ["冀北2026用户侧偏差系数"], ["冀北2025用户侧偏差系数"], ["冀北2026千瓦用户侧偏差系数"]], sources=["handbook"])
+        self.assertIn("冀北2026年用户侧", current["results"][0]["title"])
+        self.assertFalse(earlier["results"] or power["results"])
         quotes, bill = lookup.lookup_many(LIBRARY, None, [
             ["贵州670号附件一何时施行"], ["贵州670号附件二何时施行"]], day="2026-12-14")
         self.assertEqual(quotes["results"][0]["effective_on"], "2026-11-30")

@@ -178,10 +178,11 @@ func TestDocLibraryCachesExtractedTextAndNoticesChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	entries, err := os.ReadDir(cache)
-	if err != nil || len(entries) != 2 {
-		t.Fatalf("cache holds %v entries, %v; want one text file per document", entries, err)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("cache holds %v entries, %v; want only the extracted DOCX", entries, err)
 	}
-	// A later search reads the cache instead of extracting again.
+	// A fresh library reads the cache instead of extracting again.
+	library = &docLibrary{}
 	old := time.Unix(1, 0)
 	for _, entry := range entries {
 		if err := os.Chtimes(filepath.Join(cache, entry.Name()), old, old); err != nil {

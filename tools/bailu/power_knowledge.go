@@ -453,10 +453,17 @@ func loadKnowledge(fsys fs.FS, dir string) (*knowledgeBase, error) {
 var annualMarket = regexp.MustCompile(`^[\p{Han}]{2,4}\s*(20\d{2})\s*年(起|[^版起0-9]|$)`)
 var askedMarketYear = regexp.MustCompile(`(?:^|[^0-9])(20\d{2})\s*年`)
 
+var shortMarketYear = regexp.MustCompile(`^(?:` + strings.Join(places, "|") + `)\s*(20\d\d)\s*([\p{Han}])`)
 var signingQuestion = regexp.MustCompile(`(?:要|能|得|需)?签(?:约)?(?:多少|几成|多大)|(?:怎么|怎样|如何)签(年度|月度|中长期)`)
 
 func (b *knowledgeBase) search(query string, limit int, share float64) []knowledgeSection {
 	query = marketNames.Replace(query)
+	if strings.Contains(query, "20") {
+		// A bare year after the market name is common. Keep physical quantities intact.
+		if m := shortMarketYear.FindStringSubmatch(query); m != nil && !strings.ContainsAny(m[2], "年天日时分秒元倍万千亿兆度个户台号吨人") {
+			query = strings.Replace(query, m[1], m[1]+"年", 1)
+		}
+	}
 	if strings.Contains(query, "签") {
 		query = signingQuestion.ReplaceAllString(query, "签约比例$1")
 		query = strings.ReplaceAll(query, "签约率", "签约比例")

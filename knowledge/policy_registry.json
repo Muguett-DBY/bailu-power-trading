@@ -3240,6 +3240,290 @@
         "蒙东调频细则",
         "蒙东调频规则"
       ]
+    },
+    {
+      "id": "hebeinan-market-2026",
+      "title": "河北南部电网2026年电力中长期交易工作方案",
+      "province": "河北南网",
+      "category": "中长期",
+      "number": "冀发改运行〔2025〕1257号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2025-11-21",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202511/t20251125_128748.html",
+      "local_document": "河北南网/冀发改运行〔2025〕1257号-河北南部电网2026年电力中长期交易工作方案.md",
+      "basis": "第二部分签约要求按上一年实绩计。2026 年 9 月起，第六部分（三）与附件 2 第 4.3 条须连同 773 号核对。合同范本和光伏历史曲线随文收录。",
+      "review_on": "2026-09-01",
+      "review_note": "自 2026 年 9 月 1 日起，零售传导和分布式光伏聚合定价须合看 773 号。2027 年另查 1097 号。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202609/t20260901_138796.html",
+      "related": [
+        "hebeinan-market-2026-retail",
+        "hebeinan-market-2027",
+        "hebeinan-hourly-green"
+      ],
+      "archive_ids": [
+        "HE-HEPX-SCHE-2025-002",
+        "HE-HEPX-DISC-2025-107"
+      ],
+      "aliases": [
+        "河北南网2026年中长期",
+        "河北南网2026年度交易方案",
+        "河北南网2026年零售合同范本"
+      ]
+    },
+    {
+      "id": "hebeinan-market-2026-retail",
+      "title": "关于完善《河北南部电网2026年电力中长期交易工作方案》零售市场与分布式光伏聚合交易参数的通知",
+      "province": "河北南网",
+      "category": "零售",
+      "number": "冀发改运行〔2026〕773号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-08-26",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202609/t20260901_138796.html",
+      "local_document": "河北南网/冀发改运行〔2026〕773号-关于完善《河北南部电网2026年电力中长期交易工作方案》零售市场与分布式光伏聚合交易参数的通知.md",
+      "basis": "第一、二部分调整零售分时参考价和分布式光伏聚合定价。第三部分（三）规定 2026 年 9 月 1 日起执行，仅就 1257 号调整内容优先适用。",
+      "effective_on": "2026-09-01",
+      "related": [
+        "hebeinan-market-2026",
+        "hebeinan-market-2027"
+      ],
+      "archive_ids": [
+        "HE-HEDRC-ZCFG-2026-036",
+        "HE-HEPX-DISC-2026-121"
+      ],
+      "aliases": [
+        "河北南网零售参考价",
+        "河北南网分布式光伏聚合定价"
+      ]
+    },
+    {
+      "id": "hebeinan-market-2027",
+      "title": "河北南部电网2027年电力市场交易工作方案",
+      "province": "河北南网",
+      "category": "年度交易",
+      "number": "冀发改运行〔2026〕1097号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-11-20",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142063.html",
+      "local_document": "河北南网/冀发改运行〔2026〕1097号-河北南部电网2027年电力市场交易工作方案.md",
+      "basis": "第二、五、六部分分别列签约要求、偏差收益回收参数和零售传导。附件 1 至 3 是典型发电曲线、光伏系数和 2 月分解比例，附件 4、5 是合同范本。方案对其他细则的引用不能单独证明那些版本的施行日期。",
+      "related": [
+        "hebeinan-market-2026",
+        "hebeinan-hourly-green",
+        "hebei-market-entry"
+      ],
+      "evidence_url": "https://pmos.he.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n15332da9731d47748f9fa995fa263644",
+      "archive_ids": [
+        "HE-HEPX-DISC-2026-133"
+      ],
+      "aliases": [
+        "河北南网2027年中长期",
+        "河北南网2027年度交易方案",
+        "河北南网2027年零售合同范本"
+      ]
+    },
+    {
+      "id": "hebeinan-hourly-green",
+      "title": "河北南部电网小时级绿电交易方案",
+      "province": "河北南网",
+      "category": "绿色电力",
+      "number": "冀发改运行〔2026〕770号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-08-26",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202609/t20260901_138795.html",
+      "local_document": "河北南网/冀发改运行〔2026〕770号-河北南部电网小时级绿电交易方案.md",
+      "basis": "印发之日起施行。第三至第六部分规定批零关联、小时级与常规套餐二选一、小时级优先清分、月度调整和绿证划转。零售价格另查所属年度方案及修订。",
+      "effective_on": "2026-08-26",
+      "related": [
+        "hebeinan-market-2026-retail",
+        "hebeinan-market-2027"
+      ],
+      "archive_ids": [
+        "HE-HEDRC-ZCFG-2026-035",
+        "HE-HEPX-DISC-2026-118"
+      ],
+      "aliases": [
+        "河北南网小时级绿电",
+        "河北南网绿电三取小"
+      ]
+    },
+    {
+      "id": "hebei-market-entry",
+      "title": "关于推动工商业用户分阶段直接参与电力市场交易的通知",
+      "province": "冀北、河北南网",
+      "category": "市场注册",
+      "number": "冀发改运行〔2026〕1054号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-11-05",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261110_141492.html",
+      "local_document": "冀北、河北南网/冀发改运行〔2026〕1054号-关于推动工商业用户分阶段直接参与电力市场交易的通知.md",
+      "basis": "通知第一至三部分按河北南网、冀北、增量配电网分列期限和门槛。第四部分单列代理购电 1.5 倍适用情形，第五部分规定自印发之日起执行。个户归属以电网档案和通知所附名单核实。",
+      "effective_on": "2026-11-05",
+      "evidence_url": "https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n3034caf7e94542c0a843125fc9f95169",
+      "related": [
+        "hebeinan-market-2027",
+        "jibei-medium-2026"
+      ],
+      "archive_ids": [
+        "JIBEI-JIBEIPX-DISC-2026-002"
+      ],
+      "aliases": [
+        "河北南网分阶段入市",
+        "冀北分阶段入市",
+        "河北省工商业用户直接入市"
+      ]
+    },
+    {
+      "id": "jibei-tou-2025-1275",
+      "title": "关于优化调整冀北电网工商业及其他用户分时电价政策的通知",
+      "province": "冀北",
+      "category": "分时电价",
+      "number": "冀发改能价〔2025〕1275号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2025-11-26",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202511/t20251127_128840.html",
+      "local_document": "冀北/冀发改能价〔2025〕1275号-关于优化调整冀北电网工商业及其他用户分时电价政策的通知.md",
+      "basis": "第一、二、三部分规定代理购电范围、分季时段和分层浮动比例。第四部分单列直接入市用户衔接，附暂缓实行峰谷电价的用户范围。",
+      "effective_on": "2026-01-01",
+      "related": [
+        "jibei-medium-2026",
+        "hebei-market-entry"
+      ],
+      "archive_ids": [
+        "JIBEI-JBPX-DISC-2026-101"
+      ],
+      "aliases": [
+        "冀北代理购电峰谷",
+        "冀北工商业分时电价"
+      ]
+    },
+    {
+      "id": "hebei-coal-2025-1422",
+      "title": "关于进一步明确煤电容量电价机制有关事项的通知",
+      "province": "冀北、河北南网",
+      "category": "容量电价",
+      "number": "冀发改能价〔2025〕1422号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2025-12-26",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202512/t20251230_129939.html",
+      "local_document": "冀北、河北南网/冀发改能价〔2025〕1422号-关于进一步明确煤电容量电价机制有关事项的通知.md",
+      "basis": "第一至四部分规定适用机组、价格、出力考核和分摊。2027 年起价格标准和外送剔除另见 1168 号，其他事项继续按本通知执行。",
+      "effective_on": "2026-01-01",
+      "review_on": "2027-01-01",
+      "review_note": "价格标准和外送剔除范围须合看 1168 号，其他事项仍按 1422 号执行。",
+      "evidence_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202612/t20261210_142732.html",
+      "related": [
+        "hebei-coal-2026-1168"
+      ],
+      "archive_ids": [
+        "HE-HEPX-NOTI-2025-003",
+        "JIBEI-JBPX-DISC-2026-108"
+      ]
+    },
+    {
+      "id": "hebei-coal-2026-1168",
+      "title": "关于调整我省煤电容量电价标准的通知",
+      "province": "冀北、河北南网",
+      "category": "容量电价",
+      "number": "冀发改能价〔2026〕1168号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-12-09",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202612/t20261210_142732.html",
+      "local_document": "冀北、河北南网/冀发改能价〔2026〕1168号-关于调整我省煤电容量电价标准的通知.md",
+      "basis": "调整省内煤电容量电价并要求剔除外送电量对应的容量电费。印发日与执行日不同，其他事项仍按冀发改能价〔2025〕1422 号执行。",
+      "effective_on": "2027-01-01",
+      "evidence_url": "https://fgw.sjz.gov.cn/columns/de9a0b92-e9a6-47d9-bf94-8e7aa7e5dbb6/202612/11/29858268-4133-403d-98c6-6af970934300.html",
+      "related": [
+        "hebei-coal-2025-1422"
+      ],
+      "aliases": [
+        "河北省2027年煤电容量电价"
+      ]
+    },
+    {
+      "id": "hebei-pumped-2026-1037",
+      "title": "关于我省抽水蓄能电价政策及有关事项的通知",
+      "province": "冀北、河北南网",
+      "category": "抽水蓄能",
+      "number": "冀发改能价〔2026〕1037号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-10-30",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202611/t20261124_142072.html",
+      "local_document": "冀北、河北南网/冀发改能价〔2026〕1037号-关于我省抽水蓄能电价政策及有关事项的通知.md",
+      "basis": "第一、二部分区分容量电价和电量电价，单独核价与统一标杆的收益分成不同。第三部分载明 2026 年 8 月 1 日起实施，早于落款日。通知附表列出各站含税容量电价。",
+      "effective_on": "2026-08-01",
+      "archive_ids": [
+        "HE-HEDRC-ZCFG-2026-047"
+      ]
+    },
+    {
+      "id": "hebei-bid-2026-993",
+      "title": "河北省进一步深化新能源上网电价市场化改革增量新能源项目竞价工作方案",
+      "province": "冀北、河北南网",
+      "category": "机制电价",
+      "number": "冀发改能价〔2026〕993号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-10-21",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202610/t20261023_140795.html",
+      "local_document": "冀北、河北南网/冀发改能价〔2026〕993号-河北省进一步深化新能源上网电价市场化改革增量新能源项目竞价工作方案.md",
+      "basis": "第二部分列出主体资格、充足率、单项目电量、同价分配、末位门槛和期限。第三、四部分列流程及争议处理。2027 年度具体参数查 994 号。",
+      "related": [
+        "hebei-bid-2026-994"
+      ],
+      "archive_ids": [
+        "HE-HEDRC-ZCFG-2026-046"
+      ]
+    },
+    {
+      "id": "hebei-bid-2026-994",
+      "title": "关于2027年度新能源机制电价竞价工作有关事项的通知",
+      "province": "冀北、河北南网",
+      "category": "机制电价",
+      "number": "冀发改能价〔2026〕994号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-10-21",
+      "checked_on": "2026-12-14",
+      "source_url": "https://hbdrc.hebei.gov.cn/xxgk_2232/zc/wzcwj/202610/t20261023_140791.html",
+      "local_document": "冀北、河北南网/冀发改能价〔2026〕994号-关于2027年度新能源机制电价竞价工作有关事项的通知.md",
+      "basis": "第一部分列全容量并网时间，第二部分区分河北南网和冀北的规模、利用小时数与厂用电率。竞价时间另查电网企业组织公告，主体资格合看 993 号。",
+      "related": [
+        "hebei-bid-2026-993"
+      ],
+      "archive_ids": [
+        "HE-HEDRC-ZCFG-2026-045"
+      ]
+    },
+    {
+      "id": "hebei-grid-2026-691",
+      "title": "关于第四监管周期河北省级电网输配电价及有关事项的通知",
+      "province": "冀北、河北南网",
+      "category": "输配电价",
+      "number": "冀发改能价〔2026〕691号",
+      "issuer": "河北省发展和改革委员会",
+      "issued_on": "2026-07-27",
+      "effective_on": "2026-08-01",
+      "checked_on": "2026-12-14",
+      "source_url": "https://fgw.sjz.gov.cn/columns/b6e35b62-c8fa-41a0-a3b1-50fa7b66baeb/202607/29/0a970899-aba5-4121-990e-b3b9c1f5ff20.html",
+      "evidence_url": "https://fgw.sjz.gov.cn/attachments/1/202607/29/%E3%80%8A%E6%B2%B3%E5%8C%97%E7%9C%81%E5%8F%91%E5%B1%95%E5%92%8C%E6%94%B9%E9%9D%A9%E5%A7%94%E5%91%98%E4%BC%9A%E5%85%B3%E4%BA%8E%E7%AC%AC%E5%9B%9B%E7%9B%91%E7%AE%A1%E5%91%A8%E6%9C%9F%E6%B2%B3%E5%8C%97%E7%9C%81%E7%BA%A7%E7%94%B5%E7%BD%91%E8%BE%93%E9%85%8D%E7%94%B5%E4%BB%B7%E5%8F%8A%E6%9C%89%E5%85%B3%E4%BA%8B%E9%A1%B9%E7%9A%84%E9%80%9A%E7%9F%A5%E3%80%8B%EF%BC%88%E5%86%80%E5%8F%91%E6%94%B9%E8%83%BD%E4%BB%B7%E3%80%942026%E3%80%95691%E5%8F%B7%EF%BC%8920260729172518460.pdf?sid=b60abb45-6943-4cc2-9b7c-88c90d215ff8",
+      "related": [
+        "cn-grid-2026-1077-provincial"
+      ],
+      "aliases": [
+        "河北电网输配电价",
+        "河北南网输配电价",
+        "冀北输配电价",
+        "河北省需量电价"
+      ],
+      "basis": "石家庄市发展改革委转发的盖章件第十项明确执行日。第三至六项规定计费方式选择、需量优惠、电厂下网和外送口径。附件将河北电网、冀北电网分表列出。离线价目查发改价格〔2026〕1077 号附件 1 第 3、4 页。"
     }
   ],
   "originals": {

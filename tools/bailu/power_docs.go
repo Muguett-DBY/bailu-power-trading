@@ -83,6 +83,8 @@ type docSearch struct {
 // docLibrary holds the index of one project folder and rebuilds it when the
 // folder's file list, sizes or modification times change.
 type docLibrary struct {
+	// Only the framework CLI sets a curated source. Project folders are always bounded.
+	source     func(root, query string) ([]docFile, int, error)
 	mu         sync.Mutex
 	root       string
 	stamp      string
@@ -153,9 +155,12 @@ func docStamp(files []docFile) string {
 	return listing.String()
 }
 
-// docText returns the pages of a document. The extraction is reused while the
-// file keeps its size and modification time.
+// Cache extracted pages only for formats that need a parser. A second copy of
+// every text or Markdown file costs more I/O than reading the source directly.
 func docText(file docFile, cache string) ([]docPage, error) {
+	if ext := strings.ToLower(filepath.Ext(file.Abs)); ext == ".md" || ext == ".txt" {
+		return extractDoc(file.Abs)
+	}
 	sum := sha256.Sum256([]byte(strings.ToLower(file.Abs)))
 	cached := filepath.Join(cache, hex.EncodeToString(sum[:16])+".txt")
 	header := strconv.FormatInt(file.Size, 10) + " " + strconv.FormatInt(file.Mtime, 10)
@@ -502,7 +507,14 @@ func opensWithTerm(text, term string) int {
 }
 
 func (l *docLibrary) search(ctx context.Context, root, cache, query string, limit int, share float64) (docSearch, error) {
-	files, omitted, err := collectDocs(root)
+	var files []docFile
+	var omitted int
+	var err error
+	if l.source != nil {
+		files, omitted, err = l.source(root, query)
+	} else {
+		files, omitted, err = collectDocs(root)
+	}
 	if err != nil {
 		return docSearch{}, err
 	}

@@ -2,12 +2,37 @@ package main
 
 import (
 	"bytes"
+	"encoding/csv"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestBundledCatalogueCoversEveryPublishedTitle(t *testing.T) {
+	root := filepath.Join("..", "..", "knowledge", "documents")
+	f, err := os.Open(filepath.Join(root, "catalogue.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	rows, err := csv.NewReader(f).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, omitted, err := bundledDocuments(root, "绿电交易价格")
+	if err != nil || omitted != 0 || len(files) != len(rows)-1 {
+		t.Fatalf("catalogue: %d files, %d omitted, %v; want %d", len(files), omitted, err, len(rows)-1)
+	}
+	for _, row := range rows[1:] {
+		paths := cataloguePaths(rows[1:], "《"+row[1]+"》适用范围")
+		if len(paths) == len(files) || !slices.Contains(paths, row[0]) {
+			t.Errorf("title %q did not select %s", row[1], row[0])
+		}
+	}
+}
 
 func TestOfficialPolicyDatesAndSources(t *testing.T) {
 	t.Parallel()

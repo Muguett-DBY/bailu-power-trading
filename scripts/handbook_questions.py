@@ -4,9 +4,9 @@ from collections import defaultdict
 from math import log1p
 
 if __package__:
-    from .policy_text import MARKET_PARENT, PLACES, REGIONS, SPLIT_MARKETS, annual_topic_matches, canonical_area, fold, in_region
+    from .policy_text import ANNUAL_MARKET, MARKET_PARENT, PLACES, REGIONS, SPLIT_MARKETS, annual_topic_matches, canonical_area, fold, in_region
 else:
-    from policy_text import MARKET_PARENT, PLACES, REGIONS, SPLIT_MARKETS, annual_topic_matches, canonical_area, fold, in_region
+    from policy_text import ANNUAL_MARKET, MARKET_PARENT, PLACES, REGIONS, SPLIT_MARKETS, annual_topic_matches, canonical_area, fold, in_region
 
 # As in the desktop index, use adjacent Han characters, and score each term once per topic.
 PLACES_RE = re.compile("|".join(sorted(set(PLACES.values()).union(REGIONS, ("长三角", "京津冀", "深圳")), key=len, reverse=True)))
@@ -19,6 +19,8 @@ STOP = re.compile("什么时候|有没有|为什么|怎么回事|怎么|怎样|�
                   "|都适用|帮忙|都是什么|什么情况|我们|你们|他们|它们|这个|那个|这些|那些|一样|内容|还是|或者|以及|就是|属于|需要|要求|解释|介绍|说明|查询|查看|一个")
 DROP = str.maketrans("", "", "的是了吗呢吧呀么们就也又才而且或很把被给让从我你您它他")
 YEAR_OR_VALUE = re.compile(r"(?<![0-9.])\d+(?:\.\d+)?(?:年|%|倍|天|小时|分钟|兆瓦时|千瓦时)?")
+YEAR_PREFIX = re.compile(r"20\d\d年(?!度)")
+SHORT_YEAR = re.compile(r"^(20\d{2})(?![年天日时分秒元倍万千亿兆度个户台号吨人])(?=[\u4e00-\u9fff])")
 WORD = re.compile(r"[\u4e00-\u9fff]+|[a-z]+[0-9]*")
 
 
@@ -50,6 +52,9 @@ def question_scope(text, region):
         place = next(iter(places), "")
     subject = PLACES_RE.sub("", text)
     subject = re.sub(r"^(?:自治区|省|地区|区域)", "", subject)
+    # 冀北2026用户侧偏差, but not 2026千瓦 or 2026号.
+    if place:
+        subject = SHORT_YEAR.sub(r"\1年", subject)
     return place, subject
 
 
@@ -66,12 +71,15 @@ def suggest(sections, requests, region, limit, day=""):
         subject = re.sub(r"(?<=\d)kv(?![a-z])", "千伏", subject)
         subject = re.sub("能报(?=多少|几|多大|多高)", "申报", subject)
         subject = re.sub(r"(?:要|能|得|需)?签(?:约)?(?=多少|几成|多大)|(?:怎么|怎样|如何)签(?=年度|月度|中长期)|签约率", "签约比例", subject)
-        cleaned = STOP.sub(" ", subject.replace("包括", "包含")).translate(DROP)
+        # Match years separately. Otherwise “2027年售电” produces the spurious bigram “年售”.
+        content = YEAR_PREFIX.sub(" ", subject) if "年" in subject else subject
+        cleaned = STOP.sub(" ", content.replace("包括", "包含")).translate(DROP)
         terms = set(terms_of(cleaned))
         if not terms or terms <= {"单位", "规则", "情况", "问题", "时间", "市场", "用户", "公司", "资料", "适用"}:
             continue
-        numbers = set(YEAR_OR_VALUE.findall(text))
-        questions.append((q, terms, place, numbers, subject))
+        numbers = set(YEAR_OR_VALUE.findall(subject))
+        amounts = {n for n in numbers if not re.fullmatch(r"20\d\d年", n)}
+        questions.append((q, terms, place, numbers, amounts, subject))
         needed.update(terms)
     if not questions:
         return
@@ -94,7 +102,7 @@ def suggest(sections, requests, region, limit, day=""):
             index[term].append((num, 6 if term in name else 3 if term in lead else 1))
 
     weight = {t: log1p(len(topics)/len(entries)) for t, entries in index.items()}
-    for q, terms, place, numbers, subject in questions:
+    for q, terms, place, numbers, amounts, subject in questions:
         scores = defaultdict(float)
         hits = defaultdict(list)
         for term in sorted(terms):
@@ -109,8 +117,12 @@ def suggest(sections, requests, region, limit, day=""):
                 continue
             if (numbers or day) and not annual_topic_matches(name, (subject,), day):
                 continue
-            if numbers and not numbers.issubset(YEAR_OR_VALUE.findall(text)):
-                continue
+            if numbers:
+                # A later trading year need not appear verbatim in a rule marked “2027年起”.
+                period = ANNUAL_MARKET.match(name)
+                required = amounts if period and period[2] else numbers
+                if required and not required.issubset(YEAR_OR_VALUE.findall(text)):
+                    continue
             if len(hits[i]) * 3 < len(terms) or not any(t in lead for t in hits[i]):
                 continue
             in_title = sum(t in name for t in hits[i])

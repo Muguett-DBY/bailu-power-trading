@@ -69,7 +69,7 @@ Ask your agent to fix a framework bug and submit pull requests to GitHub and Git
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 
-The release includes 1020 handbook topics, 298 searchable entries from 256 official sources (including 88 PDFs and one OFD indexed by physical page), 142 dated policy-version records, 34 grid tariff tables for each of two regulatory periods and the bundled ECNote snapshot. GitHub refreshes the snapshot twice daily and publishes changes after validation. On-demand syncs write to the project's `.bailu/ecnote/` directory. The issuing authority determines which rule applies on a given date. [ECNote sync guide](skills/power-trading/ecnote-sync/SKILL.md) · [Sync runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
+The release includes 1046 handbook topics, 309 searchable entries from 267 official sources (including 88 PDFs and one OFD indexed by physical page), 154 dated policy-version records, 34 grid tariff tables for each of two regulatory periods and the bundled ECNote snapshot. GitHub refreshes the snapshot twice daily and publishes changes after validation. On-demand syncs write to the project's `.bailu/ecnote/` directory. The issuing authority determines which rule applies on a given date. [ECNote sync guide](skills/power-trading/ecnote-sync/SKILL.md) · [Sync runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
 
 ```text
 python scripts/lookup.py "绿电成交后没发够，绿证怎么结？" --source handbook --limit 2
