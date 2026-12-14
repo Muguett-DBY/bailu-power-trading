@@ -16,16 +16,16 @@ if __package__:
     from . import knowledge_coverage as coverage
     from .policy_text import (
         CITATION,
-        canonical_area,
-        PLACES,
-        SPLIT_MARKETS,
-        in_region,
         ORDINAL,
+        PLACES,
         PLAIN_HAN,
         SECTION,
         SECTION_HEADING,
+        SPLIT_MARKETS,
         annual_topic_matches,
+        canonical_area,
         fold,
+        in_region,
         query_terms,
         region_name,
         term_offset,
@@ -35,16 +35,16 @@ else:
     import knowledge_coverage as coverage
     from policy_text import (
         CITATION,
-        canonical_area,
-        PLACES,
-        SPLIT_MARKETS,
-        in_region,
         ORDINAL,
+        PLACES,
         PLAIN_HAN,
         SECTION,
         SECTION_HEADING,
+        SPLIT_MARKETS,
         annual_topic_matches,
+        canonical_area,
         fold,
+        in_region,
         query_terms,
         region_name,
         term_offset,
@@ -53,9 +53,11 @@ else:
 
 FRAMEWORK = Path(__file__).resolve().parents[1]
 LABELS = {"registry": "版本登记", "official": "官方文库", "project": "项目资料", "handbook": "手册", "ecnote": "ECNote"}
-HEADING = re.compile(r"^## (.+)$", re.M)
+HEADING = re.compile(r"^## (.+)$", re.MULTILINE)
 NUMBER = re.compile(r"(?:[^\s\[\]]*\[(?:19|20)\d\d\]|[^\d\s]*(?:(?:19|20)\d\d年)?第?)?\d{1,6}号令?")
 ANNEX = re.compile(r"附件\d+")
+EDITION = re.compile(r"v[0-9]+(?:\.[0-9]+)+")
+EDITION_SUFFIX = re.compile(r"》?\[?(v[0-9]+(?:\.[0-9]+)+)版?\]?$")
 CLAUSE = re.compile(ORDINAL)
 LEGAL_REFERENCE = re.compile(CITATION)
 SECTION_NUMBER = re.compile(SECTION)
@@ -82,7 +84,7 @@ class Query:
     terms: list[str]
     cited: dict
     numbers: tuple = ()
-    unmapped_annex: bool = False
+    unmapped_reference: bool = False
     unbound_clause: bool = False
     results: list = field(default_factory=list)
     issues: list = field(default_factory=list)
@@ -111,7 +113,7 @@ IMPRINT = re.compile(r"^(?:(?:信息属性|信息公开选项|抄送)[：:]|[\u4
 PAGE_FOLIO = re.compile(r"^[-—–]\s*\d+\s*[-—–]$")
 SECTION_TITLE = re.compile(r"^[一二三四五六七八九十百]+、[^。；：，]{1,32}$")
 PRINT_FORMULA = re.compile(r"^(?:[a-zA-ZΔΣ][^。；：，]{0,42}(?: = | ≤ )|其中[：:])")
-PRINTED_PAGE = re.compile(r"^## (PDF|OFD|原图) 第 (\d+) 页$", re.M)
+PRINTED_PAGE = re.compile(r"^## (PDF|OFD|原图) 第 (\d+) 页$", re.MULTILINE)
 SENTENCE_END = ("。", "！", "？", "；")
 
 
@@ -344,9 +346,13 @@ def citation_index(records, official):
         title = fold(row["title"])
         short = re.sub(r"\[20\d\d年?(?:\d{1,2}月)?(?:修订)?版\]$", "", title)
         annex = f"附件{row['attachment_no']}" if row.get("attachment_no") else ""
-        add(row["id"], (fold(row["id"]), title, short if short != title else "", annex,
+        aliases = tuple(map(fold, row.get("aliases", ())))
+        # A revision mentioned in a source note or a repeal clause does not
+        # identify this file. Use its own title, aliases and registered path.
+        editions = dict.fromkeys(EDITION.findall("\n".join((title, *aliases, row.get("local_document", "").lower()))))
+        add(row["id"], (fold(row["id"]), title, short if short != title else "", annex, *editions,
                         short.removesuffix("[试行]") if short.endswith("[试行]") else "",
-                        *number_aliases(row.get("number", "")), *map(fold, row.get("aliases", ())),
+                        *number_aliases(row.get("number", "")), *aliases,
                         *map(fold, row.get("citation_aliases", ())), *map(fold, row.get("archive_ids", ()))))
     registered = {row["local_document"] for row in records if row.get("local_document")}
     registered_numbers = {fold(row["number"]) for row in records if row.get("local_document") and row.get("number")}
@@ -638,6 +644,21 @@ class Library:
 
     def citation_terms(self, words):
         terms = query_terms(words)
+        if any("v" in t for t in terms):
+            # Keep the version token as a separate, exact constraint. In
+            # particular, V4.1 must not match V4.10 and vice versa.
+            parts = []
+            for term in terms:
+                if term == "版" and parts and EDITION.fullmatch(parts[-1]):
+                    continue
+                suffix = EDITION_SUFFIX.search(term)
+                if suffix and (not suffix.start() or term[:suffix.start()] in self.citations):
+                    if suffix.start():
+                        parts.append(term[:suffix.start()])
+                    parts.append(suffix[1])
+                else:
+                    parts.append(term)
+            terms = parts
         for i, term in enumerate(terms[1:]):
             if REFERENCE.fullmatch(term) and terms[i] not in self.citations:
                 name = canonical_area(re.sub(r"(?:里|中)?的$", "", terms[i]).strip("《》"))
@@ -712,22 +733,25 @@ class Library:
         numbers = tuple(t for t in terms if NUMBER.fullmatch(t))
         annexes = [t for t in terms if ANNEX.fullmatch(t)]
         cited = {}
-        if numbers or annexes or any(REFERENCE.fullmatch(t) for t in terms):
+        requested_editions = {t for t in terms if EDITION.fullmatch(t)}
+        reference = any(REFERENCE.fullmatch(t) for t in terms)
+        if numbers or annexes or reference:
             index = self.citations
-            targets = [index.get(t, {}) for t in terms if t in index or t in annexes or t in numbers]
+            targets = [index.get(t, {}) for t in terms
+                       if t in index or t in annexes or t in numbers or t in requested_editions]
             if targets:
                 cited = {key: value for key, value in min(targets, key=len).items()
                          if all(key in group for group in targets)}
         # Article numbers can disappear or change meaning. For a dated title
         # lookup never fill a gap from a different edition of the same rule.
-        if self.preferences and len(cited) > 1 and not numbers and any(REFERENCE.fullmatch(t) for t in terms):
+        if self.preferences and len(cited) > 1 and not numbers and reference:
             editions = [r for r in self.records if r["id"] in cited]
             preferred = [r["id"] for r in editions if r["id"] in self.preferences]
             if (len(editions) == len(cited) and len(preferred) == 1
                     and len({(r["province"], r["title"]) for r in editions}) == 1):
                 key = preferred[0]
                 cited = {key: cited[key]}
-        if len(cited) > 1 and any(REFERENCE.fullmatch(t) for t in terms):
+        if len(cited) > 1 and reference:
             # One volume can contain rules numbered by article and annexes with
             # decimal sections. Narrow only after resolving an explicit edition.
             field = ("section_count" if any(SECTION_NUMBER.fullmatch(t) for t in terms) else
@@ -739,7 +763,12 @@ class Library:
         if self.sources == {"ecnote"} and numbers and not annexes and (region or self.archive_refs.isdisjoint(cited)):
             cited = {}
         q = Query(terms, cited, numbers, bool(annexes and numbers and not cited))
-        if q.unmapped_annex and self.sources.intersection(("registry", "official", "ecnote")):
+        if (requested_editions and reference and not cited and self.sources.intersection(("registry", "official"))
+                and (numbers or any(t in self.citations and t not in requested_editions for t in terms))):
+            q.unmapped_reference = True
+            q.issues.append("未找到同时符合指定文件和版本的原文，请核对版本号、文号和附件号。")
+            return q
+        if q.unmapped_reference and self.sources.intersection(("registry", "official", "ecnote")):
             q.issues.append("公开文库未登记该文号对应的附件，请核对附件号和标题。")
         if len(cited) > 1:
             q.issues.append("同一检索条件对应多个版本或附件，请核对交易日、文号和附件标题。")
@@ -980,7 +1009,7 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
             group.append((q, phrase))
         related_topics(knowledge / "handbook", questions, region, limit, day)
     if public:
-        eligible = [q for q in queries if not q.unmapped_annex and q.status_day is None]
+        eligible = [q for q in queries if not q.unmapped_reference and q.status_day is None]
         if eligible:
             snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
             documents(library, snapshot, eligible, region, full_text, cache)

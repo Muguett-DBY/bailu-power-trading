@@ -1,15 +1,14 @@
-from contextlib import redirect_stdout
-from io import StringIO
 import json
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
 import unittest.mock
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from types import SimpleNamespace
 
 import lookup
 from project_knowledge import save_source
-
 
 LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
@@ -24,6 +23,22 @@ class LookupTest(unittest.TestCase):
         self.assertIn("代理用户运行日的用电需求曲线", after["excerpt"])
         self.assertEqual(after["excerpt"].count("竞价日 9:45 前"), 1)
         self.assertEqual("".join(after["warnings"]).count("105 页盖章 PDF"), 1)
+
+    def test_explicit_edition_wins_over_date_but_cannot_be_invented(self):
+        requests = [
+            "《河北南部电网电力现货市场实施细则（V4.0版）》第47条",
+            "河北南网现货 V4.0 版第47条",
+            "《河北南部电网电力现货市场实施细则》Ｖ４．１ 第47条",
+            "湖南中长期V2.0第14.3节",
+            "河北南网现货（V4.10版）第47条",
+            "冀发改运行〔2026〕772号附件3V4.0第47条",
+        ]
+        answers = lookup.lookup_many(LIBRARY, None, [[q] for q in requests], day="2026-12-14", limit=1)
+        self.assertEqual([r["results"][0]["id"] for r in answers[:4]], [
+            "hebeinan-2025-1444-4", "hebeinan-2025-1444-4", "hebeinan-2026-772-3", "hn-mid-2026-v2"])
+        for reply in answers[4:]:
+            self.assertFalse(reply["results"])
+            self.assertIn("版本", reply["issues"][0])
 
     def test_same_title_revised_from_articles_to_decimal_sections(self):
         terms = [["湖南省电力中长期市场实施细则" + ref] for ref in ("第206条", "第14.3节")]
