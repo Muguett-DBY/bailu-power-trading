@@ -203,7 +203,7 @@ def article_blocks(parts, *, items=False, sections=False):
         if sections:
             if label := SECTION_HEADING.match(part.text):
                 block = []
-                groups[label[1]] = block
+                groups.setdefault(label[1], []).append(block)
             elif CHAPTER.match(part.text) or SECTION_START.match(part.lower):
                 block = None
         elif items and (label := NUMBERED_ITEM.match(part.lower)):
@@ -735,18 +735,23 @@ class Library:
         subject = "".join(t for t in terms if t not in other).replace("《", "").replace("》", "")
         for volume in self.volumes:
             for name in (volume["title"], *volume.get("aliases", ())):
-                if not subject.startswith(fold(name)):
+                label = fold(name).replace("《", "").replace("》", "")
+                if not subject.startswith(label):
                     continue
-                part = subject[len(fold(name)):].removeprefix("的").removesuffix("的")
+                part = subject[len(label):].strip("的")
                 titles = []
                 for row in self.records:
-                    if row["id"] not in volume["related"] or row.get("number") != volume["number"] or not row.get("article_count"):
+                    if (row["id"] not in volume["related"] or row.get("number") != volume["number"]
+                            or not (row.get("article_count") or row.get("section_count"))):
                         continue
                     titles.append(row["category"])
-                    if part in (fold(row["title"]), row["category"], *row.get("citation_aliases", ())) or (
-                            volume["province"] + part in row.get("citation_aliases", ())):
+                    names = (row["title"], row["category"], *row.get("citation_aliases", ()))
+                    if ((row.get("part_no") and part == f'第{row["part_no"]}部分')
+                            or part in map(fold, names)
+                            or volume["province"] + part in row.get("citation_aliases", ())):
                         return [row["id"], *other], ""
-                return terms, f'《{volume["title"]}》各细则独立编号，请明确要查哪份细则（{"、".join(titles)}）。'
+                heading = volume["title"] if "《" in volume["title"] else f'《{volume["title"]}》'
+                return terms, f'{heading}各细则独立编号，请明确要查哪份细则（{"、".join(titles)}）。'
         return terms, ""
 
     def query(self, words, region):
@@ -953,18 +958,22 @@ def scan_bodies(bodies, *, library=None, indexed=None):
                     parts = (library.printed(entry.path, sections) if entry.source == "official"
                              else passages(coverage.archive_payload(library.read_archive(entry.path))))
                     articles = article_blocks(parts, items=items, sections=sections)
-                block = articles.get(ordinal)
-                if not block and not filters and len(q.cited) == 1 and version.get("article_count"):
-                    q.missing_article = (f'未命中该条。{version.get("number", "")}《{version["title"]}》'
-                                         f'共 {version["article_count"]} 条。如需查其他版本，请指定文号。')
-                if not block or not all(any(t in part.lower for part in block) for t in filters):
-                    continue
-                item = document(*entry)
-                marker = "[" + ordinal[1:-1] + "]" if ordinal.endswith("项") else ordinal
-                item["_article"] = (block, filters) if filters else (article_excerpt(block), [marker])
-                if filters or items or sections:
-                    item["article"] = ordinal
-                q.results.append((113 if entry.source == "official" else 95, entry.issued, item))
+                blocks = articles.get(ordinal, ()) if sections else (articles.get(ordinal),)
+                if len(blocks) > 1:
+                    pages = "、".join(str(block[0].page) for block in blocks)
+                    q.issues.append(f'《{version["title"]}》原件第 {pages} 页均有 {ordinal} 节，核对页码和内容后引用。')
+                for block in blocks:
+                    if not block and not filters and len(q.cited) == 1 and version.get("article_count"):
+                        q.missing_article = (f'未命中该条。{version.get("number", "")}《{version["title"]}》'
+                                             f'共 {version["article_count"]} 条。如需查其他版本，请指定文号。')
+                    if not block or not all(any(t in part.lower for part in block) for t in filters):
+                        continue
+                    item = document(*entry)
+                    marker = "[" + ordinal[1:-1] + "]" if ordinal.endswith("项") else ordinal
+                    item["_article"] = (block, filters) if filters else (article_excerpt(block), [marker])
+                    if filters or items or sections:
+                        item["article"] = ordinal
+                    q.results.append((113 if entry.source == "official" else 95, entry.issued, item))
             batch = rest
             if not batch:
                 continue

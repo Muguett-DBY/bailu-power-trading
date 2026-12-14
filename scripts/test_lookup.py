@@ -360,6 +360,19 @@ class LookupTest(unittest.TestCase):
         self.assertFalse(outside["results"])
         self.assertFalse(missing["results"])
         self.assertEqual(steps["results"][0]["article"], "4.2.3.1")
+        quoted = lookup.lookup(LIBRARY, None, ["805号附件1第4.4.3.2节"], limit=1)
+        self.assertTrue(quoted["results"][0]["excerpt"].startswith("4.4.3.2 “自调度”方式"))
+
+    def test_bound_rules_preserve_two_printed_sections_with_the_same_number(self):
+        requests = [["山西电力市场规则体系V16.0现货第5.4.3.2节"],
+                    ["《电力市场规则体系（V16.0）》第4部分第5.4.3节"],
+                    ["山西计量结算细则第15.3节"], ["山西计量结算细则第15.3节 市场运营费用"]]
+        spot, part, repeated, filtered = lookup.lookup_many(LIBRARY, None, requests, limit=2)
+        self.assertEqual(spot["results"][0]["location"], "PDF 第 320 页")
+        self.assertEqual(part["results"][0]["location"], "PDF 第 305 页")
+        self.assertEqual([r["location"] for r in repeated["results"]], ["PDF 第 526 页", "PDF 第 528 页"])
+        self.assertIn("526、528", repeated["issues"][0])
+        self.assertEqual(filtered["results"][0]["location"], "PDF 第 528 页")
 
     def test_rule_title_and_wrapped_cross_reference_do_not_point_to_another_text(self):
         terms = [["陕西电力现货市场实施细则（V1.0）"], ["陕西电力现货市场实施细则 V1.0"],

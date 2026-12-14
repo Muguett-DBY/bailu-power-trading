@@ -516,9 +516,10 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4312
+  "clauses": 38,
+  "channel": "direct",
+  "chars": 7900,
+  "pages": 2
  },
  {
   "id": "GZ-GZDRC-TZGG-2026-074",
@@ -648,9 +649,10 @@
   "status": "现行有效",
   "publisher": "首都电力交易中心有限公司",
   "doc_no": "首都交易〔2026〕59号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 6333
+  "clauses": 53,
+  "channel": "direct",
+  "chars": 16864,
+  "pages": 3
  },
  {
   "id": "XZ-XZDRC-TZGG-2026-004",
@@ -860,9 +862,10 @@
   "status": "现行有效",
   "publisher": "北京市城市管理委员会",
   "doc_no": "京管发〔2026〕4号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 14902
+  "clauses": 32,
+  "channel": "direct",
+  "chars": 17965,
+  "pages": 2
  },
  {
   "id": "AH-AHDRC-TZGG-2026-015",
@@ -1207,9 +1210,10 @@
   "status": "现行有效",
   "publisher": "贵州省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4496
+  "clauses": 25,
+  "channel": "direct",
+  "chars": 6118,
+  "pages": 2
  },
  {
   "id": "SX-SXDRC-TZGG-2026-130",
@@ -1285,9 +1289,10 @@
   "status": "现行有效",
   "publisher": "重庆市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3416
+  "clauses": 35,
+  "channel": "direct",
+  "chars": 10566,
+  "pages": 2
  },
  {
   "id": "CQ-CQDRC-ZCWJ-2026-010",
@@ -1298,9 +1303,10 @@
   "status": "现行有效",
   "publisher": "重庆市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3367
+  "clauses": 32,
+  "channel": "direct",
+  "chars": 5795,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-174",
@@ -2520,11 +2526,12 @@
   "category": "省级政策",
   "date": "2026-10-20",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "上海市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2927
+  "clauses": 33,
+  "channel": "direct",
+  "chars": 7071,
+  "pages": 2
  },
  {
   "id": "GS-GSPX-DISC-2026-005",
@@ -2575,11 +2582,12 @@
   "category": "省级政策",
   "date": "2026-10-19",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川发改能源规〔2026〕434号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4504
+  "clauses": 24,
+  "channel": "direct",
+  "chars": 5719,
+  "pages": 2
  },
  {
   "id": "HN-HNPX-DISC-2026-103",
@@ -2602,11 +2610,12 @@
   "category": "国家政策",
   "date": "2026-10-19",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "湖北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3667
+  "clauses": 52,
+  "channel": "direct",
+  "chars": 9591,
+  "pages": 3
  },
  {
   "id": "HA-HENDRC-ZCWJ-2026-016",
@@ -2905,11 +2914,12 @@
   "category": "辅助服务",
   "date": "2026-10-10",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "国家能源局山东监管办公室",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 13690
+  "clauses": 122,
+  "channel": "direct",
+  "chars": 77200,
+  "pages": 7
  },
  {
   "id": "HE-HEDRC-ZCFG-2026-044",
@@ -3638,11 +3648,12 @@
   "category": "省级政策",
   "date": "2026-09-21",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2962
+  "clauses": 44,
+  "channel": "direct",
+  "chars": 8703,
+  "pages": 3
  },
  {
   "id": "LN-LNDRC-TZGG-2026-056",
@@ -3664,11 +3675,12 @@
   "category": "省级政策",
   "date": "2026-09-21",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "海南省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3379
+  "clauses": 37,
+  "channel": "direct",
+  "chars": 6383,
+  "pages": 2
  },
  {
   "id": "HA-HENDRC-ZCWJ-2026-008",
@@ -3729,11 +3741,12 @@
   "category": "中长期",
   "date": "2026-09-20",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "福建省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4020
+  "clauses": 29,
+  "channel": "direct",
+  "chars": 5962,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-145",
@@ -4021,11 +4034,12 @@
   "category": "省级政策",
   "date": "2026-09-14",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "福建省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3239
+  "clauses": 34,
+  "channel": "direct",
+  "chars": 5883,
+  "pages": 2
  },
  {
   "id": "SH-SHDRC-ZCWJ-2026-090",
@@ -4246,11 +4260,12 @@
   "category": "省级政策",
   "date": "2026-09-09",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "辽宁省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 9567
+  "clauses": 36,
+  "channel": "direct",
+  "chars": 23396,
+  "pages": 2
  },
  {
   "id": "LN-LNDRC-TZGG-2026-052",
@@ -4259,11 +4274,12 @@
   "category": "省级政策",
   "date": "2026-09-09",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "辽宁省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2849
+  "clauses": 32,
+  "channel": "direct",
+  "chars": 4973,
+  "pages": 2
  },
  {
   "id": "HA-HENDRC-ZCWJ-2026-005",
@@ -4596,11 +4612,12 @@
   "category": "省级政策",
   "date": "2026-09-03",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "河北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 8941
+  "clauses": 24,
+  "channel": "direct",
+  "chars": 10957,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-131",
@@ -5039,11 +5056,12 @@
   "category": "省级政策",
   "date": "2026-08-28",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "河北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3523
+  "clauses": 23,
+  "channel": "direct",
+  "chars": 4802,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-123",
@@ -5186,11 +5204,12 @@
   "category": "省级政策",
   "date": "2026-08-26",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "广东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3402
+  "clauses": 34,
+  "channel": "direct",
+  "chars": 5863,
+  "pages": 2
  },
  {
   "id": "CN-NEA-ZCFG-2026-117",
@@ -5345,11 +5364,12 @@
   "category": "省级政策",
   "date": "2026-08-25",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "北京市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3710
+  "clauses": 21,
+  "channel": "direct",
+  "chars": 4460,
+  "pages": 2
  },
  {
   "id": "SX-SXDRC-TZGG-2026-106",
@@ -5624,11 +5644,12 @@
   "category": "省级政策",
   "date": "2026-08-17",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "北京市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4234
+  "clauses": 28,
+  "channel": "direct",
+  "chars": 6314,
+  "pages": 2
  },
  {
   "id": "CN-NEA-ZCFG-2026-111",
@@ -6091,11 +6112,12 @@
   "category": "省级政策",
   "date": "2026-08-06",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "重庆市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4969
+  "clauses": 30,
+  "channel": "direct",
+  "chars": 8596,
+  "pages": 2
  },
  {
   "id": "CN-DBJ-ZCFG-2026-006",
@@ -6187,11 +6209,12 @@
   "category": "省级政策",
   "date": "2026-08-05",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "福建省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3410
+  "clauses": 30,
+  "channel": "direct",
+  "chars": 5740,
+  "pages": 2
  },
  {
   "id": "CN-NEA-ZCFG-2026-105",
@@ -6548,11 +6571,12 @@
   "category": "省级政策",
   "date": "2026-07-30",
   "status": "征求意见",
-  "publisher": "",
+  "publisher": "内蒙古自治区能源局",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4148
+  "clauses": 54,
+  "channel": "direct",
+  "chars": 10107,
+  "pages": 3
  },
  {
   "id": "HA-HENB-TZGG-2026-001",
@@ -7701,11 +7725,12 @@
   "category": "省级政策",
   "date": "2026-07-08",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "青海省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 6136
+  "clauses": 24,
+  "channel": "direct",
+  "chars": 7449,
+  "pages": 2
  },
  {
   "id": "CN-NEA-ZCFG-2026-091",
@@ -7795,11 +7820,12 @@
   "category": "中长期",
   "date": "2026-07-06",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2633
+  "clauses": 28,
+  "channel": "direct",
+  "chars": 4366,
+  "pages": 2
  },
  {
   "id": "SC-SCPX-DETL-2026-004",
@@ -9170,11 +9196,12 @@
   "category": "省级政策",
   "date": "2026-06-18",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "福建省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 10489
+  "clauses": 25,
+  "channel": "direct",
+  "chars": 14752,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-082",
@@ -9367,11 +9394,12 @@
   "category": "国家政策",
   "date": "2026-06-15",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "湖北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3956
+  "clauses": 24,
+  "channel": "direct",
+  "chars": 5566,
+  "pages": 2
  },
  {
   "id": "CN-NDRC-ZCFB-2026-026",
@@ -10355,11 +10383,12 @@
   "category": "省级政策",
   "date": "2026-06-01",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "河北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3402
+  "clauses": 60,
+  "channel": "direct",
+  "chars": 12359,
+  "pages": 3
  },
  {
   "id": "GX-GXDRC-TZGG-2026-020",
@@ -11360,11 +11389,12 @@
   "category": "省级政策",
   "date": "2026-05-12",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "广东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2607
+  "clauses": 21,
+  "channel": "direct",
+  "chars": 3430,
+  "pages": 2
  },
  {
   "id": "JL-JLPX-DISC-2026-103",
@@ -12300,11 +12330,12 @@
   "category": "省级政策",
   "date": "2026-04-24",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "广东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3235
+  "clauses": 38,
+  "channel": "direct",
+  "chars": 6768,
+  "pages": 2
  },
  {
   "id": "FJ-FJPX-DISC-2026-127",
@@ -12696,11 +12727,12 @@
   "category": "省级政策",
   "date": "2026-04-20",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "河北省发展和改革委员会",
   "doc_no": "无",
   "clauses": 20,
-  "channel": "reader",
-  "chars": 2919
+  "channel": "direct",
+  "chars": 3570,
+  "pages": 1
  },
  {
   "id": "AH-AHPX-DISC-2026-121",
@@ -13291,11 +13323,12 @@
   "category": "省级政策",
   "date": "2026-04-10",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "贵州省发展和改革委员会",
   "doc_no": "黔发改法规〔2026〕197号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3327
+  "clauses": 29,
+  "channel": "direct",
+  "chars": 5384,
+  "pages": 2
  },
  {
   "id": "GZ-GZDRC-TZGG-2026-024",
@@ -14383,11 +14416,12 @@
   "category": "省级政策",
   "date": "2026-03-13",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "河北省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 11975
+  "clauses": 28,
+  "channel": "direct",
+  "chars": 14129,
+  "pages": 2
  },
  {
   "id": "CN-DBJ-ZCFG-2026-005",
@@ -14602,11 +14636,12 @@
   "category": "省级政策",
   "date": "2026-03-09",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "贵州省发展和改革委员会",
   "doc_no": "黔发改投资〔2026〕131号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 54120
+  "clauses": 95,
+  "channel": "direct",
+  "chars": 251224,
+  "pages": 5
  },
  {
   "id": "BJ-BJDRC-ZCWJ-2026-013",
@@ -15379,11 +15414,12 @@
   "category": "结算与考核",
   "date": "2026-02-13",
   "status": "征求意见",
-  "publisher": "",
+  "publisher": "辽宁省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 11381
+  "clauses": 41,
+  "channel": "direct",
+  "chars": 24601,
+  "pages": 3
  },
  {
   "id": "CN-NDRC-ZCFB-2026-008",
@@ -15755,11 +15791,12 @@
   "category": "省级政策",
   "date": "2026-02-09",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "辽宁省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3701
+  "clauses": 21,
+  "channel": "direct",
+  "chars": 5040,
+  "pages": 2
  },
  {
   "id": "CN-NFJ-ZCFG-2026-003",
@@ -16933,11 +16970,12 @@
   "category": "绿电绿证",
   "date": "2026-01-14",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "内蒙古自治区能源局",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 5914
+  "clauses": 31,
+  "channel": "direct",
+  "chars": 9669,
+  "pages": 2
  },
  {
   "id": "GX-GXDRC-TZGG-2026-004",
@@ -17066,11 +17104,12 @@
   "category": "省级政策",
   "date": "2026-01-09",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "贵州省发展和改革委员会",
   "doc_no": "黔发改环资〔2026〕7号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4992
+  "clauses": 34,
+  "channel": "direct",
+  "chars": 8294,
+  "pages": 2
  },
  {
   "id": "CN-NEA-ZCFG-2026-001",
@@ -17216,9 +17255,10 @@
   "status": "现行有效",
   "publisher": "广西壮族自治区人民政府",
   "doc_no": "桂政发〔2025〕26号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2547
+  "clauses": 30,
+  "channel": "direct",
+  "chars": 4737,
+  "pages": 2
  },
  {
   "id": "GX-GXDRC-TZGG-2026-001",
@@ -17229,9 +17269,10 @@
   "status": "现行有效",
   "publisher": "广西壮族自治区发展和改革委员会 广西壮族自治区能源局",
   "doc_no": "桂发改价费〔2026〕5号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4285
+  "clauses": 21,
+  "channel": "direct",
+  "chars": 5161,
+  "pages": 2
  },
  {
   "id": "CN-NDRC-ZCFB-2026-001",
@@ -22663,8 +22704,9 @@
   "publisher": "电力交易机构",
   "doc_no": "无",
   "clauses": 77,
-  "channel": "jina",
-  "chars": 3666
+  "channel": "direct",
+  "chars": 19516,
+  "pages": 4
  },
  {
   "id": "CN-CNPX-RULE-2025-016",
@@ -23355,8 +23397,9 @@
   "publisher": "电力交易机构",
   "doc_no": "无",
   "clauses": 76,
-  "channel": "jina",
-  "chars": 11846
+  "channel": "direct",
+  "chars": 44757,
+  "pages": 4
  },
  {
   "id": "HB-HBPX-DISC-2025-133",
@@ -24773,8 +24816,9 @@
   "publisher": "电力交易机构",
   "doc_no": "无",
   "clauses": 68,
-  "channel": "jina",
-  "chars": 3669
+  "channel": "direct",
+  "chars": 14317,
+  "pages": 4
  },
  {
   "id": "JIBEI-JBPX-DISC-2024-113",
@@ -31129,8 +31173,9 @@
   "publisher": "电力交易机构",
   "doc_no": "无",
   "clauses": 70,
-  "channel": "jina",
-  "chars": 2372
+  "channel": "direct",
+  "chars": 12570,
+  "pages": 4
  },
  {
   "id": "JIBEI-JBPX-DISC-2023-102",
@@ -34168,8 +34213,9 @@
   "publisher": "电力交易机构",
   "doc_no": "无",
   "clauses": 75,
-  "channel": "jina",
-  "chars": 8415
+  "channel": "direct",
+  "chars": 25567,
+  "pages": 4
  },
  {
   "id": "QH-QHPX-DISC-2022-004",

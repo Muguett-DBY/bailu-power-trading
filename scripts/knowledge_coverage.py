@@ -310,6 +310,24 @@ def status_warning(record, label):
         return "ecnote_version_review"
 
 
+def section_order_matches(text, count, repeated):
+    """Compare section order and exact source pages for publisher-assigned duplicate numbers."""
+    labels = SECTION_HEADING.findall(text)
+    if len(labels) != count:
+        return False
+    if repeated:
+        pages = {}
+        parts = re.split(r"^## PDF 第 (\d+) 页$", text, flags=re.M)
+        for page, body in zip(parts[1::2], parts[2::2]):
+            for label in SECTION_HEADING.findall(body):
+                pages.setdefault(label, []).append(int(page))
+        if {key: values for key, values in pages.items() if len(values) > 1} != repeated:
+            return False
+        labels = list(dict.fromkeys(labels))
+    indices = [tuple(map(int, label.split("."))) for label in labels]
+    return indices == sorted(set(indices))
+
+
 def check_registry(path, archive, library, errors, warnings):
     registry = json.loads(path.read_text(encoding="utf-8"))
     records = by_key(registry["documents"], "id", "官方政策版本登记", errors)
@@ -380,8 +398,7 @@ def check_registry(path, archive, library, errors, warnings):
                 errors.append(f"政策版本 {doc_id} 的分项次序或总数不符，应有 {count} 项")
         elif local and (count := record.get("section_count")):
             text = (path.parent / "documents" / local).read_text(encoding="utf-8")
-            indices = [tuple(map(int, n.split("."))) for n in SECTION_HEADING.findall(text)]
-            if len(indices) != count or indices != sorted(set(indices)):
+            if not section_order_matches(text, count, record.get("repeated_sections")):
                 errors.append(f"政策版本 {doc_id} 的分节次序或总数不符，应有 {count} 节")
         if "amends" in record or "article_changes" in record:
             parent = records.get(record.get("amends"))

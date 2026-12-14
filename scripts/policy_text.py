@@ -28,7 +28,8 @@ SECTION = r"[1-9]\d?(?:\.[1-9]\d?){1,5}"
 # A plain section number can also be followed by a title beginning with 节点.
 SECTION_HEADING = re.compile(
     r"^(?:第[ \t]*(?=[0-9.]+[ \t]*[条节][ \t]))?(" + SECTION +
-    r")(?:[ \t]*[条节])?[ \t]+(?:[\u4e00-\u9fff【]|\d+[ \t]*千伏)(?!.*\.{3}(?:[ \t]*\d|$))", re.MULTILINE)
+    r")(?:[ \t]*[条节])?[ \t]+(?:[\u4e00-\u9fff【“《（]|\d+[ \t]*[\u4e00-\u9fff])"
+    r"(?!.*[.·]{3}(?:[ \t]*\d|$))", re.MULTILINE)
 SHORT_NUMBER = re.compile(r"[0-9]{1,6}号令?")
 # Optional locator from an archive page. Do not accept accounts, arbitrary query
 # strings, private hosts or fragments, and never fetch a link during lookup.

@@ -2275,7 +2275,7 @@
       "source_url": "https://hunb.nea.gov.cn/dtyw/tzgg/tz/202607/t20260715_304848.html",
       "local_document": "湖南/湘监能〔2026〕40号-V2.0-电力中长期市场实施细则附件2出清算法.md",
       "published_on": "2026-07-15",
-      "section_count": 48,
+      "section_count": 49,
       "basis": "系列规则 V2.0，PDF 第 122 至 131 页。中长期细则内部附件，节号从 1.1 重新起算。",
       "related": [
         "hn-market-2026-v2",
@@ -4776,7 +4776,7 @@
       "published_on": "2026-06-15",
       "basis": "第10章写明自发布之日起施行。网站标示6月15日发布。参数表在原件第93至95页，转正式运行日期另查1329号。",
       "attachment_no": 1,
-      "section_count": 116,
+      "section_count": 120,
       "related": [
         "sn-2026-805",
         "sn-2026-1329"
@@ -4857,6 +4857,487 @@
         "陕西省间现货细则"
       ],
       "effective_on": "2026-06-15"
+    },
+    {
+      "id": "sx-v16",
+      "title": "关于印发《电力市场规则体系（V16.0）》的通知",
+      "province": "山西",
+      "category": "市场规则体系",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-00-关于印发《电力市场规则体系（V16.0）》的通知.md",
+      "kind": "合订目录",
+      "related": [
+        "sx-v16-changes",
+        "sx-v16-register",
+        "sx-v16-term",
+        "sx-v16-green",
+        "sx-v16-spot",
+        "sx-v16-agc",
+        "sx-v16-settle",
+        "sx-v16-retail",
+        "sx-v16-credit",
+        "sx-v16-eval",
+        "sx-v16-contract",
+        "sx-v16-plans"
+      ],
+      "archive_ids": [
+        "SX-SXPX-DISC-2025-001"
+      ],
+      "aliases": [
+        "山西电力市场规则体系（V16.0）",
+        "山西电力市场规则体系V16.0",
+        "电力市场规则体系（V16.0）",
+        "电力市场规则体系V16.0",
+        "山西市场规则体系V16.0"
+      ],
+      "basis": "PDF 第1至3页。2025年12月29日印发。分册独立编号，按总目录顺序检索。中长期和绿电另核晋监能市场规〔2026〕1号，保底售电等事项另核后续修订。"
+    },
+    {
+      "id": "sx-v16-changes",
+      "title": "《电力市场规则体系（V16.0）》修订内容",
+      "province": "山西",
+      "category": "规则修订说明",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-01-《电力市场规则体系（V16.0）》修订内容.md",
+      "related": [
+        "sx-v16"
+      ],
+      "basis": "PDF 第4至159页。本部分对比原条文和修订后内容。复核时用对应分册，避免将修订前的文字当作当期依据。"
+    },
+    {
+      "id": "sx-v16-register",
+      "title": "电力市场注册实施细则（V16.0）",
+      "province": "山西",
+      "category": "注册",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-02-电力市场注册实施细则.md",
+      "related": [
+        "sx-v16"
+      ],
+      "part_no": 1,
+      "section_count": 50,
+      "citation_aliases": [
+        "山西注册细则",
+        "山西注册",
+        "山西注册规则",
+        "山西电力市场注册实施细则",
+        "电力市场注册实施细则"
+      ],
+      "aliases": [
+        "山西注册细则（V16.0）"
+      ],
+      "basis": "PDF 第160至198页。第7章市场注册，第8章信息变更。注意核对后续注册规则。"
+    },
+    {
+      "id": "sx-v16-term",
+      "title": "山西电力中长期交易实施细则（V16.0）",
+      "province": "山西",
+      "category": "中长期",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-03-山西电力中长期交易实施细则.md",
+      "related": [
+        "sx-v16",
+        "sx-2026-1"
+      ],
+      "part_no": 2,
+      "section_count": 91,
+      "citation_aliases": [
+        "山西中长期细则",
+        "山西中长期",
+        "山西中长期规则",
+        "山西电力中长期交易实施细则",
+        "山西中长期交易细则"
+      ],
+      "aliases": [
+        "山西中长期细则（V16.0）"
+      ],
+      "edition_family": "山西中长期",
+      "review_on": "2026-06-01",
+      "review_note": "所补充的2024年2号文已废止，2026年6月起请核对晋监能市场规〔2026〕1号。",
+      "basis": "PDF 第199至249页。第1.1节说明本册对晋监能市场规〔2024〕2号补充修订。2026年6月起查晋监能市场规〔2026〕1号。"
+    },
+    {
+      "id": "sx-v16-green",
+      "title": "山西电力中长期交易实施细则——绿色电力交易专章（V16.0）",
+      "province": "山西",
+      "category": "绿电",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-04-山西电力中长期交易实施细则——绿色电力交易专章.md",
+      "related": [
+        "sx-v16",
+        "sx-2026-1-green"
+      ],
+      "part_no": 3,
+      "section_count": 62,
+      "citation_aliases": [
+        "山西绿电细则",
+        "山西绿电",
+        "山西绿电规则",
+        "山西电力中长期交易实施细则——绿色电力交易专章",
+        "山西绿电专章",
+        "山西绿色电力交易专章"
+      ],
+      "aliases": [
+        "山西绿电细则（V16.0）"
+      ],
+      "edition_family": "山西绿电专章",
+      "review_on": "2026-06-01",
+      "review_note": "所补充的2024年2号文已废止，2026年6月起请核对晋监能市场规〔2026〕1号。",
+      "basis": "PDF 第250至265页。第1章说明本专章补充修订晋监能市场规〔2024〕2号。2026年6月起应核对新版绿电专章。"
+    },
+    {
+      "id": "sx-v16-spot",
+      "title": "电力现货市场实施细则（V16.0）",
+      "province": "山西",
+      "category": "现货",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-05-电力现货市场实施细则.md",
+      "related": [
+        "sx-v16",
+        "sx-renew-202607"
+      ],
+      "part_no": 4,
+      "section_count": 125,
+      "citation_aliases": [
+        "山西现货细则",
+        "山西现货",
+        "山西现货规则",
+        "山西电力现货市场实施细则",
+        "电力现货市场实施细则",
+        "山西现货市场",
+        "山西现货市场细则"
+      ],
+      "aliases": [
+        "山西现货细则（V16.0）"
+      ],
+      "basis": "PDF 第266至378页。省内风电、光伏自2026年6月1日起报量报价，另见山西能源监管办7月13日通报。限价和执行参数以交易日的公告为准。"
+    },
+    {
+      "id": "sx-v16-agc",
+      "title": "山西电力二次调频辅助服务市场交易实施细则（V16.0）",
+      "province": "山西",
+      "category": "二次调频",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-06-山西电力二次调频辅助服务市场交易实施细则.md",
+      "related": [
+        "sx-v16"
+      ],
+      "part_no": 5,
+      "section_count": 47,
+      "citation_aliases": [
+        "山西二次调频细则",
+        "山西二次调频",
+        "山西二次调频规则",
+        "山西电力二次调频辅助服务市场交易实施细则",
+        "山西调频细则"
+      ],
+      "aliases": [
+        "山西二次调频细则（V16.0）"
+      ],
+      "basis": "PDF 第379至411页。封面标注晋监能市场规〔2025〕3号。第7.2节载明2025年4月起施行，有效期5年。第396页两条出清条件在原件排于（四）标题旁。"
+    },
+    {
+      "id": "sx-v16-settle",
+      "title": "电力市场计量结算实施细则（V16.0）",
+      "province": "山西",
+      "category": "计量结算",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-07-电力市场计量结算实施细则.md",
+      "related": [
+        "sx-v16"
+      ],
+      "part_no": 6,
+      "section_count": 181,
+      "citation_aliases": [
+        "山西计量结算细则",
+        "山西计量结算",
+        "山西计量结算规则",
+        "山西电力市场计量结算实施细则",
+        "电力市场计量结算实施细则",
+        "山西结算细则",
+        "山西结算"
+      ],
+      "aliases": [
+        "山西计量结算细则（V16.0）"
+      ],
+      "repeated_sections": {
+        "15.3": [
+          526,
+          528
+        ],
+        "15.3.1": [
+          526,
+          528
+        ],
+        "15.3.2": [
+          527,
+          528
+        ],
+        "15.3.2.1": [
+          527,
+          528
+        ],
+        "15.3.2.2": [
+          527,
+          529
+        ]
+      },
+      "basis": "PDF 第412至532页。第15章原件重复使用15.3等节号。区分电量、电价差错和市场运营费用，引用时注明物理页码。"
+    },
+    {
+      "id": "sx-v16-retail",
+      "title": "电力零售市场交易实施细则（V16.0）",
+      "province": "山西",
+      "category": "零售",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-08-电力零售市场交易实施细则.md",
+      "related": [
+        "sx-v16",
+        "sx-v16-contract",
+        "sx-v16-plans"
+      ],
+      "part_no": 7,
+      "section_count": 84,
+      "citation_aliases": [
+        "山西零售细则",
+        "山西零售",
+        "山西零售规则",
+        "山西电力零售市场交易实施细则",
+        "电力零售市场交易实施细则",
+        "山西零售市场实施细则"
+      ],
+      "aliases": [
+        "山西零售细则（V16.0）"
+      ],
+      "basis": "PDF 第533至573页。本册第7章涉及套餐交易，合同模板和套餐表单另列。涉及保底售电，先查晋能源电力发〔2026〕83号等后续通知。"
+    },
+    {
+      "id": "sx-v16-credit",
+      "title": "电力市场信用管理实施细则（V16.0）",
+      "province": "山西",
+      "category": "信用管理",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-09-电力市场信用管理实施细则.md",
+      "related": [
+        "sx-v16"
+      ],
+      "part_no": 8,
+      "section_count": 28,
+      "citation_aliases": [
+        "山西信用管理细则",
+        "山西信用管理",
+        "山西信用管理规则",
+        "山西电力市场信用管理实施细则",
+        "电力市场信用管理实施细则",
+        "山西信用细则"
+      ],
+      "aliases": [
+        "山西信用管理细则（V16.0）"
+      ],
+      "basis": "PDF 第593至618页。第9章涉及履约保函、履约保险。核对履约保障要求时还要查交易品种和标的月适用规则。"
+    },
+    {
+      "id": "sx-v16-eval",
+      "title": "电力市场第三方评估实施细则（V16.0）",
+      "province": "山西",
+      "category": "第三方评估",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-10-电力市场第三方评估实施细则.md",
+      "related": [
+        "sx-v16"
+      ],
+      "part_no": 9,
+      "section_count": 13,
+      "citation_aliases": [
+        "山西第三方评估细则",
+        "山西第三方评估",
+        "山西第三方评估规则",
+        "山西电力市场第三方评估实施细则",
+        "电力市场第三方评估实施细则"
+      ],
+      "aliases": [
+        "山西第三方评估细则（V16.0）"
+      ],
+      "basis": "PDF 第619至630页。附有评估展示指标体系、动态评估评估指标体系，指标按各自表头读取。"
+    },
+    {
+      "id": "sx-v16-contract",
+      "title": "山西电力零售交易合同（V16.0）",
+      "province": "山西",
+      "category": "零售合同",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-08-零售附件1-山西电力零售交易合同.md",
+      "article_count": 25,
+      "basis": "零售细则附件1，PDF 第574至585页。合同模板需与用户实签协议、适用套餐和后续修订一并核对。",
+      "related": [
+        "sx-v16-retail"
+      ],
+      "citation_aliases": [
+        "山西电力零售交易合同",
+        "山西零售交易合同",
+        "山西零售合同"
+      ]
+    },
+    {
+      "id": "sx-v16-plans",
+      "title": "山西省电力零售套餐（V16.0）",
+      "province": "山西",
+      "category": "零售套餐",
+      "number": "晋能源电力发〔2025〕260号",
+      "issuer": "山西省能源局、国家能源局山西监管办公室",
+      "issued_on": "2025-12-29",
+      "checked_on": "2026-12-14",
+      "source_url": "https://pmos.sx.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=nce0a9a3b6b964cb7af5ca1a4b702c02c",
+      "local_document": "山西/晋能源电力发〔2025〕260号-08-零售附件2-山西省电力零售套餐.md",
+      "basis": "零售细则附件2，PDF 第586至592页。包含电价变更、电量变更、违约金标准变更和解约表单。",
+      "related": [
+        "sx-v16-retail"
+      ]
+    },
+    {
+      "id": "sx-2026-33",
+      "title": "山西省电力市场管理办法",
+      "province": "山西",
+      "category": "市场管理",
+      "number": "晋政办发〔2026〕33号",
+      "issuer": "山西省人民政府办公厅",
+      "issued_on": "2026-10-17",
+      "checked_on": "2026-12-14",
+      "source_url": "https://www.sxgp.gov.cn/xwzx_358/szfwj_1327/202611/t20261103_2408274.shtml",
+      "local_document": "山西/晋政办发〔2026〕33号-山西省电力市场管理办法.md",
+      "published_on": "2026-10-29",
+      "effective_on": "2026-10-17",
+      "article_count": 55,
+      "basis": "第五十五条，自印发之日起施行，有效期5年，同时废止晋政办发〔2022〕87号。高平市政府转载省政府网原文。",
+      "aliases": [
+        "山西电力市场管理办法"
+      ]
+    },
+    {
+      "id": "sx-renew-202607",
+      "title": "山西能源监管办推动新能源报量报价参与现货市场",
+      "province": "山西",
+      "category": "监管通报",
+      "number": "",
+      "issuer": "国家能源局山西监管办公室",
+      "issued_on": "2026-07-13",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sxb.nea.gov.cn/dtyw/jgdt/202607/t20260713_304697.html",
+      "local_document": "山西/20260713-山西能源监管办推动新能源报量报价参与现货市场.md",
+      "published_on": "2026-07-13",
+      "related": [
+        "sx-v16-spot"
+      ],
+      "basis": "监管动态前两段。2026年6月1日起省内风电、光伏报量报价，3至10个出力区间。规则全文和个别主体的适用条件另查。"
+    },
+    {
+      "id": "sx-2026-1",
+      "title": "山西电力中长期市场实施细则",
+      "province": "山西",
+      "category": "中长期",
+      "number": "晋监能市场规〔2026〕1号",
+      "issuer": "国家能源局山西监管办公室、山西省发展和改革委员会、山西省能源局",
+      "issued_on": "2026-05-21",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sxb.nea.gov.cn/dtyw/jggg/202605/t20260526_301739.html",
+      "local_document": "山西/002-山西电力中长期市场实施细则.md",
+      "published_on": "2026-05-26",
+      "effective_on": "2026-06-01",
+      "edition_family": "山西中长期",
+      "article_count": 116,
+      "related": [
+        "sx-v16-term",
+        "sx-2026-1-green"
+      ],
+      "archive_ids": [
+        "SX-SXPX-DETL-2026-001"
+      ],
+      "basis": "第116条。2026年6月1日起施行，有效期5年，晋监能市场规〔2024〕2号同时废止。绿电专章从第54页重新编号。",
+      "citation_aliases": [
+        "山西中长期",
+        "山西中长期细则",
+        "山西中长期规则",
+        "山西中长期市场实施细则",
+        "山西电力中长期交易实施细则"
+      ]
+    },
+    {
+      "id": "sx-2026-1-green",
+      "title": "山西电力中长期市场实施细则——绿色电力交易专章",
+      "province": "山西",
+      "category": "绿电",
+      "number": "晋监能市场规〔2026〕1号",
+      "issuer": "国家能源局山西监管办公室、山西省发展和改革委员会、山西省能源局",
+      "issued_on": "2026-05-21",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sxb.nea.gov.cn/dtyw/jggg/202605/t20260526_301739.html",
+      "local_document": "山西/晋监能市场规〔2026〕1号-山西电力中长期市场实施细则——绿色电力交易专章.md",
+      "published_on": "2026-05-26",
+      "effective_on": "2026-06-01",
+      "edition_family": "山西绿电专章",
+      "article_count": 47,
+      "related": [
+        "sx-v16-green",
+        "sx-2026-1"
+      ],
+      "attachment_no": 1,
+      "basis": "附件为绿电专章，PDF 第54至68页。随主细则施行，按专章自身的条号检索。",
+      "citation_aliases": [
+        "山西绿电",
+        "山西绿电细则",
+        "山西绿电规则",
+        "山西绿电专章",
+        "山西绿色电力交易专章",
+        "山西绿电交易专章"
+      ]
     }
   ],
   "originals": {
@@ -4880,6 +5361,8 @@
     "54c53a6b24e1579f5a4b8eb28d0c02453224303bbacc8f5191800f4e51a1f8f6": "shaanxi-2026-805-1.pdf",
     "185f5be2f44177e9a7c2d4bb5aac66bf363e11ce5376a482ca22b993fc336bc3": "shaanxi-2026-805-2.pdf",
     "25bc8e3a7e6e8be1c5b4b958654d700d7df1fd525b9cfab10f3100bed5fc503d": "shaanxi-2026-805-3.pdf",
-    "8d9ae120c073d58c550b2ef9d215dd29c6f01bd7551e5aef3b48861abaa28131": "shaanxi-2026-805-4.pdf"
+    "8d9ae120c073d58c550b2ef9d215dd29c6f01bd7551e5aef3b48861abaa28131": "shaanxi-2026-805-4.pdf",
+    "38e879c15318b5f52b4f12758076b554ac5dfaaa6f737a977e39271726d813dc": "shanxi-v16-260.pdf",
+    "82732e2991cc1cdc31a6d79caf235e26c6f34ffd659a914e6987a5a03125a399": "shanxi-2026-1.pdf"
   }
 }
