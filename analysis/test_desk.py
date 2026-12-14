@@ -48,6 +48,57 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(out.sheets["差额分摊"][1][6], 810)
         self.assertFalse(out.alerts)
 
+    def test_jiangxi_sign_uses_three_denominators_and_only_new_mechanism(self):
+        data = province_examples.jiangxi_sign()
+        user, coal = self.run_book(data, "jx-sign").sheets["三项核验"][1:]
+        self.assertEqual((user[2], user[6], user[7], user[11], user[16]), (7100, 100, 8500, 0, 50))
+        self.assertEqual((coal[6], coal[11], coal[16]), (0, 100, 0))
+        data["签约快照"][2] = (*data["签约快照"][2][:-2], 50, "模拟")
+        with self.assertRaisesRegex(ValueError, "燃煤"):
+            self.run_book(data, "jx-sign")
+
+    def test_jiangxi_renewables_distinguish_battery_exemption_and_revision(self):
+        data = province_examples.jiangxi_renewable()
+        out = self.run_book(data, "jx-renew", "风电.xlsx")
+        self.assertEqual([out.summary[k] for k in ("正考核(MWh)", "负考核(MWh)", "所列日电费试算(元)")], [1, 1, 420])
+        data["参数"][3] = ("账期", "2026-12")
+        data["参数"][-1] = ("电费系数K", 1)
+        for i, row in enumerate(data["出力"][1:], 1):
+            data["出力"][i] = ("2026-12-12", *row[1:6], "计入", row[-1])
+        self.assertEqual(self.run_book(data, "jx-renew").summary["所列日电费试算(元)"], 2100)
+        data["出力"].pop(96)
+        with self.assertRaisesRegex(ValueError, "24:00"):
+            self.run_book(data, "jx-renew")
+
+    def test_jiangxi_standard_nets_before_daily_floor_and_preserves_negative_adjustment(self):
+        data = province_examples.jiangxi_standard()
+        rows = data["省内合约"]
+        rows.extend([("2027-01-13", *r[1:]) if r[1] != 1 else ("2027-01-13", 1, 100, 90, *r[4:]) for r in rows[1:]])
+        out = self.run_book(data, "jx-standard")
+        self.assertEqual([r[1:3] for r in out.sheets["日回收"][1:]], [(500, 500), (-1500, 0)])
+        self.assertEqual([r[8] for r in out.sheets["分时标准值"][1:5]], [70, 110, -5, 0])
+        self.assertEqual(out.summary["已核日回收合计(元)"], 500)
+        data["参数"][5] = ("类型", "燃煤机组")
+        for i, row in enumerate(rows[1:], 1):
+            tag = {1: "正常", 2: "停备", 3: "检修调整"}.get(row[1], "正常")
+            rows[i] = (*row[:4], 0, *row[5:8], tag, row[-1])
+        out = self.run_book(data, "jx-standard")
+        self.assertEqual(out.sheets["分时标准值"][2][8], 130)
+        self.assertEqual(out.sheets["分时标准值"][3][15], 0)
+        self.assertEqual(out.summary["已核日回收合计(元)"], 0)
+
+    def test_jiangxi_retail_does_not_infer_cap_or_drop_meter_balancing(self):
+        data = province_examples.jiangxi_retail()
+        a, b = self.run_book(data, "jx-retail", "零售.xlsx").sheets["套餐对比"][1:]
+        self.assertEqual(a[9:16], (203520, 203520, 188160, 203520, 660, 20, 204200))
+        self.assertEqual(b[6], 4)
+        self.assertIsNone(b[15])
+        data["套餐"][1] = ("乙", "基准浮动", "", "", "", 0, "", "无", "", 0, "模拟")
+        with self.assertRaisesRegex(ValueError, "选购范围"):
+            self.run_book(data, "jx-retail")
+        data["参数"][5] = ("用户类别", "城市轨道交通")
+        self.assertEqual(self.run_book(data, "jx-retail").sheets["套餐对比"][1][15], 192660)
+
     def test_contract_curve_preserves_monthly_slots_and_locates_a_zero_net_swap(self):
         data = examples.profile()
         out = self.run_book(data, "profile")

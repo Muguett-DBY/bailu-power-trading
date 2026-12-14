@@ -4549,6 +4549,168 @@
         "jx-2025-118-retail"
       ],
       "article_count": 75
+    },
+    {
+      "id": "jx-market-2027",
+      "title": "江西省能源局关于做好2027年电力市场化交易工作的通知",
+      "province": "江西",
+      "category": "年度交易",
+      "number": "赣能运行字〔2026〕75号",
+      "issuer": "江西省能源局",
+      "issued_on": "2026-12-03",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col14590/content/content_2128750474357116928.html",
+      "local_document": "江西/赣能运行字〔2026〕75号-做好2027年电力市场化交易工作.md",
+      "published_on": "2026-12-04",
+      "basis": "第二部分（一）、（四）、（五）区分年度与全年签约比例、年度集中竞价占比、机制电量分配及零售套餐。第四部分（一）明确12月中下旬组织年度交易。",
+      "original_end_on": "2027-12-31",
+      "aliases": [
+        "江西2027年电力交易通知",
+        "江西2027年年度交易",
+        "江西2027年市场化交易",
+        "江西年度签约比例2027年"
+      ],
+      "related": [
+        "jx-2026-120-medium",
+        "jx-2026-120-retail",
+        "jx-2026-120-settlement"
+      ]
+    },
+    {
+      "id": "jx-renewables-result-2026",
+      "title": "关于公布2026年江西省新能源机制电价竞价结果的通知",
+      "province": "江西",
+      "category": "机制电价",
+      "number": "",
+      "issuer": "江西省发展和改革委员会",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col14590/content/content_2122500356743692288.html",
+      "local_document": "江西/公布2026年江西省新能源机制电价竞价结果.md",
+      "published_on": "2026-11-16",
+      "basis": "竞价结果第一、二部分按电源类型和申报投产时间区分。仅限本次入选项目。网站标示发布日期，未列单独发文字号和落款。",
+      "evidence_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col14590/2122500356743692288/qrabokDp.pdf",
+      "aliases": [
+        "江西2026年新能源机制电价竞价结果",
+        "江西2026年机制电价竞价结果"
+      ]
+    },
+    {
+      "id": "jx-green-226",
+      "title": "江西省发展改革委 江西省能源局关于印发《江西省有序推动绿电直连发展实施方案》的通知",
+      "province": "江西",
+      "category": "绿电直连",
+      "number": "赣发改能源规〔2026〕226号",
+      "issuer": "江西省发展和改革委员会、江西省能源局",
+      "issued_on": "2026-04-10",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col4990/content/content_2044376862730813440.html",
+      "local_document": "江西/赣发改能源规〔2026〕226号-江西省有序推动绿电直连发展实施方案.md",
+      "published_on": "2026-04-15",
+      "basis": "《实施方案》正文及末段，2026年5月13日起施行。多用户项目另核740号。",
+      "effective_on": "2026-05-13",
+      "aliases": [
+        "江西省有序推动绿电直连发展实施方案",
+        "江西单用户绿电直连"
+      ],
+      "related": [
+        "jx-green-740"
+      ]
+    },
+    {
+      "id": "jx-green-740",
+      "title": "江西省发展改革委 江西省能源局关于有序推动多用户绿电直连发展有关事项的通知",
+      "province": "江西",
+      "category": "多用户绿电直连",
+      "number": "赣发改能源规〔2026〕740号",
+      "issuer": "江西省发展和改革委员会、江西省能源局",
+      "issued_on": "2026-12-07",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col4990/content/content_2131233412969664512.html",
+      "local_document": "江西/赣发改能源规〔2026〕740号-有序推动多用户绿电直连发展有关事项.md",
+      "published_on": "2026-12-11",
+      "basis": "正文第一部分和末段，多用户项目自2027年1月7日起按本通知核对，同时核对226号。",
+      "effective_on": "2027-01-07",
+      "aliases": [
+        "江西多用户绿电直连",
+        "江西多用户绿电直连通知"
+      ],
+      "related": [
+        "jx-green-226"
+      ]
+    },
+    {
+      "id": "jx-storage-746",
+      "title": "江西省发展改革委关于印发《江西省电网侧独立新型储能电站清单制管理办法（试行）》的通知",
+      "province": "江西",
+      "category": "独立储能",
+      "number": "赣发改能源规〔2026〕746号",
+      "issuer": "江西省发展和改革委员会",
+      "issued_on": "2026-12-08",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col4990/content/content_2131257886565732352.html",
+      "local_document": "江西/赣发改能源规〔2026〕746号-江西省电网侧独立新型储能电站清单制管理办法（试行）.md",
+      "published_on": "2026-12-11",
+      "basis": "通知列明两份附件。附件1第二十七条规定2027年1月1日起执行，有效期两年；附件2内四表为2027年版。",
+      "related": [
+        "jx-storage-746-1",
+        "jx-storage-746-2"
+      ],
+      "aliases": [
+        "江西储能清单制通知"
+      ]
+    },
+    {
+      "id": "jx-storage-746-1",
+      "title": "江西省电网侧独立新型储能电站清单制管理办法（试行）",
+      "province": "江西",
+      "category": "独立储能",
+      "number": "赣发改能源规〔2026〕746号",
+      "issuer": "江西省发展和改革委员会",
+      "issued_on": "2026-12-08",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col4990/content/content_2131257886565732352.html",
+      "local_document": "江西/赣发改能源规〔2026〕746号附件1-江西省电网侧独立新型储能电站清单制管理办法（试行）.md",
+      "published_on": "2026-12-11",
+      "attachment_no": 1,
+      "effective_on": "2027-01-01",
+      "related": [
+        "jx-storage-746",
+        "jx-storage-746-2"
+      ],
+      "article_count": 27,
+      "original_end_on": "2028-12-31",
+      "citation_aliases": [
+        "江西独立储能清单",
+        "江西储能清单管理办法",
+        "江西储能清单制管理办法"
+      ],
+      "basis": "第二、二十五至二十七条。未参与配储的独立储能，2027年1月1日起执行，有效期两年。运行标准另核当期文件。"
+    },
+    {
+      "id": "jx-storage-746-2",
+      "title": "规划储备优选评分标准、项目设计优选评分标准、清单申请审核标准、运行性能指标核查标准（2027年版）",
+      "province": "江西",
+      "category": "独立储能",
+      "number": "赣发改能源规〔2026〕746号",
+      "issuer": "江西省发展和改革委员会",
+      "issued_on": "2026-12-08",
+      "checked_on": "2026-12-14",
+      "source_url": "https://drc.jiangxi.gov.cn/jxsfzhggwyh/col/col4990/content/content_2131257886565732352.html",
+      "local_document": "江西/赣发改能源规〔2026〕746号附件2-规划储备优选评分标准、项目设计优选评分标准、清单申请审核标准、运行性能指标核查标准（2027年版）.md",
+      "published_on": "2026-12-11",
+      "attachment_no": 2,
+      "effective_on": "2027-01-01",
+      "related": [
+        "jx-storage-746",
+        "jx-storage-746-1"
+      ],
+      "original_end_on": "2027-12-31",
+      "aliases": [
+        "江西独立储能运行性能指标核查标准",
+        "江西2027年独立储能申报",
+        "江西储能清单申请审核标准"
+      ],
+      "basis": "746号附件2四表分别标注2027年版。运行性能指标核查标准在附件2原件第6至7页，管理办法第二十五条规定不定期更新。"
     }
   ],
   "originals": {
@@ -4566,6 +4728,8 @@
     "40c1c30eae1b322a33009864b7f5f1837eef251473a59779539cd7a230395354": "hebeinan-2026-772.pdf",
     "8322a41f85209b15c2d23dd95e36441b8f9c879713eddba94c5d2063cbac0806": "jiangxi-2026-32.pdf",
     "6959d8cb3842a093c72a06d331917df036315ac19648d92031b74df26f9477e1": "jiangxi-2025-118.pdf",
-    "f64dd4c680b0f8c519a3222a45a8190cd8bfe6acd925e21da446f4d409c2797c": "jiangxi-2026-120.pdf"
+    "f64dd4c680b0f8c519a3222a45a8190cd8bfe6acd925e21da446f4d409c2797c": "jiangxi-2026-120.pdf",
+    "b177a39cf4823172ca108e3f23bbff63528d0b2c2b6fdb87b4166cb108a3beaf": "jiangxi-2026-746-1.pdf",
+    "56531ded39820913bd8e79f5a82fac0ee970de69c16dc936ffe61568d4816a59": "jiangxi-2026-746-2.pdf"
   }
 }

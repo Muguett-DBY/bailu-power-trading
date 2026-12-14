@@ -17,6 +17,7 @@ from trading import (
     hourly_green,
     interregional,
     invoice,
+    jiangxi,
     meter,
     position,
     preflight,
@@ -34,6 +35,10 @@ from trading.book import Book, plain
 from trading.workbook import excel
 
 TASKS = {
+    "jx-sign": ("江西2027年年度、全年与集中竞价签约比例", jiangxi.signing),
+    "jx-standard": ("江西燃煤和用户分时标准值与按日偏差回收", jiangxi.standard),
+    "jx-renew": ("江西风电、光伏出力偏差和厂内配储", jiangxi.renewable),
+    "jx-retail": ("江西2027年零售联动价、封顶及月度调平", jiangxi.retail),
     "bj-fund": ("北京用户侧偏差核价及差额资金分摊", beijing.evaluate),
     "check": ("查缺省曲线、申报、分段报价或储能计划，无需预测价格", preflight.check),
     "plan": ("申报前复核", position.evaluate),
@@ -61,6 +66,10 @@ TASKS = {
 }
 SAMPLES = {"shift": examples.shift, "exports": examples.exports, "battery": examples.battery, "tj-retail": province_examples.tianjin,
            "bj-fund": province_examples.beijing,
+           "jx-sign": province_examples.jiangxi_sign,
+           "jx-standard": province_examples.jiangxi_standard,
+           "jx-renew": province_examples.jiangxi_renewable,
+           "jx-retail": province_examples.jiangxi_retail,
            "sd-mechanism": province_examples.shandong, "green": province_examples.green,
            "gx-retail": province_examples.guangxi_retail, "gx-sign": province_examples.guangxi_sign,
            "gx-credit": province_examples.guangxi_credit,
