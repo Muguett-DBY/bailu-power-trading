@@ -361,6 +361,19 @@ class LookupTest(unittest.TestCase):
         self.assertFalse(missing["results"])
         self.assertEqual(steps["results"][0]["article"], "4.2.3.1")
 
+    def test_rule_title_and_wrapped_cross_reference_do_not_point_to_another_text(self):
+        terms = [["陕西电力现货市场实施细则（V1.0）"], ["陕西电力现货市场实施细则 V1.0"],
+                 ["805号附件1第5.5.2节"], ["陕西现货细则第4.7.2节"], ["805号附件3第10.3节"],
+                 ["陕西现货细则第7.1.3节"]]
+        results = [r["results"][0] for r in lookup.lookup_many(LIBRARY, None, terms, sources=["official"], limit=1)]
+        self.assertEqual([r["registry_id"] for r in results[:4]], ["sn-805-spot"] * 4)
+        self.assertIn("第 4.7.2 节一致", results[2]["excerpt"])
+        self.assertEqual((results[2]["location"], results[3]["location"]), ("PDF 第 65 页", "PDF 第 52 页"))
+        self.assertIn("并网调试需求", results[3]["excerpt"])
+        self.assertIn("新表所计电量", results[4]["excerpt"])
+        self.assertEqual(results[4]["through_page"], "18")
+        self.assertIn("同质性报价监测", results[5]["excerpt"])  # The vector contains an ellipsis.
+
     def test_numbered_items_keep_their_own_text_and_original_pdf_page(self):
         queries = [[f"814号第{i}项"] for i in range(1, 18)]
         rows = lookup.lookup_many(LIBRARY, None, queries + [["814号第（十二）项 基线"], ["814号第12项的原文"]], limit=1)

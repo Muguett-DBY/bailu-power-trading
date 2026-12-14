@@ -4711,6 +4711,152 @@
         "江西储能清单申请审核标准"
       ],
       "basis": "746号附件2四表分别标注2027年版。运行性能指标核查标准在附件2原件第6至7页，管理办法第二十五条规定不定期更新。"
+    },
+    {
+      "id": "sn-2026-1329",
+      "title": "陕西省发展和改革委员会 国家能源局西北监管局关于陕西电力现货市场转正式运行的通知",
+      "province": "陕西",
+      "category": "现货运行阶段",
+      "number": "陕发改运行〔2026〕1329号",
+      "issuer": "陕西省发展和改革委员会、国家能源局西北监管局",
+      "issued_on": "2026-09-24",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202609/t20260924_3698882.html",
+      "local_document": "陕西/陕发改运行〔2026〕1329号-陕西电力现货市场转正式运行.md",
+      "published_on": "2026-09-24",
+      "effective_on": "2026-09-25",
+      "aliases": [
+        "陕西现货转正式运行通知",
+        "陕西电力现货市场转正式运行通知",
+        "陕西现货转正"
+      ],
+      "related": [
+        "sn-805-spot"
+      ],
+      "basis": "正文第二段。陕西省级现货2026年9月25日转正式运行。不要将本通知日期用作交易细则的生效日。"
+    },
+    {
+      "id": "sn-2026-805",
+      "title": "陕西省发展和改革委员会关于印发《陕西电力现货市场实施细则（V1.0）》等四项细则的通知",
+      "province": "陕西",
+      "category": "交易规则",
+      "number": "陕发改运行〔2026〕805号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-06-11",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202606/t20260623_3649887.html",
+      "local_document": "陕西/陕发改运行〔2026〕805号-现货零售计量省间四项细则印发通知.md",
+      "published_on": "2026-06-15",
+      "basis": "6月11日印发，网页标明6月15日发布。四份附件分别编号，查询分节时先明确细则。",
+      "related": [
+        "sn-805-spot",
+        "sn-805-retail",
+        "sn-805-meter",
+        "sn-805-inter"
+      ],
+      "archive_ids": [
+        "SN-SNPX-DISC-2026-132"
+      ],
+      "aliases": [
+        "陕西四项细则",
+        "陕西现货等四项细则"
+      ]
+    },
+    {
+      "id": "sn-805-spot",
+      "title": "陕西电力现货市场实施细则（V1.0）",
+      "province": "陕西",
+      "category": "现货",
+      "number": "陕发改运行〔2026〕805号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-06-11",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202606/t20260623_3649887.html",
+      "local_document": "陕西/陕发改运行〔2026〕805号附件1-陕西电力现货市场实施细则（V1.0）.md",
+      "published_on": "2026-06-15",
+      "basis": "第10章写明自发布之日起施行。网站标示6月15日发布。参数表在原件第93至95页，转正式运行日期另查1329号。",
+      "attachment_no": 1,
+      "section_count": 116,
+      "related": [
+        "sn-2026-805",
+        "sn-2026-1329"
+      ],
+      "citation_aliases": [
+        "陕西电力现货市场实施细则",
+        "陕西现货细则"
+      ],
+      "effective_on": "2026-06-15"
+    },
+    {
+      "id": "sn-805-retail",
+      "title": "陕西电力零售市场交易实施细则（V1.0）",
+      "province": "陕西",
+      "category": "零售",
+      "number": "陕发改运行〔2026〕805号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-06-11",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202606/t20260623_3649887.html",
+      "local_document": "陕西/陕发改运行〔2026〕805号附件2-陕西电力零售市场交易实施细则（V1.0）.md",
+      "published_on": "2026-06-15",
+      "basis": "印发通知称《陕西电力零售市场实施细则》，附件封面多“交易”二字。第7章为套餐与参数，第44页为参数表。按交易日另核年度交易方案与具体执行通知。",
+      "attachment_no": 2,
+      "section_count": 99,
+      "related": [
+        "sn-2026-805"
+      ],
+      "citation_aliases": [
+        "陕西电力零售市场交易实施细则",
+        "陕西电力零售市场实施细则",
+        "陕西零售细则"
+      ]
+    },
+    {
+      "id": "sn-805-meter",
+      "title": "陕西电力市场计量管理实施细则（V1.0）",
+      "province": "陕西",
+      "category": "计量",
+      "number": "陕发改运行〔2026〕805号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-06-11",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202606/t20260623_3649887.html",
+      "local_document": "陕西/陕发改运行〔2026〕805号附件3-陕西电力市场计量管理实施细则（V1.0）.md",
+      "published_on": "2026-06-15",
+      "basis": "第8.2节规定计量异议，第10章为缺数和换表拟合。以交易机构与电网核定的计量边界及当期执行通知为准。",
+      "attachment_no": 3,
+      "section_count": 14,
+      "related": [
+        "sn-2026-805"
+      ],
+      "citation_aliases": [
+        "陕西电力市场计量管理实施细则",
+        "陕西计量细则"
+      ]
+    },
+    {
+      "id": "sn-805-inter",
+      "title": "陕西省间电力现货市场购售电交易实施细则（V1.0）",
+      "province": "陕西",
+      "category": "省间现货",
+      "number": "陕发改运行〔2026〕805号",
+      "issuer": "陕西省发展和改革委员会",
+      "issued_on": "2026-06-11",
+      "checked_on": "2026-12-14",
+      "source_url": "https://sndrc.shaanxi.gov.cn/zfxxgk/zc/fgwj/sfzggwwj/2026/202606/t20260623_3649887.html",
+      "local_document": "陕西/陕发改运行〔2026〕805号附件4-陕西省间电力现货市场购售电交易实施细则（V1.0）.md",
+      "published_on": "2026-06-15",
+      "basis": "第7章写明自发布之日起施行。网站标示6月15日发布。区分省间购售电和省内市场。",
+      "attachment_no": 4,
+      "section_count": 9,
+      "related": [
+        "sn-2026-805"
+      ],
+      "citation_aliases": [
+        "陕西省间电力现货市场购售电交易实施细则",
+        "陕西省间现货细则"
+      ],
+      "effective_on": "2026-06-15"
     }
   ],
   "originals": {
@@ -4730,6 +4876,10 @@
     "6959d8cb3842a093c72a06d331917df036315ac19648d92031b74df26f9477e1": "jiangxi-2025-118.pdf",
     "f64dd4c680b0f8c519a3222a45a8190cd8bfe6acd925e21da446f4d409c2797c": "jiangxi-2026-120.pdf",
     "b177a39cf4823172ca108e3f23bbff63528d0b2c2b6fdb87b4166cb108a3beaf": "jiangxi-2026-746-1.pdf",
-    "56531ded39820913bd8e79f5a82fac0ee970de69c16dc936ffe61568d4816a59": "jiangxi-2026-746-2.pdf"
+    "56531ded39820913bd8e79f5a82fac0ee970de69c16dc936ffe61568d4816a59": "jiangxi-2026-746-2.pdf",
+    "54c53a6b24e1579f5a4b8eb28d0c02453224303bbacc8f5191800f4e51a1f8f6": "shaanxi-2026-805-1.pdf",
+    "185f5be2f44177e9a7c2d4bb5aac66bf363e11ce5376a482ca22b993fc336bc3": "shaanxi-2026-805-2.pdf",
+    "25bc8e3a7e6e8be1c5b4b958654d700d7df1fd525b9cfab10f3100bed5fc503d": "shaanxi-2026-805-3.pdf",
+    "8d9ae120c073d58c550b2ef9d215dd29c6f01bd7551e5aef3b48861abaa28131": "shaanxi-2026-805-4.pdf"
   }
 }

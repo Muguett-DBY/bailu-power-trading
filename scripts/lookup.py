@@ -659,7 +659,9 @@ class Library:
                 if term == "版" and parts and EDITION.fullmatch(parts[-1]):
                     continue
                 suffix = EDITION_SUFFIX.search(term)
-                if suffix and (not suffix.start() or term[:suffix.start()] in self.citations):
+                # Keep an exact registered title intact. An issuing notice can quote
+                # the entire edition name but is not the attachment itself.
+                if suffix and (not suffix.start() or term not in self.citations and term[:suffix.start()] in self.citations):
                     if suffix.start():
                         parts.append(term[:suffix.start()])
                     parts.append("v" + suffix[1].removeprefix("v").removesuffix("版").removesuffix("修订"))
@@ -767,7 +769,9 @@ class Library:
             terms, issue = self.volume_query(terms)
             if issue:
                 return Query(terms, {}, unmapped_reference=True, issues=[issue])
-        if numbers or annexes or reference:
+        named_edition = requested_editions and any(
+            term in self.citations and term not in requested_editions for term in terms)
+        if numbers or annexes or reference or named_edition:
             index = self.citations
             targets = [index.get(t, {}) for t in terms
                        if t in index or t in annexes or t in numbers or t in requested_editions]
