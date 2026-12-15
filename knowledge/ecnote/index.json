@@ -1011,10 +1011,10 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "津工信电力〔2026〕19号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 25467,
-  "pages": 1
+  "clauses": 156,
+  "channel": "direct",
+  "chars": 28597,
+  "pages": 8
  },
  {
   "id": "NMG-NMGNYJ-TZGG-2026-047",
@@ -1183,10 +1183,10 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 50875,
-  "pages": 1
+  "clauses": 182,
+  "channel": "direct",
+  "chars": 53538,
+  "pages": 10
  },
  {
   "id": "NX-NXPX-DISC-2026-012",
