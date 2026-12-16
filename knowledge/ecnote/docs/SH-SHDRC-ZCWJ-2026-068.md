@@ -5,7 +5,7 @@ province: 上海
 category: 绿电绿证
 date: 2026-07-20
 status: 现行有效
-publisher: ""
+publisher: "上海市发展和改革委员会"
 doc_no: "无"
 clauses: 14
 channel: reader
@@ -14,7 +14,7 @@ url: https://ecnote.alioc17.cn/doc/SH-SHDRC-ZCWJ-2026-068
 
 # 关于印发《上海市绿电直连有序发展工作方案》的通知
 
-> 上海 · 绿电绿证 · 2026-07-20 · 现行有效
+> 上海 · 绿电绿证 · 2026-07-20 · 现行有效 · 上海市发展和改革委员会
 
 绿电直连项目申报书（编制大纲）
 
