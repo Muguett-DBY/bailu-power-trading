@@ -1583,10 +1583,10 @@
   "status": "现行有效",
   "publisher": "电力市场运营",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 151380,
-  "pages": 1
+  "clauses": 38,
+  "channel": "direct",
+  "chars": 114561,
+  "pages": 2
  },
  {
   "id": "CN-HBJ-ZCFG-2026-012",
@@ -1979,10 +1979,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 418,
-  "pages": 1
+  "clauses": 37,
+  "channel": "direct",
+  "chars": 10435,
+  "pages": 2,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEDRC-ZCFG-2026-049",
@@ -2397,10 +2398,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 428,
-  "pages": 1
+  "clauses": 39,
+  "channel": "direct",
+  "chars": 10520,
+  "pages": 2,
+  "quality": "扫描转录"
  },
  {
   "id": "TJ-TJDRC-TZGG-2026-014",
@@ -2558,10 +2560,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 403,
-  "pages": 1
+  "clauses": 18,
+  "channel": "direct",
+  "chars": 6082,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-163",
@@ -2690,11 +2693,12 @@
   "category": "省级政策",
   "date": "2026-10-16",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川发改社会〔2026〕435号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 6337
+  "clauses": 34,
+  "channel": "direct",
+  "chars": 12516,
+  "pages": 2
  },
  {
   "id": "GX-GXDRC-TZGG-2026-035",
@@ -2742,11 +2746,12 @@
   "category": "省级政策",
   "date": "2026-10-15",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3328
+  "clauses": 93,
+  "channel": "direct",
+  "chars": 15279,
+  "pages": 5
  },
  {
   "id": "FJ-FJDRC-ZCFG-2026-012",
@@ -2809,10 +2814,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 403,
-  "pages": 1
+  "clauses": 5,
+  "channel": "direct",
+  "chars": 1171,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "SH-SHDRC-ZCWJ-2026-095",
