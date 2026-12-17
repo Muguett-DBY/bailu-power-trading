@@ -5,7 +5,7 @@ province: 陕西
 category: 省级政策
 date: 2026-06-11
 status: 现行有效
-publisher: "陕西省发展和改革委员会"
+publisher: "陕发改运行〔2026〕805 号（附件2）"
 doc_no: "陕发改运行〔2026〕805 号（附件2）"
 clauses: 37
 channel: reader
@@ -15,7 +15,7 @@ url: https://ecnote.alioc17.cn/doc/SN-ZB-DETL-2026-004
 
 # 陕西电力零售市场实施细则（V1.0）
 
-> 陕西 · 省级政策 · 2026-06-11 · 现行有效 · 陕西省发展和改革委员会
+> 陕西 · 省级政策 · 2026-06-11 · 现行有效 · 陕发改运行〔2026〕805 号（附件2）
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/SN-ZB-DETL-2026-004?page=1)
 
