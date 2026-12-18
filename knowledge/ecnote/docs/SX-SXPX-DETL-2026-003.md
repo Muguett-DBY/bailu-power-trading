@@ -5,7 +5,7 @@ province: 山西
 category: 中长期
 date: 2026-04-29
 status: 现行有效
-publisher: "山西省能源局 国家能源局山西监管办公室"
+publisher: "〔晋能源电力函〔2026〕142号〕"
 doc_no: "〔晋能源电力函〔2026〕142号〕"
 clauses: 15
 channel: jina
@@ -15,7 +15,7 @@ url: https://ecnote.alioc17.cn/doc/SX-SXPX-DETL-2026-003
 
 # 关于修订《电力市场规则体系》（V16.0）有关条款的通知（晋能源电力函〔2026〕142号）
 
-> 山西 · 中长期 · 2026-04-29 · 现行有效 · 山西省能源局 国家能源局山西监管办公室
+> 山西 · 中长期 · 2026-04-29 · 现行有效 · 〔晋能源电力函〔2026〕142号〕
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/SX-SXPX-DETL-2026-003?page=1)
 
