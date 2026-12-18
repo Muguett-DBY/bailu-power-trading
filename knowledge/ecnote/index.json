@@ -1,5 +1,47 @@
 [
  {
+  "id": "WX-SN-20261215-2247509261-1",
+  "title": "陕西电力交易中心有限公司关于2026年12月组织2027年1月省内电力中长期交易时间预安排的通知",
+  "province": "陕西",
+  "category": "省级政策",
+  "date": "2026-12-15",
+  "status": "现行有效",
+  "publisher": "陕西电力交易中心",
+  "doc_no": "—",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 383,
+  "pages": 1
+ },
+ {
+  "id": "WX-SC-20261215-2247507998-1",
+  "title": "关于2027年四川省内电力市场年度交易事项有关风险的提示",
+  "province": "四川",
+  "category": "省级政策",
+  "date": "2026-12-15",
+  "status": "现行有效",
+  "publisher": "四川电力交易中心",
+  "doc_no": "",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 2396,
+  "pages": 1
+ },
+ {
+  "id": "CN-XBJ-TZGG-2026-018",
+  "title": "国家能源局西北监管局行政许可公告（西北监能许可公告〔2026〕53号）",
+  "province": "国家",
+  "category": "省级政策",
+  "date": "2026-12-15",
+  "status": "现行有效",
+  "publisher": "国家能源局西北监管局",
+  "doc_no": "西北监能许可公告〔2026〕53号",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 360,
+  "pages": 1
+ },
+ {
   "id": "WX-ZJ-20261214-2247499492-1",
   "title": "关于组织开展2026年12月下旬集中竞价交易的通知",
   "province": "浙江",
@@ -6307,10 +6349,11 @@
   "status": "现行有效",
   "publisher": "电力调度机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 402,
-  "pages": 1
+  "clauses": 1,
+  "channel": "direct",
+  "chars": 519,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HN-HNPX-DISC-2026-102",
@@ -6388,10 +6431,11 @@
   "status": "现行有效",
   "publisher": "电网企业",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 365,
-  "pages": 1
+  "clauses": 6,
+  "channel": "direct",
+  "chars": 1766,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HA-HENDRC-ZCWJ-2026-001",
@@ -6534,10 +6578,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 389,
-  "pages": 1
+  "clauses": 10,
+  "channel": "direct",
+  "chars": 3158,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "FJ-FJPX-DISC-2026-107",
@@ -6587,11 +6632,12 @@
   "category": "省级政策",
   "date": "2026-07-30",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川发改数据规〔2026〕314号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3449
+  "clauses": 28,
+  "channel": "direct",
+  "chars": 5194,
+  "pages": 2
  },
  {
   "id": "SC-SCDRC-ZCWJ-2026-015",
@@ -6925,10 +6971,11 @@
   "status": "现行有效",
   "publisher": "河北省发展和改革委员会",
   "doc_no": "冀发改能价〔2026〕691号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 437,
-  "pages": 1
+  "clauses": 10,
+  "channel": "direct",
+  "chars": 3155,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEDRC-ZCFG-2026-032",
@@ -6952,10 +6999,11 @@
   "status": "现行有效",
   "publisher": "电网企业",
   "doc_no": "津发改价管〔2026〕245号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 414,
-  "pages": 1
+  "clauses": 5,
+  "channel": "direct",
+  "chars": 1830,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-101",
@@ -7018,9 +7066,10 @@
   "status": "现行有效",
   "publisher": "省发展改革委 省财政厅",
   "doc_no": "鲁发改价格〔2026〕538号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 5920
+  "clauses": 30,
+  "channel": "direct",
+  "chars": 9287,
+  "pages": 2
  },
  {
   "id": "CQ-ZB-NOTI-2026-001",
@@ -7302,10 +7351,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 398,
-  "pages": 1
+  "clauses": 22,
+  "channel": "direct",
+  "chars": 6982,
+  "pages": 2,
+  "quality": "扫描转录"
  },
  {
   "id": "HA-HAPX-DISC-2026-106",
@@ -7344,10 +7394,11 @@
   "status": "现行有效",
   "publisher": "国网河南省电力公司",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 415,
-  "pages": 1
+  "clauses": 28,
+  "channel": "direct",
+  "chars": 15509,
+  "pages": 2,
+  "quality": "扫描转录"
  },
  {
   "id": "CQ-ZB-DETL-2026-002",
