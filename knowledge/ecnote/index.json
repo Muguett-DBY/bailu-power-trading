@@ -9151,10 +9151,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 416,
-  "pages": 1
+  "clauses": 19,
+  "channel": "direct",
+  "chars": 5822,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "FJ-FJPX-DISC-2026-108",
@@ -9242,11 +9243,12 @@
   "category": "省级政策",
   "date": "2026-06-18",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山东省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2477
+  "clauses": 23,
+  "channel": "direct",
+  "chars": 3708,
+  "pages": 2
  },
  {
   "id": "SC-SCDRC-ZCWJ-2026-013",
@@ -9585,11 +9587,12 @@
   "category": "中长期",
   "date": "2026-06-11",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "云南省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 58736
+  "clauses": 62,
+  "channel": "direct",
+  "chars": 174834,
+  "pages": 4
  },
  {
   "id": "SN-ZB-DETL-2026-004",
@@ -9752,10 +9755,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 407,
-  "pages": 1
+  "clauses": 2,
+  "channel": "direct",
+  "chars": 878,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-108",
@@ -9766,10 +9770,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 401,
-  "pages": 1
+  "clauses": 8,
+  "channel": "direct",
+  "chars": 3572,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-107",
@@ -9780,10 +9785,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 399,
-  "pages": 1
+  "clauses": 8,
+  "channel": "direct",
+  "chars": 2852,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-105",
@@ -9794,10 +9800,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 400,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 991,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-104",
@@ -9808,10 +9815,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 437,
-  "pages": 1
+  "clauses": 19,
+  "channel": "direct",
+  "chars": 11616,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-103",
@@ -9822,10 +9830,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 436,
-  "pages": 1
+  "clauses": 3,
+  "channel": "direct",
+  "chars": 1096,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-102",
@@ -9836,10 +9845,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 433,
-  "pages": 1
+  "clauses": 68,
+  "channel": "direct",
+  "chars": 15655,
+  "pages": 4,
+  "quality": "扫描转录"
  },
  {
   "id": "CN-NEA-ZCFG-2026-043",
