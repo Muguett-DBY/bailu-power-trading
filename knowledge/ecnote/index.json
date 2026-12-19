@@ -9699,10 +9699,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 427,
-  "pages": 1
+  "clauses": 10,
+  "channel": "direct",
+  "chars": 3896,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-116",
@@ -9713,10 +9714,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 414,
-  "pages": 1
+  "clauses": 1,
+  "channel": "direct",
+  "chars": 508,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-115",
@@ -9727,10 +9729,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 421,
-  "pages": 1
+  "clauses": 5,
+  "channel": "direct",
+  "chars": 1734,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-112",
@@ -9741,10 +9744,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 367,
-  "pages": 1
+  "clauses": 19,
+  "channel": "direct",
+  "chars": 11616,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-109",
@@ -10050,10 +10054,11 @@
   "status": "现行有效",
   "publisher": "国网福建电力调度控制中心",
   "doc_no": "调计〔2026〕82号",
-  "clauses": 0,
-  "channel": "urlm",
-  "chars": 501,
-  "pages": 1
+  "clauses": 115,
+  "channel": "direct",
+  "chars": 59316,
+  "pages": 6,
+  "quality": "扫描转录"
  },
  {
   "id": "CN-NDRC-ZCFB-2026-025",
@@ -10104,11 +10109,12 @@
   "category": "省级政策",
   "date": "2026-06-05",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川发改数据规〔2026〕224号",
   "clauses": 20,
-  "channel": "reader",
-  "chars": 5467
+  "channel": "direct",
+  "chars": 6174,
+  "pages": 1
  },
  {
   "id": "LN-LNDRC-TZGG-2026-041",
@@ -10132,10 +10138,11 @@
   "status": "征求意见",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 391,
-  "pages": 1
+  "clauses": 17,
+  "channel": "direct",
+  "chars": 4390,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "CN-NEA-ZCFG-2026-040",
@@ -10413,11 +10420,12 @@
   "category": "省级政策",
   "date": "2026-06-02",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "云南省能源局",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 3756
+  "clauses": 21,
+  "channel": "direct",
+  "chars": 4804,
+  "pages": 2
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-071",
@@ -10426,11 +10434,12 @@
   "category": "省级政策",
   "date": "2026-06-02",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "云南省能源局",
   "doc_no": "云能源新能〔2026〕160号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 5415
+  "clauses": 22,
+  "channel": "direct",
+  "chars": 6495,
+  "pages": 2
  },
  {
   "id": "SH-SHDRC-ZCWJ-2026-051",

@@ -7,9 +7,10 @@ date: 2026-06-10
 status: 现行有效
 publisher: "财务部"
 doc_no: "无"
-clauses: 0
-channel: jina
+clauses: 1
+channel: direct
 pages: 1
+quality: 扫描转录
 source_hint: https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n8f9fe030d8f34bfd8d9de045ed1931d4
 url: https://ecnote.alioc17.cn/doc/JIBEI-JBPX-DISC-2026-116
 ---
@@ -20,4 +21,6 @@ url: https://ecnote.alioc17.cn/doc/JIBEI-JBPX-DISC-2026-116
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/JIBEI-JBPX-DISC-2026-116?page=1)
 
-河北省发展和改革委员会《关于进一步明确我省分时电价机制执行范围的通知》（冀发改能价〔2021〕1668号） 发布机关：财务部 文号：无 发布日期：2026-06-10 来源：https://pmos.jibei.sgcc.com.cn/px-settlement-infpubmeex/fileService/download?fileId=n8f9fe030d8f34bfd8d9de045ed1931d4 采集时间：2026-11-15T03:14:44+08:00 采集站点：冀北电力交易中心·信息披露/政策规则（https://pmos.jibei.sgcc.com.cn） [本件原件为扫描件/无文本层，平台保留原件与元数据；正文需 OCR 或人工核读，未伪造正文。]
+### [#U0001] 正文（段落 1） · 正文与附件
+
+河北省发展和放革委员会文件冀发改能价 [2021 ] 1668 号河北省发展和改革委员会关于进一步明确我省分时电价机制执行范围的通知各市 ( 含定州、 辛集市 ) 发展改鞍委 ( 局 )、 雄安新区改革发展局 ,国网河北省电力有限公司、 国网冀北电力有限公司 :为加快推进将全省分时电价机制执行范围扩大到除电气化铁路特引用电外的所有工商业电力用户的进程 , 经研究 , 现对 《河北省发展和改鞍委员会关于进一步完善分时电价机制的通知》 ( 冀发改能价 [2021 ]1548 号 ) 中有关分时电价机制执行范围做进一步明确。-_1_一我省暂不实行峰谷分时电价范围内的电力用户 , 可根据需要向电网公司提出申请 , 自愿选择执行峰谷分时电价。本通知自印发之日起执行。[ 李印仪 \白雌才交 4 再月训息寰/信息属性 : 主动公开河北省发展和改草委员会办公室 2021 年 12 月 3 日印发一一 2 一一
