@@ -10609,10 +10609,11 @@
   "status": "现行有效",
   "publisher": "国家能源局河南监管办公室",
   "doc_no": "豫监能市场〔2026〕22号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 452,
-  "pages": 1
+  "clauses": 32,
+  "channel": "direct",
+  "chars": 7365,
+  "pages": 2,
+  "quality": "扫描转录"
  },
  {
   "id": "GZ-GZDRC-TZGG-2026-034",
@@ -11173,11 +11174,13 @@
   "category": "省级政策",
   "date": "2026-05-19",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "辽宁省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 1627
+  "clauses": 215,
+  "channel": "direct",
+  "chars": 128034,
+  "pages": 11,
+  "quality": "扫描转录"
  },
  {
   "id": "CQ-CQPX-DISC-2026-004",
