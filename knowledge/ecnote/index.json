@@ -1,5 +1,61 @@
 [
  {
+  "id": "WX-FJ-20261217-2247499639-3",
+  "title": "关于印发《福建省集中式新能源发电企业市场报价管理实施细则》的通知",
+  "province": "福建",
+  "category": "省级政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "福建电力交易中心",
+  "doc_no": "—",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 242,
+  "pages": 1
+ },
+ {
+  "id": "CN-NDRC-ZCFB-2026-051",
+  "title": "关于核发核电零碳电力证书的通知(发改能源〔2026〕1770号)",
+  "province": "国家",
+  "category": "国家政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "国家发展和改革委员会",
+  "doc_no": "发改能源〔2026〕1770号",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 1856,
+  "pages": 1
+ },
+ {
+  "id": "CN-HBJ-ZCFG-2026-020",
+  "title": "国家能源局关于修订印发《国家能源局研发创新平台管理办法》的通知",
+  "province": "国家",
+  "category": "省级政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "国家能源局华北监管局",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 350,
+  "pages": 1
+ },
+ {
+  "id": "CN-HBJ-ZCFG-2026-019",
+  "title": "国家能源局关于修订印发《承装（修、试）电力设施许可证注销管理办法》...",
+  "province": "国家",
+  "category": "中长期",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "国家能源局华北监管局",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 2636,
+  "pages": 1
+ },
+ {
   "id": "WX-SN-20261215-2247509261-1",
   "title": "陕西电力交易中心有限公司关于2026年12月组织2027年1月省内电力中长期交易时间预安排的通知",
   "province": "陕西",
@@ -11469,10 +11525,11 @@
   "status": "现行有效",
   "publisher": "吉林省发展和改革委员会、国家能源局东北监管局、吉林省能源局",
   "doc_no": "吉发改价格联〔2026〕240号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 465,
-  "pages": 1
+  "clauses": 18,
+  "channel": "direct",
+  "chars": 4642,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HLJ-HLJPX-DISC-2026-107",
@@ -11483,10 +11540,11 @@
   "status": "现行有效",
   "publisher": "市场部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 423,
-  "pages": 1
+  "clauses": 136,
+  "channel": "direct",
+  "chars": 35121,
+  "pages": 7,
+  "quality": "扫描转录"
  },
  {
   "id": "HLJ-HLJPX-DISC-2026-106",
@@ -11497,10 +11555,11 @@
   "status": "现行有效",
   "publisher": "市场部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 412,
-  "pages": 1
+  "clauses": 99,
+  "channel": "direct",
+  "chars": 25223,
+  "pages": 5,
+  "quality": "扫描转录"
  },
  {
   "id": "GD-GDDRC-ZCWJ-2026-006",
@@ -11794,10 +11853,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 411,
-  "pages": 1
+  "clauses": 11,
+  "channel": "direct",
+  "chars": 3388,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "XJ-XJPX-DISC-2026-105",
@@ -11808,10 +11868,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 410,
-  "pages": 1
+  "clauses": 9,
+  "channel": "direct",
+  "chars": 3338,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "SN-SNPX-DISC-2026-123",
