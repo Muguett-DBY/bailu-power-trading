@@ -12729,10 +12729,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 396,
-  "pages": 1
+  "clauses": 2,
+  "channel": "direct",
+  "chars": 755,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-127",
@@ -12743,10 +12744,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 410,
-  "pages": 1
+  "clauses": 5,
+  "channel": "direct",
+  "chars": 1292,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-126",
@@ -12757,10 +12759,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 405,
-  "pages": 1
+  "clauses": 8,
+  "channel": "direct",
+  "chars": 1892,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-125",
@@ -12771,10 +12774,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 400,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 988,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-124",
@@ -12785,10 +12789,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 404,
-  "pages": 1
+  "clauses": 2,
+  "channel": "direct",
+  "chars": 1262,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-123",
@@ -12799,10 +12804,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 397,
-  "pages": 1
+  "clauses": 2,
+  "channel": "direct",
+  "chars": 1003,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-122",
@@ -12827,10 +12833,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 398,
-  "pages": 1
+  "clauses": 8,
+  "channel": "direct",
+  "chars": 2118,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-119",
@@ -12841,10 +12848,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 420,
-  "pages": 1
+  "clauses": 13,
+  "channel": "direct",
+  "chars": 7545,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-117",
@@ -13147,10 +13155,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 400,
-  "pages": 1
+  "clauses": 51,
+  "channel": "direct",
+  "chars": 13491,
+  "pages": 3,
+  "quality": "扫描转录"
  },
  {
   "id": "XJ-XJPX-DISC-2026-123",
@@ -13254,10 +13263,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 367,
-  "pages": 1
+  "clauses": 8,
+  "channel": "direct",
+  "chars": 3572,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-113",
@@ -13268,10 +13278,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 367,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 991,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "CN-NFJ-ZCFG-2026-009",
