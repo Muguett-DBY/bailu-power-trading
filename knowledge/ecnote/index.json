@@ -12527,10 +12527,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 365,
-  "pages": 1
+  "clauses": 126,
+  "channel": "direct",
+  "chars": 32791,
+  "pages": 7,
+  "quality": "扫描转录"
  },
  {
   "id": "FJ-FJPX-DISC-2026-111",
@@ -12854,10 +12855,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 427,
-  "pages": 1
+  "clauses": 19,
+  "channel": "direct",
+  "chars": 11613,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-103",
@@ -12882,10 +12884,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 387,
-  "pages": 1
+  "clauses": 1,
+  "channel": "direct",
+  "chars": 632,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEPX-DISC-2026-101",
@@ -12896,10 +12899,11 @@
   "status": "现行有效",
   "publisher": "财务部",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 392,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 2311,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HE-HEDRC-ZCFG-2026-008",
@@ -12924,10 +12928,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 420,
-  "pages": 1
+  "clauses": 126,
+  "channel": "direct",
+  "chars": 32791,
+  "pages": 7,
+  "quality": "扫描转录"
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-048",
