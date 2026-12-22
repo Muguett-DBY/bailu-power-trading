@@ -65,7 +65,7 @@ If the installed updater is missing or predates v0.8.2, the agent starts with th
 
 Use `--check-update` to check for a release. It can fetch Git objects to verify ancestry and leaves the deployed framework in place. Use `--update --host <name>` to set up an additional host. On Windows, the bootstrap can find Git for Windows or accept `--git "<absolute git.exe path>"`.
 
-Ask your agent to fix a framework bug and submit pull requests to GitHub and Gitee after verification. The agent first tries to recover the active task. Reproducible framework defects are patched in a separate checkout, and publishing follows the project's authorization. [Framework repair guide](docs/framework-repair.md)
+Ask your agent to fix a framework bug and submit pull requests to GitHub and Gitee after verification. The agent first tries to recover the active task. Reproducible framework defects are patched in a separate checkout, and publishing follows the project's authorization. Ready GitHub PRs targeting `main` merge automatically once Windows and Linux checks pass and GitHub reports a clean merge. A successful verification of `main` then syncs Gitee. [Framework repair guide](docs/framework-repair.md)
 
 Ask the agent to import a local path or public URL into project knowledge. Imported sources and their provenance live in the project's `.bailu-knowledge/` directory and are available to policy lookup. [Project knowledge guide](docs/project-knowledge.md)
 

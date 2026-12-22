@@ -14,7 +14,7 @@
 1. 从部署清单确定框架版本和项目根路径。用当前项目资料定位问题，用合成数据复现。对外说明交代预期结果、实际结果、复现步骤、根因和测试结果。
 2. 在独立源码副本里修改框架和必要的回归用例。隔离目录用于代码和合成样例。业务原件及项目资料留在各自的业务路径。
 3. 执行修复脚本的验证与发布步骤。Git 登录、创建远端分支和 PR 依靠宿主已有的相应权限。用户明确要求提交指定平台的 PR 时，沿用本轮授权。项目已批准的自动提交设置按平台生效。
-4. 本地验证通过后重跑失败的业务步骤。提交到上游后由维护者审阅、合并和发布。已部署项目按 [框架更新](../README.md#已部署项目升级) 获取正式修复。
+4. 本地验证通过后重跑失败的业务步骤。按授权提交后，核对上游合并状态。已部署项目按 [框架更新](../README.md#已部署项目升级) 获取正式修复。
 
 ## 查看、验证和提交
 
@@ -43,9 +43,17 @@ python "<框架>/scripts/framework_repair.py" --project "<项目>" publish excel
 python "<框架>/scripts/framework_repair.py" --project "<项目>" configure --auto-publish both
 ```
 
+## 自动合并与镜像
+
+GitHub 是合并入口。面向 `main` 的所有作者和改动类型都走同一套检查。草稿转为可评审、推送新提交或重新打开 PR 后，重新运行 [Verify framework](../.github/workflows/verify.yml)。首次贡献者可能需要维护者先允许 GitHub 运行检查。请在提交未完成时保持草稿状态。
+
+[自动合并](../.github/workflows/auto-merge.yml) 核对来源仓库、分支和提交 SHA。只有同一次验证的 Windows、Linux 两个任务成功且 GitHub 判定可以干净合并时，才按该 SHA 合并。检查失败、冲突、提交变化或平台权限限制都会保留 PR。测试不能验证所有业务假设，提交前请核对政策原文、适用年度和计算口径。
+
+合并后主分支重新验证，成功后[同步 Gitee](../.github/workflows/gitee-mirror.yml)。Gitee 单独发起的 PR 不触发 GitHub 检查，请在 GitHub 提交相同分支。若验证已通过但合并任务未执行，在 Actions 的 **Merge verified pull requests** 选择 `main`，输入对应 PR 的 **Verify framework** 运行编号。若合并已完成但复检未启动，在 `main` 手动运行 **Verify framework**。
+
 ## 结果怎么看
 
-`status <短编号> --remote` 并行核对已提交平台的 PR。匿名 GitHub 读取返回 403 时，可用本机已登录的 `gh` 查询同一条 PR。只有各平台都已合并同一个经过验证的提交，才报告 `merged`。`submitted` 表示已提交，仍需维护者审阅。
+`status <短编号> --remote` 并行核对已提交平台的 PR。匿名 GitHub 读取返回 403 时，可用本机已登录的 `gh` 查询同一条 PR。只有各平台都已合并同一个经过验证的提交，才报告 `merged`。`submitted` 表示已提交，等待平台检查或合并。
 
 命令退出码为 3 表示 `pending`。包括检查仍在运行、平台暂时不可用或远端提交与本地验证记录不一致。退出码 1 表示 `failed`，例如检查失败或 PR 已关闭未合并。先根据 `upstream` 中对应平台的信息处理，避免重复开 PR。
 

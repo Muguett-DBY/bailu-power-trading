@@ -100,7 +100,7 @@ Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有
 
 ## 遇到故障时
 
-在宿主里说 **「修复这个框架错误，通过测试后提交 GitHub 和 Gitee PR」**。Agent 先恢复当前任务，确认是框架缺陷后在独立副本修复。通过验证的补丁按授权提交，维护者合并后可用「更新框架」取得修复。 [框架修复指南](docs/framework-repair.md)
+在宿主里说 **「修复这个框架错误，通过测试后提交 GitHub 和 Gitee PR」**。Agent 先恢复当前任务，确认是框架缺陷后在独立副本修复。按授权提交后，面向 GitHub `main` 的非草稿 PR 通过 Windows 和 Linux 检查且可合并时自动合并。主分支复检通过后同步 Gitee。在项目里发送「更新框架」取得修复。 [框架修复指南](docs/framework-repair.md)
 
 ## 知识库
 

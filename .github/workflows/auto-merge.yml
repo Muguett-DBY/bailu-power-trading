@@ -1,0 +1,77 @@
+name: Merge verified pull requests
+
+on:
+  workflow_run:
+    workflows: [Verify framework]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Verify framework pull request run ID to recheck
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.repository == 'Muguett-DBY/bailu-power-trading' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
+    steps:
+      # Only default-branch code runs here. Never check out a PR or load its artifacts.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const {actions, pulls} = github.rest
+            const repo = context.repo
+            const id = context.payload.workflow_run?.id ?? context.payload.inputs.run_id
+            if (!/^[1-9][0-9]*$/.test(String(id))) return core.setFailed('Invalid run ID')
+            const {data: run} = await actions.getWorkflowRun({...repo, run_id: id})
+            if (run.path !== '.github/workflows/verify.yml' || run.event !== 'pull_request' ||
+                run.conclusion !== 'success' || !run.head_repository) {
+              return core.notice('No successful PR verification to merge.')
+            }
+            const sha = run.head_sha
+            const jobs = await github.paginate(actions.listJobsForWorkflowRun, {...repo, run_id: id, filter: 'latest'})
+            for (const os of ['windows-', 'ubuntu-']) {
+              if (!jobs.some(j => j.name.startsWith('verify (' + os) &&
+                  j.head_sha === sha && j.conclusion === 'success')) {
+                return core.setFailed('Missing successful ' + os + ' verification at ' + sha)
+              }
+            }
+            // Fork runs can have an empty pull_requests array. Resolve the live
+            // head by repository ID, branch and SHA, never by branch name alone.
+            const head = run.head_repository.owner.login + ':' + run.head_branch
+            const matches = pr => pr.state === 'open' && pr.base.ref === 'main' &&
+              pr.head.repo?.id === run.head_repository.id && pr.head.ref === run.head_branch &&
+              pr.head.sha === sha && !pr.draft
+            const {data} = await pulls.list({...repo, base: 'main', head, state: 'open'})
+            const candidates = data.filter(matches)
+            if (candidates.length !== 1) return core.notice('No unique, ready PR at ' + sha)
+            const pull_number = candidates[0].number
+            const params = {...repo, pull_number}
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const {data: pr} = await pulls.get(params)
+              if (!matches(pr)) return core.notice('PR changed. Waiting for its own checks.')
+              if (pr.mergeable && pr.mergeable_state === 'clean') break
+              if (attempt === 4 || !['unknown', 'unstable'].includes(pr.mergeable_state)) {
+                return core.notice('PR #' + pull_number + ' is not ready: ' + pr.mergeable_state)
+              }
+              await new Promise(resolve => setTimeout(resolve, 3000))
+            }
+            const {data: result} = await pulls.merge({...params, sha, merge_method: 'merge'})
+            if (!result.merged) return core.setFailed(result.message)
+            core.notice('Merged PR #' + pull_number + ' at ' + result.sha)
+            // A GITHUB_TOKEN merge does not trigger push CI. The existing mirror
+            // listens for successful main verifications, including dispatches.
+            await actions.createWorkflowDispatch({...repo, workflow_id: 'verify.yml', ref: 'main'})
