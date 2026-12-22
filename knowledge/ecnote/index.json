@@ -13564,10 +13564,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 374,
-  "pages": 1
+  "clauses": 132,
+  "channel": "direct",
+  "chars": 33513,
+  "pages": 7,
+  "quality": "扫描转录"
  },
  {
   "id": "HB-HBPX-DETL-2026-102",
@@ -13819,10 +13820,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 409,
-  "pages": 1
+  "clauses": 113,
+  "channel": "direct",
+  "chars": 27674,
+  "pages": 6,
+  "quality": "扫描转录"
  },
  {
   "id": "YN-YNNYJ-TZGG-2026-034",
@@ -13900,10 +13902,11 @@
   "status": "现行有效",
   "publisher": "国网福建电力调度控制中心",
   "doc_no": "调计〔2026〕45号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 479,
-  "pages": 1
+  "clauses": 111,
+  "channel": "direct",
+  "chars": 55627,
+  "pages": 6,
+  "quality": "扫描转录"
  },
  {
   "id": "FJ-FJPX-DISC-2026-122",
@@ -14011,10 +14014,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 375,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 969,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HLJ-HLJPX-DETL-2026-001",
