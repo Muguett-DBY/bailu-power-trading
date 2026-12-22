@@ -5358,6 +5358,11 @@
         "bj-carbon-verification-2026-7-2",
         "bj-carbon-quota-2026-7-3",
         "bj-carbon-inclusion-2026-7-5"
+      ],
+      "aliases": [
+        "北京碳排放核算和报告要求",
+        "北京碳排放核算要求",
+        "碳排放单位二氧化碳排放核算和报告要求"
       ]
     },
     {
@@ -5379,6 +5384,10 @@
         "bj-carbon-report-2026-7-1",
         "bj-carbon-quota-2026-7-3",
         "bj-carbon-inclusion-2026-7-5"
+      ],
+      "aliases": [
+        "北京碳排放核查要求",
+        "北京碳排放核查"
       ]
     },
     {
@@ -5400,6 +5409,11 @@
         "bj-carbon-report-2026-7-1",
         "bj-carbon-verification-2026-7-2",
         "bj-carbon-inclusion-2026-7-5"
+      ],
+      "aliases": [
+        "北京碳配额核定方案",
+        "北京重点碳排放单位配额核定方案",
+        "北京配额核定"
       ]
     },
     {
@@ -5421,6 +5435,10 @@
         "bj-carbon-report-2026-7-1",
         "bj-carbon-verification-2026-7-2",
         "bj-carbon-quota-2026-7-3"
+      ],
+      "aliases": [
+        "北京碳普惠一类项目管理要求",
+        "北京碳普惠项目管理要求"
       ]
     },
     {
@@ -5439,6 +5457,10 @@
       "related": [
         "db11-t-1787-2020",
         "bj-carbon-report-2026-7-1"
+      ],
+      "aliases": [
+        "服务业碳排放核算标准",
+        "二氧化碳排放核算和报告要求服务业"
       ]
     },
     {
@@ -5457,6 +5479,10 @@
       "related": [
         "db11-t-1785-2020",
         "bj-carbon-report-2026-7-1"
+      ],
+      "aliases": [
+        "其他行业碳排放核算标准",
+        "二氧化碳排放核算和报告要求其他行业"
       ]
     },
     {
@@ -5470,7 +5496,11 @@
       "basis": "北京绿色交易所碳排放权交易收费标准，落款 2025-12-17；第六条明确自发布之日起施行。原件为无文字层扫描件，正文据原页转录。",
       "local_document": "北京/北京市碳排放权交易市场收费标准.md",
       "source_url": "https://images.bjets.com.cn/www/202504/20250430164715977.pdf",
-      "effective_on": "2025-12-17"
+      "effective_on": "2025-12-17",
+      "aliases": [
+        "北京碳交易收费标准",
+        "北京碳排放权交易收费标准"
+      ]
     }
   ],
   "originals": {
