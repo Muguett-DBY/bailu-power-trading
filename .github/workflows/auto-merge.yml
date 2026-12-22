@@ -72,6 +72,5 @@ jobs:
             const {data: result} = await pulls.merge({...params, sha, merge_method: 'merge'})
             if (!result.merged) return core.setFailed(result.message)
             core.notice('Merged PR #' + pull_number + ' at ' + result.sha)
-            // A GITHUB_TOKEN merge does not trigger push CI. The existing mirror
-            // listens for successful main verifications, including dispatches.
+            // Bot merges need an explicit main verification, which calls the mirror.
             await actions.createWorkflowDispatch({...repo, workflow_id: 'verify.yml', ref: 'main'})
