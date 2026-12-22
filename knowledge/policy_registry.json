@@ -5338,6 +5338,139 @@
         "山西绿色电力交易专章",
         "山西绿电交易专章"
       ]
+    },
+    {
+      "id": "bj-carbon-report-2026-7-1",
+      "title": "北京市碳排放单位二氧化碳排放核算和报告要求",
+      "province": "北京",
+      "category": "碳排放核算",
+      "issuer": "北京市生态环境局",
+      "issued_on": "2026-03-18",
+      "checked_on": "2026-12-22",
+      "basis": "京环发〔2026〕7号附件1。通知成文日期 2026-03-18，首都之窗 2026-03-19 发布；通知未另列施行日期。",
+      "local_document": "北京/京环发〔2026〕7号附件1-北京市碳排放单位二氧化碳排放核算和报告要求.md",
+      "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260324_4564693.html",
+      "number": "京环发〔2026〕7号",
+      "published_on": "2026-03-19",
+      "attachment_no": 1,
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439205726335.docx",
+      "related": [
+        "bj-carbon-verification-2026-7-2",
+        "bj-carbon-quota-2026-7-3",
+        "bj-carbon-inclusion-2026-7-5"
+      ]
+    },
+    {
+      "id": "bj-carbon-verification-2026-7-2",
+      "title": "北京市碳排放单位二氧化碳排放核查要求",
+      "province": "北京",
+      "category": "碳排放核查",
+      "issuer": "北京市生态环境局",
+      "issued_on": "2026-03-18",
+      "checked_on": "2026-12-22",
+      "basis": "京环发〔2026〕7号附件2。通知成文日期 2026-03-18，首都之窗 2026-03-19 发布；通知未另列施行日期。",
+      "local_document": "北京/京环发〔2026〕7号附件2-北京市碳排放单位二氧化碳排放核查要求.md",
+      "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260324_4564693.html",
+      "number": "京环发〔2026〕7号",
+      "published_on": "2026-03-19",
+      "attachment_no": 2,
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439205942039.docx",
+      "related": [
+        "bj-carbon-report-2026-7-1",
+        "bj-carbon-quota-2026-7-3",
+        "bj-carbon-inclusion-2026-7-5"
+      ]
+    },
+    {
+      "id": "bj-carbon-quota-2026-7-3",
+      "title": "北京市重点碳排放单位配额核定方案",
+      "province": "北京",
+      "category": "碳排放配额",
+      "issuer": "北京市生态环境局",
+      "issued_on": "2026-03-18",
+      "checked_on": "2026-12-22",
+      "basis": "京环发〔2026〕7号附件3。通知成文日期 2026-03-18，首都之窗 2026-03-19 发布；通知未另列施行日期。",
+      "local_document": "北京/京环发〔2026〕7号附件3-北京市重点碳排放单位配额核定方案.md",
+      "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260324_4564693.html",
+      "number": "京环发〔2026〕7号",
+      "published_on": "2026-03-19",
+      "attachment_no": 3,
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439206073730.docx",
+      "related": [
+        "bj-carbon-report-2026-7-1",
+        "bj-carbon-verification-2026-7-2",
+        "bj-carbon-inclusion-2026-7-5"
+      ]
+    },
+    {
+      "id": "bj-carbon-inclusion-2026-7-5",
+      "title": "北京市碳普惠一类项目管理要求",
+      "province": "北京",
+      "category": "碳普惠",
+      "issuer": "北京市生态环境局",
+      "issued_on": "2026-03-18",
+      "checked_on": "2026-12-22",
+      "basis": "京环发〔2026〕7号附件5。通知成文日期 2026-03-18，首都之窗 2026-03-19 发布；通知未另列施行日期。",
+      "local_document": "北京/京环发〔2026〕7号附件5-北京市碳普惠一类项目管理要求.md",
+      "source_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260324_4564693.html",
+      "number": "京环发〔2026〕7号",
+      "published_on": "2026-03-19",
+      "attachment_no": 5,
+      "evidence_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439206524682.docx",
+      "related": [
+        "bj-carbon-report-2026-7-1",
+        "bj-carbon-verification-2026-7-2",
+        "bj-carbon-quota-2026-7-3"
+      ]
+    },
+    {
+      "id": "db11-t-1785-2020",
+      "title": "二氧化碳排放核算和报告要求 服务业",
+      "province": "北京",
+      "category": "碳排放核算",
+      "issuer": "北京市市场监督管理局",
+      "issued_on": "2020-12-24",
+      "checked_on": "2026-12-22",
+      "basis": "北京市地方标准（推荐性，现行），2020-12-24 发布，2021-01-01 实施；北京市市场监督管理局发布，北京市生态环境局归口。",
+      "local_document": "北京/DB11T 1785-2020-二氧化碳排放核算和报告要求 服务业.md",
+      "source_url": "https://sthjj.beijing.gov.cn/bjhrb/index/xxgk69/sthjlyzwg/ydqhbh/10914037/2021010409095014947.pdf",
+      "number": "DB11/T 1785-2020",
+      "effective_on": "2021-01-01",
+      "related": [
+        "db11-t-1787-2020",
+        "bj-carbon-report-2026-7-1"
+      ]
+    },
+    {
+      "id": "db11-t-1787-2020",
+      "title": "二氧化碳排放核算和报告要求 其他行业",
+      "province": "北京",
+      "category": "碳排放核算",
+      "issuer": "北京市市场监督管理局",
+      "issued_on": "2020-12-24",
+      "checked_on": "2026-12-22",
+      "basis": "北京市地方标准（推荐性，现行），2020-12-24 发布，2021-01-01 实施；北京市市场监督管理局发布，北京市生态环境局归口。",
+      "local_document": "北京/DB11T 1787-2020-二氧化碳排放核算和报告要求 其他行业.md",
+      "source_url": "https://sthjj.beijing.gov.cn/bjhrb/index/xxgk69/sthjlyzwg/ydqhbh/10914037/2021010409095061217.pdf",
+      "number": "DB11/T 1787-2020",
+      "effective_on": "2021-01-01",
+      "related": [
+        "db11-t-1785-2020",
+        "bj-carbon-report-2026-7-1"
+      ]
+    },
+    {
+      "id": "bj-carbon-trading-fee-2025",
+      "title": "北京市碳排放权交易市场收费标准",
+      "province": "北京",
+      "category": "交易收费",
+      "issuer": "北京绿色交易所有限公司",
+      "issued_on": "2025-12-17",
+      "checked_on": "2026-12-22",
+      "basis": "北京绿色交易所碳排放权交易收费标准，落款 2025-12-17；第六条明确自发布之日起施行。原件为无文字层扫描件，正文据原页转录。",
+      "local_document": "北京/北京市碳排放权交易市场收费标准.md",
+      "source_url": "https://images.bjets.com.cn/www/202504/20250430164715977.pdf",
+      "effective_on": "2025-12-17"
     }
   ],
   "originals": {
