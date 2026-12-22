@@ -23,6 +23,7 @@
 | 检查 Bailu 的版本、查看更新记录或执行升级 | `framework-maintenance` |
 | 工作中遇到框架错误、结果算错、流程失败，或用户要求修复并提交 PR | [`framework-repair`](skills/power-trading/framework-repair/SKILL.md) |
 | 查生效规则、文号或条款，或判断给定政策是否适用 | `policy-lookup` |
+| 问北京碳市场：市场化购电碳排放因子、配额核定、核查、碳普惠或交易收费 | `beijing-carbon` |
 | 检查或更新 ECNote 快照，补回缺失正文，核对站点篇数 | [`ecnote-sync`](skills/power-trading/ecnote-sync/SKILL.md) |
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
 | 问概念、机制或通用公式 | `concept-explainer` |
