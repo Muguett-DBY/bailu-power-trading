@@ -9,7 +9,7 @@
 - 用宿主的文件、搜索与提问工具。运算用 `Decimal` 或表格公式，统一单位，按市场规则舍入，保留公式和数据位置。
 - 按交易日核对发布机关原文、适用范围和条款。ECNote 的日期和状态仅是收录记录。行情用本地文件或公开只读来源，记录可用时间。
 - 引用 ECNote 前按 `ecnote-sync` 检查快照。新增或变更同步到项目的 `.bailu/ecnote/`。站点不可达时注明快照日期，把现行版本列为待核。
-- 在项目内工作，保留原件和台账旧行，交付用新路径，Python 依赖用项目级 uv。回答先给结论和出处，再列缺项。
+- 在项目内工作，保留原件和台账旧行，交付用新路径，Python 依赖用项目级 uv。回答先给结论和出处，再列缺项；政策、口径类回答须附官方发布页链接和附件直链。
 
 交易表在项目根目录用 `uv run --project "<框架>/analysis" --locked python "<框架>/analysis/desk.py" <任务> "输入.xlsx" --out "新底稿.xlsx"` 处理。工具会检查表头和口径。只需看表名和首行时，在同一环境运行 `"<框架>/office/read_file.py" "输入.xlsx" --limit 2`。`openpyxl` 随项目环境安装。
 
@@ -23,6 +23,7 @@
 | 检查 Bailu 的版本、查看更新记录或执行升级 | `framework-maintenance` |
 | 工作中遇到框架错误、结果算错、流程失败，或用户要求修复并提交 PR | [`framework-repair`](skills/power-trading/framework-repair/SKILL.md) |
 | 查生效规则、文号或条款，或判断给定政策是否适用 | `policy-lookup` |
+| 问北京碳市场：市场化购电碳排放因子、配额核定、核查、碳普惠或交易收费 | `beijing-carbon` |
 | 检查或更新 ECNote 快照，补回缺失正文，核对站点篇数 | [`ecnote-sync`](skills/power-trading/ecnote-sync/SKILL.md) |
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
 | 问概念、机制或通用公式 | `concept-explainer` |
