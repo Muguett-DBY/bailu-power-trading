@@ -510,7 +510,7 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), latest)
         record = json.loads(self.manifest.read_bytes())
         self.assertEqual(record["skillGroups"], ["office"])
-        self.assertEqual(record["skills"], {".agents/skills": ["handout"], ".codebuddy/skills": ["handout"]})
+        self.assertEqual(record["skills"], {".agents/skills": ["handout"], ".workbuddy/skills": ["handout"]})
         self.assertFalse(ordinary.exists())
         self.assertEqual(self.skill.read_bytes(), b"my edited skill\n")
         self.run_update(hosts=("claude-code",))
