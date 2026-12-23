@@ -14,6 +14,7 @@ REFERENCES = re.compile(r"[《》\[\]#]|附件|附表|附录|文号|原件|原�
 DEFINE = re.compile("什么是|是什么|意思|定义|含义")
 DEFINITION = re.compile("定义|含义|概念|是什么")
 CLASSIFY = re.compile("分类|哪几类|分几类|分为哪|有几种")
+GENERIC_ACTIONS = {"核定", "核算", "计算", "确定", "办理", "执行", "处理", "确认", "判断", "估算", "测算"}
 STOP = re.compile("什么时候|有没有|为什么|怎么回事|怎么|怎样|什么|如何|哪些|哪个|多少|多久|哪里|何时|是否|几个|几点|一下|意思"
                   "|请问|告诉我|帮我|给我|看看|了解|应该|应当|可以|一般|通常|主要|具体|相关|有关|关于|对于|之后|之前|以后|以前|时候"
                   "|都适用|帮忙|都是什么|什么情况|我们|你们|他们|它们|这个|那个|这些|那些|一样|内容|还是|或者|以及|就是|属于|需要|要求|解释|介绍|说明|查询|查看|一个")
@@ -124,6 +125,9 @@ def suggest(sections, requests, region, limit, day=""):
                 if required and not required.issubset(YEAR_OR_VALUE.findall(text)):
                     continue
             if len(hits[i]) * 3 < len(terms) or not any(t in lead for t in hits[i]):
+                continue
+            # A shared verb alone cannot identify the subject of the rule.
+            if all(t in GENERIC_ACTIONS for t in hits[i]):
                 continue
             in_title = sum(t in name for t in hits[i])
             if place:

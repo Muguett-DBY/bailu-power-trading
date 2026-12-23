@@ -65,8 +65,12 @@ def inside(project: Path, target: Path) -> Path:
 def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: dict) -> tuple[list[Path], list[str]]:
     """Use portable skills and add project-local adapters only for active hosts."""
     selected = set(hosts)
-    requested = [inside(project, project / folder).resolve()
-                 for folder in [*installed_skills(earlier), *earlier.get("skillFolders", []), *given]]
+    previous = [*installed_skills(earlier), *earlier.get("skillFolders", [])]
+    # Older releases recorded only paths and used .codebuddy for WorkBuddy.
+    # Keep that path in the plan so its managed files and local edits survive.
+    if "hostLayout" not in earlier and NATIVE_SKILLS["codebuddy"] in previous and "codebuddy" not in selected:
+        selected.add("workbuddy")
+    requested = [inside(project, project / folder).resolve() for folder in dict.fromkeys([*previous, *given])]
     for host, folder in NATIVE_SKILLS.items():
         native = project / folder
         if native.parent.is_dir() or native.resolve() in requested:
@@ -122,13 +126,16 @@ def check_backup_entries(directory: str, names: list[str]) -> tuple:
 
 
 def rule_text(name: str, framework: str) -> str:
-    if name == "AGENTS.md":
-        return (f"# 电力交易框架\n\n本项目装有 Bailu 电力交易框架。\n\n"
-                f"- 先读 `{framework}/AGENTS.md`，按其中的规则和任务入口工作。\n")
+    citation = ("- 电力交易、碳排放和碳市场答复（含计算和追问）逐项附相关政策的官方发布页链接，"
+                "有附件时附官方附件直链。缺失或未核实的依据标「待核」，不编造链接。\n")
     if name in ("CLAUDE.md", "GEMINI.md"):
-        return "@AGENTS.md\n" if framework == "." else f"@AGENTS.md\n@{framework}/AGENTS.md\n"
+        imports = "@AGENTS.md\n" if framework == "." else f"@AGENTS.md\n@{framework}/AGENTS.md\n"
+        return imports + "\n" + citation
     where = "AGENTS.md" if framework == "." else f"{framework}/AGENTS.md"
-    return f"- 先读 `{where}`，按其中的规则和任务入口工作。\n"
+    pointer = f"- 先读 `{where}`，按其中的规则和任务入口工作。\n"
+    if name == "AGENTS.md":
+        pointer = "# 电力交易框架\n\n本项目装有 Bailu 电力交易框架。\n\n" + pointer
+    return pointer + citation
 
 
 def rules(project: Path, framework: str, hashes: dict, selected: list[str]) -> list:
@@ -230,8 +237,14 @@ def registration_problem(project: Path, source_commit: str) -> str | None:
         return "旧版部署记录还未核对技能及配套文件。"
     folders, required_rules = deployment_plan(project, record.get("skillFolders", []), [], record)
     for name in required_rules:
-        if not (project / name).is_file():
+        target = project / name
+        if not target.is_file():
             return f"缺少项目规则：{name}"
+        previous = record.get("hashes", {}).get(name)
+        if previous and not (name == "AGENTS.md" and FRAMEWORK == project):
+            expected = hashlib.sha256(rule_text(name, record["framework"]).encode()).hexdigest()
+            if previous != expected and digest_of(target) == previous:
+                return f"项目规则尚未更新：{name}"
     if not record.get("skillsEnabled", True):
         return None
     stock = [(skill.name, skill_files(skill)) for skill in skills_of(selected_groups([], record))]
@@ -488,7 +501,7 @@ def deploy(project: Path, requested: list[str], with_skills: bool, force: bool, 
             written += [framework + "/.bailu", MANIFEST]
             print(f"注意：{project} 里已经有 {len(others)} 项别的东西，不会改动它们。部署只写入：" + "、".join(written))
     manifest = {"deployment": "agent-framework", "deploymentSchema": DEPLOYMENT_SCHEMA,
-                "framework": framework, "updateReport": 1, "skillsEnabled": with_skills,
+                "framework": framework, "updateReport": 1, "hostLayout": 2, "skillsEnabled": with_skills,
                 "skillGroups": selected_groups(list(groups), earlier), "skills": installed_skills(earlier),
                 "skillFolders": [folder.relative_to(project).as_posix() for folder in skills],
                 "skillHashes": earlier.get("skillHashes", {}), "skillFiles": earlier.get("skillFiles", {}),

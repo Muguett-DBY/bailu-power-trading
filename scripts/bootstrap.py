@@ -758,6 +758,13 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
         names = {entry.parent.name for entry in (preview / "skills").glob("*/*/SKILL.md")}
         files.extend(project_path(project, directory) / name for directory in plan["skills"] for name in sorted(names))
     relative = [path.relative_to(project) for path in dict.fromkeys(files)]
+    # An empty .workbuddy or .claude activates an adapter on the next run.
+    # Track only missing parents so rollback preserves existing host directories.
+    new_parents = set()
+    for parent in {project / name.parent for name in relative}:
+        while parent != project and not parent.exists():
+            new_parents.add(parent)
+            parent = parent.parent
     backup = project_path(source, ".bailu/update-backups/" + uuid4().hex[:12])
     snapshots = {name: (stage / "retired-tools" if name in legacy_binaries else backup / "before") / name
                  for name in relative}
@@ -795,6 +802,12 @@ def apply_update(project: Path, source: Path, tip: str, current: str, directorie
                 rollback_errors.append(f"源码：{rollback_error}")
         for name, saved in snapshots.items():
             restore_snapshot(project / name, saved, backup / "failed" / name, rollback_errors)
+        for parent in sorted(new_parents, key=lambda path: len(path.parts), reverse=True):
+            try:
+                if parent.is_dir() and parent.resolve() == parent and not any(parent.iterdir()):
+                    parent.rmdir()
+            except (OSError, RuntimeError) as cleanup_error:
+                rollback_errors.append(f"`{parent.as_posix()}`：{cleanup_error}")
         reason = update_failure_reason(error)
         if rollback_errors:
             details = "\n".join(rollback_errors)

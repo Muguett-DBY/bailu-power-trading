@@ -59,7 +59,9 @@ flowchart LR
 
 ## Update and verify
 
-Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v0.8.9 → v1.0.0** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md) · [Gitee mirror runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+Ask your agent to **update the framework** in the deployed project. This single request covers older installations in the same directory. The agent validates and applies the candidate, then reports a transition such as **v1.0.0 → v1.0.1** with the corresponding commits, mirror, and changes. The updater saves `.bailu/update-last.md` in the project and preserves project knowledge, rules, skill edits, and memory. [Changelog](CHANGELOG.md) · [Gitee mirror runs](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+
+WorkBuddy upgrades add the selected skills under `.workbuddy/skills/` while retaining the previous directory. The project instructions now require official notices and relevant attachments in follow-up answers, too. Use `scripts/lookup.py --format citations` for references and `scripts/cite.py` to [check a draft for missing policy links](docs/agent-reference.md#核对答复里的政策链接).
 
 If the installed updater is missing or predates v0.8.2, the agent starts with the current bootstrap from GitHub or Gitee. It also uses the current bootstrap to finish the request if an old updater exits without a current report or a matching deployment commit. The host needs workspace and official update access, Git, and Python. [Agent update steps](skills/power-trading/framework-maintenance/SKILL.md)
 

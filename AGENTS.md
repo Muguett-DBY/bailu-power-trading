@@ -9,7 +9,13 @@
 - 用宿主的文件、搜索与提问工具。运算用 `Decimal` 或表格公式，统一单位，按市场规则舍入，保留公式和数据位置。
 - 按交易日核对发布机关原文、适用范围和条款。ECNote 的日期和状态仅是收录记录。行情用本地文件或公开只读来源，记录可用时间。
 - 引用 ECNote 前按 `ecnote-sync` 检查快照。新增或变更同步到项目的 `.bailu/ecnote/`。站点不可达时注明快照日期，把现行版本列为待核。
-- 在项目内工作，保留原件和台账旧行，交付用新路径，Python 依赖用项目级 uv。回答先给结论和出处，再列缺项；政策、口径类回答须附官方发布页链接和附件直链。
+- 在项目内工作，保留原件和台账旧行，交付用新路径，Python 依赖用项目级 uv。
+
+## 电力与碳问题的答复
+
+首问、计算、改数字和追问都要在**本轮答复**给出相关政策链接。先给结论，再逐项写明适用地区、年度、文件名和条款，附可点击的官方发布页；依据在附件时同时附对应原件直链。多问可共用一个发布页，每个附件分别标明用途。只凭项目数据做的假设试算标出数据位置和假设。
+
+查证时用 `python scripts/lookup.py 检索词 --limit 3`，按原文核对后复制「可引用」行。发送前对照每个结论检查链接，不能只报文号、引用上一轮或把出处留在工具日志。多个已确认的核验登记编号可一次用 `python scripts/cite.py 编号1 编号2` 取齐。只有快照、内规或未核实的链接时标明具体缺项和「待核」，不要猜网址。
 
 交易表在项目根目录用 `uv run --project "<框架>/analysis" --locked python "<框架>/analysis/desk.py" <任务> "输入.xlsx" --out "新底稿.xlsx"` 处理。工具会检查表头和口径。只需看表名和首行时，在同一环境运行 `"<框架>/office/read_file.py" "输入.xlsx" --limit 2`。`openpyxl` 随项目环境安装。
 
@@ -22,8 +28,8 @@
 | 问框架能做什么、怎么开始、应准备哪些资料，或怎样配置项目 | [`framework-help`](skills/power-trading/framework-help/SKILL.md) |
 | 检查 Bailu 的版本、查看更新记录或执行升级 | `framework-maintenance` |
 | 工作中遇到框架错误、结果算错、流程失败，或用户要求修复并提交 PR | [`framework-repair`](skills/power-trading/framework-repair/SKILL.md) |
-| 查生效规则、文号或条款，或判断给定政策是否适用 | `policy-lookup` |
-| 问北京碳市场：市场化购电碳排放因子、配额核定、核查、碳普惠或交易收费 | `beijing-carbon` |
+| 北京市场的购电排放因子、绿电抵碳、配额核定、核查、碳普惠或交易收费，含沿用前文的追问 | `beijing-carbon` |
+| 查电力或其他碳市场的生效规则、文号、条款、政策适用性，或补查依据 | `policy-lookup` |
 | 检查或更新 ECNote 快照，补回缺失正文，核对站点篇数 | [`ecnote-sync`](skills/power-trading/ecnote-sync/SKILL.md) |
 | 把资料纳入项目知识库，或浏览已导入资料 | `project-knowledge` |
 | 问概念、机制或通用公式 | `concept-explainer` |

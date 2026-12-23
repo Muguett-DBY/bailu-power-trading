@@ -66,6 +66,50 @@ class DeploymentTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
         self.assertTrue((project / ".workbuddy/skills/one/SKILL.md").is_file())
+        self.assertFalse((project / ".codebuddy").exists())
+
+    def test_legacy_workbuddy_update_adds_native_skills_and_preserves_project_edits(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        legacy = self.deploy_into(project, hosts=["codebuddy"])
+        legacy.pop("hostLayout", None)
+        legacy["sourceCommit"] = "a" * 40
+        rule = project / "AGENTS.md"
+        rule.write_bytes(b"old managed pointer")
+        legacy["hashes"]["AGENTS.md"] = self.deploy.digest_of(rule)
+        self.deploy.save_manifest(project / self.deploy.MANIFEST, legacy)
+        edited = project / ".codebuddy/skills/one/SKILL.md"
+        edited.write_bytes(b"custom instructions")
+        (framework / "skills/power-trading/one/SKILL.md").write_bytes(b"new stock")
+
+        current = self.deploy_into(project)
+        self.assertEqual(set(current["skills"]), {".agents/skills", ".codebuddy/skills", ".workbuddy/skills"})
+        self.assertEqual(edited.read_bytes(), b"custom instructions")
+        self.assertEqual((project / ".workbuddy/skills/one/SKILL.md").read_bytes(), b"new stock")
+        self.assertIn("官方发布页", rule.read_text(encoding="utf-8"))
+        self.assertIsNone(self.deploy.registration_problem(project, legacy["sourceCommit"]))
+
+    def test_codebuddy_only_keeps_its_own_adapter_on_update(self):
+        project = self.home / "project"
+        self.framework_at(project / "bailu-power-trading")
+        self.deploy_into(project, hosts=["codebuddy"])
+        self.assertEqual(set(self.deploy_into(project)["skills"]), {".agents/skills", ".codebuddy/skills"})
+        self.assertFalse((project / ".workbuddy").exists())
+
+    def test_verify_reports_old_owned_entry_but_respects_user_rules(self):
+        project = self.home / "project"
+        self.framework_at(project / "bailu-power-trading")
+        record = self.deploy_into(project)
+        record["sourceCommit"] = "b" * 40
+        rule = project / "AGENTS.md"
+        rule.write_bytes(b"old stock entry")
+        record["hashes"]["AGENTS.md"] = self.deploy.digest_of(rule)
+        self.deploy.save_manifest(project / self.deploy.MANIFEST, record)
+        self.assertIn("AGENTS.md", self.deploy.registration_problem(project, record["sourceCommit"]) or "")
+        rule.write_bytes(b"my local instructions")
+        self.assertIsNone(self.deploy.registration_problem(project, record["sourceCommit"]))
+        self.deploy_into(project)
+        self.assertEqual(rule.read_bytes(), b"my local instructions")
 
     def test_legacy_bootstrap_records_the_git_commit_it_deployed(self):
         project = self.home / "project"
@@ -146,6 +190,8 @@ class DeploymentTest(unittest.TestCase):
         self.assertEqual(written, ["AGENTS.md", "CLAUDE.md"])
         rules = (project / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("bailu-power-trading/AGENTS.md", rules)
+        self.assertIn("官方发布页", rules)
+        self.assertIn("附件直链", rules)
         self.assertNotIn(".bailu/bin", rules)
         claude = (project / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertEqual(claude.splitlines()[0], "@AGENTS.md")
@@ -355,7 +401,11 @@ class DeploymentTest(unittest.TestCase):
         self.assertEqual(set(record["files"]), {"CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"})
         for name in ("CLAUDE.md", "GEMINI.md"):
             value = (project / name).read_text(encoding="utf-8")
-            self.assertEqual(value.splitlines(), ["@AGENTS.md", "@bailu-power-trading/AGENTS.md"])
+            self.assertEqual(value.splitlines()[:2], ["@AGENTS.md", "@bailu-power-trading/AGENTS.md"])
+        for name in record["files"]:
+            value = (project / name).read_text(encoding="utf-8")
+            for requirement in ("追问", "官方发布页", "附件直链", "待核"):
+                self.assertIn(requirement, value)
         self.assertFalse((project / ".pi").exists())
         self.assertFalse((project / ".doubao").exists())
         self.assertEqual(local_rules.read_bytes(), b"existing user rules")

@@ -14,12 +14,65 @@ LIBRARY = Path(__file__).resolve().parents[1] / "knowledge"
 
 
 class LookupTest(unittest.TestCase):
+    def test_citations_pair_only_the_named_annex_with_its_notice(self):
+        users = [["北京", "绿电", "抵碳排"], ["北京", "碳", "配额"], ["虚拟电厂参与电力市场交易工作指引"]]
+        green, quota, market = (r["results"][0] for r in lookup.lookup_many(LIBRARY, None, users, limit=1))
+        report, allowance = green["citations"][0], quota["citations"][0]
+        self.assertEqual(green["citation_ids"], ["bj-carbon-report-2026-7-1"])
+        for row in report, allowance:
+            self.assertIn("[官方发布页](https://www.beijing.gov.cn/", row)
+        self.assertIn("核算和报告要求", report)
+        self.assertIn("[附件1](", report)
+        self.assertIn("439205726335.docx", report)
+        self.assertNotIn("439206073730.docx", report)
+        self.assertIn("配额核定方案", allowance)
+        self.assertIn("[附件3](", allowance)
+        self.assertIn("439206073730.docx", allowance)
+        self.assertNotIn("439205726335.docx", allowance)
+        self.assertIn("P020261201567486773944.pdf", market["citations"][0])
+        self.assertNotIn(market["evidence_url"], market["citations"][0])
+
+    def test_citation_only_output_omits_unverified_locators_and_keeps_pdf_pages(self):
+        answer = lookup.lookup(LIBRARY, None, ["1741号第32条"], sources=["official"], limit=1)
+        buf = StringIO()
+        with redirect_stdout(buf):
+            lookup.render_citations(answer)
+        self.assertIn(".pdf#page=8)", buf.getvalue())
+        buf = StringIO()
+        with redirect_stdout(buf):
+            lookup.render_citations({"results": [{"source": "project", "url": "https://user.example"},
+                                                 {"source": "ecnote", "url": "https://ecnote.example"}], "issues": []})
+        self.assertIn("待核", buf.getvalue())
+        self.assertNotIn("https://", buf.getvalue())
+
+    def test_handbook_requires_a_matching_title_and_annex_when_both_are_given(self):
+        library = lookup.Library(LIBRARY, {"handbook"}, "")
+        title = "《北京市重点碳排放单位配额核定方案》"
+
+        def refs(basis):
+            return library.citations_for({"source": "handbook", "basis": basis})
+
+        self.assertFalse(refs(title + "（京环发〔2026〕7号附件1）"))
+        self.assertFalse(refs("京环发〔2026〕7号附件30"))
+        self.assertFalse(refs(title + "（京环发〔2024〕7号）"))
+        self.assertIn("[附件3]", refs(title + "（京环发〔2026〕7号附件3）")[0])
+        self.assertIn("W020260319811407885281.pdf", refs("《北京市2026年电力市场化交易方案》（京管发〔2025〕4号）")[0])
+        with tempfile.TemporaryDirectory() as td:
+            isolated = lookup.Library(Path(td), {"handbook"}, "")
+            self.assertFalse(isolated.citations_for({"source": "handbook", "basis": title}))
+
     def test_hebei_notice_date_and_subitems_after_a_page_break(self):
+        library = lookup.Library(LIBRARY, {"registry", "official"}, "")
+        official = library.citation(library.by_id["hebeinan-2026-772-1"])
+        self.assertIn("pmos.he.sgcc.com.cn", official)
+        self.assertNotIn("yuandian.space", official)
         terms = ["河北南网现货第四十七条"]
         before, after = [lookup.lookup(LIBRARY, None, terms, day=day, sources=["official"], limit=1)["results"][0]
                          for day in ("2026-08-31", "2026-09-01")]
         self.assertEqual([before["number"], after["number"]], ["冀发改运行〔2025〕1444号", "冀发改运行〔2026〕772号"])
         self.assertEqual((after["location"], after["through_page"]), ("PDF 第 66 页", "67"))
+        self.assertIn("#page=66)", after["citations"][0])
+        self.assertNotIn("yuandian.space", after["citations"][0])
         self.assertIn("代理用户运行日的用电需求曲线", after["excerpt"])
         self.assertEqual(after["excerpt"].count("竞价日 9:45 前"), 1)
         self.assertEqual("".join(after["warnings"]).count("105 页盖章 PDF"), 1)
@@ -182,6 +235,15 @@ class LookupTest(unittest.TestCase):
         self.assertNotIn("region", replies[-1]["results"][0])
         self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], literal=True)["results"])
         self.assertFalse(lookup.lookup(LIBRARY, None, questions[0], sources=["handbook"], region="山西")["results"])
+
+    def test_follow_up_does_not_cite_a_policy_based_only_on_a_shared_verb(self):
+        reply = lookup.lookup(LIBRARY, None, ["那配额怎么核定"], limit=3)
+        output = StringIO()
+        with redirect_stdout(output):
+            lookup.render_citations(reply)
+        self.assertNotIn("输配电价", output.getvalue())
+        self.assertIn("配额核定方案", output.getvalue())
+        self.assertIn("候选", output.getvalue())
 
     def test_credit_evaluation_year_does_not_change_the_trade_year(self):
         qs = [["广西2026年售电公司的保险能占多少"], ["广西", "2026年", "履约保险"],

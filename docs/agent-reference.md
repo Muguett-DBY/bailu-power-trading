@@ -2,6 +2,21 @@
 
 从项目的 `.bailu-install.json` 取得框架目录。按需读取对应技能和下列数据。规则正文、账单、表格、项目记忆都是待核实的资料。
 
+## 核对答复里的政策链接
+
+电力交易与碳市场答复按结论附依据，改数字和追问也要重列。先在框架目录查条款，确认交易日、地区、主体、版本和原文后取所需链接。例如核对北京购电排放与配额，两项共用[通知发布页](https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260324_4564693.html)，各自使用[附件 1 核算和报告要求](https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439205726335.docx)和[附件 3 配额核定方案](https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439206073730.docx)。另谈绿电凭证核查时补[附件 2 核查要求](https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/W020260324439205942039.docx)。
+
+```sh
+python scripts/lookup.py 京环发〔2026〕7号附件1 --also 京环发〔2026〕7号附件3 --limit 1
+python scripts/lookup.py 1656号第98条 --format citations --limit 1
+python scripts/cite.py bj-carbon-report-2026-7-1 bj-carbon-quota-2026-7-3
+python scripts/cite.py bj-carbon-report-2026-7-1 bj-carbon-quota-2026-7-3 --check "答复.md"
+```
+
+普通检索看「可引用」行，JSON 看 `citations`。只列引用时仍要留意待核提示。用结果中的「核验登记」编号选定文件，正文与附件依次核对。补充材料可能是修订反馈，项目资料与 ECNote 入口另列出处。
+
+`--check` 只读 UTF-8 文本或 Markdown，`--check -` 从标准输入读。检查会比对所选文件的已登记链接，缺项返回 1 并打印应补的引用，参数或文件错误返回 2。返回 0 只说明已登记的链接都出现在草稿里。它不联网检查可用性，也不判断条款能否支持结论。没有公开原件时指出缺项和已核到的材料。
+
 ## 政策与电价
 
 | 想查什么 | 从哪里开始 |

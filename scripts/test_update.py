@@ -588,6 +588,13 @@ class UpdateTest(unittest.TestCase):
         self.assertFalse(self.binary.exists())
 
     def test_failed_apply_restores_version_and_deployment(self):
+        # Empty host directories opt the next update into that adapter.
+        # Keep an existing one but undo the new ones if deployment fails.
+        (self.project / ".claude").mkdir()
+        private = {".bailu-memory/choice.json": b'{"name":"project"}',
+                   ".bailu-knowledge/record/original.md": b"project policy"}
+        for name, data in private.items():
+            self.write(self.project / name, data)
         legacy = ".pi/extensions/bailu-ask-user.ts"
         extension = self.project / legacy
         self.write(extension, b"previous extension")
@@ -613,6 +620,7 @@ class UpdateTest(unittest.TestCase):
             self.write(project / "CLAUDE.md", b"new rule")
             self.write(project / ".github/copilot-instructions.md", b"new copilot rule")
             self.write(project / ".claude/skills/new-policy/SKILL.md", b"failed skill install")
+            self.write(project / ".workbuddy/skills/new-policy/SKILL.md", b"partial deployment")
             raise SystemExit("policy check failed")
 
         original_rename = Path.rename
@@ -625,7 +633,7 @@ class UpdateTest(unittest.TestCase):
         with (patch.object(bootstrap, "deploy_and_check", side_effect=deploy),
               patch.object(Path, "rename", guarded_rename),
               self.assertRaisesRegex(SystemExit, "policy check failed")):
-            self.run_update(hosts=("claude-code", "copilot"), groups=("power-trading",))
+            self.run_update(hosts=("claude-code", "copilot", "workbuddy"), groups=("power-trading",))
         self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
         self.assertEqual(self.manifest.read_bytes(), self.old_manifest)
         self.assertEqual(self.binary.read_bytes(), b"previous binary")
@@ -633,8 +641,12 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(retired.read_bytes(), b"old bundle only\n")
         self.assertEqual(extension.read_bytes(), b"previous extension")
         self.assertFalse((self.project / "CLAUDE.md").exists())
-        self.assertFalse((self.project / ".github/copilot-instructions.md").exists())
-        self.assertFalse((self.project / ".claude/skills/new-policy/SKILL.md").exists())
+        for name, data in private.items():
+            self.assertEqual((self.project / name).read_bytes(), data)
+        self.assertFalse((self.project / ".workbuddy").exists())
+        self.assertFalse((self.project / ".github").exists())
+        self.assertTrue((self.project / ".claude").is_dir())
+        self.assertFalse((self.project / ".claude/skills").exists())
         self.assertFalse((self.checkout / ".bailu/update-lock").exists())
         backups = list((self.checkout / ".bailu/update-backups").glob("*/failed/CLAUDE.md"))
         self.assertEqual([file.read_bytes() for file in backups], [b"new rule"])

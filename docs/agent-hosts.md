@@ -12,6 +12,10 @@ python bootstrap.py --project <项目目录> --host workbuddy --host claude-code
 
 在已部署的项目里说「更新框架」，Agent 按 `framework-maintenance` 在原目录完成升级。对未自动发现项目技能的宿主，Agent 可以读取框架的 `AGENTS.md` 或官方升级说明。较早安装缺少更新入口时，由 Agent 从官方镜像获取新版更新器并核对结果。 [升级说明](../README.md#已部署项目升级) · [Agent 更新步骤](../skills/power-trading/framework-maintenance/SKILL.md)
 
+旧版 WorkBuddy 把技能装在 `.codebuddy/skills/`。更新时会保留原目录和本地修改，按原技能组补齐 `.workbuddy/skills/`。旧记录只保存目录，无法区分两个宿主。如果老项目只用 CodeBuddy，首次升级时可指定 `--host codebuddy`。新装的 CodeBuddy 项目会沿用自己的目录。
+
+框架写入的项目规则直接要求电力交易和碳相关答复附官方发布页，有附件时附直链，追问也一样。升级会保留自定义规则。如果你维护自己的入口，请让宿主先读框架目录的 `AGENTS.md`。已有会话仍在使用旧规则时，重新加载项目或新建会话。
+
 | 宿主 | `--host` | 项目入口 | 官方文档 |
 | --- | --- | --- | --- |
 | Codex | `codex` | `.agents/skills/`，`AGENTS.md` | [技能](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [规则](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |

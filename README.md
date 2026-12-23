@@ -84,7 +84,9 @@ flowchart LR
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v0.8.9 → v1.0.0** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v1.0.0 → v1.0.1** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+
+旧版 WorkBuddy 会补齐 `.workbuddy/skills/`，原目录和本地编辑继续保留。项目知识库、记忆、用户规则和业务底稿留在原处。框架托管的规则随版本更新，自己写过的入口由你管理。升级后可直接追问 **「北京绿电抵多少碳排？那配额怎么核定？」**，核对两次答复是否分别列出核算要求与配额方案的附件。[查看链接与漏项检查方法](docs/agent-reference.md#核对答复里的政策链接)
 
 命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
 

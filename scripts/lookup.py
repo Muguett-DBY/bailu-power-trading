@@ -75,6 +75,8 @@ VALIDITY = re.compile(
 )
 BUSINESS_DAY = re.compile(r"(?:在|截至|截止|到)?(20\d{2})[-年](\d{1,2})[-月](\d{1,2})日?(?:当日|当天|时|的)?")
 SHORT_CITATION = re.compile(r"([一-龥]{2,24})(\d{1,6}号)")
+DIRECT_FILE = re.compile(r"(?:\.(?:pdf|ofd|docx?|xlsx?|wps|zip|png|jpe?g)|/download)$", re.I)
+TITLE_NUMBER = re.compile(r"\[([一-龥]+\[20\d{2}\]\d+号)(?:附件(\d+))?")
 
 
 @dataclass(eq=False)
@@ -587,6 +589,7 @@ class Library:
         records = registry.get("documents", [])
         self.originals = registry.get("originals", {})
         self.records = records
+        self.by_id = {r["id"]: r for r in records}
         self.volumes = [r for r in records if r.get("kind") == "合订目录"]
         self.regions = {r["province"] for r in records}
         self.regions.update(r["market_region"] for r in records if r.get("market_region"))
@@ -619,6 +622,106 @@ class Library:
 
         self.read_archive = read_archive
         self.verified = verified
+
+    @cached_property
+    def citation_catalogue(self):
+        # A registry-only hit can still have an attachment in the official
+        # catalogue. Do not add extra hits or change the search scope.
+        if "official" in self.sources:
+            return self.official
+        path = self.knowledge / "documents" / "catalogue.csv"
+        return {row["文件"]: row for row in coverage.catalogue(path)} if path.is_file() else {}
+
+    def citation(self, row, item=None):
+        """One publishable reference. evidence_url may concern a different rule."""
+        item = item or {}
+        original = self.citation_catalogue.get(row.get("local_document"), {})
+        source = original.get("来源", "")
+        page = row["source_url"]
+        attachment = item.get("attachment_url") or original.get("附件地址")
+        if DIRECT_FILE.search(urlsplit(page).path):
+            # The catalogue may pair the official download with a public
+            # mirror used for transcription. Cite the official download.
+            attachment = page
+            page = source if not DIRECT_FILE.search(urlsplit(source).path) else ""
+        elif DIRECT_FILE.search(urlsplit(source).path):
+            attachment = source
+        if (item.get("source") == "official" and attachment and
+                item["url"].partition("#")[0] == attachment.partition("#")[0]):
+            attachment = item["url"]
+        title = row["title"]
+        if not title.startswith("《"):
+            title = f"《{title}》"
+        if row.get("number"):
+            title += f"（{row['number']}）"
+        links = [f"[官方发布页]({page})" if page else "官方发布页待核"]
+        if attachment:
+            links.append(f"[附件{row.get('attachment_no', '')}]({attachment})")
+        elif row.get("attachment_no"):
+            links.append(f"附件{row['attachment_no']}直链待核")
+        if item.get("continuation_url"):
+            links.append(f"[接页]({item['continuation_url']})")
+        return title + " " + " · ".join(links)
+
+    @cached_property
+    def handbook_references(self):
+        records = self.records
+        path = self.knowledge / "policy_registry.json"
+        if not records and path.is_file():
+            records = json.loads(path.read_text(encoding="utf-8"))["documents"]
+        # The catalogue also contains original notices not yet in the register.
+        known = {r.get("local_document") for r in records}
+        extra = ({"id": path, "local_document": path, "title": r["标题"],
+                  "source_url": r["来源"], "number": r["文号"]}
+                 for path, r in self.citation_catalogue.items() if path not in known)
+        names = defaultdict(list)
+        for row in (*records, *extra):
+            title = fold(row["title"])
+            names[title if title.startswith("《") else f"《{title}》"].append(row)
+            number = fold(row.get("number", ""))
+            if re.search(r"\[20\d{2}\]\d+号$", number):
+                if row.get("attachment_no"):
+                    number += f"附件{row['attachment_no']}"
+                names[number].append(row)
+        return names
+
+    def citations_for(self, item):
+        source = item["source"]
+        if source == "handbook" and item.get("basis"):
+            basis = fold(item["basis"])
+            matches = []
+            for name, rows in self.handbook_references.items():
+                i = basis.find(name)
+                if i < 0:
+                    continue
+                tail = basis[i + len(name):]
+                if name.startswith("《"):
+                    if explicit := TITLE_NUMBER.match(tail):
+                        rows = [r for r in rows if (not r.get("number") or fold(r["number"]) == explicit[1])
+                                and (not explicit[2] or str(r.get("attachment_no")) == explicit[2])]
+                elif tail[:1].isdigit() or tail.startswith("附件"):
+                    continue
+                elif title := re.search(r"(《([^《》]+)》)\[$", basis[:i]):
+                    # An exact title above already checked its number and annex.
+                    # A shorter title may identify one rule in a shared notice.
+                    if title[1] in self.handbook_references:
+                        continue
+                    rows = [r for r in rows if title[2] in fold(r["title"])]
+                if len(rows) == 1:
+                    matches.append((i, rows[0]))
+            found = {}
+            for _, row in sorted(matches, key=lambda pair: pair[0]):
+                found[row["id"]] = row
+            if keys := [key for key, row in found.items() if "checked_on" in row]:
+                item["citation_ids"] = keys
+            return [self.citation(row) for row in found.values()]
+        if source in {"registry", "official", "ecnote"}:
+            key = item["id"] if source == "registry" else item.get("registry_id")
+            if key in self.by_id:
+                return [self.citation(self.by_id[key], item)]
+            if source == "official":
+                return [self.citation({**item, "source_url": item["url"]}, item)]
+        return []
 
     @cached_property
     def revisions(self):
@@ -1137,7 +1240,10 @@ def finish(q, library, limit):
             if row.get("文号"):
                 item["number"] = row["文号"]
             if row.get("附件地址"):
-                item["attachment_url"] = row["附件地址"]
+                if DIRECT_FILE.search(urlsplit(item["url"]).path):
+                    item["transcription_url"] = row["附件地址"]
+                else:
+                    item["attachment_url"] = row["附件地址"]
             if row.get("转录提示"):
                 item["warnings"] = [row["转录提示"]]
             version = library.by_path.get(path)
@@ -1207,6 +1313,8 @@ def finish(q, library, limit):
                     item["evidence_url"] = version["evidence_url"]
                 if day or version.get("kind") == "征求意见稿" or "ecnote_version_review" in info["warnings"]:
                     item["version_status"] = version_status(version, day)
+        if citations := library.citations_for(item):
+            item["citations"] = citations
         selected.append(item)
     if any(item["source"] == "ecnote" for item in selected):
         issues.append("ECNote 仅供定位，引用前检查快照并回查发布机关原文。")
@@ -1239,6 +1347,22 @@ def display_rows(results):
         yield row
 
 
+def render_citations(data):
+    refs = {}
+    for item in display_rows(data["results"]):
+        warning = item.get("version_status") or item.get("status", "")
+        if item.get("match") == "related":
+            warning = "候选依据，需核对问题范围和原文"
+        for citation in item.get("citations", ()):
+            refs.setdefault(citation, warning)
+    if not refs:
+        print("官方依据待核。请补充地区、文号或文件全名，勿将项目资料或快照链接当成发布页。")
+    for citation, warning in refs.items():
+        print(citation + (" · " + warning if warning else ""))
+    for issue in data["issues"]:
+        print(issue)
+
+
 def render(data):
     printed = set()
 
@@ -1268,16 +1392,27 @@ def render(data):
             print(" · ".join(details))
         if item.get("related"):
             print("关联 " + "、".join(item["related"]))
-        if item.get("registry_id"):
-            print("核验登记 " + item["registry_id"])
+        key = item["id"] if item["source"] == "registry" else item.get("registry_id")
+        if ids := ([key] if key else item.get("citation_ids")):
+            print("核验登记 " + " ".join(ids))
+        refs = item.get("citations", ())
+        urls = {url for c in refs for url in re.findall(r"\]\((https?://[^)]+)\)", c)}
         for key in ("excerpt", "basis"):
             if item.get(key):
-                print(item[key])
+                value = item[key]
+                if key == "basis" and refs:
+                    value = re.sub(r"(?:，(?:发布页|官方附件)\s*)?(https?://[^\s，。；）]+)\s*",
+                                   lambda m: "" if m[1] in urls else m[0], value)
+                print(value)
+        for citation in refs:
+            print(("候选依据 " if item.get("match") == "related" else "可引用 ") + citation)
         # Keep distinct page links and annexes, even on the same issuing page.
         ref = item.get("registry_id") or item.get("id") or item.get("path")
+        printed.update((ref, url) for url in urls)
         cite(ref, item.get("url"))
         cite(ref, item.get("official_url"), "发布机关 ")
         cite(ref, item.get("attachment_url"), "原件 ")
+        cite(ref, item.get("transcription_url"), "转录参考（非发布页） ")
         cite(ref, item.get("continuation_url"), "接页 ")
         cite(ref, item.get("evidence_url"), "补充依据 ")
         if item.get("original_path"):
@@ -1308,7 +1443,8 @@ def main():
     parser.add_argument("--literal", action="store_true", help="整句无命中时不提示手册相关主题")
     parser.add_argument("--cache", action="store_true", help="在项目内复用官方资料和 ECNote 的全文检索缓存")
     parser.add_argument("--limit", type=int, default=5)
-    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--format", choices=("text", "json", "citations"), default="text",
+                        help="citations 仅列可引用的官方链接和核验提示")
     args = parser.parse_args()
     try:
         if args.project and not (args.project / ".bailu-install.json").exists():
@@ -1331,7 +1467,10 @@ def main():
             for words, reply in zip(requests, replies):
                 if args.also:
                     print("# " + " ".join(words))
-                render(reply)
+                if args.format == "citations":
+                    render_citations(reply)
+                else:
+                    render(reply)
     except (ValueError, KeyError, OSError) as exc:
         parser.exit(1, f"检索失败：{exc}\n")
 
