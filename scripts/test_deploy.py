@@ -65,7 +65,7 @@ class DeploymentTest(unittest.TestCase):
                                 capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
-        self.assertTrue((project / ".codebuddy/skills/one/SKILL.md").is_file())
+        self.assertTrue((project / ".workbuddy/skills/one/SKILL.md").is_file())
 
     def test_legacy_bootstrap_records_the_git_commit_it_deployed(self):
         project = self.home / "project"
@@ -336,10 +336,10 @@ class DeploymentTest(unittest.TestCase):
     def test_clarification_skill_installs_for_the_projects_agent_directories(self):
         project = self.home / "project"
         self.framework_at(project / "bailu-power-trading", skills=("clarify-request",))
-        for directory in (".codebuddy", ".zcode", ".claude"):
+        for directory in (".workbuddy", ".zcode", ".claude"):
             (project / directory).mkdir()
         record = self.deploy_into(project)
-        self.assertEqual(set(record["skills"]), {".agents/skills", ".codebuddy/skills", ".zcode/skills", ".claude/skills"})
+        self.assertEqual(set(record["skills"]), {".agents/skills", ".workbuddy/skills", ".zcode/skills", ".claude/skills"})
         for directory in record["skills"]:
             self.assertTrue((project / directory / "clarify-request/SKILL.md").is_file())
         self.assertFalse((project / ".pi").exists())
@@ -465,7 +465,7 @@ class DeploymentTest(unittest.TestCase):
         skill = framework / "skills/power-trading/one"
         (skill / "old.txt").write_bytes(b"retired")
         self.deploy_into(project, hosts=["workbuddy"])
-        copies = [project / entry / "one" for entry in (".agents/skills", ".codebuddy/skills")]
+        copies = [project / entry / "one" for entry in (".agents/skills", ".workbuddy/skills")]
         identities = [folder.stat().st_ino for folder in copies]
         (skill / "old.txt").unlink()
         (skill / "new").mkdir()
@@ -482,7 +482,7 @@ class DeploymentTest(unittest.TestCase):
             record = self.deploy_into(project)
 
         self.assertEqual([folder.stat().st_ino for folder in copies], identities)
-        self.assertIn("技能：1 个 → .agents/skills（1）、.codebuddy/skills（1）", self.said.getvalue())
+        self.assertIn("技能：1 个 → .agents/skills（1）、.workbuddy/skills（1）", self.said.getvalue())
         for folder in copies:
             self.assertEqual((folder / "SKILL.md").read_bytes(), b"new skill")
             self.assertEqual((folder / "new/example.txt").read_bytes(), b"replacement")

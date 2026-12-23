@@ -21,7 +21,8 @@ python bootstrap.py --project <项目目录> --host workbuddy --host claude-code
 | Gemini CLI | `gemini-cli` | `.agents/skills/`，加 `GEMINI.md` 导入 | [技能](https://geminicli.com/docs/cli/skills/) · [规则](https://geminicli.com/docs/cli/gemini-md/) |
 | OpenCode | `opencode` | `.agents/skills/`，`AGENTS.md` | [技能](https://opencode.ai/docs/skills) · [规则](https://opencode.ai/docs/instructions) |
 | Pi | `pi` | `.agents/skills/`，`AGENTS.md` | [技能](https://docs.pi.dev/latest/skills) · [规则](https://docs.pi.dev/latest/configuration) |
-| WorkBuddy / CodeBuddy | `workbuddy` | 增加 `.codebuddy/skills/`，在 WorkBuddy 的代码开发项目或 CodeBuddy 工作区使用 | [WorkBuddy 项目](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project) · [CodeBuddy 技能](https://www.codebuddy.cn/docs/cli/skills) |
+| WorkBuddy | `workbuddy` | 增加 `.workbuddy/skills/`，`AGENTS.md` | [WorkBuddy 项目](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project) |
+| CodeBuddy | `codebuddy` | 增加 `.codebuddy/skills/`，`AGENTS.md` | [CodeBuddy 技能](https://www.codebuddy.cn/docs/cli/skills) |
 | ZCode | `zcode` | 增加 `.zcode/skills/`，`AGENTS.md` | [技能](https://zcode.z.ai/cn/docs/skill) · [规则](https://zcode.z.ai/cn/docs/agents) |
 | Devin Local | `devin` | `.agents/skills/`，`AGENTS.md` | [技能与规则](https://docs.devin.ai/desktop/devin-local/customizations) |
 | 较早版本的 Windsurf | `windsurf` | 增加 `.windsurf/skills/`，`AGENTS.md` | [兼容目录](https://docs.devin.ai/desktop/devin-local/customizations) |
