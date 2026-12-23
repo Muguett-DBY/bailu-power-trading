@@ -154,6 +154,20 @@
   "pages": 1
  },
  {
+  "id": "XZ-XZDRC-TZGG-2026-005",
+  "title": "西藏自治区发展和改革委员会关于进一步优化完善我区电价机制有关事项的通知",
+  "province": "西藏",
+  "category": "省级政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "西藏自治区发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 3106,
+  "pages": 1
+ },
+ {
   "id": "WX-FJ-20261217-2247499639-3",
   "title": "关于印发《福建省集中式新能源发电企业市场报价管理实施细则》的通知",
   "province": "福建",
@@ -168,6 +182,20 @@
   "pages": 1
  },
  {
+  "id": "TJ-TJDRC-TZGG-2026-021",
+  "title": "天津市共享经济综合服务平台管理暂行办法",
+  "province": "天津",
+  "category": "省级政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "天津市发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 348,
+  "pages": 1
+ },
+ {
   "id": "SH-SHPX-DISC-2026-010",
   "title": "沪经信运〔2026〕811号",
   "province": "上海",
@@ -179,6 +207,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 5067,
+  "pages": 1
+ },
+ {
+  "id": "HN-HNDRC-TZGG-2026-017",
+  "title": "关于会计业务咨询服务单位遴选结果公示",
+  "province": "湖南",
+  "category": "省级政策",
+  "date": "2026-12-17",
+  "status": "现行有效",
+  "publisher": "湖南省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 597,
   "pages": 1
  },
  {
@@ -238,6 +280,104 @@
   "pages": 1
  },
  {
+  "id": "YN-YNNYJ-TZGG-2026-188",
+  "title": "云南省能源局公告2026年第119号",
+  "province": "云南",
+  "category": "省级政策",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "云南省能源局",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 1075,
+  "pages": 1
+ },
+ {
+  "id": "TJ-TJDRC-TZGG-2026-019",
+  "title": "天津市公共资源交易中心招标投标现场管理实施细则（征求意见稿）",
+  "province": "天津",
+  "category": "中长期",
+  "date": "2026-12-16",
+  "status": "征求意见",
+  "publisher": "天津市发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 9941,
+  "pages": 1
+ },
+ {
+  "id": "SD-SDRC-ZCWJ-2026-051",
+  "title": "关于印发《山东省促进低空保险高质量发展实施方案》的通知",
+  "province": "山东",
+  "category": "省级政策",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "山东省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 13,
+  "channel": "direct",
+  "chars": 3600,
+  "pages": 1
+ },
+ {
+  "id": "LN-LNDRC-TZGG-2026-102",
+  "title": "关于公开征求《全省公共资源交易中心招标投标现场管理实施细则》意见的公告",
+  "province": "辽宁",
+  "category": "中长期",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "辽宁省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 8118,
+  "pages": 1
+ },
+ {
+  "id": "JX-JXDRC-ZCWJ-2026-005",
+  "title": "江西省发展改革委关于印发《江西省发展改革委价格认定专家库及专家管理办法》的通知",
+  "province": "江西",
+  "category": "省级政策",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "江西省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 5509,
+  "pages": 1
+ },
+ {
+  "id": "HB-HBDRC-TZGG-2026-005",
+  "title": "省发改委关于湖北省第三批服务业 “单项冠军”企业和“专精特新”企业名单的公示",
+  "province": "湖北",
+  "category": "国家政策",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "湖北省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 3023,
+  "pages": 1
+ },
+ {
+  "id": "GD-GDDRC-ZCWJ-2026-014",
+  "title": "关于印发《广东省幼儿园收费管理办法》的通知",
+  "province": "广东",
+  "category": "省级政策",
+  "date": "2026-12-16",
+  "status": "现行有效",
+  "publisher": "广东省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 29,
+  "channel": "direct",
+  "chars": 5350,
+  "pages": 2
+ },
+ {
   "id": "WX-SN-20261215-2247509261-1",
   "title": "陕西电力交易中心有限公司关于2026年12月组织2027年1月省内电力中长期交易时间预安排的通知",
   "province": "陕西",
@@ -263,6 +403,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 2396,
+  "pages": 1
+ },
+ {
+  "id": "HB-HBDRC-TZGG-2026-001",
+  "title": "2026年11月全省居民消费和工业生产者价格运行情况",
+  "province": "湖北",
+  "category": "国家政策",
+  "date": "2026-12-15",
+  "status": "现行有效",
+  "publisher": "湖北省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 4414,
   "pages": 1
  },
  {
