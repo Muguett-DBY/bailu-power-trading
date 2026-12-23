@@ -29,7 +29,8 @@ CORE = {"framework-help", "framework-maintenance", "policy-lookup", "project-kno
 COMMON_SKILLS = ".agents/skills"
 NATIVE_SKILLS = {
     "claude-code": ".claude/skills",
-    "workbuddy": ".codebuddy/skills",
+    "workbuddy": ".workbuddy/skills",
+    "codebuddy": ".codebuddy/skills",
     "zcode": ".zcode/skills",
     "windsurf": ".windsurf/skills",
     "trae": ".trae/skills",
