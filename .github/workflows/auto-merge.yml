@@ -32,7 +32,7 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const {actions, pulls} = github.rest
+            const {actions, pulls, git, repos} = github.rest
             const repo = context.repo
             const id = context.payload.workflow_run?.id ?? context.payload.inputs.run_id
             if (!/^[1-9][0-9]*$/.test(String(id))) return core.setFailed('Invalid run ID')
@@ -69,8 +69,46 @@ jobs:
               }
               await new Promise(resolve => setTimeout(resolve, 3000))
             }
-            const {data: result} = await pulls.merge({...params, sha, merge_method: 'merge'})
-            if (!result.merged) return core.setFailed(result.message)
-            core.notice('Merged PR #' + pull_number + ' at ' + result.sha)
+            // Some fork branches predate changes to the base workflows. GitHub
+            // may reject the PR API even when the merge keeps .github intact.
+            async function publishTestedMerge(error) {
+              const tested = run.referenced_workflows?.find(w =>
+                w.ref === 'refs/pull/' + pull_number + '/merge' &&
+                w.path === run.repository.full_name + '/.github/workflows/gitee-mirror.yml@' + w.sha)
+              if (error.status !== 403 || error.response?.data?.message !== 'Resource not accessible by integration' ||
+                  !tested || run.head_repository.id === run.repository.id) throw error
+
+              const {data: base} = await repos.getBranch({...repo, branch: 'main'})
+              if (base.protected !== false) throw error
+              const {data: merge} = await git.getCommit({...repo, commit_sha: tested.sha})
+              if (merge.parents.length !== 2 || merge.parents[0].sha !== base.commit.sha ||
+                  merge.parents[1].sha !== sha) {
+                throw new Error('Merge preview is stale. Apply the recheck label to PR #' + pull_number)
+              }
+              async function githubTree(tree_sha) {
+                const {data} = await git.getTree({...repo, tree_sha})
+                if (data.truncated) throw error
+                return data.tree.find(t => t.type === 'tree' && t.path === '.github')?.sha
+              }
+              const [before, after, fork] = await Promise.all(
+                [base.commit.sha, tested.sha, sha].map(githubTree))
+              if (!before || before !== after || before === fork) throw error
+              const {data: pr} = await pulls.get(params)
+              if (!matches(pr) || !pr.mergeable || pr.mergeable_state !== 'clean' ||
+                  pr.merge_commit_sha !== tested.sha || pr.base.sha !== base.commit.sha) throw error
+              // Publish only the exact two-parent merge GitHub already tested.
+              // A concurrent base update rejects this non-forced fast-forward.
+              await git.updateRef({...repo, ref: 'heads/main', sha: tested.sha, force: false})
+              return tested.sha
+            }
+            let merged
+            try {
+              const {data: result} = await pulls.merge({...params, sha, merge_method: 'merge'})
+              if (!result.merged) return core.setFailed(result.message)
+              merged = result.sha
+            } catch (error) {
+              merged = await publishTestedMerge(error)
+            }
+            core.notice('Merged PR #' + pull_number + ' at ' + merged)
             // Bot merges need an explicit main verification, which calls the mirror.
             await actions.createWorkflowDispatch({...repo, workflow_id: 'verify.yml', ref: 'main'})
