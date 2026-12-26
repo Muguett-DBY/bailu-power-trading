@@ -2,6 +2,8 @@
 
 用中文查电力交易材料。 [English setup](README.en.md) · [业务参考](docs/agent-reference.md)
 
+共享聊天机器人或只读问答场景先读 [BOT.md](BOT.md)。仅查公开资料，按会话和发言人区分追问，不调用下文的项目记忆、写入、升级或提交功能。给用户配置机器人时查 [接入指南](docs/chatbots.md)。
+
 ## 开始工作
 
 本文件所在目录就是框架目录，包含 `skills/`、`knowledge/`、`analysis/` 和 `office/`。项目根目录存放业务文件。路径未明时只取项目 `.bailu-install.json` 的 `framework` 字段（通常在前四行），跳过后面的校验清单。尚未部署时按 README 安装。

@@ -8,6 +8,16 @@
 
 [用 12 份模拟结算单试一遍](office/README.md#核对结算总表) · [按时段复算电能量费](analysis/README.md#复算电能量费) · [全年回测与耗时对照](docs/performance.md) · [查看一次完整升级](skills/power-trading/framework-maintenance/SKILL.md)
 
+## 给群里的机器人查政策
+
+同事在群里问“北京绿电能抵多少碳排？”，接着问“那配额呢？”。机器人要能换到配额核定方案，在本轮重新列出发布页和附件。缺了适用地区时先问清楚。
+
+- **后台能上传知识库**　下载 [手册包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip) 或 [纯文本包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip)，解压后只上传 `knowledge` 里的文件。把 [BOT.md](BOT.md) 放到机器人指令里。
+- **能调工具**　接入只读 MCP、HTTP/OpenAPI 或 Dify 外部知识库。服务只查公开副本，不读取项目账单、记忆或导入资料。
+- **只拿到通知地址**　需要先有能收消息、能回复的机器人。飞书、其他群聊平台和已有工作流共用同一套检索入口。
+
+[机器人接入与验收](docs/chatbots.md) · [完整资料包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) · [JSONL](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip) · [国内镜像导出方法](docs/chatbots.md#上传资料)
+
 ## 一句话部署
 
 在 Agent 中打开要工作的项目目录，复制这段话。GitHub 和 Gitee 共用一套步骤。

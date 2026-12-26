@@ -43,6 +43,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv run python -m unittest discover -s scripts
       - run: uv run python scripts/knowledge_coverage.py --check --summary --format json
+      - name: Exercise chat tools and the public knowledge export
+        run: |
+          uv run --project bot --locked --python 3.13 python -m unittest discover -s bot
+          uv run python scripts/bot_export.py --full --format jsonl --out .cache/verify-chat
       - run: uv run --project office --locked python -m unittest discover -s office
       - run: uv run --project analysis --locked python -m unittest discover -s analysis
       - run: go -C tools/bailu test ./...

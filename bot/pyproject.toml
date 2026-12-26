@@ -1,0 +1,13 @@
+[project]
+name = "bailu-bot"
+version = "0.1.0"
+description = "Read-only chat tool adapters for Bailu's public knowledge"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.4.1,<3",
+    "fastapi>=0.168.5,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[tool.uv]
+package = false

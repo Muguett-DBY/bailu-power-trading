@@ -1,5 +1,9 @@
 # Bailu Electricity Trading Agent Framework
 
+[Chatbot integration](docs/chatbots.md) · [Bot instructions](BOT.md) · [Download the public handbook](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip)
+
+For chat assistants, import only the files inside the exported `knowledge/` directory and use `instructions.md` as the system prompt. For live retrieval, connect the read-only `bailu_search` tool over MCP or HTTP, or use the Dify-compatible external knowledge endpoint. Chat transport and model access remain with your host. Each follow-up needs its own scoped context. Never put customer data in the public checkout.
+
 **A project workspace for power-market data, policy evidence, and office deliverables.**
 
 [简体中文](README.md) · [User guide](docs/user-guide.md) · [Agent hosts](docs/agent-hosts.md) · [Trading workflows](docs/trading-workflows.md) · [Changelog](CHANGELOG.md)

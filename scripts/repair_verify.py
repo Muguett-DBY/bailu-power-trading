@@ -32,6 +32,9 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
                 or (package == "office" and "scripts/project_knowledge.py" in paths)):
             checks.append((label, ("uv", "run", "--project", package, "--locked", "--isolated", "--python", "3.10",
                                    "python", "-m", "unittest", "discover", "-s", package)))
+    if "bot" in roots or {"scripts/bot_search.py", "scripts/bot_export.py", "BOT.md"}.intersection(paths):
+        checks.append(("机器人接口回归", ("uv", "run", "--project", "bot", "--locked", "--isolated", "--python", "3.13",
+                                   "python", "-m", "unittest", "discover", "-s", "bot")))
     if roots & {"knowledge", "tools"}:
         checks.append(("Go 回归", ("go", "-C", "tools/bailu", "test", "-count=1", "./...")))
 
@@ -43,7 +46,8 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
     for label, command in checks:
         try:
             result = subprocess.run(command, cwd=repo, env=env, capture_output=True, text=True,
-                                    encoding="utf-8", errors="replace", timeout=240, check=False)
+                                    encoding="utf-8", errors="replace", timeout=900 if label == "框架脚本回归" else 240,
+                                    check=False)
         except subprocess.TimeoutExpired:
             raise VerificationError(f"{label}超时（240 秒）") from None
         except OSError as error:

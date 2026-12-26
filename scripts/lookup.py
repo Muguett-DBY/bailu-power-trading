@@ -934,7 +934,7 @@ class Library:
         return q
 
 
-def documents(library, snapshot, queries, region, full_text, cache):
+def documents(library, snapshot, queries, region, full_text, cache, targeted_only=False):
     """Plan every query against one catalogue and read each candidate body once per pass."""
     knowledge, sources = library.knowledge, library.sources
     registered, official = library.registered, library.official
@@ -978,6 +978,8 @@ def documents(library, snapshot, queries, region, full_text, cache):
             if missing:
                 specific = pinned or key.lower() in q.terms or heading in q.terms or q.numbers
                 if q.unbound_clause and not full_text and not specific and any(not LEGAL_REFERENCE.fullmatch(t) for t in missing):
+                    continue
+                if targeted_only and not specific:
                     continue
                 if specific or full_text or not q.related:
                     (targeted if specific else bodies)[entry].append((q, missing))
@@ -1141,7 +1143,8 @@ def related_topics(folder, unanswered, region, limit, day):
 
 
 def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sources=(), full_text=False, cache=None,
-                literal=False):
+                literal=False, targeted_only=False):
+    """targeted_only still checks the handbook, catalogues and explicitly identified documents."""
     if limit < 1:
         raise ValueError("请给出检索词和正整数 --limit")
     sources = set(sources or LABELS)
@@ -1162,13 +1165,14 @@ def lookup_many(knowledge, project, requests, *, region="", day="", limit=5, sou
     answers = [None] * len(requests)
     for requested, batch in batches.items():
         parts = [words for _, words in batch]
-        replies = _lookup_day(knowledge, project, parts, region, requested, limit, sources, full_text, cache, literal)
+        replies = _lookup_day(knowledge, project, parts, region, requested, limit, sources, full_text, cache, literal,
+                              targeted_only)
         for (position, _), reply in zip(batch, replies, strict=True):
             answers[position] = reply
     return answers
 
 
-def _lookup_day(knowledge, project, requests, region, day, limit, sources, full_text, cache, literal):
+def _lookup_day(knowledge, project, requests, region, day, limit, sources, full_text, cache, literal, targeted_only):
     library = Library(knowledge, sources, day)
     check_status = not literal and "registry" in sources
     queries = [(check_status and library.status_query(words, region)) or library.query(words, region) for words in requests]
@@ -1196,7 +1200,7 @@ def _lookup_day(knowledge, project, requests, region, day, limit, sources, full_
         eligible = [q for q in queries if not q.unmapped_reference and q.status_day is None]
         if eligible:
             snapshot = user_store(project, ".bailu/ecnote", "ECNote 快照") if project and "ecnote" in sources else knowledge / "ecnote"
-            documents(library, snapshot, eligible, region, full_text, cache)
+            documents(library, snapshot, eligible, region, full_text, cache, targeted_only)
     remaining = [(q, text) for q, text in phrases if not q.results]
     related_topics(knowledge / "handbook", remaining, region, limit, day)
     for q in queries:
