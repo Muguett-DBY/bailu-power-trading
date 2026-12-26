@@ -44,12 +44,12 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
         env.pop(name, None)
     completed = []
     for label, command in checks:
+        timeout = 900 if label == "框架脚本回归" else 240
         try:
             result = subprocess.run(command, cwd=repo, env=env, capture_output=True, text=True,
-                                    encoding="utf-8", errors="replace", timeout=900 if label == "框架脚本回归" else 240,
-                                    check=False)
+                                    encoding="utf-8", errors="replace", timeout=timeout, check=False)
         except subprocess.TimeoutExpired:
-            raise VerificationError(f"{label}超时（240 秒）") from None
+            raise VerificationError(f"{label}超时（{timeout} 秒）") from None
         except OSError as error:
             raise VerificationError(f"{label}无法启动：{error}") from None
         if result.returncode:

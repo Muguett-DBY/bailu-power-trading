@@ -26,6 +26,7 @@ class ChatSearch(unittest.TestCase):
         reply = bot.search("那附件3呢？", previous="京环发〔2026〕7号附件1")
         self.assertIn("439206073730.docx", reply["answer"])
         self.assertEqual(bot.search("附件3")["status"], "clarify")
+        self.assertEqual(bot.search("《售电公司管理办法》第32条", limit=1)["status"], "clarify")
         answer = bot.search("1741号第32条", day="2026-12-12")["answer"]
         self.assertIn("#page=8", answer)
         self.assertIn("尚未施行", answer)

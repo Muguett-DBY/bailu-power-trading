@@ -194,14 +194,14 @@ def search(question: str, *, region: str = "", day: str = "", previous: str = ""
                              sources=PUBLIC, targeted_only=True)
     except ValueError as exc:
         raise ValueError("请核对检索词、日期和文号。") from exc
-    rows = list(lookup.display_rows(data["results"]))[:limit]
+    rows = list(lookup.display_rows(data["results"]))
     issues = data["issues"]
     if not rows:
         return {"status": "not_found", "results": [], "issues": issues,
                 "answer": "未找到可核对的依据。" + (issues[0] if issues else "请补充地区、文件全名或文号。")}
     if any("多个版本或附件" in s for s in issues) and len(rows) > 1:
         return clarify("找到了多个版本或附件。请补充交易日、完整文号或附件号。")
-    results = [evidence(r, i) for i, r in enumerate(rows)]
+    results = [evidence(r, i) for i, r in enumerate(rows[:limit])]
     best = results[0]
     status = "related" if best["related"] or best["source"] == "ecnote" else "matched"
     warnings = [s for s in issues if not s.startswith(("列出相关手册", "ECNote"))]
