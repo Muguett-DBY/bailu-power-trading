@@ -1,161 +1,166 @@
-# 白露电力交易系统 · Bailu
+[![Bailu Power Trading · 模拟售电组合，午间多签 40 MWh，晚峰少签 40 MWh](docs/assets/bailu-position.svg)](#分时持仓复盘)
 
-**一天签了 960 兆瓦时，客户也用了 960。晚高峰还缺多少？**
+**简体中文** · [English](README.en.md)　｜　[部署到项目](#一句话部署) · [接入机器人](#聊天机器人接入) · [使用指南](docs/user-guide.md) · [更新日志](CHANGELOG.md) · [Gitee 镜像](https://gitee.com/Muguett/bailu-power-trading)
 
-[English](README.en.md) · [使用指南](docs/user-guide.md) · [宿主接入](docs/agent-hosts.md) · [交易工作流](docs/trading-workflows.md) · [交班核对表](docs/practitioner-workflows.md) · [更新日志](CHANGELOG.md)
+# 白露电力交易框架
 
-白露是一个项目级电力交易 Agent 框架。打开自己的 Agent，用预测、合同、成交回执和结算依据，查分时持仓、复核申报、算电能量损益。政策可以回查发布机关，账单差异能追到原页和单元格。行情使用本地文件与公开只读来源，申报由有权限的人确认执行。
+白露（Bailu）是面向中国电力市场的开源 Agent 框架。交易员可以用申报截止前收到的成交回执还原分时持仓，结算人员可以从一笔差额追到结算单页码和 Excel 单元格。
 
-[用 12 份模拟结算单试一遍](office/README.md#核对结算总表) · [按时段复算电能量费](analysis/README.md#复算电能量费) · [全年回测与耗时对照](docs/performance.md) · [查看一次完整升级](skills/power-trading/framework-maintenance/SKILL.md)
+你现有的 AI Agent 负责读文件、选择工具和解释结果。白露提供交易技能、政策原文和可独立运行的计算脚本。**申报只生成草稿，由有权限的交易员复核、提交。**
 
-## 给群里的机器人查政策
+## 分时持仓复盘
 
-同事在群里问“北京绿电能抵多少碳排？”，接着问“那配额呢？”。机器人要能换到配额核定方案，在本轮重新列出发布页和附件。缺了适用地区时先问清楚。
+在这笔模拟交易中，售电公司签了 **960 MWh**，代理用户全天也用了 **960 MWh**。按日算，合约覆盖率为 100%。按 15 分钟拆成 96 个时段，午间多签 40 MWh，晚峰少签 40 MWh。
 
-- **后台能上传知识库**　下载 [手册包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip) 或 [纯文本包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip)，解压后只上传 `knowledge` 里的文件。把 [BOT.md](BOT.md) 放到机器人指令里。
-- **能调工具**　接入只读 MCP、HTTP/OpenAPI 或 Dify 外部知识库。服务只查公开副本，不读取项目账单、记忆或导入资料。
-- **只拿到通知地址**　需要先有能收消息、能回复的机器人。飞书、其他群聊平台和已有工作流共用同一套检索入口。
+| 交割时段 | 合约量 − 计量电量 | 参考价预期 → 实际（元/MWh） | 损益较预计变动 |
+| :--- | ---: | ---: | ---: |
+| 11:00–13:00 | +40 MWh | 200 → 100 | −4,000 元 |
+| 18:00–20:00 | −40 MWh | 500 → 700 | −8,000 元 |
 
-[机器人接入与验收](docs/chatbots.md) · [完整资料包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) · [JSONL](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip) · [国内镜像导出方法](docs/chatbots.md#上传资料)
+午间的余量每兆瓦时少收 100 元，晚峰的缺口每兆瓦时多付 200 元。批发电能量费比预计多了 **12,000 元**，零售收入不变，当日电能量价差损益从 **+7,200 元** 变为 **−4,800 元**。
+
+<details>
+<summary><strong>复算这笔交易</strong> · 生成 96 点模拟数据和 Excel 复盘底稿</summary>
+
+合约价 380 元/MWh，零售价 400 元/MWh。假设日前出清量等于计量电量，日前价等于合约参考价，其他费用暂不计入。实际批发电能量费为 `960 × 380 − 40 × 100 + 40 × 700 = 388,800` 元。
+
+在框架根目录用 uv 运行，输出文件名不能与已有文件重名。复算过程无需调用模型。
+
+```sh
+uv run --project analysis --locked python analysis/desk.py example shift shift.xlsx
+uv run --project analysis --locked python analysis/desk.py close shift.xlsx --out review.xlsx
+```
+
+打开 `review.xlsx` 的「区间复盘」看各时段损益，再从「变动归因」核对预测和实绩的原始行。[底稿字段与计算口径](analysis/desk.md#一次跑通交班和复盘) · [模拟数据源码](analysis/trading/examples.py)
+
+</details>
 
 ## 一句话部署
 
-在 Agent 中打开要工作的项目目录，复制这段话。GitHub 和 Gitee 共用一套步骤。
+在 Agent 里打开工作文件夹，复制整段发送。需要 Git、Python 3.10+ 和项目读写、命令执行权限。只想给群聊机器人查政策，可以直接[导入公开知识包](#聊天机器人接入)。
 
-```
-请把当前文件夹部署为 Bailu 电力交易工作区。用已有 Git 和 Python 3.10+。先下载 https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py ，失败、超时或返回网页时换 https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py 。每次最多等 15 秒。两个文件入口均不可用时，从 https://github.com/Muguett-DBY/bailu-power-trading.git 或 https://gitee.com/Muguett/bailu-power-trading.git 浅克隆 main 到项目内的 bailu-power-trading 目录，使用其中的 scripts/bootstrap.py。如已部署或该目录已存在，克隆到项目内新临时目录取脚本，保留原有文件。运行脚本时传入 --project 当前工作区绝对路径、--mirror github 或 gitee（与成功的镜像一致）。根据宿主加 --host，例如 workbuddy、codex、claude-code、zcode 或 opencode。工作区已有 .bailu-install.json 时加 --update。完成后报告技能目录和知识库验收结果。
-```
+```text
+请在当前项目部署白露电力交易框架，使用已有的 Git 和 Python 3.10+。
+把 bootstrap.py 下载到项目内的临时目录。
+每个地址最多等 15 秒，失败、超时或返回网页就换下一个。
+https://raw.githubusercontent.com/Muguett-DBY/bailu-power-trading/main/scripts/bootstrap.py
+https://gitee.com/Muguett/bailu-power-trading/raw/main/scripts/bootstrap.py
 
-所有项目都安装到 `.agents/skills/`。Claude Code、WorkBuddy 代码开发项目等需要专用路径时，通过 `--host` 一并部署。豆包工作或其他能读取本机工作区的客户端可按提示直接读取框架规则和技能。详情见[宿主接入表](docs/agent-hosts.md)。
+两个地址都不可用时，从下面任一仓库浅克隆 main，使用其中的 scripts/bootstrap.py。
+https://github.com/Muguett-DBY/bailu-power-trading.git
+https://gitee.com/Muguett/bailu-power-trading.git
+首次克隆到当前项目的 bailu-power-trading 目录。
+已部署或目录已存在时，另用项目内的新临时目录。
 
-部署后可直接问 **「怎么用 Bailu？我想先查政策或核对账单」**。默认安装全部技能。希望缩短宿主的技能列表，可在部署提示中加上 **「只装核心入口，传 `--skill-group core`」**。宿主只发现 8 个常用入口，其他技能仍可从源码按需读取。 [任务示例与模块配置](docs/user-guide.md)
-
-## 用一笔模拟交易交班
-
-> 用白露的 shift 样例还原决策时点的持仓。午间和晚峰各多签或少签多少？用实绩复盘，告诉我哪一项让批零价差变了，交付分时底稿。
-
-| 模拟售电组合 | 申报前预计 | 盘后实绩 |
-| --- | ---: | ---: |
-| 午间 11–13 时，多签 40 MWh | −8,000 元 | −4,000 元 |
-| 晚峰 18–20 时，少签 40 MWh | 20,000 元 | 28,000 元 |
-| 批发电能量费，含 364,800 元固定合约金额 | 376,800 元 | 388,800 元 |
-| 零售电能量收入 | 384,000 元 | 384,000 元 |
-| **电能量价差损益** | **7,200 元** | **−4,800 元** |
-
-这两段单独按参考点价格算。模拟中日前量和计量相同，基差为零，未计其他费用。[查看复算过程、横表导入和模拟输入](analysis/desk.md)。
-
-## 试一笔有差异的账
-
-> 用框架提供的模拟结算单和总表做月度核对。先告诉我哪一笔差了多少，列出账单页码和总表格位，再交付明细和简报。
-
-示例里，9 月账单第 3 页是 746,320 元，总表 `月度汇总!C10` 是 745,040 元。电量换算到同一单位后相等，金额相差 **1,280 元**。其余 23 项相符。换成实际文件时，先让 Agent 确认字段、月份和单位，再按[对账配置](office/examples/settlement-spec.json)执行。
-
-## 能做什么
-
-```mermaid
-flowchart LR
-    A["项目文件与公开资料"] --> B["数据核验与规则定位"]
-    B --> C["基线预测与策略情景"]
-    C --> D["申报草稿与决策档案"]
-    D --> E["人工确认、结算与复盘"]
-    E --> F["项目记忆"]
+用 Python 运行脚本，--project 传当前项目绝对路径。
+--mirror 按下载来源传 github 或 gitee。
+按当前 Agent 选择 --host，例如 codex、workbuddy、claude-code 或 doubao-work。
+项目根目录已有 .bailu-install.json 时加 --update。
+保留已有文件。完成后报告部署结果、技能目录和知识库检查结果。
 ```
 
-| 任务 | 入口 |
-| --- | --- |
-| 代理户增减、缺省值、阶梯报价、漏点和储能计划 | [申报前检查](analysis/desk.md#曲线回执与价格)，无价格也能核对电量曲线 |
-| 省间比价、送受端折算、华中省间整点曲线 | [按通道核价、按刻钟核电力](analysis/desk.md#省间报价和下发曲线)，逐段列网损与输电价 |
-| 混合时标、不同版本和 96 点横表 | [导出表对齐](analysis/desk.md#交易中心导出的横表怎么对齐)，查看每个时段的原表列和可用时刻 |
-| 月内滚动、在途委托和签约余量 | [多日覆盖](analysis/desk.md#月内滚动下单前还有多少空间)，用指定时点的成交回报复核上下限 |
-| 合同月总量和日总量都对，晚峰却少了 | [逐日逐时段查下发差额](analysis/desk.md#合同月总量对了分时曲线还差在哪)，按差异点回到原表 |
-| 厂里用电少了，电费却涨了 | [拆开用量、分时结构和单价](analysis/desk.md#电量降了电费怎么涨了)，按账期回查电网原表 |
-| 关口换表、上下网电量、虚拟电厂调节差额 | [分户与计量核对](analysis/desk.md#响应复核和关口电量)，区分内部复算与机构认定 |
-| 对比初版、修订版与已入账追退补 | [月结与问询](analysis/desk.md#月结问询与履约)，逐笔拆量变和价变，按接收对象拟草稿 |
-| 山东套餐比价和解约、天津零售、山东新能源差价、绿电环境价值 | [按地区核对](analysis/desk.md#地方规则单独核对)，先限定交易年度、主体与分配关系 |
-| 江西用户整月签够了，为什么某天还有 500 元偏差回收 | [复算合同与机制电量](analysis/desk.md#江西签约和分时结算)，看 48 段差额在当日怎么抵消 |
-| 广西年度分月差 30 MWh，月度及以上差 50 MWh，该按哪个回收 | [分开核签约、零售与履约](analysis/desk.md#广西签约和零售)，先看中长期减日前的价差方向 |
-| 天津小时级绿电签了 48 MWh，环境价值只结 42 MWh | [逐小时分到合同](analysis/desk.md#天津小时级绿电合同都对上了怎么少结了六兆瓦时)，分别查发用两端的短量和赔付方向 |
-| 多地区数据采集与治理 | `market-data-intake` 登记来源、观测时间、文件指纹、市场和交割口径 |
-| 电价、价差、负荷、风电、光伏和供需分析 | `market-forecasting` 与 [滚动回测脚本](analysis/README.md)，报告误差和预测区间覆盖率 |
-| 现货结算、偏差、分时电费、零售方案和储能 | 对应交易技能、规则引用与可复算公式 |
-| 售电履约保障和补缴缺口 | [按业务日试算](analysis/README.md#售电履约保障)，区分 1595 号历史复算和 1741 号新办法 |
-| 年度保供签约和合同变更 | [按批次核签约缺口](analysis/desk.md#保供合同离签约目标还差多少)，列出未确认的申请和被替代的旧回执 |
-| 持仓监控、收益测算、策略比较 | `position-monitoring`，按指定时点核查风险阈值、情景和成本归因 |
-| 申报准备、日志、档案、人工确认和复盘 | `trading-workflow`，草稿与实际台账分开保管 |
-| 核对 Excel、PDF，交付 Word、Excel 和 PowerPoint | `office-workflow` 和[办公脚本](office/README.md) |
-| 记录项目偏好和更正、遇到关键问题时提问 | `project-memory`、`clarify-request`，使用项目记忆和宿主提问入口 |
-| 导入地方规则、内部制度或参考资料 | `project-knowledge` 保存原件和来源，`policy-lookup` 在查规则时一并检索 |
+默认安装到项目的 `.agents/skills/`。WorkBuddy、Claude Code 等可用 `--host` 补齐各自的目录。豆包工作本地电脑模式可以直接读取项目文件。若只想在技能列表中显示 8 个常用入口，部署时加 `--skill-group core`，其他技能仍可按需读取。
 
-首个业务任务可以这样发起：
+[各客户端的目录与参数](docs/agent-hosts.md) · [按项目选装技能](docs/user-guide.md#按项目选装) · [已部署项目升级](#已部署项目升级)
 
-> 用项目里的日前价格、实时价格、负荷和风光出力，准备下一个交易日的申报。核对地区规则、时段和价格单位，给出带回测误差的基线和风险情景，生成待人工确认的草稿与决策记录。
+部署后可以先用模拟数据试一次，无需提供客户资料。
 
-基线由历史数据计算。天气、供需变化和市场报价需要可追溯的输入，交易由有权限的业务人员确认执行。[工作流与输入合同](docs/trading-workflows.md)
+> 用白露的 shift 样例，按申报前能看到的回执查晚峰敞口。再用实绩复盘，解释哪两个时段影响了批零价差，给我一份 Excel 底稿。
+
+## 交易与结算
+
+| 工作环节 | 交给 Agent 的任务 | 核对依据 |
+| :--- | :--- | :--- |
+| 申报前 | 按今天 09:30 已收到的回执重算持仓，未成交委托单列。 | [预测版本、代理关系、缺省曲线](analysis/desk.md#曲线回执与价格) |
+| 月内滚动 | 如果买单全成、卖单都没成，未来七天的合约覆盖率会超上限吗？ | [交割窗口与在途委托](analysis/desk.md#月内滚动下单前还有多少空间) |
+| 合约分解 | 月度总量一致，找出下发曲线与成交单不符的时段。 | [日历权重、时段电量与尾差](analysis/desk.md#合同月总量对了分时曲线还差在哪) |
+| 省间交易 | 按通道把受端买价折回送端，再和卖方报价比较。 | [分段网损与输电价](analysis/desk.md#省间报价和下发曲线) |
+| 月度结算 | 对比初版、修订版和入账记录，列出尚未入账的追退补。 | [日清月结与异议底稿](analysis/desk.md#月结问询与履约) |
+| 电费复核 | 用电量下降了，哪些时段或收费项目推高了电费？ | [用量、分时结构和单价](analysis/desk.md#电量降了电费怎么涨了) |
+
+**地区底稿**　[北京差额资金](analysis/desk.md#北京偏差率一样怎么两个月分摊的钱不一样) · [江西分时结算](analysis/desk.md#江西签约和分时结算) · [广西签约与零售](analysis/desk.md#广西签约和零售) · [天津小时级绿电](analysis/desk.md#天津小时级绿电合同都对上了怎么少结了六兆瓦时) · [山东零售及机制差价](analysis/desk.md#地方规则单独核对)
+
+[全部底稿与输入字段](analysis/desk.md#选择任务) · [交班核对表](docs/practitioner-workflows.md) · [预测与滚动回测](analysis/README.md#基线预测) · [履约保障试算](analysis/README.md#售电履约保障) · [申报与复盘流程](docs/trading-workflows.md)
+
+<details>
+<summary><strong>试跑月度对账</strong> · 从 12 份模拟 PDF 中定位一笔 1,280 元的差额</summary>
+
+在框架根目录运行，使用尚未创建的 `demo` 目录。
+
+```sh
+uv run --project office --locked --extra pdf-tools python office/examples/monthly_case.py demo
+uv run --project office --locked python office/reconcile.py demo/总表.xlsx demo/结算单 --output demo/check --formats xlsx docx pptx
+```
+
+24 项核对结果中，23 项相符。9 月结算单第 3 页为 746,320 元，汇总表 `月度汇总!C10` 为 745,040 元，汇总表少记 1,280 元。原值、单位和位置可在 `demo/check.json` 中复查。
+
+[实际账单的字段映射](office/examples/settlement-spec.json) · [对账与报告导出](office/README.md#核对结算总表)
+
+</details>
+
+## 政策检索
+
+按交易日、地区和市场主体确定适用版本。项目规则要求每次答复附上官方发布页，条款在附件中时同时给出原件链接。追问也要列出处。只有收录记录、缺少有效依据时，答复应标明「待核」。
+
+```sh
+python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 1
+python scripts/lookup.py 京环发〔2026〕7号附件1 --also 京环发〔2026〕7号附件3 --limit 1
+```
+
+| 资料 | 收录范围与用途 |
+| :--- | :--- |
+| [交易手册](knowledge/handbook) | 54 份手册、1,082 个专题，用于查概念、公式和业务口径。 |
+| [官方文库](knowledge/documents) | 303 份原件对应 373 条索引，另有 220 条[版本核验记录](knowledge/policy_registry.json)。 |
+| [电价参数](knowledge/data) | 两个监管周期各 34 张输配电价表，按账期和电网查原页。 |
+| [ECNote 快照](knowledge/ecnote/README.md) | 用于定位文件。仓库每天定时检查两次，增量通过校验后发布。政策效力以发布机关原文为准。 |
+
+将本地文件或网页交给 Agent，注明「导入项目知识库」。原件、来源和历史版本保存在项目的 `.bailu-knowledge/`，可与内置资料一起检索。[导入与检索](docs/project-knowledge.md) · [核对答复中的链接](docs/agent-reference.md#核对答复里的政策链接) · [快照同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
+
+## 聊天机器人接入
+
+现有机器人负责收发消息和调用模型。白露提供公开资料及只读检索，群聊接入使用独立的公开副本。客户账单、私有规则和项目记忆留在业务工作区。
+
+| 后台支持 | 接入方式 |
+| :--- | :--- |
+| 上传文档 | 下载 [Markdown 手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip) 或 [纯文本手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip)。解压后只上传 `knowledge/` 内的文件，把 `instructions.md` 的内容复制到系统提示词。 |
+| 批量导入 | 选择 [完整 Markdown 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) 或 [JSONL 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip)，含手册、版本登记、官方原文转录和 ECNote 目录。 |
+| 调用工具 | 用 Python 3.11+ 和 uv 部署[只读服务](bot/server.py)，通过 [MCP](docs/chatbots.md#本地-mcp)、[HTTP / OpenAPI](docs/chatbots.md#http-查询) 或 [Dify 外部知识库](docs/chatbots.md#外部知识库) 接入。 |
+
+例如，群里有人先问北京绿电的排放核算，接着问「那配额呢？」。调用方只传同一会话、同一发言人上次的问题，检索工具据此查配额核定方案。可以在公开仓库根目录试查。
+
+```sh
+python scripts/bot_search.py "那配额呢？" --previous "北京绿电能抵多少碳排？"
+```
+
+[机器人指令](BOT.md) · [接入与验收](docs/chatbots.md) · [从 Gitee 源码导出知识包](docs/chatbots.md#上传资料)
 
 ## 已部署项目升级
 
-在已部署的项目中对 Agent 说 **「更新框架」**。旧版项目也在原目录更新，Agent 在同一轮处理兼容并核对结果。升级成功时会显示 **v1.0.0 → v1.0.1** 这样的版本变更，以及源码提交、来源镜像和本次变更。 [更新日志](CHANGELOG.md) · [Gitee 同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
+在原项目里发送 **「更新框架」**。Agent 从 GitHub 或 Gitee 检查 `main` 分支，核验候选版本后执行快进更新。结果写入 `.bailu/update-last.md`，列出版本或提交号变化、来源和变更摘要。
 
-旧版 WorkBuddy 会补齐 `.workbuddy/skills/`，原目录和本地编辑继续保留。项目知识库、记忆、用户规则和业务底稿留在原处。框架托管的规则随版本更新，自己写过的入口由你管理。升级后可直接追问 **「北京绿电抵多少碳排？那配额怎么核定？」**，核对两次答复是否分别列出核算要求与配额方案的附件。[查看链接与漏项检查方法](docs/agent-reference.md#核对答复里的政策链接)
+升级保留项目知识库、记忆、自定义规则、技能选择和业务文件。**第三方平台上已上传的知识包需要重新导入。** 独立检索服务更新公开副本后重启。
 
-命令行运行方式如下。框架目录从项目根目录的 `.bailu-install.json` 读取。
-
-```text
-python "<框架目录>/scripts/bootstrap.py" --project "<项目绝对路径>" --update
-```
-
-只查版本用 `--check-update`。检查不应用升级，验证快进关系时可能下载 Git 对象或解除浅克隆。补装宿主用 `--update --host <宿主>`。升级先核验候选框架和知识库，再快进应用。结果保存在 `.bailu/update-last.md`，失败时会报告回滚结果。导入资料和项目记忆继续由项目管理。 [文件归属与布局](docs/architecture.md)
-
-Windows 会先查可用的 Git，再查 Git for Windows 的安装位置。已有自己的 Git 路径时可以加 `--git "<git.exe 的绝对路径>"`。
-
-本地缺少更新脚本或版本早于 v0.8.2 时，Agent 直接从 GitHub 或 Gitee 获取官方更新器。旧脚本退出后缺少本轮报告或部署提交记录时，Agent 也会用新版更新器完成这轮请求。宿主需能读取工作区和官方更新入口，并执行 Git 与 Python。 [Agent 更新步骤](skills/power-trading/framework-maintenance/SKILL.md)
-
-## 遇到故障时
-
-在宿主里说 **「修复这个框架错误，通过测试后提交 GitHub 和 Gitee PR」**。Agent 先恢复当前任务，确认是框架缺陷后在独立副本修复。按授权提交后，面向 GitHub `main` 的非草稿 PR 通过 Windows 和 Linux 检查且可合并时自动合并。主分支复检通过后同步 Gitee。在项目里发送「更新框架」取得修复。 [框架修复指南](docs/framework-repair.md)
-
-## 知识库
-
-在项目内可以直接说 **「把这个政策文件导入项目知识库」** 或 **「把这个网页作为项目资料导入」**。导入内容存到项目自己的 `.bailu-knowledge/`，保留原件、来源和版本记录，随该项目的文件管理。查询规则时可同时查项目资料和下表的框架内置资料。 [导入、检索与版本说明](docs/project-knowledge.md)
-
-| 本地内容 | 覆盖 |
-| --- | --- |
-| 电力交易手册 | 54 个文件，1082 个主题，含[北京碳核算与配额](knowledge/handbook/beijing-carbon.md) |
-| 官方政策文库 | 373 条索引对应 303 份原件。108 份 PDF 和 1 份 OFD 可按原页查找，220 条版本记录注明核验范围 |
-| ECNote 补充快照 | 离线正文、JSON 与 CSV 索引，篇数随定时同步更新 |
-| 电价参数 | 两个监管周期各 34 张输配电价表，按账期和电网定位到原页。另有 33 条 2024–2025 年煤电容量电价 |
-
-在框架目录用一个命令定位版本登记、官方文库、项目资料、手册和 ECNote。默认先查索引和已知文号，没命中时再读正文。用 `--full-text` 扩大搜索，用 `--limit` 控制回传篇数。
-
-```sh
-python scripts/lookup.py 1656号第98条 --date 2026-03-01 --limit 3
-python scripts/lookup.py "绿电成交后没发够，绿证怎么结？" --source handbook --limit 2
-python scripts/lookup.py 津工信电力〔2026〕19号附件5第6条 --source official --limit 1
-python scripts/lookup.py 1217号第92条 --also 976号第56条 --source official --limit 1
-python scripts/lookup.py 中长期 交易周期 --region 山东 --full-text --limit 3
-```
-
-政策结论按地区、交易日、主体与发文机关原文判断。对快照乱码、缺失状态与冲突标签，请查[来源说明](knowledge/ecnote/README.md)和官方文件。
-
-ECNote 会持续收录新文件。GitHub 每天两次增量刷新内置快照，校验通过后才提交正文和索引。项目中仍可随时检查和同步，新增内容写入 `.bailu/ecnote/`。检查结论默认复用 24 小时。站点不可达时使用当前快照并注明日期。 [同步技能](skills/power-trading/ecnote-sync/SKILL.md) · [同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/ecnote-freshness.yml)
-
-```text
-python scripts/ecnote_sync.py --project "<项目>" --check --format json
-python scripts/ecnote_sync.py --project "<项目>" --update --format json
-python scripts/knowledge_coverage.py --project "<项目>" --check --format json
-python scripts/knowledge_coverage.py --check --summary --format json
-python scripts/knowledge_coverage.py --region 天津
-```
+[旧版升级与故障处理](skills/power-trading/framework-maintenance/SKILL.md) · [项目目录与文件归属](docs/architecture.md) · [镜像同步记录](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/gitee-mirror.yml)
 
 ## 开发与复验
 
-办公与分析可选依赖由 uv 管理。`tools/bailu/` 的 Go 源码用于验证业务公式，并与桌面项目同步。
+[![Verify framework](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Muguett-DBY/bailu-power-trading/actions/workflows/verify.yml)
+
+Agent 按 [AGENTS.md](AGENTS.md) 中的任务表选择[交易技能](skills/power-trading)。[交易底稿工具](analysis/desk.py)读取 Excel 或按工作表拆分的 CSV，向 Agent 返回 JSON 摘要。传入 `--out` 可另存完整底稿。[分析模块](analysis/README.md)、[办公工具](office/README.md)和[机器人服务](docs/chatbots.md)各自使用独立的 uv 环境。
+
+<details>
+<summary>本地检查命令 · 知识库、Python 模块和 Go 计算工具</summary>
 
 ```sh
+uv run python scripts/knowledge_coverage.py --check --summary --format json
 uv run python -m unittest discover -s scripts
-uv run --project office --locked python -m unittest discover -s office
 uv run --project analysis --locked python -m unittest discover -s analysis
+uv run --project office --locked python -m unittest discover -s office
+uv run --project bot --locked --python 3.13 python -m unittest discover -s bot
 go -C tools/bailu test ./...
+go -C tools/bailu vet ./...
 ```
 
-[业务参考](docs/agent-reference.md) · [MIT 许可证](LICENSE) · [第三方声明](NOTICE.md)
+</details>
+
+[性能与复验数据](docs/performance.md) · [报告缺陷与提交修复](docs/framework-repair.md) · [MIT 许可证](LICENSE) · [第三方声明](NOTICE.md)

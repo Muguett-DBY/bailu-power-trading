@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="268" viewBox="0 0 1280 268" role="img" aria-labelledby="title desc">
+  <title id="title">Bailu Power Trading</title>
+  <desc id="desc">Simulated delivery day. Contracted volume minus metered load, in 96 quarter-hour intervals. Long 40 MWh from 11:00 to 13:00 and short 40 MWh from 18:00 to 20:00.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2=".3">
+      <stop stop-color="#0a1b2b"/>
+      <stop offset="1" stop-color="#102f3c"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2=".72" y2="0">
+      <stop stop-color="#27aeab"/>
+      <stop offset="1" stop-color="#91f8da"/>
+    </linearGradient>
+    <pattern id="hours" width="32" height="34" patternUnits="userSpaceOnUse" x="456" y="130">
+      <path d="M0 0H32M0 0V34" fill="none" stroke="#8cc5cc" stroke-opacity=".19"/>
+    </pattern>
+    <pattern id="quarters" width="8" height="7" patternUnits="userSpaceOnUse" x="456" y="126">
+      <path d="M0 0V7" stroke="#a9cfd3"/>
+    </pattern>
+    <pattern id="long" x="456" width="8" height="68" patternUnits="userSpaceOnUse">
+      <path fill="#53dbbc" d="M0 0h6v68H0z"/>
+    </pattern>
+    <pattern id="short" x="456" width="8" height="68" patternUnits="userSpaceOnUse">
+      <path fill="#f9a477" d="M0 0h6v68H0z"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="268" rx="16" fill="url(#ink)"/>
+  <g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <g transform="translate(48 75)">
+      <path fill="#eefafa" d="M0 17h83L52 51H30z"/>
+      <path fill="url(#fold)" d="M52 51 99 0h25L56 99 30 99 66 51z"/>
+      <path fill="#218e99" d="M52 51h14L30 99z"/>
+      <path fill="#e8f9f9" d="m68 99 27-39h23L82 99z"/>
+    </g>
+    <text x="182" y="150" fill="#f6fafc" font-size="90" font-weight="700" letter-spacing="-4">Bailu</text>
+    <text x="188" y="189" fill="#9fc8cf" font-size="17" font-weight="600" letter-spacing="3.1">POWER TRADING</text>
+    <path d="M426 46V222" stroke="#32505b"/>
+    <!-- 32 units/hour. Each of the two coloured blocks spans eight 15-minute intervals. -->
+    <rect x="456" y="28" width="768" height="204" fill="url(#hours)"/>
+    <path d="M456 28v204M648 28v204M840 28v204M1032 28v204M1224 28v204" stroke="#9cc6cb" stroke-opacity=".22"/>
+    <path d="M456 130h768" stroke="#86aeb8" stroke-width="2"/>
+    <rect x="456" y="126" width="768" height="7" fill="url(#quarters)"/>
+    <path d="M809 62h64v68h-64z" fill="url(#long)"/>
+    <path d="M1033 130h64v68h-64z" fill="url(#short)"/>
+    <path d="M808 130V62h64v68" stroke="#89ffe0" fill="none" stroke-width="3"/>
+    <path d="M1032 130v68h64v-68" stroke="#ffc09a" fill="none" stroke-width="3"/>
+    <g font-size="28" font-weight="600">
+      <text x="788" y="77" text-anchor="end" fill="#81f4d3">+40 MWh</text>
+      <text x="1012" y="197" text-anchor="end" fill="#ffb88f">−40 MWh</text>
+    </g>
+    <g fill="#c1dbdf" font-size="18" font-family="Consolas, 'Liberation Mono', monospace">
+      <text x="788" y="103" text-anchor="end">11:00–13:00</text>
+      <text x="1012" y="169" text-anchor="end">18:00–20:00</text>
+      <g fill="#a4c0c8" font-size="16" text-anchor="middle">
+        <text x="456" y="249">00</text>
+        <text x="648" y="249">06</text>
+        <text x="840" y="249">12</text>
+        <text x="1032" y="249">18</text>
+        <text x="1224" y="249">24</text>
+      </g>
+    </g>
+  </g>
+</svg>
