@@ -5,7 +5,7 @@ province: 江苏
 category: 中长期
 date: 2026-01-23
 status: 现行有效
-publisher: "电力交易机构"
+publisher: "〔2025〕1656号"
 doc_no: "〔2025〕1656号"
 clauses: 97
 channel: reader
@@ -16,7 +16,7 @@ url: https://ecnote.alioc17.cn/doc/JS-JSPEC-NOTI-2026-001
 
 # 电力中长期市场基本规则（发改能源规〔2025〕1656号）
 
-> 江苏 · 中长期 · 2026-01-23 · 现行有效 · 电力交易机构
+> 江苏 · 中长期 · 2026-01-23 · 现行有效 · 〔2025〕1656号
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/JS-JSPEC-NOTI-2026-001?page=1)
 
