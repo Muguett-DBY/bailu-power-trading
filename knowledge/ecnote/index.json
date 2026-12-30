@@ -17916,10 +17916,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 395,
-  "pages": 1
+  "clauses": 143,
+  "channel": "direct",
+  "chars": 41699,
+  "pages": 8,
+  "quality": "扫描转录"
  },
  {
   "id": "LN-LNDRC-TZGG-2026-016",
@@ -17956,11 +17957,12 @@
   "category": "省级政策",
   "date": "2026-03-03",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "宁夏回族自治区发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4306
+  "clauses": 41,
+  "channel": "direct",
+  "chars": 7912,
+  "pages": 3
  },
  {
   "id": "FJ-FJPX-DISC-2026-121",
@@ -18076,11 +18078,12 @@
   "category": "省级政策",
   "date": "2026-02-28",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川府规〔2026〕1号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 4271
+  "clauses": 35,
+  "channel": "direct",
+  "chars": 8227,
+  "pages": 2
  },
  {
   "id": "LN-LNPX-DETL-2026-001",
@@ -18105,10 +18108,11 @@
   "status": "现行有效",
   "publisher": "吉林省能源局、吉林省发展和改革委员会、国家能源局东北监管局",
   "doc_no": "东北监能市场〔2026〕15号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 449,
-  "pages": 1
+  "clauses": 133,
+  "channel": "direct",
+  "chars": 33528,
+  "pages": 7,
+  "quality": "扫描转录"
  },
  {
   "id": "HLJ-HLJPX-DETL-2026-003",
@@ -18201,10 +18205,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 377,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 679,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "HB-HBPX-DISC-2026-111",
