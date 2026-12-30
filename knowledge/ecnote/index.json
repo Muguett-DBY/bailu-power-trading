@@ -18659,10 +18659,11 @@
   "status": "现行有效",
   "publisher": "国家能源局华北监管局",
   "doc_no": "华北监能市场〔2026〕45号",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 412,
-  "pages": 1
+  "clauses": 55,
+  "channel": "direct",
+  "chars": 13597,
+  "pages": 3,
+  "quality": "扫描转录"
  },
  {
   "id": "GX-GXDRC-TZGG-2026-011",
@@ -18697,11 +18698,12 @@
   "category": "省级政策",
   "date": "2026-02-10",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "上海市发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2529
+  "clauses": 32,
+  "channel": "direct",
+  "chars": 4834,
+  "pages": 2
  },
  {
   "id": "HE-HEDRC-ZCFG-2026-003",
@@ -18835,10 +18837,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 394,
-  "pages": 1
+  "clauses": 1,
+  "channel": "direct",
+  "chars": 433,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "LN-LNDRC-TZGG-2026-011",
@@ -18903,10 +18906,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 381,
-  "pages": 1
+  "clauses": 2,
+  "channel": "direct",
+  "chars": 758,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "GX-GXDRC-TZGG-2026-008",
@@ -19074,11 +19078,12 @@
   "category": "省级政策",
   "date": "2026-02-02",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "云南省发展和改革委员会",
   "doc_no": "无",
   "clauses": 20,
-  "channel": "reader",
-  "chars": 4325
+  "channel": "direct",
+  "chars": 5100,
+  "pages": 1
  },
  {
   "id": "SX-SXDRC-TZGG-2026-023",
@@ -19350,10 +19355,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 398,
-  "pages": 1
+  "clauses": 73,
+  "channel": "direct",
+  "chars": 19792,
+  "pages": 4,
+  "quality": "扫描转录"
  },
  {
   "id": "JIBEI-JBPX-DISC-2026-110",
@@ -19364,10 +19370,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 404,
-  "pages": 1
+  "clauses": 68,
+  "channel": "direct",
+  "chars": 15655,
+  "pages": 4,
+  "quality": "扫描转录"
  },
  {
   "id": "HN-HNPX-DISC-2026-109",
