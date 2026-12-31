@@ -1,5 +1,61 @@
 [
  {
+  "id": "SX-SXDRC-TZGG-2026-153",
+  "title": "山西省发展改革委关于“人工智能+”行业创新联合体评选结果的公示",
+  "province": "山西",
+  "category": "省级政策",
+  "date": "2026-12-30",
+  "status": "现行有效",
+  "publisher": "山西省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 590,
+  "pages": 1
+ },
+ {
+  "id": "SH-SHDRC-ZCWJ-2026-130",
+  "title": "上海市发展改革委关于印发《上海市新型电力系统建设“十五五”规划》的通知",
+  "province": "上海",
+  "category": "省级政策",
+  "date": "2026-12-30",
+  "status": "现行有效",
+  "publisher": "上海市发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 6764,
+  "pages": 1
+ },
+ {
+  "id": "SH-SHDRC-ZCWJ-2026-129",
+  "title": "关于我市开展气电价格联动调整有关事项的通知",
+  "province": "上海",
+  "category": "省级政策",
+  "date": "2026-12-30",
+  "status": "现行有效",
+  "publisher": "上海市发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 359,
+  "pages": 1
+ },
+ {
+  "id": "HN-HNDRC-TZGG-2026-025",
+  "title": "湖南省发展和改革委员会法律顾问服务单位遴选结果公示",
+  "province": "湖南",
+  "category": "省级政策",
+  "date": "2026-12-30",
+  "status": "现行有效",
+  "publisher": "湖南省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 608,
+  "pages": 1
+ },
+ {
   "id": "SH-SHDRC-ZCWJ-2026-128",
   "title": "关于调整本市非居民用户天然气销售基准价格的通知",
   "province": "上海",
@@ -137,6 +193,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 1310,
+  "pages": 1
+ },
+ {
+  "id": "CN-NDRC-ZCFB-2026-056",
+  "title": "关于2027年实施大规模设备更新和消费品以旧换新政策的通知(发改环资〔2026〕1897号)",
+  "province": "国家",
+  "category": "国家政策",
+  "date": "2026-12-29",
+  "status": "现行有效",
+  "publisher": "国家发展和改革委员会",
+  "doc_no": "发改环资〔2026〕1897号",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 1085,
   "pages": 1
  },
  {
@@ -19452,11 +19522,12 @@
   "category": "省级政策",
   "date": "2026-01-29",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山西省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 2839
+  "clauses": 43,
+  "channel": "direct",
+  "chars": 7713,
+  "pages": 3
  },
  {
   "id": "BJ-BJPX-DISC-2026-101",
@@ -19704,11 +19775,12 @@
   "category": "省级政策",
   "date": "2026-01-23",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "四川省发展和改革委员会",
   "doc_no": "川发改环资规〔2025〕641号",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 5090
+  "clauses": 33,
+  "channel": "direct",
+  "chars": 8419,
+  "pages": 2
  },
  {
   "id": "JS-JSPEC-NOTI-2026-001",
@@ -19851,10 +19923,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 396,
-  "pages": 1
+  "clauses": 4,
+  "channel": "direct",
+  "chars": 2037,
+  "pages": 1,
+  "quality": "扫描转录"
  },
  {
   "id": "SN-SNPX-DISC-2026-116",
@@ -19865,10 +19938,11 @@
   "status": "现行有效",
   "publisher": "电力交易机构",
   "doc_no": "无",
-  "clauses": 0,
-  "channel": "jina",
-  "chars": 399,
-  "pages": 1
+  "clauses": 67,
+  "channel": "direct",
+  "chars": 21391,
+  "pages": 4,
+  "quality": "扫描转录"
  },
  {
   "id": "SH-SHDRC-ZCWJ-2026-009",
@@ -20303,11 +20377,12 @@
   "category": "省级政策",
   "date": "2026-01-06",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "山西省发展和改革委员会",
   "doc_no": "无",
-  "clauses": 20,
-  "channel": "reader",
-  "chars": 8121
+  "clauses": 34,
+  "channel": "direct",
+  "chars": 16959,
+  "pages": 2
  },
  {
   "id": "GX-GXDRC-TZGG-2026-002",
