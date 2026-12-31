@@ -23,7 +23,7 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
         ("Git 补丁检查", (git_executable(), "diff", "--check", "HEAD", "--")),
         ("知识库完整性", (sys.executable, "scripts/knowledge_coverage.py", "--check", "--summary")),
     ]
-    if roots & {".github", "AGENTS.md", "scripts", "skills", "skills-lock.json"}:
+    if roots & {".github", "AGENTS.md", "BOT.md", "scripts", "skills", "skills-lock.json", "knowledge"}:
         checks.append(("框架脚本回归", (sys.executable, "-m", "unittest", "discover", "-s", "scripts")))
     if any(path.startswith(".github/workflows/") for path in paths) and (lint := shutil.which("actionlint")):
         checks.append(("GitHub Actions 检查", (lint,)))
@@ -32,7 +32,9 @@ def verify(repo: Path, paths: tuple[str, ...]) -> list[str]:
                 or (package == "office" and "scripts/project_knowledge.py" in paths)):
             checks.append((label, ("uv", "run", "--project", package, "--locked", "--isolated", "--python", "3.10",
                                    "python", "-m", "unittest", "discover", "-s", package)))
-    if "bot" in roots or {"scripts/bot_search.py", "scripts/bot_export.py", "BOT.md"}.intersection(paths):
+    retrieval = {"scripts/bot_search.py", "scripts/bot_export.py", "scripts/lookup.py", "scripts/policy_text.py",
+                 "scripts/handbook_questions.py", "scripts/knowledge_coverage.py"}
+    if "bot" in roots or "BOT.md" in roots or retrieval.intersection(paths):
         checks.append(("机器人接口回归", ("uv", "run", "--project", "bot", "--locked", "--isolated", "--python", "3.13",
                                    "python", "-m", "unittest", "discover", "-s", "bot")))
     if roots & {"knowledge", "tools"}:

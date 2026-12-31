@@ -6,7 +6,6 @@ import csv
 from datetime import date, datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -15,11 +14,11 @@ from urllib.parse import urlsplit
 if __package__:
     from .make_tariff_data import load_tables, render
     from .policy_text import ORDINAL, PORTAL_URL, SECTION_HEADING, fold
-    from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
+    from .project_paths import ECNOTE_OVERLAY, archive_ids, deployment_project, user_store
 else:
     from make_tariff_data import load_tables, render
     from policy_text import ORDINAL, PORTAL_URL, SECTION_HEADING, fold
-    from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
+    from project_paths import ECNOTE_OVERLAY, archive_ids, deployment_project, user_store
 
 
 ARCHIVE_FIELDS = ("id", "title", "province", "category", "date", "status", "publisher",
@@ -164,17 +163,10 @@ def original_only(text):
             or MISSING_DATE_PART.search(body) is not None)
 
 
-def archive_ids(archive):
-    if not (archive / "docs").is_dir():
-        return set()
-    with os.scandir(archive / "docs") as entries:
-        return {e.name[:-3] for e in entries if e.name.endswith(".md") and e.is_file(follow_symlinks=False)}
-
-
 def check_archive(archive, errors, warnings, shadowed=()):
     csv_rows = by_key(catalogue(archive / "index.csv"), "id", "ECNote CSV", errors)
     json_rows = by_key(json.loads((archive / "index.json").read_text(encoding="utf-8")), "id", "ECNote JSON", errors)
-    bodies = dict.fromkeys(archive_ids(archive))
+    bodies = dict.fromkeys(archive_ids(archive, include_empty=True))
     compare_keys(csv_rows, json_rows, "ECNote CSV 与 JSON", errors)
     compare_keys(csv_rows, bodies, "ECNote 索引与正文", errors)
     sources = archive / "issuer-pages.csv"
@@ -433,7 +425,7 @@ def check_registry(path, archive, library, errors, warnings):
     return len(records)
 
 
-def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=None, text=None):
+def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=None, text=None, chars=0):
     if not ARCHIVE_ID.fullmatch(doc_id):
         raise ValueError("请输入有效的 ECNote 文档 ID")
     archive = archive or knowledge / "ecnote"
@@ -450,6 +442,10 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
                     archive, document, text = seed, bundled, candidate
         if not text:
             raise ValueError(f"ECNote 正文不存在或为空：{doc_id}")
+        index = archive / "index.json"
+        if index.is_file():
+            rows = json.loads(index.read_text(encoding="utf-8"))
+            chars = next((row.get("chars", 0) for row in rows if row["id"] == doc_id), 0)
     header = archive_header(text)
     if header.get("id") != doc_id:
         raise ValueError(f"ECNote 文档 ID 与正文不一致：{doc_id}")
@@ -471,7 +467,7 @@ def archive_evidence(knowledge, doc_id, archive=None, *, records=None, evidence=
     if MISSING_DOCUMENT_NUMBER.search(text):
         warnings.append("ecnote_missing_number")
     payload = archive_payload(text)
-    if (not payload or missing_units(payload, header)):
+    if not payload or (chars and chars != len(payload)) or missing_units(payload, header):
         warnings.append("ecnote_incomplete")
     elif unverified_page(header):
         warnings.append("ecnote_page_boundary")

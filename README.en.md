@@ -124,8 +124,8 @@ The host handles messaging and model access. Use a separate public checkout for 
 
 | Host capability | Integration |
 | :--- | :--- |
-| Document upload | Download the [Markdown handbook](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip) or [plain text edition](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip). Extract it, upload only the files inside `knowledge/` and paste the contents of `instructions.md` into the system prompt. |
-| Bulk import | Choose the [full Markdown archive](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) or [JSONL archive](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip). Both include the handbook, version records, official document transcriptions and ECNote index entries. |
+| Document upload | Download the [Markdown handbook](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-handbook.zip) or [plain text edition](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-text.zip). Extract it, upload only the files inside `knowledge/` and paste the contents of `instructions.md` into the system prompt. |
+| Bulk import | Choose the [full Markdown archive](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-full.zip) or [JSONL archive](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-jsonl.zip). Both include the handbook, version records, official document transcriptions and ECNote index entries. |
 | Tool calls | Use Python 3.11+ and uv to run the [read-only service](bot/server.py) over [MCP](docs/chatbots.md#本地-mcp), [HTTP / OpenAPI](docs/chatbots.md#http-查询) or the [Dify external knowledge API](docs/chatbots.md#外部知识库). |
 
 For follow-ups, pass only the previous question from the same participant in the same conversation. This example switches from green power accounting in Beijing to carbon allowance allocation. Run it from the root of the public checkout.

@@ -200,6 +200,22 @@ class TableTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "日前价格列有多个候选"):
                 read_table(path)
             self.assertEqual(read_table(path, source_columns={"ahead": "日前节点B价格"})["ahead"].tolist(), [210, 240])
+            path.write_text("时间,日前实时价差(元/MWh),日前价格,实时价格\n00:00,20,220,200\n01:00,23,233,210\n", encoding="utf-8")
+            self.assertEqual(read_table(path)["ahead"].tolist(), [220, 233])
+            for name in ("ahead", "realtime"):
+                with self.assertRaisesRegex(ValueError, "价差"):
+                    read_table(path, source_columns={name: "日前实时价差(元/MWh)"})
+            path.write_text("时间,价格\n00:00,210\n01:00,230\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "同一列"):
+                read_table(path, source_columns={"ahead": "价格", "realtime": "价格"})
+            path.write_text('时间,日前单价(元/MWh)\n00:00,"1,230"\n01:00,"−1，203.5"\n', encoding="utf-8")
+            self.assertEqual(read_table(path)["ahead"].tolist(), [1230, -1203.5])
+            path.write_text('时间,日前单价(元/MWh)\n00:00,"12,30"\n01:00,230\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "千分位"):
+                read_table(path)
+            path.write_text("时间,日前价格\n00:00,1,230\n01:00,2,310\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "列数"):
+                read_table(path, periods_per_day=24)
 
     def test_historical_timestamps_need_an_explicit_date(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -220,6 +236,34 @@ class TableTest(unittest.TestCase):
             path.write_text("time,price,load (MW),actual load (MW)\n00:00,200,100,0\n01:00,240,0,100\n",
                             encoding="utf-8")
             self.assertEqual(read_table(path)["load"].tolist(), [0, 100])
+
+    def test_net_load_uses_distinct_observations_and_only_the_requested_fields(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "净负荷.csv"
+            path.write_text("时间,净负荷,甲负荷,乙负荷,新能源,日前价格甲,日前价格乙\n"
+                            "2026-01-01 00:00,80,100,130,20,201,205\n"
+                            "2026-01-01 01:00,90,110,120,20,202,207\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "负荷列有多个候选"):
+                forecasts.read_series(path, "净负荷")
+            series, _ = forecasts.read_series(path, "净负荷", source_columns={"load": "甲负荷"})
+            self.assertEqual(series.tolist(), [80, 90])
+            with self.assertRaisesRegex(ValueError, "同一列"):
+                forecasts.read_series(path, "净负荷", source_columns={"load": "新能源"})
+            with self.assertRaisesRegex(ValueError, "净负荷"):
+                forecasts.read_series(path, "净负荷", source_columns={"load": "净负荷"})
+            path.write_text("时间,P1,P2,L0,E0\n2026-01-01 00:00,210,200,100,20\n"
+                            "2026-01-01 01:00,230,200,110,20\n", encoding="utf-8")
+            mapping = {"load": "L0", "renewable": "E0", "ahead": "P1", "realtime": "P2"}
+            for name, expected in (("净负荷", [80, 90]), ("价差", [10, 30])):
+                self.assertEqual(forecasts.read_series(path, name, source_columns=mapping)[0].tolist(), expected)
+            path.write_text("时间,net_load (MW),net-load,load,新能源,光伏[kW],风电(kW·h),日前价格(元/kW·h)\n"
+                            "2026-01-01 00:00,80,80,100,20,1000,2000,10\n"
+                            "2026-01-01 01:00,90,90,110,20,2000,3000,20\n", encoding="utf-8")
+            data = read_table(path)
+            self.assertEqual(data["load"].tolist(), [100, 110])
+            self.assertEqual(data["solar"].tolist(), [1, 2])
+            self.assertEqual(data["ahead"].tolist(), [10000, 20000])
+            self.assertEqual(data.attrs["energy_columns"], {"wind"})
 
 
 class ForecastTest(unittest.TestCase):

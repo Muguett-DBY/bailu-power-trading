@@ -23,12 +23,14 @@ PUBLIC = ("handbook", "registry", "official", "ecnote")
 PREFIX = re.compile(r"^(?:(?:<at\b[^>]*>[^<]*</at>|[@＠][^\s，,：:]+(?=[\s，,：:])|您好|你好|请问|请帮我查一下|帮我查一下)"
                     r"[\s,，:：、！!]*)+", re.I)
 LINK_REQUEST = re.compile(r"[\s,，。；;]+(?:请|麻烦)?(?:附上?|给出?|带上?|补上?|列出)(?:相关|官方|政策|原文|附件|出处|的|和|及|链接|网址|依据)+[。！？?]*$")
-REPEAT = re.compile(r"^(?:那|这个|上面|刚才|相关|政策|官方|的|请|给我|附上?|来源|出处|依据|原文|和|附件|呢|链接|在哪|是什么|网址|再说一遍|[，。?？\s])+$")
+REPEAT = re.compile(r"^(?:那|这个|上面|刚才|相关|政策|官方|的|请|麻烦|给我|给个|发个|补个|附上?|来源|出处|依据|原文|和|附件|呢|链接|在哪|是什么|网址|再说一遍|[，。?？\s])+$")
 SCOPE_QUESTION = re.compile(r"配额|偏差|零售|现货限价|签约[量比]|峰谷|分时电价|考核|抵.{0,4}碳|绿电.*碳排|结算价|代理购电")
 FOLLOW_REFERENCE = re.compile(r"(?:那|还有|改查|再查|看)?((?:附件[0-9一二三四五六七八九十]+|第[0-9一二三四五六七八九十百零.]+[条节])+)(?:呢|的原文|怎么规定的)?$")
 DOC_NO = re.compile(r"(?:[一-龥]{1,12}[〔［【\[](?:19|20)\d\d[〕］】\]])?\d{1,6}号")
+DOC_TITLE = re.compile("《[^《》]+》")
 REFERENCE = re.compile(r"第.{1,10}[条章节项]|\d号|附件\s*[一二三四五六七八九十\d]|《|〔")
 AMOUNT = re.compile(r"(?<![\d.])\d[\d,，]*(?:\.\d+)?\s*(?:万|亿)?(?:兆瓦时|千瓦时|度电?|[mk]wh)(?![a-z])", re.I)
+AMOUNT_FOLLOW = re.compile(r"(?:那|如果)?(?:改成|换成|改为|按|是)?(?:呢|的话呢|怎么算|算呢)?")
 LOCAL_PATH = re.compile(r"(?:\b[A-Za-z]:[\\/]|(?:\.\.?/)?(?:knowledge|scripts|\.bailu[^/\s]*)/)[^\s，。；、）]+")
 LINK = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
 
@@ -54,6 +56,8 @@ def clean(text):
     text = PREFIX.sub("", text.strip())
     text = LINK_REQUEST.sub("", text)
     text = re.sub(r"^(?:请)?(?:给个|发个|有|给下|有没有|补个)(?=链接|原文|出处|依据)", "", text)
+    if not REFERENCE.search(text):
+        text = re.sub(r"(?<=[一-龥])\s+(?=[一-龥])", "", text)
     return canonical_area(re.sub(r"\s+", " ", text).strip(" \t，,。？！?!"))
 
 
@@ -61,30 +65,50 @@ def clarify(message):
     return {"status": "clarify", "answer": message, "results": [], "issues": []}
 
 
-def scope(question, region, previous):
+def scope(question, region, previous, day):
     """Resolve an explicit market first. Never recover a person or group from global state."""
+    if (when := lookup.BUSINESS_DAY.match(question)) and REFERENCE.search(question):
+        requested = date(*map(int, when.groups())).isoformat()
+        if day and requested != day:
+            return clarify("问题中的日期与指定的交易日不同。请确认要查哪一天。")
+        day = requested
+        question = question[when.end():].lstrip(" ，,")
     context = question_scope(question, region)
     if context is None:
         return clarify("涉及不同地区，请一次指定一个市场。先查哪个省或电网？")
     place, subject = context
+    prior_day = lookup.BUSINESS_DAY.match(previous)
+    if prior_day:
+        previous = previous[prior_day.end():].lstrip(" ，,")
     prior = question_scope(previous, "") if previous else None
     bare_area = place and re.fullmatch(r"(?:那|换成|换到|改成|如果是|放到|在)?(?:省|市|地区|市场)?(?:的呢|呢|又如何|怎么样)?", subject)
     repeat = REPEAT.fullmatch(question) and re.search("来源|出处|依据|原文|链接|网址|再说一遍", question)
-    reference = FOLLOW_REFERENCE.fullmatch(question)
+    reference = FOLLOW_REFERENCE.fullmatch(question.replace(" ", ""))
+    rest, amounts = AMOUNT.subn("", question)
+    changed_amount = amounts == 1 and AMOUNT_FOLLOW.fullmatch(rest.replace(" ", ""))
+    if prior_day and not day and (reference or bare_area or repeat or changed_amount):
+        day = date(*map(int, prior_day.groups())).isoformat()
     if reference:
-        numbers = list(dict.fromkeys(DOC_NO.findall(previous)))
-        if len(numbers) != 1 or (place and prior and prior[0] and prior[0] != place):
+        documents = set(DOC_NO.findall(previous) or DOC_TITLE.findall(previous))
+        if len(documents) != 1 or not prior or (place and prior[0] and prior[0] != place):
             return clarify("这个条款或附件属于哪份文件？请补充文号。")
-        parent = re.search(r"附件[0-9一二三四五六七八九十]+", previous) if reference[1].startswith("第") else None
-        question = numbers[0] + (parent[0] if parent else "") + reference[1]
-    elif bare_area or repeat:
+        place = place or prior[0]
+        question = documents.pop()
+        if reference[1].startswith("第"):
+            parents = set(re.findall(r"附件[0-9一二三四五六七八九十]+", previous.replace(" ", "")))
+            if len(parents) > 1:
+                return clarify("这条规定属于哪个附件？请补充附件号。")
+            if parents:
+                question += parents.pop()
+        question += reference[1]
+    elif bare_area or repeat or changed_amount:
         if not prior or not prior[1].strip():
             return clarify("你要查哪一项业务或哪份文件？请补充地区和关键词。")
         # Do not carry a province-bound document number across markets.
         if bare_area and REFERENCE.search(previous):
             return clarify("换了市场，请给出要查的业务或当地文件名。")
         question = prior[1] if bare_area else previous
-        if repeat and region and prior[0] and region != prior[0]:
+        if not bare_area and region and prior[0] and region != prior[0]:
             return clarify("上次的问题与这次的地区不同，请确认要查的市场。")
         place = place or prior[0]
     elif prior and not place and (re.match(r"^(那|再问|还有|改成|如果|这个|它的)", question)
@@ -96,7 +120,7 @@ def scope(question, region, previous):
     if not place and SCOPE_QUESTION.search(question) and not (REFERENCE.search(question)
             or re.search(r"全国|国家|什么是|是什么|什么意思|定义|概念|区别", question)):
         return clarify("请先告诉我交易所在的省份或电网，方便核对当地规则。")
-    return question, place
+    return question, place, day
 
 
 def handbook_text(row):
@@ -122,7 +146,7 @@ def handbook_text(row):
     return "\n".join(dict.fromkeys(selected))
 
 
-def evidence(row, position):
+def evidence(row, position, day=""):
     source = row["source"]
     related = row.get("match") == "related"
     status = row.get("version_status") or row.get("status")
@@ -137,17 +161,30 @@ def evidence(row, position):
         excerpt = row.get("excerpt") or row.get("basis") or ""
     if not excerpt:
         notes.append("仅命中目录，条文待核")
-    if not row.get("citations"):
-        notes.append("官方出处待核")
+    if when := row.get("as_of") or day:
+        notes.append("查询日期 " + when)
     if row.get("checked_on"):
         notes.append("核验日 " + row["checked_on"])
     title = row["title"]
-    tags = [row.get(k) for k in ("region", "location", "number") if row.get(k)]
-    heading = " · ".join([title, *tags])
+    location = row.get("location", "")
+    if row.get("through_page"):
+        location += "至第 " + row["through_page"] + " 页"
+    heading = " · ".join(filter(None, [title, row.get("region"), row.get("article"), location, row.get("number")]))
     refs = [LINK.sub(r"\1 \2", ref) for ref in bot_export.links(row.get("citations", ()))]
     excerpt = bot_export.public_text(excerpt)
-    if source == "handbook" and not refs and row.get("basis"):
-        refs.append("手册所列依据 " + bot_export.public_text(row["basis"])[:380])
+    extra = ()
+    if source == "handbook" and (basis := bot_export.public_text(row.get("basis", ""))):
+        if refs:
+            extra = bot_export.URL.findall(basis)
+        else:
+            refs.append("手册所列依据 " + basis)
+    elif source == "ecnote":
+        extra = row.get("official_references", ())
+    for url in extra:
+        if bot_export.public_url(url) and not any(url in ref for ref in refs):
+            refs.append("相关原件，适用性待核 " + url)
+    if not any("://" in ref for ref in refs):
+        notes.append("官方出处待核")
     if source == "ecnote":
         refs.append("快照定位 " + row["url"])
     if len(refs) > 3:
@@ -156,8 +193,9 @@ def evidence(row, position):
     content = LOCAL_PATH.sub("", "\n".join(s for s in parts if s))
     # Rank bands for external knowledge clients, not confidence probabilities.
     score = .45 if source == "ecnote" else .65 if related else .95 if excerpt else .55
+    related = related or source == "ecnote"
     return {"source": source, "title": title, "content": content, "score": round(score - .05 * position, 2),
-            "related": related, "citations": refs[:3]}
+            "related": related, "status": "related" if related else "matched", "citations": refs[:3]}
 
 
 def search(question: str, *, region: str = "", day: str = "", previous: str = "", limit: int = 3) -> dict:
@@ -176,10 +214,10 @@ def search(question: str, *, region: str = "", day: str = "", previous: str = ""
     question = clean(question)
     if not question:
         return clarify("想查哪项电力交易或碳市场规则？可以告诉我地区和业务。")
-    result = scope(question, region_name(region), clean(previous))
+    result = scope(question, region_name(region), clean(previous), day)
     if isinstance(result, dict):
         return result
-    question, region = result
+    question, region, day = result
     if not REFERENCE.search(question):
         question = re.sub("签约量(?=最低|至少|不得低于)", "签约比例", question)
         question = AMOUNT.sub("", question).replace("这边", "").replace("咋", "怎么").rstrip("呀啊")
@@ -196,17 +234,16 @@ def search(question: str, *, region: str = "", day: str = "", previous: str = ""
         raise ValueError("请核对检索词、日期和文号。") from exc
     rows = list(lookup.display_rows(data["results"]))
     issues = data["issues"]
+    if any("多个版本或附件" in s for s in issues):
+        return clarify("找到了多个版本或附件。请补充交易日、完整文号或附件号。")
     if not rows:
         return {"status": "not_found", "results": [], "issues": issues,
                 "answer": "未找到可核对的依据。" + (issues[0] if issues else "请补充地区、文件全名或文号。")}
-    if any("多个版本或附件" in s for s in issues) and len(rows) > 1:
-        return clarify("找到了多个版本或附件。请补充交易日、完整文号或附件号。")
-    results = [evidence(r, i) for i, r in enumerate(rows[:limit])]
+    results = [evidence(r, i, day) for i, r in enumerate(rows[:limit])]
     best = results[0]
-    status = "related" if best["related"] or best["source"] == "ecnote" else "matched"
     warnings = [s for s in issues if not s.startswith(("列出相关手册", "ECNote"))]
     answer = "\n".join([*warnings, best["content"]])
-    return {"status": status, "answer": answer, "results": results, "issues": issues}
+    return {"status": best["status"], "answer": answer, "results": results, "issues": issues}
 
 
 def main():

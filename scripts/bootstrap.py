@@ -31,6 +31,7 @@ MANIFEST = ".bailu-install.json"
 BAILU_APPLY_PROTOCOL = 1
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
+RESERVED_TREE = PROJECT_DATA | {".bailu", MANIFEST, "bailu-workspace"}
 UPDATE_REPORT = ".bailu/update-last.md"
 UPDATE_BACKUP_KEEP = 3
 RELEASE_HEADING = re.compile(r"^## \[([^\]\n]+)\] - \d{4}-\d{2}-\d{2}[^\S\n]*$", re.MULTILINE)
@@ -184,8 +185,8 @@ def verify_update_tree(source: Path, tip: str) -> None:
     if tree.returncode:
         raise SystemExit(tree.stderr.strip() or "无法检查新版框架的目录。")
     for name in tree.stdout.splitlines():
-        if name.casefold() in PROJECT_DATA:
-            raise SystemExit(f"新版源码包含保留给用户的 `{name}/`，已拒绝部署。")
+        if name.casefold() in RESERVED_TREE:
+            raise SystemExit(f"新版源码包含保留给用户的路径 `{name}`，已拒绝部署。")
 
 
 def release_sections(changelog: str) -> dict[str, str]:
@@ -627,6 +628,9 @@ def apply_candidate(project: Path, source: Path, tip: str, current: str, stage: 
     """Apply the selected commit without reselecting mirrors or fetching."""
     global GIT_EXECUTABLE
     GIT_EXECUTABLE = git
+    if tip != current:
+        # Older launchers use their own path checks before delegating to this entry.
+        verify_update_tree(source, tip)
     checkout = candidate_checkout(source, tip, stage / "candidate", notices) if tip != current else nullcontext(source)
     with checkout as preview:
         if tip == current:

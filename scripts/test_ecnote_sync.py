@@ -261,6 +261,16 @@ class CheckTests(ArchiveCase):
 
 
 class UpdateTests(ArchiveCase):
+    def test_cached_check_does_not_hide_an_empty_file(self):
+        site = self.site()
+        self.assertEqual(check(self.archive, self.fetcher(site)).status, "fresh")
+        path = self.archive.docs / (self.rows[0]["id"] + ".md")
+        path.write_bytes(b"")
+        report = check(self.archive, self.fetcher(site))
+        self.assertEqual((report.status, report.remaining, report.cached), ("partial", 1, False))
+        self.assertEqual(update(self.archive, self.fetcher(site)).status, "fresh")
+        self.assertIn("第二条 正文", path.read_text(encoding="utf-8"))
+
     def test_interrupted_review_cools_down_before_scheduled_refresh(self):
         from ecnote_review import review
 

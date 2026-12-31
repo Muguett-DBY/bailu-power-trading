@@ -122,8 +122,8 @@ python scripts/lookup.py 京环发〔2026〕7号附件1 --also 京环发〔2026�
 
 | 后台支持 | 接入方式 |
 | :--- | :--- |
-| 上传文档 | 下载 [Markdown 手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip) 或 [纯文本手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip)。解压后只上传 `knowledge/` 内的文件，把 `instructions.md` 的内容复制到系统提示词。 |
-| 批量导入 | 选择 [完整 Markdown 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) 或 [JSONL 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip)，含手册、版本登记、官方原文转录和 ECNote 目录。 |
+| 上传文档 | 下载 [Markdown 手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-handbook.zip) 或 [纯文本手册](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-text.zip)。解压后只上传 `knowledge/` 内的文件，把 `instructions.md` 的内容复制到系统提示词。 |
+| 批量导入 | 选择 [完整 Markdown 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-full.zip) 或 [JSONL 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-jsonl.zip)，含手册、版本登记、官方原文转录和 ECNote 目录。 |
 | 调用工具 | 用 Python 3.11+ 和 uv 部署[只读服务](bot/server.py)，通过 [MCP](docs/chatbots.md#本地-mcp)、[HTTP / OpenAPI](docs/chatbots.md#http-查询) 或 [Dify 外部知识库](docs/chatbots.md#外部知识库) 接入。 |
 
 例如，群里有人先问北京绿电的排放核算，接着问「那配额呢？」。调用方只传同一会话、同一发言人上次的问题，检索工具据此查配额核定方案。可以在公开仓库根目录试查。

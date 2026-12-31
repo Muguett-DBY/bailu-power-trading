@@ -13,11 +13,11 @@
 
 ## 上传资料
 
-1. 下载 [轻量版 Markdown](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-handbook.zip)。后台不收 Markdown 就选 [纯文本版](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-text.zip)。**解压后只上传 knowledge 里面的文件**。先试一省时，选文件名里含该省的手册和需要的全国专题。
+1. 下载 [轻量版 Markdown](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-handbook.zip)。后台不收 Markdown 就选 [纯文本版](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-text.zip)。**解压后只上传 knowledge 里面的文件**。先试一省时，选文件名里含该省的手册和需要的全国专题。
 2. 把包里的 `instructions.md` 内容复制到机器人的“系统提示词”或“角色指令”。如果没有这个设置，先把这段话发到新会话。把知识库关联到正在使用的机器人，等平台处理完成。
 3. 问“北京绿电能抵多少碳排？”再问“那配额呢？”检查第二次回答有没有换到配额核定方案。两轮都要有发布页和对应附件。查不到时应说明缺哪项依据。
 
-需要查文号、页码和附件，可用 [完整 Markdown 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-full.zip) 替代轻量版，或导入 [完整 JSONL 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.0/bailu-bot-jsonl.zip)。完整版包含手册、核验记录、官方原文转录和 ECNote 目录定位。ECNote 不作为现行政策证明。表格、扫描件和公式回查原件。请勿把四种包重复导入同一库。
+需要查文号、页码和附件，可用 [完整 Markdown 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-full.zip) 替代轻量版，或导入 [完整 JSONL 包](https://github.com/Muguett-DBY/bailu-power-trading/releases/download/v1.1.1/bailu-bot-jsonl.zip)。完整版包含手册、核验记录、官方原文转录和 ECNote 目录定位。ECNote 不作为现行政策证明。表格、扫描件和公式回查原件。请勿把四种包重复导入同一库。
 
 - Markdown 建议按二级标题分段，保留段末出处。纯文本版按三个换行分段。平台可配置长度时，建议每段至少 1,500 个汉字。
 - JSONL 每行一条，正文是 `text`，同时含 `id`、`source`、`region`、`title`。`manifest.json` 记录版本、源码提交、条数及每个文件的 SHA-256，留给管理人员核对。
@@ -77,6 +77,8 @@ uv run --project bot --locked python bot/server.py http --port 8765
 - `GET /openapi.json` 提供 `/search` 的 OpenAPI 3.1 定义。也可离线生成，替换下面的示例域名。这个参数只改变接口说明中的服务地址。
 - `question` 必填，`previous` 仅用于同一人的追问，各不超过 512 字。`region` 是地区，`day` 是交易日 YYYY-MM-DD，`limit` 取 1 到 5，默认 3。
 
+服务不保存聊天记录。连续追问时，`previous` 传最近一条能单独看懂的检索问题。例如用户先问“1741号第32条”，再问“第33条呢”，最后问“给个链接”，第三轮的 `previous` 应填“1741号第33条”。交易日、市场已经确认的，每轮都传 `day` 和 `region`。只改电量时仍查原来的规则，试算由机器人按本轮新电量完成。
+
 ```sh
 uv run --project bot --locked python bot/server.py schema --base-url https://bot.example.com > openapi.json
 ```
@@ -88,9 +90,13 @@ uv run --project bot --locked python bot/server.py schema --base-url https://bot
 | clarify | 先问返回的一个关键问题 |
 | not_found | 说明没查到，请用户补充文件名或文号 |
 
+顶层 `status` 说明首条结果。引用其他材料时，逐条读取 `results` 中的 `status` 和 `citations`。同一批里可以同时有官方原文和仅供定位的 ECNote 快照。
+
 ## 外部知识库
 
 按 [Dify 外部知识库协议](https://docs.dify.ai/en/self-host/use-dify/knowledge/external-knowledge-api) 填服务根地址、API 密钥和知识库 ID `bailu`。平台自动追加 `/retrieval`。关闭元数据过滤，首次可设 Top K 为 3、阈值为 0。接口最多返回 5 条，分数用于相关性排序，不代表政策正确率。需要澄清或无命中时返回空列表。工作流应把简短追问改写成包含地区和主题的完整问题。
+
+每条记录的 `metadata` 包含来源 `source`、该条命中类型 `status` 和出处列表 `citations`。只读取 `content` 也能看到出处或待核提示。
 
 ## 更新与边界
 

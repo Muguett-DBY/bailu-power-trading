@@ -4,6 +4,7 @@ import csv
 import io
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -13,7 +14,9 @@ TIME_WORDS = ("时间", "时刻", "时段", "time", "period")
 STAMP_WORDS = ("datetime", "日期时间", "时间戳", "timestamp")
 AHEAD_WORDS = ("日前", "day-ahead", "dayahead", "day_ahead")
 REAL_WORDS = ("实时", "real-time", "realtime", "real_time")
-PRICE_WORDS = ("价格", "电价", "出清", "结算点", "price", "spot", "均价")
+SPREAD_WORDS = ("价差", "差价", "spread")
+NET_LOAD_WORDS = ("净负荷", "netload", "net_load", "net-load")
+PRICE_WORDS = ("价格", "电价", "单价", "出清", "结算点", "price", "spot", "均价", *SPREAD_WORDS)
 NON_DELIVERY_TIME = ("发布", "录入", "更新时间", "采集", "报送时间", "申报时间", "publish", "issue",
                      "create", "update", "ingest", "generated")
 DELIVERY_TIME = ("交割", "交付", "运行", "结算", "delivery", "settlement")
@@ -37,29 +40,25 @@ DAY = re.compile(r"(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})")
 STAMP_DATE = re.compile(r"(?<!\d)(?:\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{8})(?!\d)")
 
 
-def _named(columns, words, exclude=(), preferred=()):
-    """The first matching column, with an optional priority for certain names."""
-    first = None
-    for column in columns:
-        name = _header(column)
-        if any(word.replace(" ", "") in name for word in words) and not any(word in name for word in exclude):
-            if not preferred or any(word in name for word in preferred):
-                return column
-            if first is None:
-                first = column
-    return first
-
-
+@lru_cache(maxsize=256)
 def _header(column) -> str:
-    return unicodedata.normalize("NFKC", str(column)).lower().replace(" ", "")
+    name = unicodedata.normalize("NFKC", str(column)).lower().replace(" ", "")
+    return re.sub(r"(?<=w)[·⋅.](?=h)", "", name)
 
 
-def _role_column(columns, words, label, *, chosen=None, exclude=(), preferred=()):
+def _role_column(columns, words, label, *, chosen=None, exclude=(), preferred=(), derived=()):
     if chosen is not None:
         if chosen not in columns:
             raise ValueError(f"找不到指定的{label}列：{chosen}")
+        if any(term in _header(chosen) for term in derived):
+            raise ValueError(f"「{chosen}」已是{derived[0]}，请指定计算前的{label}原始列。")
         return chosen
-    matches = [column for column in columns if _named((column,), words, exclude) is not None]
+    exclude += derived
+    matches = []
+    for column in columns:
+        name = _header(column)
+        if any(word.replace(" ", "") in name for word in words) and not any(word in name for word in exclude):
+            matches.append(column)
     favored = [column for column in matches if any(word in _header(column) for word in preferred)]
     matches = favored or matches
     if len(matches) > 1:
@@ -67,16 +66,18 @@ def _role_column(columns, words, label, *, chosen=None, exclude=(), preferred=()
     return matches[0] if matches else None
 
 
-def add_column_options(parser):
+def add_column_options(parser, *, power=POWER_WORDS):
     parser.add_argument("--sheet", help="行情工作表名称（默认第一张工作表）")
     parser.add_argument("--time-column", help="交割时段或带日期的交割时间戳列名")
     parser.add_argument("--date-column", help="单独的交割日期列名")
     parser.add_argument("--ahead-column", help="实际日前价格列名")
     parser.add_argument("--realtime-column", help="实际实时价格列名")
+    for name in power:
+        parser.add_argument(f"--{name}-column", help=f"{POWER_WORDS[name][0]}观测列名")
 
 
 def column_options(options):
-    columns = {name: getattr(options, f"{name}_column") for name in ("time", "date", "ahead", "realtime")}
+    columns = {name: getattr(options, f"{name}_column", None) for name in ("time", "date", "ahead", "realtime", *POWER_WORDS)}
     return {"sheet": options.sheet, **columns}
 
 
@@ -105,6 +106,10 @@ def _read(path: Path, sheet=None) -> pd.DataFrame:
         frame = pd.read_csv(io.StringIO(text), sep=None, engine="python")
     else:
         frame = pd.read_csv(io.StringIO(text), sep=delimiter)
+    # Extra fields in the first record make pandas silently use the leading
+    # column(s) as an index and shift every price, often for unquoted 1,230.
+    if not isinstance(frame.index, pd.RangeIndex):
+        raise ValueError("CSV 数据列数超过表头，请核实分隔符，含千分位逗号的字段应加双引号。")
     frame.columns = [str(column).strip() for column in frame.columns]
     return frame
 
@@ -112,8 +117,15 @@ def _read(path: Path, sheet=None) -> pd.DataFrame:
 def _numbers(series: pd.Series) -> pd.Series:
     if pd.api.types.is_numeric_dtype(series.dtype):
         return series
-    text = series.astype(str).str.replace(",", "", regex=False).str.replace("，", "", regex=False)
+    text = series.astype(str).str.replace("，", ",", regex=False)
     text = text.str.replace("－", "-", regex=False).str.replace("−", "-", regex=False).str.strip()
+    grouped = text.str.contains(",", regex=False, na=False)
+    if grouped.any():
+        fields = text[grouped]
+        invalid = fields[~fields.str.fullmatch(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?")]
+        if not invalid.empty:
+            raise ValueError(f"{series.name} 中「{invalid.iloc[0]}」千分位分组有误，请核对小数点和分隔符。")
+        text = text.str.replace(",", "", regex=False)
     return pd.to_numeric(text, errors="coerce")
 
 
@@ -212,9 +224,9 @@ def price_notice(data):
 
 def _observed_price_header(column) -> bool:
     header = _header(column)
-    if any(word in header for word in (*FORECAST_WORDS, *NON_DELIVERY_TIME)):
+    if any(word in header for word in (*FORECAST_WORDS, *NON_DELIVERY_TIME, *SPREAD_WORDS)):
         return False
-    if any(word in header for word in ("价格", "电价", "均价", "price", "元/", "yuan/")):
+    if any(word in header for word in ("价格", "电价", "单价", "均价", "price", "元/", "yuan/")):
         return True
     if ("/mwh" in header or "/kwh" in header) and any(word in header for word in (*AHEAD_WORDS, *REAL_WORDS)):
         return True
@@ -238,12 +250,14 @@ def regular_step(index: pd.DatetimeIndex, periods_per_day=None) -> pd.Timedelta:
 
 
 def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_day=None,
-               require_date=False, source_columns=None, last_observed=None) -> pd.DataFrame:
+               require_date=False, source_columns=None, last_observed=None, targets=None) -> pd.DataFrame:
     """Align price and power series and retain dates and unit metadata."""
     if periods_per_day is not None and (periods_per_day < 1 or 1440 % periods_per_day):
         raise ValueError("每日时段数必须是 1440 的正因数。")
     source_columns = source_columns or {}
     frame = _read(Path(path), source_columns.get("sheet"))
+    if frame.columns.has_duplicates:
+        raise ValueError("去掉首尾空格后表头重名，请先区分各列。")
     columns = list(frame.columns)
     stamp = None
     if source_columns.get("time") is None and source_columns.get("date") is None:
@@ -271,36 +285,51 @@ def read_table(path, price: str = "日前", *, price_unit="自动", periods_per_
         keep = times.isna() | (times <= last_observed)
         times = times.loc[keep]
         frame = frame.loc[keep]
-    ahead = _role_column(price_columns if source_columns.get("ahead") is None else columns,
-                         AHEAD_WORDS, "日前价格", chosen=source_columns.get("ahead"), preferred=ACTUAL_WORDS)
-    realtime = _role_column(price_columns if source_columns.get("realtime") is None else columns,
-                            REAL_WORDS, "实时价格", chosen=source_columns.get("realtime"), preferred=ACTUAL_WORDS)
-    if ahead is None and realtime is None:
-        lone = _role_column(price_columns, PRICE_WORDS, "价格", preferred=ACTUAL_WORDS)
+
+    def price_column(name, words, label):
+        if targets is not None and name not in targets:
+            return None
+        chosen = source_columns.get(name)
+        return _role_column(price_columns if chosen is None else columns, words, label, chosen=chosen,
+                            preferred=ACTUAL_WORDS, derived=SPREAD_WORDS)
+
+    ahead = price_column("ahead", AHEAD_WORDS, "日前价格")
+    realtime = price_column("realtime", REAL_WORDS, "实时价格")
+    if ahead is not None and ahead == realtime:
+        raise ValueError(f"日前和实时价格不能使用同一列「{ahead}」，请分别指定两列实际价格。")
+    if ahead is None and realtime is None and (targets is None or "ahead" in targets or "realtime" in targets):
+        lone = _role_column(price_columns, PRICE_WORDS, "价格", exclude=(*REAL_WORDS, *AHEAD_WORDS), preferred=ACTUAL_WORDS)
         if lone is not None:
-            said = str(lone).lower()
-            if any(word in said for word in REAL_WORDS):
-                realtime = lone
-            elif "实时" in price:
+            if "实时" in price:
                 realtime = lone
             else:
                 ahead = lone
-    data, assumptions = {}, {}
+    data, assumptions, sources = {}, {}, {}
     for name, source in (("ahead", ahead), ("realtime", realtime)):
         if source is not None:
+            sources[source] = "日前价格" if name == "ahead" else "实时价格"
             values, inferred = _price_values(frame[source], source, price_unit)
             data[name] = values.to_numpy()
             if inferred:
                 assumptions[source] = inferred
     energy_columns = set()
     for name, words in POWER_WORDS.items():
-        source = _named(columns, words, exclude=(*PRICE_WORDS, *FORECAST_WORDS), preferred=ACTUAL_WORDS)
+        if targets is not None and name not in targets:
+            continue
+        exclude = (*PRICE_WORDS, *FORECAST_WORDS, *NON_DELIVERY_TIME)
+        if name == "load":
+            exclude += ("负荷率", "用电费")
+        source = _role_column(columns, words, words[0], chosen=source_columns.get(name),
+                              exclude=exclude, preferred=ACTUAL_WORDS, derived=NET_LOAD_WORDS if name == "load" else ())
         if source is not None:
+            if source in sources:
+                raise ValueError(f"{words[0]}和{sources[source]}不能使用同一列「{source}」，请分别指定观测列。")
+            sources[source] = words[0]
             header = _header(source)
             values = _numbers(frame[source]).astype(float)
             if "千瓦时" in header or "兆瓦时" in header or "kwh" in header or "mwh" in header or "电量" in header:
                 energy_columns.add(name)
-            elif "千瓦" in header or "(kw)" in header or "/kw" in header:
+            elif "千瓦" in header or re.search(r"kw(?![a-z])", header):
                 values = values / 1000
             data[name] = values.to_numpy()
     index = pd.DatetimeIndex(times, name="time")

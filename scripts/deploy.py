@@ -23,6 +23,7 @@ MANIFEST = ".bailu-install.json"
 DEPLOYMENT_SCHEMA = 2
 USER_KNOWLEDGE = ".bailu-knowledge"
 PROJECT_DATA = {USER_KNOWLEDGE, ".bailu-memory"}
+RESERVED_SKILL_PATHS = PROJECT_DATA | {".bailu", ".git", "bailu-workspace"}
 SKILL_GROUPS = ("power-trading", "office", "design", "data")
 CORE = {"framework-help", "framework-maintenance", "policy-lookup", "project-knowledge",
         "trading-workflow", "bill-review", "office-workflow", "market-forecasting"}
@@ -49,6 +50,9 @@ STANDARD_HOSTS = {
 HOST_NAMES = sorted(STANDARD_HOSTS | NATIVE_SKILLS.keys() | NATIVE_RULES.keys())
 RULE_FILES = {"AGENTS.md", *NATIVE_RULES.values()}
 LEGACY_QUESTION_EXTENSION = ".pi/extensions/bailu-ask-user.ts"
+PROJECT_FILES = tuple(map(Path, (*RULE_FILES, MANIFEST, LEGACY_QUESTION_EXTENSION)))
+SOURCE_DIRS = ("analysis", "bot", "docs", "knowledge", "licenses", "office", "scripts", "skills", "tools",
+               ".github/workflows")
 
 
 def inside(project: Path, target: Path) -> Path:
@@ -62,6 +66,22 @@ def inside(project: Path, target: Path) -> Path:
     return target
 
 
+def skill_directory(project: Path, folder: str, source: Path) -> Path:
+    """Keep source files and project data out of both registration and uninstall."""
+    target = inside(project, project / folder).resolve()
+    relative = target.relative_to(project)
+    if (target == source or any(target.is_relative_to(source / name) for name in SOURCE_DIRS)
+            or any(relative.is_relative_to(name) for name in PROJECT_FILES)
+            or any(part.casefold() in RESERVED_SKILL_PATHS for part in relative.parts)):
+        raise SystemExit(f"技能目录不能占用框架源码、项目入口、数据或 Git 目录：{folder}")
+    parent = target
+    while parent != project and not parent.exists():
+        parent = parent.parent
+    if not parent.is_dir():
+        raise SystemExit(f"技能目录被文件占用：{parent}")
+    return target
+
+
 def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: dict) -> tuple[list[Path], list[str]]:
     """Use portable skills and add project-local adapters only for active hosts."""
     selected = set(hosts)
@@ -70,7 +90,9 @@ def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: 
     # Keep that path in the plan so its managed files and local edits survive.
     if "hostLayout" not in earlier and NATIVE_SKILLS["codebuddy"] in previous and "codebuddy" not in selected:
         selected.add("workbuddy")
-    requested = [inside(project, project / folder).resolve() for folder in dict.fromkeys([*previous, *given])]
+    # During upgrade planning FRAMEWORK is a temporary checkout, not the live source.
+    source = (project / earlier["framework"]).resolve() if "framework" in earlier else FRAMEWORK
+    requested = [skill_directory(project, folder, source) for folder in dict.fromkeys([*previous, *given])]
     for host, folder in NATIVE_SKILLS.items():
         native = project / folder
         if native.parent.is_dir() or native.resolve() in requested:
@@ -82,11 +104,13 @@ def deployment_plan(project: Path, given: list[str], hosts: list[str], earlier: 
             selected.add(host)
     if (project / ".gemini").is_dir():
         selected.add("gemini-cli")
-    folders = [inside(project, project / COMMON_SKILLS).resolve()]
-    folders.extend(inside(project, project / folder).resolve() for host, folder in NATIVE_SKILLS.items() if host in selected)
+    folders = [skill_directory(project, COMMON_SKILLS, source)]
+    folders.extend(skill_directory(project, folder, source) for host, folder in NATIVE_SKILLS.items() if host in selected)
     rules = ["AGENTS.md", *(name for host, name in NATIVE_RULES.items() if host in selected or name in earlier.get("files", []))]
-    for name in rules:
-        inside(project, project / name)
+    for name in [*rules, MANIFEST]:
+        target = inside(project, project / name)
+        if target.is_dir() or (target.parent != project and target.parent.is_file()):
+            raise SystemExit(f"项目文件路径已被占用：{name}")
     return list(dict.fromkeys([*folders, *requested])), rules
 
 
@@ -251,21 +275,27 @@ def registration_problem(project: Path, source_commit: str) -> str | None:
     if not stock:
         return "选定的技能组缺少技能源码。"
     registered = installed_skills(record)
+    conflicts = set(record.get("skillConflicts", ()))
     for folder in folders:
         names = registered.get(folder.relative_to(project).as_posix(), [])
         for name, bundled in stock:
             target = skill_target(project, folder, name)
             entry = target / "SKILL.md"
+            relative = target.relative_to(project).as_posix()
+            previous = record.get("skillFiles", {}).get(relative, {})
             if not entry.is_file():
+                if relative in conflicts and target.exists():
+                    # Recheck after the user moves their own files out of the way.
+                    if (not target.is_dir() or target.resolve() != target
+                            or not stock_subset(skill_files(target), bundled, previous)):
+                        continue
                 return f"缺少技能入口：{entry.relative_to(project).as_posix()}"
             if target.resolve() != target:
                 continue  # A project-owned skill reference.
-            relative = target.relative_to(project).as_posix()
             observed = skill_files(target)
-            previous = record.get("skillFiles", {}).get(relative)
             if name not in names and stock_subset(observed, bundled):
                 return f"未登记内置技能：{relative}"
-            if name in names and observed != bundled and stock_subset(observed, bundled, previous or bundled):
+            if name in names and observed != bundled and stock_subset(observed, bundled, previous):
                 return f"技能入口或配套文件未更新完整：{relative}"
     return None
 
@@ -379,8 +409,17 @@ def changing_skill_paths(project, folders, groups, earlier):
         registered = installed.get(folder.relative_to(project).as_posix(), ())
         for name in sorted(stock.keys() | set(registered)):
             target = skill_target(project, folder, name)
-            if name in stock and target.is_dir() and target.resolve() == target and skill_files(target) == stock[name]:
+            # Linked project skills are never overwritten or retired by an update.
+            if target.resolve() != target:
                 continue
+            if name in stock and target.is_dir():
+                observed = skill_files(target)
+                if observed == stock[name]:
+                    continue
+                if "SKILL.md" not in observed:
+                    previous = earlier.get("skillFiles", {}).get(target.relative_to(project).as_posix(), {})
+                    if (name not in registered or previous) and not stock_subset(observed, stock[name], previous):
+                        continue  # User notes only. They are not deployment files to back up.
             yield target.relative_to(project).as_posix()
 
 
@@ -412,10 +451,13 @@ def copy_skills(project: Path, folders: list, manifest: dict, force: bool) -> No
                     owned = stock_subset(observed, current) or (skill.name in installed and (
                         inventory_digest(observed) == manifest["skillHashes"].get(relative)
                         or stock_subset(observed, current, previous)))
-                    if not owned and skill.name not in installed:
+                    if not owned and skill.name not in installed and "SKILL.md" in observed:
                         owned = bool(historical_stock(FRAMEWORK, skill.relative_to(FRAMEWORK), inventory_digest(observed)))
                 if not owned and not force:
                     print(f"技能 {skill.name} 在 {named} 已存在，没有覆盖。")
+                    if not (target / "SKILL.md").is_file():
+                        manifest.setdefault("skillConflicts", []).append(relative)
+                        print(f"项目路径已占用，使用内置技能请读取 {skill / 'SKILL.md'}。")
                     continue
             if occupied and not owned:
                 backup = backup_path(project, target)
@@ -575,7 +617,9 @@ def uninstall(project: Path) -> None:
         raise SystemExit("部署记录指向另一份框架。请从原框架目录卸载。")
     skills = []
     for folder, names in installed_skills(manifest).items():
-        skill_dir = inside(project, project / folder)
+        skill_dir = skill_directory(project, folder, FRAMEWORK)
+        if skill_dir != project / folder:
+            raise SystemExit(f"已登记的技能目录指向其他位置，无法确认卸载范围：{folder}")
         skills.extend(skill_target(project, skill_dir, name) for name in names)
     rule_names = manifest.get("files", [])
     if set(rule_names).difference(RULE_FILES | {LEGACY_QUESTION_EXTENSION}):

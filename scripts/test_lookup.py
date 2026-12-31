@@ -505,6 +505,9 @@ class LookupTest(unittest.TestCase):
         self.assertIsNot(results[0]["results"][0], results[1]["results"][0])
 
     def test_concurrent_policy_editions_are_resolved_by_date_and_attachment(self):
+        before = lookup.lookup(LIBRARY, None, ["售电公司管理办法第32条"], day="2000-01-01")
+        self.assertEqual(before["results"], [])
+        self.assertIn("没有可确认适用", before["issues"][0])
         for day, expected in [("2025-06-01", "1595号"), ("2027-01-01", "1741号")]:
             hit = lookup.lookup(LIBRARY, None, ["售电公司管理办法第32条"], day=day, limit=1)["results"][0]
             self.assertTrue(hit["number"].endswith(expected))
@@ -672,6 +675,39 @@ class LookupTest(unittest.TestCase):
                 actual = lookup.lookup_many(LIBRARY, project, groups, **source_only)
             self.assertEqual(expected, actual)
             read.assert_called_once()
+
+    def test_project_rule_date_filters_future_editions_before_ranking(self):
+        with tempfile.TemporaryDirectory() as td:
+            project = Path(td).resolve()
+            for start in ("2026-12-01", "2026-01-01", "", "2027-01-01"):
+                args = SimpleNamespace(kind="policy", title="结算方案", region="江西", effective_date=start)
+                save_source(project / ".bailu-knowledge", "项目规则.txt", ("口径 " + start).encode(),
+                            {"type": "local", "original": "项目规则.txt"}, args)
+            hits = lookup.lookup(LIBRARY, project, ["口径"], sources=["project"], day="2026-12-01")["results"]
+            self.assertEqual([item.get("effective_date") for item in hits], ["2026-12-01", "2026-01-01", None])
+            self.assertIn("待核", hits[-1]["status"])
+
+    def test_public_index_refresh_and_truncated_project_snapshot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "ecnote"
+            path.mkdir()
+            row = dict(id="A1", title="测试文件", province="山东", date="", doc_no="", category="", publisher="")
+            index = path / "index.json"
+            index.write_text(json.dumps([row]), encoding="utf-8")
+            def title():
+                return next(lookup.catalogues(root, path, {"ecnote"}, []))[0].title
+            self.assertEqual(title(), row["title"])
+            index.write_text(json.dumps([{**row, "title": "测试修订文件"}]), encoding="utf-8")
+            self.assertEqual(title(), "测试修订文件")
+            project = root / "project"
+            local = project / ".bailu/ecnote"
+            (local / "docs").mkdir(parents=True)
+            (local / "index.json").write_text(json.dumps([{**row, "chars": 999}]), encoding="utf-8")
+            (local / "docs/A1.md").write_text("---\nid: A1\nstatus: 现行有效\n---\n\n测试残文", encoding="utf-8")
+            hit = lookup.lookup(LIBRARY, project, ["测试残文"], sources=["ecnote"], region="山东")["results"][0]
+            self.assertIn(lookup.coverage.WARNING_LABELS["ecnote_incomplete"], hit["warnings"])
+            self.assertNotIn("excerpt", hit)
 
     def test_user_material_and_incomplete_project_snapshot_do_not_hide_bundle(self):
         with tempfile.TemporaryDirectory() as td:

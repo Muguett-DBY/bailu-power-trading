@@ -5,8 +5,9 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
-from functools import cached_property
+from functools import cached_property, lru_cache
 from hashlib import sha256
+from itertools import islice
 from pathlib import Path
 from unicodedata import normalize
 
@@ -37,6 +38,12 @@ def number(value, loc):
     if result is None or not result.is_finite():
         raise ValueError(f"{loc} 需要数值，公式请先在副本中重算并粘贴为数值。")
     return result
+
+
+@lru_cache(maxsize=128)
+def percent_format(fmt):
+    # A quoted or escaped % is a literal. Excel scales only a bare percent sign.
+    return "%" in re.sub(r'"[^"]*"|\\.|_.|\*.', "", fmt).split(";", 1)[0]
 
 
 def stamp(value):
@@ -90,7 +97,10 @@ class Row:
         return val
 
     def num(self, col, *, minimum=None, maximum=None):
-        value = number(self[col], f"{self.loc} {col}")
+        raw = self[col]
+        if col.endswith("(%)") and isinstance(raw, str) and raw.endswith(("%", "％")):
+            raw = raw[:-1].strip()
+        value = number(raw, f"{self.loc} {col}")
         if minimum is not None and value < minimum or maximum is not None and value > maximum:
             raise ValueError(f"{self.loc} {col} 超出范围，原值 {plain(value)}")
         return value
@@ -141,16 +151,45 @@ class Book:
                 digest.update(chunk)
         self.hashes[path.name] = digest.hexdigest()
 
-    def lines(self, name):
+    def lines(self, name, header=1):
         if name not in self.names:
             raise ValueError(f"缺少表 {name}，可先生成样例查看表头。")
         if self.workbook:
-            yield from self.workbook[name].iter_rows(values_only=True)
+            sheet = self.workbook[name]
+            # Some exports report A1 or an old last row. Read the actual XML once,
+            # padding omitted trailing cells to the width of the selected header.
+            sheet.reset_dimensions()
+            rows = sheet.iter_rows(min_row=header)
+            labels = [cell.value for cell in next(rows, ())]
+            while labels and labels[-1] is None:
+                labels.pop()
+            yield labels
+            width = len(labels)
+            names = [title(label) for label in labels]
+            ratios = [i for i, key in enumerate(names) if key.endswith("(%)")]
+            # Only explicitly marked fields use percentage points. Weights and
+            # coefficients without (%) continue to use their stored fractions.
+            param = names.index("参数") if name == "参数" and "参数" in names and "值" in names else None
+            if param is not None:
+                ratios.append(names.index("值"))
+            for row in rows:
+                line = [cell.value for cell in row]
+                if len(line) < width:
+                    line.extend([None] * (width - len(line)))
+                elif len(line) > width and all(v is None for v in line[width:]):
+                    del line[width:]
+                for i in ratios:
+                    if line[i] is None or (param is not None and not title(line[param]).endswith("(%)")):
+                        continue
+                    cell = row[i]
+                    if cell.data_type == "n" and percent_format(cell.number_format):
+                        line[i] = D(str(line[i])) * HUNDRED
+                yield line
         else:
             path = self.path / (name + ".csv")
             self.fingerprint(path)
             with path.open(encoding="utf-8-sig", newline="") as stream:
-                yield from csv.reader(stream, strict=True)
+                yield from islice(csv.reader(stream, strict=True), header - 1, None)
 
     def rows(self, name):
         lines = self.lines(name)

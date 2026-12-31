@@ -141,7 +141,7 @@ def main() -> None:
                         help="整点时间戳代表区间起点或终点，默认识别 24:00 为终点")
     parser.add_argument("--periods-per-day", type=int, help="每日时段数")
     parser.add_argument("--price-unit", choices=PRICE_UNITS, default=PRICE_UNITS[0])
-    add_column_options(parser)
+    add_column_options(parser, power=("load",))
     parser.add_argument("--out", type=Path, help="把申报比例的表写成新的 CSV 文件")
     options = parser.parse_args()
     required = (options.load, options.band, options.assess_price, options.assess_rate, options.ratio_max)
@@ -166,7 +166,7 @@ def main() -> None:
     try:
         table = read_table(options.table, price_unit=options.price_unit,
                            periods_per_day=options.periods_per_day, require_date=True,
-                           source_columns=column_options(options))
+                           source_columns=column_options(options), targets=("ahead", "realtime", "load"))
         step = regular_step(table.index, table.attrs["periods_per_day"])
     except ValueError as error:
         parser.error(str(error))

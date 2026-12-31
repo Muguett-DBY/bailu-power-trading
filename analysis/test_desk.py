@@ -20,6 +20,31 @@ class DeskTest(unittest.TestCase):
         with Book(path) as book:
             return desk.TASKS[task][1](book, **options)
 
+    def test_excel_percentages_and_exported_ranges_preserve_the_trade_book(self):
+        from openpyxl import load_workbook
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "窗口.xlsx"
+            desk.save(path, examples.rolling())
+            wb = load_workbook(path)
+            # Same meaning as 95, 102 and 100 entered as plain numbers.
+            wb["参数"]["B12"] = 0.95
+            wb["参数"]["B12"].number_format = "0.0%"
+            wb["参数"]["B13"] = "102％"
+            wb["回执"]["I2"] = 1
+            wb["回执"]["I2"].number_format = "0%"
+            wb["回执"]["I3"] = "100%"
+            wb["回执"]["I4"].number_format = '0"%"'
+            wb.save(path)
+            with Book(path) as book:
+                report = desk.TASKS["roll"][1](book)
+                self.assertEqual(report.summary["固定价持仓(MWh)"], 720)
+                self.assertEqual(report.summary["上限余量扣在途(MWh)"], D("-15.6"))
+                self.assertEqual(report.summary["下限余量(MWh)"], 36)
+                # Simulate a market exporter that under-reports the used range.
+                book.workbook["回执"]._max_row = 2
+                self.assertEqual(len(list(book.rows("回执"))), 75)
+
     def test_beijing_sign_selects_formula_and_zero_contract_changes_only_the_allocation_rate(self):
         data = province_examples.beijing()
         out = self.run_book(data, "bj-fund", "三户.xlsx")

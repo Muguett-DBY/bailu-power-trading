@@ -256,6 +256,14 @@ class OfficeTest(unittest.TestCase):
                 data = reconcile.reconcile(path, ["十二月.pdf"], spec)
             self.assertEqual(data["summary"], {"match": 1, "different": 1, "missing": 0})
             self.assertEqual(data["findings"][1]["workbook"]["unit_source"], "format")
+            sheet["B2"].number_format = "#,##0.000万千瓦时"
+            sheet["C2"].number_format = r"0.0000\万\元"
+            book.save(path)
+            self.assertEqual(reconcile.workbook_rows(path, spec)[0]["2025-12"]["结算金额"]["normalized"], "745040")
+            self.assertEqual(reconcile.format_unit('#,##0.00"万"kW·h'), "万kW·h")
+            for unit, expected in (("万度", "100000"), ("亿度", "1000000000")):
+                quantity = reconcile.quantity(10, "kWh", "kWh", {"number_format": "0.00" + unit})
+                self.assertEqual(quantity["normalized"], expected)
             result = settlement_report(data)
             doc, xlsx, deck = write_reports(result, path.with_name("复核"), ["docx", "xlsx", "pptx"])
             detail = load_workbook(xlsx)["明细 1"]
@@ -272,7 +280,7 @@ class OfficeTest(unittest.TestCase):
             book.save(path)
             with self.assertRaisesRegex(ValueError, "B2.*单位冲突"):
                 reconcile.workbook_rows(path, spec)
-            for fmt in ('0.0,"MWh"', '0.0%', '0"万元";0"元"'):
+            for fmt in ('0.0,"MWh"', '0.0%', '0"万元";0"元"', '0.00万元;[Red]-0元', '0.00"元/千瓦时"'):
                 with self.assertRaises(ValueError):
                     reconcile.format_unit(fmt)
 

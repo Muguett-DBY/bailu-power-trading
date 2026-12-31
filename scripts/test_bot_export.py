@@ -99,6 +99,8 @@ class PublicPacks(unittest.TestCase):
         url = "https://www.ndrc.gov.cn/a.pdf#page=5"
         self.assertTrue(pack.public_url(url))
         self.assertEqual(pack.public_text("原文 " + url), "原文 " + url)
+        self.assertEqual(pack.public_text(f"[核对原文]({url})第 5 页"), f"核对原文（{url}）第 5 页")
+        self.assertEqual(pack.public_text(f"![图]({url})"), "")
         self.assertEqual(pack.public_text(r"参考 C:\secret\test.md"), "参考")
         self.assertEqual(list(pack.links(["[附件](file:///local)"])), ["附件待核"])
 

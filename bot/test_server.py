@@ -61,8 +61,10 @@ class BotApi(unittest.TestCase):
     @patch.object(server, "search")
     def test_external_knowledge(self, search):
         body = {"knowledge_id": "bailu", "query": "规则", "retrieval_setting": {"top_k": 20, "score_threshold": 0.6}}
-        hit = {"title": "国家规则", "content": "原文与出处", "source": "official", "score": 0.6}
-        search.return_value = {"status": "matched", "results": [hit, hit | {"score": 0.5}]}
+        hit = {"title": "国家规则", "content": "原文与出处", "source": "official", "score": 0.9,
+               "status": "matched", "citations": ["官方发布页 https://www.ndrc.gov.cn/notice"]}
+        candidate = hit | {"score": 0.6, "status": "related", "source": "handbook"}
+        search.return_value = {"status": "matched", "results": [hit, candidate, hit | {"score": 0.5}]}
 
         def post(**overrides):
             return self.client.post("/retrieval", headers=AUTH, json=body | overrides)
@@ -71,9 +73,11 @@ class BotApi(unittest.TestCase):
         search.assert_not_called()
         records = post(metadata_condition={"logical_operator": "and", "conditions": []}).json()["records"]
         search.assert_called_once_with("规则", limit=5)
-        self.assertEqual(len(records), 1)
+        self.assertEqual(len(records), 2)
         self.assertEqual(records[0]["content"], hit["content"])
         self.assertEqual(records[0]["metadata"]["source"], "official")
+        self.assertEqual(records[0]["metadata"]["citations"], hit["citations"])
+        self.assertEqual(records[1]["metadata"]["status"], "related")
         for status in ("not_found", "clarify"):
             search.return_value = {"status": status, "results": [hit]}
             self.assertEqual(post().json(), {"records": []})

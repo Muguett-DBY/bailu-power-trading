@@ -35,10 +35,10 @@ from pathlib import Path
 
 if __package__:
     from .policy_text import PORTAL_URL, fold
-    from .project_paths import ECNOTE_OVERLAY, deployment_project, user_store
+    from .project_paths import ECNOTE_OVERLAY, archive_ids, deployment_project, user_store
 else:
     from policy_text import PORTAL_URL, fold
-    from project_paths import ECNOTE_OVERLAY, deployment_project, user_store
+    from project_paths import ECNOTE_OVERLAY, archive_ids, deployment_project, user_store
 
 BASE = "https://ecnote.alioc17.cn"
 READER = "https://r.jina.ai/"
@@ -758,10 +758,7 @@ class Archive:
             local = {row["id"]: row for row in self.local_rows()}
             base = {key: row for key, row in rows.items() if key not in local}
             return Archive(self.path).missing(local) + Archive(self.seed).missing(base)
-        if not self.docs.is_dir():
-            return list(rows)
-        with os.scandir(self.docs) as entries:
-            present = {e.name[:-3] for e in entries if e.name.endswith(".md") and e.is_file(follow_symlinks=False)}
+        present = archive_ids(self.root)
         return [doc_id for doc_id in rows if doc_id not in present]
 
     def write_state(self, state: dict) -> None:

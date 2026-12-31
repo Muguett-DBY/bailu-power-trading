@@ -125,6 +125,9 @@ class ProjectKnowledgeTests(unittest.TestCase):
     def test_inline_install_excludes_managed_files_from_broad_import_only(self):
         (self.project / ".bailu-install.json").write_text("{}", encoding="utf-8")
         (self.project / "AGENTS.md").write_text("framework instructions", encoding="utf-8")
+        (self.project / "BOT.md").write_text("bot instructions", encoding="utf-8")
+        (self.project / "bot").mkdir()
+        (self.project / "bot/example.json").write_text("{}", encoding="utf-8")
         bundled = self.project / "knowledge"
         bundled.mkdir()
         (bundled / "内置规则.md").write_text("随框架附带", encoding="utf-8")
@@ -134,6 +137,25 @@ class ProjectKnowledgeTests(unittest.TestCase):
         self.assertEqual([entry["filename"] for entry in result["entries"]], [unique.name])
         explicit = self.invoke("import", "knowledge")
         self.assertEqual([entry["filename"] for entry in explicit["entries"]], ["内置规则.md"])
+
+    def test_trade_date_precedes_import_order_and_limit(self):
+        policy = self.project / "按月结算.md"
+        for day in ("2026-10-01", "2026-01-01", "2027-01-01"):
+            policy.write_text("合同电量 " + day, encoding="utf-8")
+            self.invoke("import", policy.name, "--kind", "policy", "--effective-date", day)
+        hit, = self.invoke("search", "合同电量", "--date", "2026-10-01", "--limit", "1")
+        self.assertEqual(hit["effective_date"], "2026-10-01")
+        self.assertEqual(len(self.invoke("list", "--date", "2026-09-30")), 1)
+        self.assertEqual(len(self.invoke("list")), 3)
+
+    def test_import_stops_before_writing_private_data_if_ignore_is_disabled(self):
+        self.store.mkdir()
+        path = self.store / ".gitignore"
+        path.write_text("*\n!*/\n!*.md\n", encoding="utf-8")
+        (self.project / "合同.md").write_text("模拟合同", encoding="utf-8")
+        result = self.invoke("import", "合同.md", expected=1)
+        self.assertIn(".gitignore", result["errors"][0]["error"])
+        self.assertEqual(list(self.store.iterdir()), [path])
 
     def test_damaged_record_does_not_hide_valid_results(self):
         for name in ("有效", "损坏"):

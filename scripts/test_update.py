@@ -323,6 +323,48 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.git(project, "rev-parse", "HEAD"), self.new)
         self.assertIn("new version with archive", (project / bootstrap.UPDATE_REPORT).read_text(encoding="utf-8"))
 
+    def test_update_preserves_a_project_link_and_a_conflicting_notes_directory(self):
+        notes = self.project / ".agents/skills/new-policy/local.md"
+        self.write(notes, b"local references")
+        custom = self.project / "my-skills/policy"
+        self.write(custom / "SKILL.md", b"my local policy")
+        linked = self.project / ".workbuddy/skills/policy"
+        linked.parent.mkdir(parents=True)
+        try:
+            linked.symlink_to(custom, target_is_directory=True)
+        except OSError:
+            self.skipTest("This account cannot create symbolic links")
+        self.run_update()
+        self.assertTrue(linked.is_symlink())
+        self.assertEqual((custom / "SKILL.md").read_bytes(), b"my local policy")
+        self.assertEqual(notes.read_bytes(), b"local references")
+        self.assertFalse((notes.parent / "SKILL.md").exists())
+        self.assertTrue((linked.parent / "new-policy/SKILL.md").is_file())
+        self.assertFalse(bootstrap.needs_redeployment(self.project, self.checkout, self.new))
+        self.assertFalse(list((self.checkout / ".bailu/update-backups").rglob("local.md")))
+        notes.unlink()
+        self.assertTrue(bootstrap.needs_redeployment(self.project, self.checkout, self.new))
+        self.run_update()
+        self.assertTrue((notes.parent / "SKILL.md").is_file())
+        self.assertNotIn("skillConflicts", json.loads(self.manifest.read_bytes()))
+
+    def test_upgrade_rejects_sources_that_claim_project_working_data(self):
+        self.write(self.remote / "scripts/bootstrap.py", Path(bootstrap.__file__).read_bytes())
+        for name in (".bailu/ecnote/index.json", "bailu-workspace/data/input.csv", ".bailu-install.json"):
+            with self.subTest(name=name):
+                self.write(self.remote / name, b"claimed data")
+                self.git(self.remote, "add", "-f", name)
+                tip = self.commit("claim a project store")
+                with self.assertRaisesRegex(SystemExit, "保留给用户"):
+                    bootstrap.verify_update_tree(self.remote, tip)
+                if name == ".bailu/ecnote/index.json":
+                    # Simulate an old launcher that only protected memory and imported files.
+                    with patch.object(bootstrap, "RESERVED_TREE", bootstrap.PROJECT_DATA):
+                        with self.assertRaisesRegex(SystemExit, "保留给用户"):
+                            self.run_update()
+                    self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD"), self.old)
+                self.git(self.remote, "rm", name)
+
     def test_upgrade_refuses_incoming_tracked_user_knowledge_directory(self):
         self.write(self.remote / ".BAILU-KNOWLEDGE" / "policy.md", b"incoming data")
         self.commit("claim a reserved directory")

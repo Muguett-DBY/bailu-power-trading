@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, localcontext
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -23,8 +24,8 @@ UNITS = {
     unit: (dimension, power)
     for dimension, offsets in {
         "金额": {0: "元", 4: "万元", 8: "亿元"},
-        "电量": {-3: "wh 瓦时", 0: "kwh 千瓦时 度", 3: "mwh 兆瓦时", 4: "万千瓦时 万kwh",
-               6: "gwh 吉瓦时", 8: "亿千瓦时 亿kwh"},
+        "电量": {-3: "wh 瓦时", 0: "kwh 千瓦时 度", 3: "mwh 兆瓦时", 4: "万千瓦时 万kwh 万度",
+               6: "gwh 吉瓦时", 8: "亿千瓦时 亿kwh 亿度"},
     }.items()
     for power, aliases in offsets.items()
     for unit in aliases.split()
@@ -74,12 +75,17 @@ def unit_power(source, target):
     return a[1] - b[1]
 
 
+@lru_cache(maxsize=128)
 def format_unit(fmt):
     """Read literal units in Excel number formats, never a rounded display value."""
-    literals = re.findall(r'"([^"]+)"', fmt)
     numeric = re.sub(r'"[^"]*"|\\.|_.|\*.', "", fmt)
     if "%" in numeric or re.search(r"[0#?],+(?![,0#?])", numeric):
         raise ValueError(f"数字格式含比例或缩放，请先确认原始单位 {fmt}")
+    # Excel/WPS may quote, escape, or directly append Chinese unit characters.
+    display = re.sub(r"\[[^\]]*\]|_.|\*.", " ", normalize("NFKC", fmt)).replace('"', "").replace("\\", "")
+    if re.search(r"元\s*/", display):
+        raise ValueError(f"数字格式标注单价，不能当作金额或电量 {fmt}")
+    literals = re.findall(UNIT, display)
     units = [u.strip() for u in literals if unit_key(u) in UNITS]
     if not units:
         return ""

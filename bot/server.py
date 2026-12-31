@@ -40,6 +40,8 @@ class Evidence(BaseModel):
     title: str
     content: str
     source: str
+    status: Literal["matched", "related"] = Field(description="本条命中类型。ECNote 和相近主题仅作候选")
+    related: bool
     score: float = Field(description="检索排序分数，不代表可信概率")
     citations: list[str]
 
@@ -178,7 +180,7 @@ def http_app(token: str, base_url: str):
             return {"records": []}
         return {"records": [
             {"title": item["title"], "content": item["content"], "score": item["score"],
-             "metadata": {"source": item["source"], "status": data["status"]}}
+             "metadata": {"source": item["source"], "status": item["status"], "citations": item["citations"]}}
             for item in data["results"] if item["score"] >= settings.score_threshold
         ]}
 

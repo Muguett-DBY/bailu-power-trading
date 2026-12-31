@@ -45,8 +45,8 @@ MAX_TEXT_CHARS = 2_000_000
 IGNORE = "# Project-owned source material, excluded from Git by default.\n*\n!.gitignore\n"
 ENTRY_ID = re.compile(r"[0-9a-f]{64}")
 METADATA = ("title", "region", "effective_date", "filename")
-FRAMEWORK_DIRS = {"analysis", "docs", "integrations", "knowledge", "licenses", "office", "scripts", "skills", "tools"}
-FRAMEWORK_FILES = {"AGENTS.md", "CHANGELOG.md", "NOTICE.md", "README.en.md", "README.md", "skills-lock.json"}
+FRAMEWORK_DIRS = {"analysis", "bot", "docs", "integrations", "knowledge", "licenses", "office", "scripts", "skills", "tools"}
+FRAMEWORK_FILES = {"AGENTS.md", "BOT.md", "CHANGELOG.md", "NOTICE.md", "README.en.md", "README.md", "skills-lock.json"}
 
 
 def decode_text(data: bytes, charset: str | None) -> str:
@@ -243,7 +243,10 @@ def save_source(store: Path, filename: str, data: bytes, provenance: dict, args,
         with ignore.open("x", encoding="utf-8") as gitignore:
             gitignore.write(IGNORE)
     except FileExistsError:
-        pass
+        rules = [line for line in ignore.read_text(encoding="utf-8-sig").splitlines()
+                 if line and not line.startswith("#")]
+        if rules[-1:] != ["*"] and rules[-2:] != ["*", "!.gitignore"]:
+            raise ValueError("项目知识库的 .gitignore 未保护全部资料，请先恢复末尾的 * 忽略规则")
     if not folder.exists():
         document = f"original{suffix}"
         record = {
@@ -434,7 +437,7 @@ def collect_matches(store, record, groups, matches, issues, checked):
             matches[i].append((score, hit))
 
 
-def find_sources_many(store, groups, *, region="", kind=None, limit=0):
+def find_sources_many(store, groups, *, region="", kind=None, limit=0, day=""):
     """Read each project record and its text at most once. Keep no private cache on disk."""
     region = region_name(region).casefold()
     matches = [[] for _ in groups]
@@ -457,11 +460,12 @@ def find_sources_many(store, groups, *, region="", kind=None, limit=0):
                 for problems in issues:
                     problems.append(f"{entry.name} {error}")
                 continue
-            if record:
+            if record and (not day or record["effective_date"] <= day):
                 collect_matches(store, record, groups, matches, issues, checked)
     replies = []
     for candidates, problems in zip(matches, issues):
-        candidates.sort(key=lambda hit: (hit[0], hit[1]["imported_at"], hit[1]["id"]), reverse=True)
+        candidates.sort(key=lambda hit: (hit[0], hit[1]["effective_date"] if day else "",
+                                         hit[1]["imported_at"], hit[1]["id"]), reverse=True)
         results = []
         for _, record in candidates:
             key = record["id"]
@@ -484,7 +488,8 @@ def find_sources_many(store, groups, *, region="", kind=None, limit=0):
 
 def find_sources(store: Path, args) -> tuple[list[dict], list[str]]:
     terms = query_terms(getattr(args, "query", []))
-    return find_sources_many(store, [terms], kind=args.kind, region=args.region, limit=args.limit)[0]
+    return find_sources_many(store, [terms], kind=args.kind, region=args.region, limit=args.limit,
+                             day=getattr(args, "date", ""))[0]
 
 
 def main() -> int:
@@ -508,6 +513,8 @@ def main() -> int:
     for action in (listing, search):
         action.add_argument("--kind", choices=KINDS)
         action.add_argument("--region", default="")
+        action.add_argument("--date", type=lambda value: date.fromisoformat(value).isoformat(), default=None,
+                            help="交易日 YYYY-MM-DD，排除标注在此日后生效的资料，保留未标日期的资料")
         action.add_argument("--limit", type=int, choices=range(101), metavar="0..100", default=20,
                             help="最多返回多少条，0 返回全部")
     args = project_arguments(parser, actions)

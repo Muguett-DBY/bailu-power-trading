@@ -24,7 +24,7 @@ PUBLIC_URL = re.compile(
     r"(?::[0-9]{2,5})?(?:/[a-z0-9_./?&%+#=~-]*)?", re.I | re.ASCII)
 URL = re.compile(r"(?:https?://|file:|javascript:|data:)[^\s，。；）》、”<>\]]+", re.I)
 UNWANTED = re.compile(
-    r"(?m)^#{1,6}\s+|!?\[[^\]\n]*\]\([^\)\n]*\)|<[/!?a-zA-Z][^<>\n]*>"
+    r"(?m)^#{1,6}\s+|!?\[([^\]\n]*)\]\(([^)\n]*)\)|<[/!?a-zA-Z][^<>\n]*>"
     r"|(?<![a-zA-Z])(?:[a-zA-Z]:[\\/]|\.bailu[\w-]*/|knowledge/)[^\s，。；、）]+")
 CHARS = 900
 MAX_FILE = 1_000_000
@@ -35,8 +35,12 @@ def public_url(url):
 
 
 def public_text(text):
-    """Policy text is data. Don't export embedded resources or local links."""
-    text = UNWANTED.sub("", text)
+    """Keep policy links readable in plain text. Exclude images and untrusted URLs."""
+    def plain(match):
+        if match[2] and not match[0].startswith("!") and public_url(match[2]):
+            return f"{UNWANTED.sub('', match[1])}（{match[2]}）"
+        return ""
+    text = UNWANTED.sub(plain, text)
     return URL.sub(lambda m: m[0] if public_url(m[0]) else "（链接待核）", text).strip()
 
 
@@ -90,7 +94,9 @@ def handbook(library):
                     notes.append(row["title"] + " · " + version(row))
             if basis:
                 body = "\n".join(s for s in body.splitlines() if not s.startswith("依据："))
-                notes.append("依据：" + public_text(basis))
+                basis = public_text(basis)
+                if basis:
+                    notes.append("依据：" + basis)
             if not refs and not any(public_url(url) for url in URL.findall(basis)):
                 notes.append("官方原文待核")
             for ref in refs:

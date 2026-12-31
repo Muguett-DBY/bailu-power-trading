@@ -35,9 +35,9 @@ TARGETS = {
 
 def read_series(path: str, column: str, *, price_unit="自动", periods_per_day=None, source_columns=None, last_observed=None):
     """Read the target on a regular time grid. Unobserved intervals remain missing."""
-    table = read_table(path, column, price_unit=price_unit, periods_per_day=periods_per_day, require_date=True,
-                       source_columns=source_columns, last_observed=last_observed)
     names = TARGETS[column]
+    table = read_table(path, column, price_unit=price_unit, periods_per_day=periods_per_day, require_date=True,
+                       source_columns=source_columns, last_observed=last_observed, targets=names)
     if any(name not in table for name in names):
         raise ValueError(f"表里没有「{column}」所需的全部原始列。")
     if table.attrs["energy_columns"].intersection(names):

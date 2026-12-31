@@ -1,10 +1,20 @@
 """Resolve the project and its user-owned stores consistently across commands."""
 
 import json
+import os
 from pathlib import Path
 
 
 ECNOTE_OVERLAY = ".overlay-v1"
+
+
+def archive_ids(archive, *, include_empty=False):
+    """One scan for regular snapshot files. Audit also needs to see empty orphans."""
+    if not (archive / "docs").is_dir():
+        return set()
+    with os.scandir(archive / "docs") as entries:
+        return {e.name[:-3] for e in entries if e.name.endswith(".md") and e.is_file(follow_symlinks=False)
+                and (include_empty or e.stat(follow_symlinks=False).st_size)}
 
 
 def project_arguments(parser, actions):

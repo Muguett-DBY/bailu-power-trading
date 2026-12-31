@@ -2,7 +2,6 @@
 
 from collections import defaultdict
 from datetime import datetime, timedelta
-from itertools import islice
 from unicodedata import normalize
 
 from .book import CLOCK, Row, column, delivery, end_label, number, period, plain, stamp
@@ -108,7 +107,7 @@ def assemble(book, name, day, asof, count, report):
         series[field] = {}
         groups[row["原表"], integer(row, "表头行")].append((row, field, scale))
     for (sheet, header), specs in groups.items():
-        lines = islice(book.lines(sheet), header - 1, None)
+        lines = book.lines(sheet, header)
         raw = next(lines, ())
         headers = list(map(plain, raw))
         selectors = [(field, scale, source(row, headers, raw, day, count)) for row, field, scale in specs]

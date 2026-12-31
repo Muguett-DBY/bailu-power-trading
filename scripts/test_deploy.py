@@ -168,6 +168,33 @@ class DeploymentTest(unittest.TestCase):
         self.assertFalse((project / ".bailu-memory").exists())
         self.assertFalse((project / self.deploy.MANIFEST).exists())
 
+    def test_skills_cannot_be_installed_over_sources_or_private_workspaces(self):
+        project = self.home / "project"
+        framework = self.framework_at(project / "bailu-power-trading")
+        original = framework / "skills/power-trading/one/SKILL.md"
+        (project / "notes.md").write_bytes(b"local notes")
+        for folder in ("bailu-power-trading/skills/power-trading", "bailu-power-trading/knowledge",
+                       ".bailu/ecnote", "bailu-workspace/data", "bailu-power-trading/.git/hooks",
+                       ".bailu-install.json", "AGENTS.md/skills", ".github/copilot-instructions.md",
+                       ".pi/extensions/bailu-ask-user.ts/mine", "notes.md", "notes.md/mine",
+                       "bailu-power-trading/scripts/mine", "bailu-power-trading/analysis"):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                self.deploy_into(project, directories=[folder])
+        (project / ".github").write_bytes(b"local file")
+        with self.assertRaisesRegex(SystemExit, "项目文件路径"):
+            self.deploy_into(project, hosts=["copilot"])
+        self.assertFalse((project / ".agents").exists())
+        self.assertFalse((project / self.deploy.MANIFEST).exists())
+        record = self.deploy_into(project)
+        record["skills"]["bailu-power-trading/skills/power-trading"] = ["one"]
+        self.deploy.save_manifest(project / self.deploy.MANIFEST, record)
+        with self.assertRaises(SystemExit):
+            self.quietly(self.deploy.uninstall, project)
+        self.assertTrue(original.is_file())
+        self.assertTrue((project / ".agents/skills/one/SKILL.md").is_file())
+        installed = self.deploy_into(framework, hosts=["workbuddy"])
+        self.assertEqual(set(installed["skills"]), {".agents/skills", ".workbuddy/skills"})
+
     def test_skills_go_to_the_common_folder_and_to_each_agent_the_project_uses(self):
         project = self.home / "项目 with spaces"
         (project / ".claude").mkdir(parents=True)
@@ -247,7 +274,9 @@ class DeploymentTest(unittest.TestCase):
         (adopted.parent / "user-reference.txt").write_text("local evidence", encoding="utf-8")
         self.deploy_into(project)
         self.assertFalse(adopted.exists())
+        self.assertIsNone(self.deploy.registration_problem(project, commit))
         (adopted.parent / "user-reference.txt").unlink()
+        self.assertIn("SKILL.md", self.deploy.registration_problem(project, commit))
         self.deploy_into(project)
         self.assertEqual(adopted.read_bytes(), current.read_bytes())
         self.assertIsNone(self.deploy.registration_problem(project, commit))
@@ -547,6 +576,9 @@ class DeploymentTest(unittest.TestCase):
         self.framework_at(project / "bailu-power-trading", skills=("pdf", "one"))
         record = self.deploy_into(project)
         self.assertEqual(record["skills"], {".agents/skills": ["one", "pdf"], ".claude/skills": ["one"]})
+        record["sourceCommit"] = "e" * 40
+        self.deploy.save_manifest(project / self.deploy.MANIFEST, record)
+        self.assertIsNone(self.deploy.registration_problem(project, record["sourceCommit"]))
         self.assertIn("技能 pdf 在 .claude/skills 已存在，没有覆盖。", self.said.getvalue())
         self.quietly(self.deploy.uninstall, project)
         self.assertEqual((project / ".claude" / "skills" / "pdf" / "OWN.txt").read_text(encoding="utf-8"), "the user's own\n")
