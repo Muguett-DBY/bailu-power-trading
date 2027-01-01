@@ -28,6 +28,34 @@
   "pages": 1
  },
  {
+  "id": "XZ-XZDRC-TZGG-2026-011",
+  "title": "关于节能降碳专项和污染治理专项2027年第一批申报项目的公示",
+  "province": "西藏",
+  "category": "省级政策",
+  "date": "2026-12-31",
+  "status": "现行有效",
+  "publisher": "西藏自治区发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 683,
+  "pages": 1
+ },
+ {
+  "id": "WX-HL-20261231-2247487654-1",
+  "title": "关于开展2027年月度电力零售交易工作的通知",
+  "province": "黑龙江",
+  "category": "省级政策",
+  "date": "2026-12-31",
+  "status": "现行有效",
+  "publisher": "黑龙江电力交易中心",
+  "doc_no": "—",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 234,
+  "pages": 1
+ },
+ {
   "id": "SX-SXDRC-TZGG-2026-155",
   "title": "关于确定山西省地方金融、交通运输、公共资源交易等领域省级公共数据资源授权运营二级运营主体的公告",
   "province": "山西",
@@ -81,6 +109,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 3389,
+  "pages": 1
+ },
+ {
+  "id": "NMG-NMGNYJ-TZGG-2026-059",
+  "title": "内蒙古自治区能源局关于内蒙古伊东集团宏测煤炭有限责任公司煤矿等2处煤矿2025年度充填开采置换煤量折算产能指标的公示",
+  "province": "内蒙古",
+  "category": "年度交易公告",
+  "date": "2026-12-31",
+  "status": "现行有效",
+  "publisher": "内蒙古自治区能源局",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 741,
   "pages": 1
  },
  {
@@ -165,6 +207,20 @@
   "clauses": 0,
   "channel": "reader",
   "chars": 553,
+  "pages": 1
+ },
+ {
+  "id": "HA-HENDRC-ZCWJ-2026-023",
+  "title": "关于印发《河南省幼儿园收费管理办法》的通知",
+  "province": "河南",
+  "category": "省级政策",
+  "date": "2026-12-31",
+  "status": "现行有效",
+  "publisher": "河南省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 5431,
   "pages": 1
  },
  {
@@ -445,6 +501,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 351,
+  "pages": 1
+ },
+ {
+  "id": "AH-AHDRC-TZGG-2026-025",
+  "title": "安徽省发展改革委关于发布我省1月份电网企业代理工商业用户电价表和代理购电价格表的通告",
+  "province": "安徽",
+  "category": "省级政策",
+  "date": "2026-12-30",
+  "status": "现行有效",
+  "publisher": "安徽省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 3876,
   "pages": 1
  },
  {
@@ -784,6 +854,20 @@
   "pages": 1
  },
  {
+  "id": "SX-SXDRC-TZGG-2026-154",
+  "title": "关于暂停李某霄等24名评标专家评标资格的通报",
+  "province": "山西",
+  "category": "省级政策",
+  "date": "2026-12-28",
+  "status": "现行有效",
+  "publisher": "山西省发展和改革委员会",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 2852,
+  "pages": 1
+ },
+ {
   "id": "SX-SXDRC-TZGG-2026-152",
   "title": "关于发布投资咨询评估机构名单的通知",
   "province": "山西",
@@ -809,6 +893,20 @@
   "clauses": 0,
   "channel": "direct",
   "chars": 3583,
+  "pages": 1
+ },
+ {
+  "id": "SD-SDB-TZGG-2026-021",
+  "title": "关于重新核定山东正则通电力工程有限公司等34家企业承装(修、试)电力设施许可等级的决定",
+  "province": "山东",
+  "category": "中长期",
+  "date": "2026-12-28",
+  "status": "现行有效",
+  "publisher": "国家能源局山东监管办公室",
+  "doc_no": "无",
+  "clauses": 0,
+  "channel": "direct",
+  "chars": 2630,
   "pages": 1
  },
  {
@@ -20964,7 +21062,7 @@
   "category": "省级政策",
   "date": "2026-01-05",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "云南省能源局",
   "doc_no": "无",
   "clauses": 1,
   "channel": "reader",
@@ -21044,7 +21142,7 @@
   "category": "省级政策",
   "date": "2026-01-04",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "贵州省发展和改革委员会",
   "doc_no": "黔发改价格〔2025〕722号",
   "clauses": 11,
   "channel": "reader",
@@ -21057,7 +21155,7 @@
   "category": "省级政策",
   "date": "2026-01-04",
   "status": "现行有效",
-  "publisher": "",
+  "publisher": "北京市发展和改革委员会",
   "doc_no": "无",
   "clauses": 2,
   "channel": "reader",
@@ -21420,7 +21518,7 @@
   "category": "中长期",
   "date": "2025-12-29",
   "status": "现行有效",
-  "publisher": "山西省能源局 国家能源局山西监管办公室",
+  "publisher": "〔晋能源电力发〔2025〕260号〕",
   "doc_no": "〔晋能源电力发〔2025〕260号〕",
   "clauses": 121,
   "channel": "direct",
@@ -22179,7 +22277,7 @@
   "category": "省级政策",
   "date": "2025-12-17",
   "status": "现行有效",
-  "publisher": "国家能源局江苏监管办公室",
+  "publisher": "〔2025〕1141号",
   "doc_no": "〔2025〕1141号",
   "clauses": 1,
   "channel": "jina",

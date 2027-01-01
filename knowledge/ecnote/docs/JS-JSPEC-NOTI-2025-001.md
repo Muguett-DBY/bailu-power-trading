@@ -5,7 +5,7 @@ province: 江苏
 category: 省级政策
 date: 2025-12-17
 status: 现行有效
-publisher: "国家能源局江苏监管办公室"
+publisher: "〔2025〕1141号"
 doc_no: "〔2025〕1141号"
 clauses: 1
 channel: jina
@@ -17,7 +17,7 @@ url: https://ecnote.alioc17.cn/doc/JS-JSPEC-NOTI-2025-001
 
 # 省发展改革委江苏能源监管办 关于开展2026年电力市场交易工作的通知（苏发改能源发〔2025〕1141号）
 
-> 江苏 · 省级政策 · 2025-12-17 · 现行有效 · 国家能源局江苏监管办公室
+> 江苏 · 省级政策 · 2025-12-17 · 现行有效 · 〔2025〕1141号
 
 ## [第 1 页](https://ecnote.alioc17.cn/doc/JS-JSPEC-NOTI-2025-001?page=1)
 
